@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/distributed. Rebuild with scripts/check-all.py --fix. -->
+  <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/identity. Rebuild with scripts/check-all.py --fix. -->
 
-  <title>Distributed Behaviour — Architecture Practice Lab</title>
-  <meta name="description" content="What stops being true once a call crosses a network: ordering, duplication, partial failure, idempotency and the consistency a system actually needs rather than the one it was sold.">
+  <title>Identity and Security — Architecture Practice Lab</title>
+  <meta name="description" content="Who is calling, what proves it, and what they are then allowed to do — for people and for services alike — together with the boundaries where that proof has to be established again rather than assumed.">
   <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
 
-  <link rel="canonical" href="https://utman5454.github.io/architecture-practice-lab/domains/distributed/">
+  <link rel="canonical" href="https://utman5454.github.io/architecture-practice-lab/domains/identity/">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Architecture Practice Lab">
-  <meta property="og:title" content="Distributed Behaviour">
-  <meta property="og:description" content="What stops being true once a call crosses a network: ordering, duplication, partial failure, idempotency and the consistency a system actually needs rather than the one it was sold.">
-  <meta property="og:url" content="https://utman5454.github.io/architecture-practice-lab/domains/distributed/">
+  <meta property="og:title" content="Identity and Security">
+  <meta property="og:description" content="Who is calling, what proves it, and what they are then allowed to do — for people and for services alike — together with the boundaries where that proof has to be established again rather than assumed.">
+  <meta property="og:url" content="https://utman5454.github.io/architecture-practice-lab/domains/identity/">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Distributed Behaviour">
-  <meta name="twitter:description" content="What stops being true once a call crosses a network: ordering, duplication, partial failure, idempotency and the consistency a system actually needs rather than the one it was sold.">
+  <meta name="twitter:title" content="Identity and Security">
+  <meta name="twitter:description" content="Who is calling, what proves it, and what they are then allowed to do — for people and for services alike — together with the boundaries where that proof has to be established again rather than assumed.">
 
   <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
@@ -66,13 +66,15 @@
       <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
         <ul class="site-nav__list">
           <li><a class="site-nav__link" href="../../index.html">Home</a></li>
-          <li><a class="site-nav__link" href="../../domains/discovery/index.html">Discovery</a></li>
+          <li><a class="site-nav__link" href="../../domains/systems/index.html">Systems</a></li>
+          <li><a class="site-nav__link" href="../../domains/integration/index.html">Integration</a></li>
+          <li><a class="site-nav__link" href="../../domains/identity/index.html" aria-current="page">Identity</a></li>
+          <li><a class="site-nav__link" href="../../domains/data/index.html">Data</a></li>
+          <li><a class="site-nav__link" href="../../domains/runtime/index.html">Runtime</a></li>
+          <li><a class="site-nav__link" href="../../domains/platforms/index.html">Platforms</a></li>
+          <li><a class="site-nav__link" href="../../domains/reliability/index.html">Reliability</a></li>
           <li><a class="site-nav__link" href="../../domains/decisions/index.html">Decisions</a></li>
-          <li><a class="site-nav__link" href="../../domains/distributed/index.html" aria-current="page">Distributed</a></li>
-          <li><a class="site-nav__link" href="../../domains/scale/index.html">Scale</a></li>
-          <li><a class="site-nav__link" href="../../domains/resilience/index.html">Resilience</a></li>
-          <li><a class="site-nav__link" href="../../domains/evolution/index.html">Evolution</a></li>
-          <li><a class="site-nav__link" href="../../domains/socio-technical/index.html">Socio-technical</a></li>
+          <li><a class="site-nav__link" href="../../domains/discovery/index.html">Discovery</a></li>
         </ul>
       </nav>
 
@@ -84,17 +86,17 @@
     <ol>
         <li><a href="../../index.html">Home</a></li>
         <li><a href="../../index.html#domains">Domains</a></li>
-        <li aria-current="page">Distributed Behaviour</li>
+        <li aria-current="page">Identity and Security</li>
     </ol>
   </nav>
 
   <main id="main">
 
-    <section class="section domain--distributed" aria-labelledby="page-heading">
+    <section class="section domain--identity" aria-labelledby="page-heading">
       <div class="container">
-        <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">Distributed</p>
-        <h1 id="page-heading">Distributed Behaviour</h1>
-        <p class="hero__lead">What stops being true once a call crosses a network: ordering, duplication, partial failure, idempotency and the consistency a system actually needs rather than the one it was sold.</p>
+        <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">Identity</p>
+        <h1 id="page-heading">Identity and Security</h1>
+        <p class="hero__lead">Who is calling, what proves it, and what they are then allowed to do — for people and for services alike — together with the boundaries where that proof has to be established again rather than assumed.</p>
       </div>
     </section>
 
@@ -107,8 +109,8 @@
           <h3 class="placeholder__title">In preparation</h3>
           <p class="prose">No activities have been published in this domain yet. The
             question this domain teaches people to ask is
-            <em>What does this system do when that message arrives twice, late, or not at all?</em>, and the artefact it
-            produces is a consistency and failure-behaviour requirements table.</p>
+            <em>Who is making this call, and who vouches for them?</em>, and the artefact it
+            produces is a trust boundary and access map.</p>
         </div>
       </div>
     </section>
@@ -127,13 +129,15 @@
         <div>
           <h2>Domains</h2>
           <ul>
+            <li><a href="../../domains/systems/index.html">Systems and Landscapes</a></li>
+            <li><a href="../../domains/integration/index.html">Integration and Interfaces</a></li>
+            <li><a href="../../domains/identity/index.html">Identity and Security</a></li>
+            <li><a href="../../domains/data/index.html">Data and Ownership</a></li>
+            <li><a href="../../domains/runtime/index.html">Runtime and Infrastructure</a></li>
+            <li><a href="../../domains/platforms/index.html">Platforms and Vendors</a></li>
+            <li><a href="../../domains/reliability/index.html">Reliability and Operations</a></li>
+            <li><a href="../../domains/decisions/index.html">Decisions and Evolution</a></li>
             <li><a href="../../domains/discovery/index.html">Discovery and Framing</a></li>
-            <li><a href="../../domains/decisions/index.html">Architectural Decision-Making</a></li>
-            <li><a href="../../domains/distributed/index.html">Distributed Behaviour</a></li>
-            <li><a href="../../domains/scale/index.html">Scale and Performance</a></li>
-            <li><a href="../../domains/resilience/index.html">Resilience and Failure</a></li>
-            <li><a href="../../domains/evolution/index.html">Evolution and Modernisation</a></li>
-            <li><a href="../../domains/socio-technical/index.html">Socio-Technical Architecture</a></li>
           </ul>
         </div>
 

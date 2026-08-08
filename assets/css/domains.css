@@ -11,51 +11,63 @@
    ========================================================================= */
 
 :root {
-  --domain-discovery: #7166AC;
+  --domain-systems: #4A7397;
+  --domain-integration: #397977;
+  --domain-identity: #AB5561;
+  --domain-data: #527A3F;
+  --domain-runtime: #905C9D;
+  --domain-platforms: #7B6118;
+  --domain-reliability: #9C4F73;
   --domain-decisions: #AF562C;
-  --domain-distributed: #4A7397;
-  --domain-scale: #527A3F;
-  --domain-resilience: #AB5561;
-  --domain-evolution: #905C9D;
-  --domain-socio-technical: #397977;
+  --domain-discovery: #7166AC;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --domain-discovery: #9C93C5;
+    --domain-systems: #719EC5;
+    --domain-integration: #48A8A5;
+    --domain-identity: #CF858F;
+    --domain-data: #6DA94F;
+    --domain-runtime: #B988C5;
+    --domain-platforms: #BE9F45;
+    --domain-reliability: #C98BA6;
     --domain-decisions: #CD8A69;
-    --domain-distributed: #719EC5;
-    --domain-scale: #6DA94F;
-    --domain-resilience: #CF858F;
-    --domain-evolution: #B988C5;
-    --domain-socio-technical: #48A8A5;
+    --domain-discovery: #9C93C5;
   }
 }
 
-.domain--discovery {
-  --card-accent: var(--domain-discovery);
+.domain--systems {
+  --card-accent: var(--domain-systems);
+}
+
+.domain--integration {
+  --card-accent: var(--domain-integration);
+}
+
+.domain--identity {
+  --card-accent: var(--domain-identity);
+}
+
+.domain--data {
+  --card-accent: var(--domain-data);
+}
+
+.domain--runtime {
+  --card-accent: var(--domain-runtime);
+}
+
+.domain--platforms {
+  --card-accent: var(--domain-platforms);
+}
+
+.domain--reliability {
+  --card-accent: var(--domain-reliability);
 }
 
 .domain--decisions {
   --card-accent: var(--domain-decisions);
 }
 
-.domain--distributed {
-  --card-accent: var(--domain-distributed);
-}
-
-.domain--scale {
-  --card-accent: var(--domain-scale);
-}
-
-.domain--resilience {
-  --card-accent: var(--domain-resilience);
-}
-
-.domain--evolution {
-  --card-accent: var(--domain-evolution);
-}
-
-.domain--socio-technical {
-  --card-accent: var(--domain-socio-technical);
+.domain--discovery {
+  --card-accent: var(--domain-discovery);
 }

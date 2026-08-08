@@ -66,13 +66,15 @@
       <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
         <ul class="site-nav__list">
           <li><a class="site-nav__link" href="index.html" aria-current="page">Home</a></li>
-          <li><a class="site-nav__link" href="domains/discovery/index.html">Discovery</a></li>
+          <li><a class="site-nav__link" href="domains/systems/index.html">Systems</a></li>
+          <li><a class="site-nav__link" href="domains/integration/index.html">Integration</a></li>
+          <li><a class="site-nav__link" href="domains/identity/index.html">Identity</a></li>
+          <li><a class="site-nav__link" href="domains/data/index.html">Data</a></li>
+          <li><a class="site-nav__link" href="domains/runtime/index.html">Runtime</a></li>
+          <li><a class="site-nav__link" href="domains/platforms/index.html">Platforms</a></li>
+          <li><a class="site-nav__link" href="domains/reliability/index.html">Reliability</a></li>
           <li><a class="site-nav__link" href="domains/decisions/index.html">Decisions</a></li>
-          <li><a class="site-nav__link" href="domains/distributed/index.html">Distributed</a></li>
-          <li><a class="site-nav__link" href="domains/scale/index.html">Scale</a></li>
-          <li><a class="site-nav__link" href="domains/resilience/index.html">Resilience</a></li>
-          <li><a class="site-nav__link" href="domains/evolution/index.html">Evolution</a></li>
-          <li><a class="site-nav__link" href="domains/socio-technical/index.html">Socio-technical</a></li>
+          <li><a class="site-nav__link" href="domains/discovery/index.html">Discovery</a></li>
         </ul>
       </nav>
 
@@ -105,54 +107,68 @@
             own system.</p>
         </div>
         <ul class="card-grid">
+            <li class="card domain--systems">
+              <p class="card__eyebrow">Systems</p>
+              <h3 class="card__title"><a href="domains/systems/index.html">Systems and Landscapes</a></h3>
+              <p class="card__summary">What the systems in an estate are actually for: what each one is authoritative for, which are bespoke, bought, rented or somebody else's entirely, and why a capability arrives as several systems rather than one application.</p>
+              <p class="card__question">What is this system responsible for, and what stops working without it?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: A system responsibility and dependency note.</span></p>
+            </li>
+            <li class="card domain--integration">
+              <p class="card__eyebrow">Integration</p>
+              <h3 class="card__title"><a href="domains/integration/index.html">Integration and Interfaces</a></h3>
+              <p class="card__summary">How systems exchange data: choosing a mechanism for the timing and failure behaviour it gives you, writing a contract that can change, tolerating the message that arrives twice, and noticing what the topology costs when the tenth system arrives.</p>
+              <p class="card__question">What crosses this interface, and what does the receiver do when it arrives twice?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: An interface catalogue with delivery expectations.</span></p>
+            </li>
+            <li class="card domain--identity">
+              <p class="card__eyebrow">Identity</p>
+              <h3 class="card__title"><a href="domains/identity/index.html">Identity and Security</a></h3>
+              <p class="card__summary">Who is calling, what proves it, and what they are then allowed to do — for people and for services alike — together with the boundaries where that proof has to be established again rather than assumed.</p>
+              <p class="card__question">Who is making this call, and who vouches for them?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: A trust boundary and access map.</span></p>
+            </li>
+            <li class="card domain--data">
+              <p class="card__eyebrow">Data</p>
+              <h3 class="card__title"><a href="domains/data/index.html">Data and Ownership</a></h3>
+              <p class="card__summary">Which system is authoritative for which attribute, where the copies live, how they got there, and how stale a copy is allowed to be before a decision taken from it is simply wrong.</p>
+              <p class="card__question">Which system is authoritative for this field, and how old is the copy you are reading?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: A data ownership and flow table.</span></p>
+            </li>
+            <li class="card domain--runtime">
+              <p class="card__eyebrow">Runtime</p>
+              <h3 class="card__title"><a href="domains/runtime/index.html">Runtime and Infrastructure</a></h3>
+              <p class="card__summary">Where software runs and how it is reached: hosting from a server in a cupboard to a function that exists for 200 milliseconds, the network between the parts, and the environments a change has to survive on its way to production.</p>
+              <p class="card__question">Where does this run, and what is able to reach it?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: A deployment and reachability view.</span></p>
+            </li>
+            <li class="card domain--platforms">
+              <p class="card__eyebrow">Platforms</p>
+              <h3 class="card__title"><a href="domains/platforms/index.html">Platforms and Vendors</a></h3>
+              <p class="card__summary">Architecture inside somebody else's product: what a platform lets you configure, what it punishes at upgrade time, where its data really lives, which responsibilities belong in it and which belong beside it, and what leaving would cost.</p>
+              <p class="card__question">Does this belong inside the platform, beside it, or outside it altogether?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: A platform fit and extension assessment.</span></p>
+            </li>
+            <li class="card domain--reliability">
+              <p class="card__eyebrow">Reliability</p>
+              <h3 class="card__title"><a href="domains/reliability/index.html">Reliability and Operations</a></h3>
+              <p class="card__summary">What a system does under load and under failure: redundancy, timeouts and retries, degradation that was designed rather than discovered, recovery objectives that have been tested, and whether anybody would find out before the customer did.</p>
+              <p class="card__question">When this degrades rather than dies, what happens next?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: An availability and degradation plan.</span></p>
+            </li>
+            <li class="card domain--decisions">
+              <p class="card__eyebrow">Decisions</p>
+              <h3 class="card__title"><a href="domains/decisions/index.html">Decisions and Evolution</a></h3>
+              <p class="card__summary">Comparing architectures honestly, naming the constraints that actually bind, recording why rather than merely what, representing the result so somebody else can act on it, and sequencing change through an estate that is not allowed to stop.</p>
+              <p class="card__question">What would you have to believe for the other option to be right?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: An architecture decision record and a migration sequence.</span></p>
+            </li>
             <li class="card domain--discovery">
               <p class="card__eyebrow">Discovery</p>
               <h3 class="card__title"><a href="domains/discovery/index.html">Discovery and Framing</a></h3>
               <p class="card__summary">Interrogating a request before accepting the solution inside it: separating the problem from the proposal, turning vague words into measurable ones, and finding the unanswered question that would change the decision.</p>
               <p class="card__question">What are we actually solving?</p>
               <p class="card__meta"><span>1 activity</span><span>Artefact: A discovery and problem-framing note.</span></p>
-            </li>
-            <li class="card domain--decisions">
-              <p class="card__eyebrow">Decisions</p>
-              <h3 class="card__title"><a href="domains/decisions/index.html">Architectural Decision-Making</a></h3>
-              <p class="card__summary">Framing a choice, naming the constraints that actually bind, comparing options honestly, and recording the decision so the next person understands why rather than merely what.</p>
-              <p class="card__question">What would you have to believe for the other option to be right?</p>
-              <p class="card__meta"><span>In preparation</span><span>Artefact: A completed architecture decision record.</span></p>
-            </li>
-            <li class="card domain--distributed">
-              <p class="card__eyebrow">Distributed</p>
-              <h3 class="card__title"><a href="domains/distributed/index.html">Distributed Behaviour</a></h3>
-              <p class="card__summary">What stops being true once a call crosses a network: ordering, duplication, partial failure, idempotency and the consistency a system actually needs rather than the one it was sold.</p>
-              <p class="card__question">What does this system do when that message arrives twice, late, or not at all?</p>
-              <p class="card__meta"><span>In preparation</span><span>Artefact: A consistency and failure-behaviour requirements table.</span></p>
-            </li>
-            <li class="card domain--scale">
-              <p class="card__eyebrow">Scale</p>
-              <h3 class="card__title"><a href="domains/scale/index.html">Scale and Performance</a></h3>
-              <p class="card__summary">Where load actually goes, why queues behave the way they do, how tail latency diverges from the average, and what a capacity number is worth without its assumptions written beside it.</p>
-              <p class="card__question">At what load does this stop being slow and start being broken?</p>
-              <p class="card__meta"><span>In preparation</span><span>Artefact: A capacity estimate with its assumptions stated.</span></p>
-            </li>
-            <li class="card domain--resilience">
-              <p class="card__eyebrow">Resilience</p>
-              <h3 class="card__title"><a href="domains/resilience/index.html">Resilience and Failure</a></h3>
-              <p class="card__summary">Blast radius, degradation that is designed rather than accidental, the arithmetic of retries and timeouts, and the dependencies nobody drew because everybody assumed they were always there.</p>
-              <p class="card__question">When this fails, who finds out, and what still works?</p>
-              <p class="card__meta"><span>In preparation</span><span>Artefact: A blast-radius and degradation map.</span></p>
-            </li>
-            <li class="card domain--evolution">
-              <p class="card__eyebrow">Evolution</p>
-              <h3 class="card__title"><a href="domains/evolution/index.html">Evolution and Modernisation</a></h3>
-              <p class="card__summary">Reading coupling in a system you did not build, finding the seams that already exist, and sequencing a migration so that each step is independently worth doing.</p>
-              <p class="card__question">What is the first change that is safe, useful and reversible?</p>
-              <p class="card__meta"><span>In preparation</span><span>Artefact: A seam analysis and migration sequence.</span></p>
-            </li>
-            <li class="card domain--socio-technical">
-              <p class="card__eyebrow">Socio-technical</p>
-              <h3 class="card__title"><a href="domains/socio-technical/index.html">Socio-Technical Architecture</a></h3>
-              <p class="card__summary">Boundaries as an organisational fact as much as a technical one: ownership, cognitive load, the interfaces teams actually maintain, and what Conway's law predicts about a design before it is built.</p>
-              <p class="card__question">Which team has to be in the room for this interface to change?</p>
-              <p class="card__meta"><span>In preparation</span><span>Artefact: A boundary and ownership proposal.</span></p>
             </li>
         </ul>
       </div>
@@ -197,13 +213,15 @@
         <div>
           <h2>Domains</h2>
           <ul>
+            <li><a href="domains/systems/index.html">Systems and Landscapes</a></li>
+            <li><a href="domains/integration/index.html">Integration and Interfaces</a></li>
+            <li><a href="domains/identity/index.html">Identity and Security</a></li>
+            <li><a href="domains/data/index.html">Data and Ownership</a></li>
+            <li><a href="domains/runtime/index.html">Runtime and Infrastructure</a></li>
+            <li><a href="domains/platforms/index.html">Platforms and Vendors</a></li>
+            <li><a href="domains/reliability/index.html">Reliability and Operations</a></li>
+            <li><a href="domains/decisions/index.html">Decisions and Evolution</a></li>
             <li><a href="domains/discovery/index.html">Discovery and Framing</a></li>
-            <li><a href="domains/decisions/index.html">Architectural Decision-Making</a></li>
-            <li><a href="domains/distributed/index.html">Distributed Behaviour</a></li>
-            <li><a href="domains/scale/index.html">Scale and Performance</a></li>
-            <li><a href="domains/resilience/index.html">Resilience and Failure</a></li>
-            <li><a href="domains/evolution/index.html">Evolution and Modernisation</a></li>
-            <li><a href="domains/socio-technical/index.html">Socio-Technical Architecture</a></li>
           </ul>
         </div>
 
