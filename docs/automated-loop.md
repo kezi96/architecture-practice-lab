@@ -29,6 +29,14 @@ To check everything is ready without starting any agent:
 APL_DRY_RUN=1 bash loop/run-loop.sh
 ```
 
+To check the orchestrator itself still behaves — every terminal state, the
+review contract, the guards — run its regression tests. They use a throwaway
+repository and stub agents, so nothing starts and no tokens are spent:
+
+```sh
+bash loop/selftest.sh
+```
+
 Useful knobs, all optional:
 
 ```sh
