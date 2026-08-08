@@ -50,8 +50,18 @@ GENERATED_BANNER = (
 REQUIRED_METADATA = (
     "id", "title", "domain", "slug", "summary", "learningObjectives",
     "topics", "interactionTypes", "estimatedMinutes", "difficulty", "status",
-    "version", "lastUpdated", "artefact", "accessibilityNotes",
+    "version", "lastUpdated", "artefact", "accessibilityNotes", "scenario",
 )
+
+#: How an activity's interactive graph is checked. Declared, never inferred:
+#: a checker that decides for itself whether an activity has a graph will
+#: silently pass the one whose graph it does not recognise, which is the
+#: failure mode this field exists to remove.
+#:
+#:   question-evidence  questions gated on facts they reveal
+#:   hop-graph          a transaction traced between systems
+#:   none               no traversable graph; 'reason' must say why
+SCENARIO_TYPES = ("question-evidence", "hop-graph", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")
@@ -166,6 +176,17 @@ def _validate(meta, directory, known_domains):
 
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(meta["lastUpdated"])):
         raise SystemExit(f"{where}: lastUpdated must be YYYY-MM-DD")
+
+    scenario = meta["scenario"]
+    if not isinstance(scenario, dict) or scenario.get("type") not in SCENARIO_TYPES:
+        raise SystemExit(
+            f"{where}: 'scenario' must be an object whose 'type' is one of "
+            f"{', '.join(SCENARIO_TYPES)}. Declare it — an activity that does "
+            "not say how its graph should be checked gets checked by nothing.")
+    if scenario["type"] == "none" and not str(scenario.get("reason", "")).strip():
+        raise SystemExit(
+            f"{where}: scenario type 'none' needs a 'reason'. Opting out of "
+            "graph checking is allowed; doing it silently is not.")
 
     return meta
 

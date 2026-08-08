@@ -36,6 +36,9 @@ STEPS = [
     ("check-copy.py", [], None, "learner copy"),
     ("check-scenario.py", [], None, "scenario graph"),
     ("linkcheck.py", [], None, "links"),
+    # The checks decide whether a build is broken, so a bug in one of them is
+    # invisible: everything passes. These test the checkers themselves.
+    ("test-checks.py", [], None, "check self-tests"),
 ]
 
 

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Regression tests for the check scripts' own logic.
+
+    python scripts/test-checks.py
+
+The check scripts are the things that decide whether a build is broken, so a
+bug in one of them is invisible by construction: everything passes. These
+tests feed each checker synthetic content whose answer is known.
+
+check-scenario.py is the main subject. Its predecessor returned quietly when it
+found no questions, which meant any activity whose graph it did not recognise
+was checked by nothing and looked as though it had passed. Several tests below
+exist specifically to keep that from coming back.
+"""
+
+import importlib.util
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def load(filename, name):
+    """Import a script whose filename is not a legal module name."""
+    spec = importlib.util.spec_from_file_location(name, HERE / filename)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+sys.path.insert(0, str(HERE))
+scenario = load("check-scenario.py", "check_scenario")
+
+PASSES, FAILURES = 0, 0
+
+
+def check(name, condition, detail=""):
+    global PASSES, FAILURES
+    if condition:
+        PASSES += 1
+        print(f"  PASS  {name}")
+    else:
+        FAILURES += 1
+        print(f"  FAIL  {name}  {detail}")
+
+
+def problems_from(kind, text):
+    found = []
+    scenario.CHECKERS[kind](text, "fixture", found)
+    return found
+
+
+# ---------------------------------------------------------------- fixtures
+
+GOOD_QUESTIONS = '''
+  questions: [
+    { id: "q-symptom", reveals: "f-symptom" },
+    { id: "q-origin",  reveals: "f-origin", requires: ["f-symptom"] }
+  ],
+  rows: [ { when: "f-symptom" }, { when: "f-origin" } ]
+'''
+
+GOOD_HOPS = '''
+  systems: [
+    { id: "sys-web" }, { id: "sys-api" }, { id: "sys-wms" }
+  ],
+  trace: {
+    start: "sys-web",
+    hops: [
+      { id: "hop-web", system: "sys-web", next: ["sys-api"] },
+      { id: "hop-api", system: "sys-api", next: ["sys-wms"] },
+      { id: "hop-wms", system: "sys-wms", next: [] }
+    ]
+  }
+'''
+
+
+# ------------------------------------------------------------------- tests
+
+print("\n=== question-evidence ===============================================")
+
+check("a sound question graph passes",
+      problems_from("question-evidence", GOOD_QUESTIONS) == [])
+
+check("a requires nobody reveals is caught",
+      any("can never become available" in p for p in problems_from(
+          "question-evidence",
+          GOOD_QUESTIONS.replace('requires: ["f-symptom"]', 'requires: ["f-symtom"]'))))
+
+check("a when nobody reveals is caught",
+      any("can never appear" in p for p in problems_from(
+          "question-evidence", GOOD_QUESTIONS.replace('when: "f-origin"', 'when: "f-orgin"'))))
+
+check("a fact nothing uses is caught",
+      any("nothing uses it" in p for p in problems_from(
+          "question-evidence", GOOD_QUESTIONS.replace('{ when: "f-origin" }', ''))))
+
+check("a duplicated reveal is caught",
+      any("more than one question" in p for p in problems_from(
+          "question-evidence", GOOD_QUESTIONS.replace('reveals: "f-origin"', 'reveals: "f-symptom"'))))
+
+check("an unreachable question is caught",
+      any("unreachable" in p for p in problems_from(
+          "question-evidence",
+          GOOD_QUESTIONS.replace('{ id: "q-symptom", reveals: "f-symptom" }',
+                                 '{ id: "q-symptom", reveals: "f-symptom", requires: ["f-origin"] }'))))
+
+check("declaring question-evidence with no questions is an error",
+      any("defines\nno questions" in p or "defines no questions" in p
+          for p in problems_from("question-evidence", "var COPY = { intro: 'hello' };")))
+
+print("\n=== hop-graph =======================================================")
+
+check("a sound hop graph passes",
+      problems_from("hop-graph", GOOD_HOPS) == [],
+      problems_from("hop-graph", GOOD_HOPS))
+
+check("a hop pointing at a system nobody defined is caught",
+      any("not a system" in p for p in problems_from(
+          "hop-graph", GOOD_HOPS.replace('next: ["sys-wms"]', 'next: ["sys-warehouse"]'))))
+
+check("a system no hop uses is caught",
+      any("no hop uses it" in p for p in problems_from(
+          "hop-graph", GOOD_HOPS.replace('{ id: "sys-wms" }', '{ id: "sys-wms" }, { id: "sys-orphan" }')
+          .replace('next: ["sys-wms"]', 'next: ["sys-wms"]'))))
+
+check("an unreachable hop is caught",
+      any("unreachable" in p for p in problems_from(
+          "hop-graph", GOOD_HOPS.replace('next: ["sys-api"]', 'next: []'))))
+
+check("a trace with no end is caught",
+      any("no end" in p for p in problems_from(
+          "hop-graph", GOOD_HOPS.replace('{ id: "hop-wms", system: "sys-wms", next: [] }',
+                                         '{ id: "hop-wms", system: "sys-wms", next: ["sys-web"] }'))))
+
+check("a missing start is caught",
+      any("no start system" in p for p in problems_from(
+          "hop-graph", GOOD_HOPS.replace('start: "sys-web",', ''))))
+
+check("a start that is not a system is caught",
+      any("not a system" in p for p in problems_from(
+          "hop-graph", GOOD_HOPS.replace('start: "sys-web"', 'start: "sys-front"'))))
+
+check("a hop with no system is caught",
+      any("does not say which system" in p for p in problems_from(
+          "hop-graph", GOOD_HOPS.replace('{ id: "hop-wms", system: "sys-wms", next: [] }',
+                                         '{ id: "hop-wms", next: [] }'))))
+
+check("declaring hop-graph with no hops is an error",
+      any("defines no hops" in p for p in problems_from("hop-graph", GOOD_HOPS.split("trace:")[0])))
+
+print("\n=== none ============================================================")
+
+check("a genuine opt-out passes",
+      problems_from("none", "var COPY = { intro: 'a slider and a readout' };") == [])
+
+check("hiding a question graph behind 'none' is an error",
+      any("declare 'question-evidence'" in p for p in problems_from("none", GOOD_QUESTIONS)))
+
+check("hiding a hop graph behind 'none' is an error",
+      any("declare 'hop-graph'" in p for p in problems_from("none", GOOD_HOPS)))
+
+print("\n=== declaration is enforced =========================================")
+
+import aplbuild as apl  # noqa: E402  (after sys.path is set)
+
+check("scenario is a required metadata field", "scenario" in apl.REQUIRED_METADATA)
+check("the three types are the declared set",
+      apl.SCENARIO_TYPES == ("question-evidence", "hop-graph", "none"))
+check("every activity in the repository declares one",
+      all("scenario" in a.meta for a in apl.activities()))
+
+print("\n" + "=" * 68)
+print(f"  {PASSES} passed, {FAILURES} failed\n")
+sys.exit(1 if FAILURES else 0)

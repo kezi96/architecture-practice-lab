@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Check the integrity of a branching scenario in an activity's copy.js.
+"""Check the integrity of an activity's interactive graph.
 
     python scripts/check-scenario.py
     python scripts/check-scenario.py --map
 
-An activity that gates questions behind facts has one silent failure mode: a
+An activity whose interaction is a graph has one silent failure mode: a
 mistyped id. `requires: ["f-symtom"]` does not error, it just produces a
-question that never becomes available; `when: "f-priceing"` produces a frame
-row that never appears. Nothing throws, the page looks fine, and the evidence
-is simply unreachable — which is exactly the sort of defect that survives
-until somebody works all the way through in a session.
+question that never becomes available; `next: ["sys-payment"]` pointing at a
+system nobody defined produces a hop the learner can never take. Nothing
+throws, the page looks fine, and part of the activity is simply unreachable.
 
-So the graph is checked:
+WHICH CHECK RUNS IS DECLARED, NOT GUESSED
+    Every metadata.json carries `scenario.type`. The first version of this
+    script inferred the shape — if it found no `q-` ids it returned quietly —
+    which meant an activity whose graph it did not recognise was checked by
+    nothing at all, and looked as though it had passed. So the type is
+    declared, and an activity that declares a type it does not have is an
+    error rather than a silence.
 
-  * every id in a `requires` is produced by some question's `reveals`;
-  * every `when` — frame rows, upgrades, solution stages, classification
-    items, checks — is likewise produced by something;
-  * no two questions reveal the same fact;
-  * every fact a question reveals is used by something, or is deliberately
-    marked as context;
-  * every question is reachable from the set that starts available, so there
-    is no cycle and no dead end.
+      question-evidence   questions gated on facts they reveal
+      hop-graph           a transaction traced between systems
+      none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
 crude and it is enough: the ids are literals, and a checker that had to run
@@ -33,6 +33,8 @@ import re
 import sys
 
 import aplbuild as apl
+
+# --- question-evidence -----------------------------------------------------
 
 REVEALS_RE = re.compile(r'\breveals\s*:\s*"([^"]+)"')
 REQUIRES_RE = re.compile(r'\brequires\s*:\s*\[([^\]]*)\]')
@@ -47,35 +49,17 @@ STRING_IN_LIST_RE = re.compile(r'"([^"]+)"')
 #: what the activity teaches.
 CONTEXT_SUFFIXES = ("-users", "-hosting")
 
+# --- hop-graph -------------------------------------------------------------
 
-def scenario_files():
-    for activity in apl.activities():
-        path = activity.dir / "copy.js"
-        if path.exists():
-            yield activity, path
-
-
-def parse(text):
-    """Pull the graph out of a copy.js. Order is preserved for reporting."""
-    reveals = REVEALS_RE.findall(text)
-    requires = []
-    for block in REQUIRES_RE.findall(text):
-        requires.extend(STRING_IN_LIST_RE.findall(block))
-    whens = WHEN_RE.findall(text) + ALSO_RE.findall(text)
-    return {
-        "questions": QUESTION_ID_RE.findall(text),
-        "reveals": reveals,
-        "requires": requires,
-        "whens": whens,
-    }
+SYSTEM_ID_RE = re.compile(r'\bid\s*:\s*"(sys-[^"]+)"')
+HOP_ID_RE = re.compile(r'\bid\s*:\s*"(hop-[^"]+)"')
+HOP_SYSTEM_RE = re.compile(r'\bsystem\s*:\s*"(sys-[^"]+)"')
+NEXT_RE = re.compile(r'\bnext\s*:\s*\[([^\]]*)\]')
+START_RE = re.compile(r'\bstart\s*:\s*"(sys-[^"]+)"')
 
 
 def question_blocks(text):
-    """(question id, its requires list) for reachability.
-
-    Questions are separated in the source by their `id: "q-…"` markers, so a
-    block runs from one marker to the next.
-    """
+    """(question id, its requires, the fact it reveals) in source order."""
     marks = [(m.start(), m.group(1)) for m in QUESTION_ID_RE.finditer(text)]
     blocks = []
     for index, (start, qid) in enumerate(marks):
@@ -89,33 +73,38 @@ def question_blocks(text):
     return blocks
 
 
-def check(activity, path, problems, maps):
-    text = path.read_text(encoding="utf-8")
-    graph = parse(text)
-    where = apl.rel(path)
+def check_question_evidence(text, where, problems):
+    """Facts are produced before they are needed, and every question is reachable."""
+    questions = QUESTION_ID_RE.findall(text)
+    if not questions:
+        problems.append(
+            f"{where}: declares scenario type 'question-evidence' but defines "
+            f"no questions — the declaration or the content is wrong")
+        return None
 
-    if not graph["questions"]:
-        return                      # not a branching scenario; nothing to check
+    reveals = REVEALS_RE.findall(text)
+    requires = []
+    for block in REQUIRES_RE.findall(text):
+        requires.extend(STRING_IN_LIST_RE.findall(block))
+    whens = WHEN_RE.findall(text) + ALSO_RE.findall(text)
+    produced = set(reveals)
 
-    produced = set(graph["reveals"])
-
-    duplicates = {f for f in graph["reveals"] if graph["reveals"].count(f) > 1}
-    for fact in sorted(duplicates):
+    for fact in sorted({f for f in reveals if reveals.count(f) > 1}):
         problems.append(f"{where}: {fact} is revealed by more than one question")
 
-    for fact in sorted(set(graph["requires"])):
+    for fact in sorted(set(requires)):
         if fact not in produced:
             problems.append(
                 f"{where}: a question requires {fact}, which no question "
                 f"reveals — that question can never become available")
 
-    for fact in sorted(set(graph["whens"])):
+    for fact in sorted(set(whens)):
         if fact not in produced:
             problems.append(
                 f"{where}: something is keyed on {fact}, which no question "
                 f"reveals — it can never appear")
 
-    used = set(graph["requires"]) | set(graph["whens"])
+    used = set(requires) | set(whens)
     for fact in sorted(produced - used):
         if fact.endswith(CONTEXT_SUFFIXES):
             continue
@@ -123,8 +112,6 @@ def check(activity, path, problems, maps):
             f"{where}: {fact} is revealed but nothing uses it — either it "
             f"should drive something, or the question should not exist")
 
-    # Reachability: start from the ungated questions and close over what they
-    # produce. Anything left over is behind a cycle or an impossible gate.
     blocks = question_blocks(text)
     reachable, facts = set(), set()
     changed = True
@@ -144,7 +131,129 @@ def check(activity, path, problems, maps):
                 f"{where}: {qid} is unreachable — its prerequisites can never "
                 f"all be satisfied")
 
-    maps.append((activity.slug, blocks, sorted(produced)))
+    return ("question-evidence", blocks, sorted(produced))
+
+
+def hop_blocks(text):
+    """(hop id, the system it sits on, the systems it can move to)."""
+    marks = [(m.start(), m.group(1)) for m in HOP_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, hid) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        chunk = text[start:end]
+        system = HOP_SYSTEM_RE.findall(chunk)
+        nexts = []
+        for block in NEXT_RE.findall(chunk):
+            nexts.extend(STRING_IN_LIST_RE.findall(block))
+        blocks.append((hid, system[0] if system else None, nexts))
+    return blocks
+
+
+def check_hop_graph(text, where, problems):
+    """A traced transaction: every hop reachable, every destination real."""
+    systems = set(SYSTEM_ID_RE.findall(text))
+    blocks = hop_blocks(text)
+
+    if not blocks:
+        problems.append(
+            f"{where}: declares scenario type 'hop-graph' but defines no hops "
+            f"— the declaration or the content is wrong")
+        return None
+    if not systems:
+        problems.append(f"{where}: defines hops but no systems for them to sit on")
+        return None
+
+    starts = START_RE.findall(text)
+    if not starts:
+        problems.append(f"{where}: no start system declared for the trace")
+    for start in starts:
+        if start not in systems:
+            problems.append(f"{where}: the trace starts at {start}, which is not a system")
+
+    on_system = {}
+    for hid, system, nexts in blocks:
+        if system is None:
+            problems.append(f"{where}: {hid} does not say which system it is on")
+            continue
+        if system not in systems:
+            problems.append(f"{where}: {hid} sits on {system}, which is not a system")
+        on_system.setdefault(system, []).append(hid)
+        for target in nexts:
+            if target not in systems:
+                problems.append(
+                    f"{where}: {hid} can move to {target}, which is not a system")
+
+    reachable = set()
+    frontier = [s for s in starts if s in on_system]
+    while frontier:
+        system = frontier.pop()
+        if system in reachable:
+            continue
+        reachable.add(system)
+        for hid, hop_system, nexts in blocks:
+            if hop_system != system:
+                continue
+            for target in nexts:
+                if target not in reachable and target in on_system:
+                    frontier.append(target)
+
+    for hid, system, _ in blocks:
+        if system is not None and system not in reachable:
+            problems.append(
+                f"{where}: {hid} is unreachable — no path from the start "
+                f"reaches {system}")
+
+    for system in sorted(systems - set(on_system)):
+        problems.append(
+            f"{where}: {system} is defined but no hop uses it — either the "
+            f"trace should reach it, or it should not be in the estate")
+
+    terminal = [hid for hid, _, nexts in blocks if not nexts]
+    if not terminal:
+        problems.append(
+            f"{where}: every hop leads somewhere — a trace with no end cannot "
+            f"be completed")
+
+    return ("hop-graph", blocks, sorted(systems))
+
+
+def check_none(text, where, problems):
+    """An opt-out has to be true. A graph hiding behind 'none' is an error."""
+    if QUESTION_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines q- ids — "
+            f"declare 'question-evidence' so the graph is actually checked")
+    if HOP_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines hop- ids — "
+            f"declare 'hop-graph' so the graph is actually checked")
+    return None
+
+
+CHECKERS = {
+    "question-evidence": check_question_evidence,
+    "hop-graph": check_hop_graph,
+    "none": check_none,
+}
+
+
+def check_activity(activity, problems, maps):
+    declared = activity.meta["scenario"]["type"]
+    path = activity.dir / "copy.js"
+    # An activity may keep its data in activity.js when there is no copy.js.
+    if not path.exists():
+        path = activity.dir / "activity.js"
+    if not path.exists():
+        if declared != "none":
+            problems.append(
+                f"{apl.rel(activity.dir)}: declares scenario type {declared!r} "
+                f"but has no copy.js or activity.js to check")
+        return
+
+    summary = CHECKERS[declared](
+        path.read_text(encoding="utf-8"), apl.rel(path), problems)
+    if summary:
+        maps.append((activity.slug, *summary))
 
 
 def main():
@@ -152,19 +261,27 @@ def main():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--map", action="store_true",
-                        help="print the question graph")
+                        help="print each graph")
     args = parser.parse_args()
 
     problems, maps = [], []
-    for activity, path in scenario_files():
-        check(activity, path, problems, maps)
+    opted_out = 0
+    for activity in apl.activities():
+        if activity.meta["scenario"]["type"] == "none":
+            opted_out += 1
+        check_activity(activity, problems, maps)
 
     if args.map:
-        for slug, blocks, facts in maps:
-            print(f"{slug}: {len(blocks)} questions, {len(facts)} facts")
-            for qid, needs, gives in blocks:
-                gate = (" <- " + ", ".join(needs)) if needs else ""
-                print(f"    {qid:16} -> {gives or '(nothing)'}{gate}")
+        for slug, kind, blocks, names in maps:
+            print(f"{slug} [{kind}]: {len(blocks)} nodes, {len(names)} names")
+            for node in blocks:
+                if kind == "question-evidence":
+                    qid, needs, gives = node
+                    gate = (" <- " + ", ".join(needs)) if needs else ""
+                    print(f"    {qid:16} -> {gives or '(nothing)'}{gate}")
+                else:
+                    hid, system, nexts = node
+                    print(f"    {hid:16} @{system} -> {', '.join(nexts) or '(end)'}")
             print()
 
     if problems:
@@ -173,9 +290,10 @@ def main():
             print(f"  {problem}")
         return 1
 
-    total = sum(len(b) for _, b, _ in maps)
-    print(f"scenario: {len(maps)} scenario(s), {total} questions, "
-          f"all reachable and all evidence used.")
+    nodes = sum(len(b) for _, _, b, _ in maps)
+    kinds = ", ".join(sorted({kind for _, kind, _, _ in maps})) or "none"
+    print(f"scenario: {len(maps)} graph(s) [{kinds}], {nodes} nodes, all "
+          f"reachable and all references resolve; {opted_out} declared no graph.")
     return 0
 
 

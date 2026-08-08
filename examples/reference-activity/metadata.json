@@ -20,7 +20,10 @@
   "learningObjectives": [
     "Not applicable. This is a build fixture rather than a learning activity."
   ],
-  "topics": ["build fixture", "component harness"],
+  "topics": [
+    "build fixture",
+    "component harness"
+  ],
   "interactionTypes": [
     "prediction before reveal",
     "single continuous control",
@@ -36,5 +39,9 @@
     "description": "Exists to prove the artefact export path works end to end, including the not-ready state."
   },
   "modelNotes": "The number shown is the control value multiplied by three. There is no model and nothing is simulated; the arithmetic exists only so that something observable changes when a control moves.",
-  "accessibilityNotes": "One labelled range with a paired output and a spoken aria-valuetext; a diagram hidden from assistive technology and paired with a visible readout carrying the same number; a polite live region announcing every change; a prediction gate that moves focus to the revealed section; full keyboard operation; forced-colours rules inherited from the shared components; usable at 320px."
+  "accessibilityNotes": "One labelled range with a paired output and a spoken aria-valuetext; a diagram hidden from assistive technology and paired with a visible readout carrying the same number; a polite live region announcing every change; a prediction gate that moves focus to the revealed section; full keyboard operation; forced-colours rules inherited from the shared components; usable at 320px.",
+  "scenario": {
+    "type": "none",
+    "reason": "A build fixture with a single continuous control. It has no traversable graph: nothing gates anything, so there is no path that could become unreachable."
+  }
 }
