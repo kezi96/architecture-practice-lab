@@ -1084,20 +1084,39 @@ main:fullscreen > .section:first-child,
 /* -------------------------------------------------------------------------
    Progressive estate diagram
    -------------------------------------------------------------------------
-   A picture the learner builds, beside a table saying the same thing. The
-   table is never hidden: it is the representation, and the SVG is a second
-   view of it. See components/estate-diagram.js.
+   The diagram is the workspace, not an illustration beside the text. It takes
+   the width it is given and grows downwards; the teaching panel sits alongside
+   it on a wide screen and beneath it on a narrow one.
+
+   The trace list is a representation, never a fallback, so it is always
+   visible. It stays compact on purpose: it must not restate the teaching
+   panel, because two copies of the same prose on one screen is its own
+   accessibility failure. See components/estate-diagram.js and
+   docs/interactive-learning-standard.md.
    ------------------------------------------------------------------------- */
+
+.estate-layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 62rem) {
+  .estate-layout {
+    grid-template-columns: minmax(0, 62fr) minmax(18rem, 38fr);
+  }
+}
 
 .estate-diagram {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  min-width: 0;
 }
 
 .estate-diagram__canvas {
   width: 100%;
   height: auto;
-  max-width: 34rem;
+  display: block;
   background: var(--colour-surface);
   border: 1px solid var(--colour-border);
   border-radius: var(--radius-sm);
@@ -1105,48 +1124,128 @@ main:fullscreen > .section:first-child,
 
 .estate-diagram__node {
   fill: var(--colour-surface-raised);
-  stroke: var(--colour-accent);
+  stroke: var(--colour-border-strong);
   stroke-width: 1.5;
 }
 
+/* The current system. Outlined AND named in the panel beside it, so the
+   signal never rests on colour alone. */
+.estate-diagram__node--active {
+  stroke: var(--colour-accent);
+  stroke-width: 3;
+}
+
 .estate-diagram__edge {
-  stroke: var(--colour-border-strong);
+  stroke: var(--colour-text-muted);
   stroke-width: 2;
 }
 
-.estate-diagram__label {
-  fill: var(--colour-text);
-  font-family: var(--font-body);
-  font-size: 9px;
+.estate-diagram__arrow {
+  fill: var(--colour-text-muted);
 }
 
-.estate-diagram__table {
-  width: 100%;
-  border-collapse: collapse;
+.estate-diagram__name {
+  fill: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.estate-diagram__category {
+  fill: var(--colour-text-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+}
+
+/* --- the visible text equivalent, deliberately compact ------------------ */
+
+.estate-trace {
+  border-top: 1px solid var(--colour-border);
+  padding-top: var(--space-3);
+}
+
+.estate-trace__title {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+  margin: 0 0 var(--space-2);
+}
+
+.estate-trace__list {
+  margin: 0;
+  padding-left: 1.4em;
   font-size: var(--text-sm);
 }
 
-.estate-diagram__table caption {
-  text-align: left;
+.estate-trace__list li + li {
+  margin-top: 0.25em;
+}
+
+/* --- the teaching panel ------------------------------------------------- */
+
+.estate-panel {
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.estate-panel__signal {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.estate-panel__signal strong {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-accent);
+}
+
+.estate-panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.estate-panel__body p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+.estate-panel__choices {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.estate-panel__progress {
+  margin: 0;
+  font-size: var(--text-sm);
   color: var(--colour-text-muted);
-  padding-bottom: var(--space-2);
 }
 
-.estate-diagram__table th,
-.estate-diagram__table td {
-  text-align: left;
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--colour-border);
-  vertical-align: top;
+.estate-terms {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
 }
 
-/* The table is the representation, so it scrolls rather than disappearing. */
-.estate-diagram__scroll {
-  overflow-x: auto;
+.estate-terms dt {
+  font-weight: 600;
+}
+
+.estate-terms dd {
+  margin: 0 0 var(--space-2);
+  color: var(--colour-text-muted);
 }
 
 @media (forced-colors: active) {
   .estate-diagram__node { stroke: CanvasText; }
+  .estate-diagram__node--active { stroke: Highlight; stroke-width: 3; }
   .estate-diagram__edge { stroke: CanvasText; }
-  .estate-diagram__label { fill: CanvasText; }
+  .estate-diagram__arrow { fill: CanvasText; }
+  .estate-diagram__name,
+  .estate-diagram__category { fill: CanvasText; }
 }

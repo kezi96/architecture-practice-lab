@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 1,
+    "activities": 2,
     "published": 1
   },
   "domains": [
@@ -49,7 +49,50 @@
       "accent": "#4A7397",
       "status": "in-preparation",
       "publishedCount": 0,
-      "activities": []
+      "activities": [
+        {
+          "id": "follow-one-order",
+          "title": "Follow one order",
+          "domain": "systems",
+          "slug": "follow-one-order",
+          "summary": "A customer places an order on a website, and four systems complete it between them. Follow the order from one system to the next, see what each one is responsible for, and find out what stops when a system it needs does not answer.",
+          "learningObjectives": [
+            "Recognise that one capability is usually delivered by several systems rather than one application.",
+            "State what a given system is responsible for in a particular estate, and what it is not.",
+            "Identify the interface between two systems as the way one sends data to the other.",
+            "Explain a dependency as one system needing another to complete work, and say what stops when that system is unavailable."
+          ],
+          "topics": [
+            "enterprise estate",
+            "system responsibility",
+            "interfaces",
+            "dependencies"
+          ],
+          "interactionTypes": [
+            "worked example",
+            "guided choice with technical feedback",
+            "progressive diagram with text equivalent",
+            "artefact export"
+          ],
+          "estimatedMinutes": 10,
+          "difficulty": "Foundational",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-09",
+          "estate": "retail-reference",
+          "artefact": {
+            "name": "A short technical trace note",
+            "description": "Markdown: the three interfaces the learner followed, in order, and the four terms the activity taught. Deliberately tiny. There is no own-work form and nothing for the learner to fill in, because this is the first foundational activity and its job is to establish four terms rather than to collect professional input. It states on its face that it records one trace through one fictional estate."
+          },
+          "modelNotes": "Nothing is simulated and no figures are produced. The estate is fictional, and every statement about what a system is responsible for is a fact about that estate rather than a property of the product category — the activity says so in its final state and its exported note repeats it. The unavailability in state seven is asserted, not modelled: the point is that an interface is not reached, not how long a timeout takes.",
+          "accessibilityNotes": "The diagram is aria-hidden and paired with a visible ordered trace list that carries the same interfaces in the same order; the list is never hidden at any width. The current system is marked by an outline and named in the teaching panel beside it, so no signal rests on colour alone. Every control is a real button or checkbox, operable from the keyboard; focus moves deliberately to the panel heading on each state change and to the continue button when a question is answered. A polite live region announces each addition and each interface. At narrow widths the layout stacks and the diagram becomes a single vertical column rather than shrinking. Forced-colours rules fall back to CanvasText, with Highlight for the current system.",
+          "scenario": {
+            "type": "hop-graph"
+          },
+          "path": "domains/systems/activities/follow-one-order/index.html",
+          "standalone": "domains/systems/activities/follow-one-order/standalone.html"
+        }
+      ]
     },
     {
       "slug": "integration",

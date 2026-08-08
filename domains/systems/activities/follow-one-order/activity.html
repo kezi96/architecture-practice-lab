@@ -1,0 +1,126 @@
+    <!-- =====================================================================
+         Follow one order — the contents of <main> and nothing else.
+
+         scripts/build-pages.py wraps this in the shared chrome to make
+         index.html; scripts/build-standalone.py builds the embeddable copy
+         from the same file. Neither generated file is edited by hand.
+
+         The diagram is the workspace and takes the width it is given. The
+         teaching panel sits beside it on a wide screen and beneath it on a
+         narrow one. The trace list under the diagram is a representation in
+         its own right and is never hidden — see
+         docs/interactive-learning-standard.md.
+         ===================================================================== -->
+
+    <div data-activity="follow-one-order"
+         data-reset-message="Cleared. The trace starts again from the beginning.">
+
+    <section class="section" aria-labelledby="fo-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--colour-accent)">
+          Systems and Landscapes
+        </p>
+        <h1 id="fo-heading">Follow one order</h1>
+        <p class="hero__lead" data-hook="lead"></p>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="fo-workspace-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="fo-workspace-heading" class="visually-hidden">The trace</h2>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The trace is built in your browser, so it cannot run with
+              JavaScript switched off.
+            </p>
+          </div>
+        </noscript>
+
+        <div class="estate-layout">
+
+          <!-- ============ the workspace ============ -->
+          <div class="estate-diagram" data-estate-diagram>
+
+            <svg class="estate-diagram__canvas" data-estate-canvas
+                 viewBox="0 0 434 80" aria-hidden="true" focusable="false"></svg>
+
+            <p class="prose" data-estate-empty></p>
+
+            <!-- The visible text equivalent. Compact on purpose: it says what
+                 the picture says, and does not restate the panel. -->
+            <div class="estate-trace">
+              <h3 class="estate-trace__title" data-hook="trace-title"></h3>
+              <ol class="estate-trace__list" data-estate-trace></ol>
+              <p class="estate-trace__list" data-estate-trace-empty></p>
+            </div>
+
+          </div>
+
+          <!-- ============ the teaching panel ============ -->
+          <aside class="estate-panel" aria-labelledby="fo-panel-title">
+
+            <p class="estate-panel__signal" data-hook="signal" hidden>
+              <strong>You are learning</strong>
+              <span data-hook="signal-text"></span>
+            </p>
+
+            <h3 class="estate-panel__title" id="fo-panel-title"
+                data-hook="panel-title" tabindex="-1"></h3>
+
+            <div class="estate-panel__body prose" data-hook="panel-body"></div>
+
+            <p class="prose" data-hook="hint" hidden></p>
+
+            <div class="estate-panel__choices" data-hook="choices"></div>
+
+            <div class="feedback" data-hook="feedback" hidden></div>
+
+            <dl class="estate-terms" data-hook="terms" hidden></dl>
+
+            <div class="prose" data-hook="closing" hidden></div>
+
+            <div class="estate-panel__actions">
+              <button class="button button--primary" type="button" data-hook="advance"></button>
+            </div>
+
+            <p class="estate-panel__progress" data-hook="progress"></p>
+
+          </aside>
+
+        </div>
+
+        <p class="activity__status" data-activity-status role="status"></p>
+
+        <div class="activity__actions">
+          <button type="button" data-variant="secondary" data-activity-reset>
+            Start again
+          </button>
+        </div>
+
+        <!-- ============ the artefact ============ -->
+        <div class="artefact" data-artefact-export>
+          <h3 class="artefact__title">Take this away</h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note>
+            Markdown, so it pastes into a repository, a wiki or a ticket.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    </div>

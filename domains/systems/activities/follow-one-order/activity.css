@@ -1,0 +1,26 @@
+/* =========================================================================
+   Follow one order — activity-specific styling only.
+
+   The diagram, the trace list and the teaching panel are styled by
+   components/activity-kit.css, because every technical-foundation activity
+   uses them. Only what is specific to this activity belongs here.
+   ========================================================================= */
+
+/* The diagram is the workspace, so this activity is allowed more width than a
+   prose page. Below that it is the container's normal measure. */
+[data-activity="follow-one-order"] .container {
+  max-width: 76rem;
+}
+
+/* Choices are systems. Stacked, full width, so a long system name never
+   wraps into an unreadable column. */
+[data-activity="follow-one-order"] .estate-panel__choices button {
+  width: 100%;
+  text-align: left;
+}
+
+[data-activity="follow-one-order"] .estate-panel__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}

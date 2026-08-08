@@ -1,4 +1,4 @@
-<!-- Progressive estate diagram
+<!-- Follow one order
      From Architecture Practice Lab - https://github.com/utman5454/architecture-practice-lab
      Self-contained: no stylesheets, scripts, fonts, images or network requests.
      Styles are scoped to .apl-activity and do not affect the page around them.
@@ -1489,190 +1489,264 @@
   border-width: 1px;
 }
 }
+.apl-activity.apl-activity.apl-activity .estate-layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (min-width: 62rem) {
+.apl-activity.apl-activity.apl-activity .estate-layout {
+  grid-template-columns: minmax(0, 62fr) minmax(288px, 38fr);
+}
+}
 .apl-activity.apl-activity.apl-activity .estate-diagram {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  min-width: 0;
 }
 .apl-activity.apl-activity.apl-activity .estate-diagram__canvas {
   width: 100%;
   height: auto;
-  max-width: 544px;
+  display: block;
   background: var(--colour-surface);
   border: 1px solid var(--colour-border);
   border-radius: var(--radius-sm);
 }
 .apl-activity.apl-activity.apl-activity .estate-diagram__node {
   fill: var(--colour-surface-raised);
-  stroke: var(--colour-accent);
+  stroke: var(--colour-border-strong);
   stroke-width: 1.5;
 }
+.apl-activity.apl-activity.apl-activity .estate-diagram__node--active {
+  stroke: var(--colour-accent);
+  stroke-width: 3;
+}
 .apl-activity.apl-activity.apl-activity .estate-diagram__edge {
-  stroke: var(--colour-border-strong);
+  stroke: var(--colour-text-muted);
   stroke-width: 2;
 }
-.apl-activity.apl-activity.apl-activity .estate-diagram__label {
+.apl-activity.apl-activity.apl-activity .estate-diagram__arrow {
+  fill: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__name {
   fill: var(--colour-text);
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 15px;
+  font-weight: 600;
 }
-.apl-activity.apl-activity.apl-activity .estate-diagram__table {
-  width: 100%;
-  border-collapse: collapse;
+.apl-activity.apl-activity.apl-activity .estate-diagram__category {
+  fill: var(--colour-text-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+}
+.apl-activity.apl-activity.apl-activity .estate-trace {
+  border-top: 1px solid var(--colour-border);
+  padding-top: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__title {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+  margin: 0 0 var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__list {
+  margin: 0;
+  padding-left: 1.4em;
   font-size: var(--text-sm);
 }
-.apl-activity.apl-activity.apl-activity .estate-diagram__table caption {
-  text-align: left;
+.apl-activity.apl-activity.apl-activity .estate-trace__list li + li {
+  margin-top: 0.25em;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel {
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal strong {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__body p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices {
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__progress {
+  margin: 0;
+  font-size: var(--text-sm);
   color: var(--colour-text-muted);
-  padding-bottom: var(--space-2);
 }
-.apl-activity.apl-activity.apl-activity .estate-diagram__table th,
-.apl-activity.apl-activity.apl-activity .estate-diagram__table td {
-  text-align: left;
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--colour-border);
-  vertical-align: top;
+.apl-activity.apl-activity.apl-activity .estate-terms {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
 }
-.apl-activity.apl-activity.apl-activity .estate-diagram__scroll {
-  overflow-x: auto;
+.apl-activity.apl-activity.apl-activity .estate-terms dt {
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .estate-terms dd {
+  margin: 0 0 var(--space-2);
+  color: var(--colour-text-muted);
 }
 @media (forced-colors: active) {
 .apl-activity.apl-activity.apl-activity .estate-diagram__node {
   stroke: CanvasText;
 }
+.apl-activity.apl-activity.apl-activity .estate-diagram__node--active {
+  stroke: Highlight; stroke-width: 3;
+}
 .apl-activity.apl-activity.apl-activity .estate-diagram__edge {
   stroke: CanvasText;
 }
-.apl-activity.apl-activity.apl-activity .estate-diagram__label {
+.apl-activity.apl-activity.apl-activity .estate-diagram__arrow {
+  fill: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__name,
+.apl-activity.apl-activity.apl-activity .estate-diagram__category {
   fill: CanvasText;
 }
 }
 
-/* examples/progressive-estate/activity.css */
-.apl-activity.apl-activity.apl-activity [data-activity="progressive-estate"] .activity__controls {
+/* domains/systems/activities/follow-one-order/activity.css */
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .container {
+  max-width: 1216px;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .estate-panel__choices button {
+  width: 100%;
+  text-align: left;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .estate-panel__actions {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
+  flex-wrap: wrap;
 }
 </style>
 
   <!-- =====================================================================
-       Progressive estate diagram — a build fixture.
+       Follow one order — the contents of <main> and nothing else.
 
-       This file is the contents of <main> and nothing else. It exists to
-       prove the pattern the technical-foundation activities need, before
-       one of them depends on it: an action adds a node, an edge and a table
-       row together, and the table is a first-class representation rather
-       than a fallback.
+       scripts/build-pages.py wraps this in the shared chrome to make
+       index.html; scripts/build-standalone.py builds the embeddable copy
+       from the same file. Neither generated file is edited by hand.
 
-       It is not an activity. No gate, no discovery, no interpretation.
+       The diagram is the workspace and takes the width it is given. The
+       teaching panel sits beside it on a wide screen and beneath it on a
+       narrow one. The trace list under the diagram is a representation in
+       its own right and is never hidden — see
+       docs/interactive-learning-standard.md.
        ===================================================================== -->
 
-  <div data-activity="progressive-estate"
-       data-reset-message="Diagram cleared. Nothing has been added.">
+  <div data-activity="follow-one-order"
+       data-reset-message="Cleared. The trace starts again from the beginning.">
 
-  <section class="section" aria-labelledby="pe-heading">
+  <section class="section" aria-labelledby="fo-heading">
     <div class="container">
 
-      <p class="hero__eyebrow" style="color: var(--colour-accent)">Build fixture</p>
-      <h1 id="pe-heading">Progressive estate diagram</h1>
-      <p class="hero__lead">
-        Nothing here is teaching content. Each button adds one system. The
-        picture and the table beside it change in the same call, so they
-        cannot disagree.
+      <p class="hero__eyebrow" style="color: var(--colour-accent)">
+        Systems and Landscapes
       </p>
-
-      <p>
-        <span class="badge">
-          <span class="badge__dot" aria-hidden="true"></span>
-          Fixture &mdash; not listed in any domain
-        </span>
-      </p>
+      <h1 id="fo-heading">Follow one order</h1>
+      <p class="hero__lead" data-hook="lead"></p>
 
     </div>
   </section>
 
-  <section class="section section--tinted" aria-labelledby="pe-workspace-heading">
+  <section class="section section--tinted" aria-labelledby="fo-workspace-heading">
     <div class="container">
 
       <div class="section__header">
-        <h2 id="pe-workspace-heading">The pattern</h2>
+        <h2 id="fo-workspace-heading" class="visually-hidden">The trace</h2>
       </div>
 
       <noscript>
         <div class="placeholder">
-          <h3 class="placeholder__title">This fixture needs JavaScript</h3>
+          <h3 class="placeholder__title">This activity needs JavaScript</h3>
           <p class="prose">
-            The diagram is built in the browser, so it cannot run with
+            The trace is built in your browser, so it cannot run with
             JavaScript switched off.
           </p>
         </div>
       </noscript>
 
-      <section class="activity">
+      <div class="estate-layout">
 
-        <header class="activity__header">
-          <h3 class="activity__title">Add a system</h3>
-          <p class="activity__brief">
-            Three systems from the shared reference estate, embedded in this
-            folder so it works when downloaded on its own.
+        <!-- ============ the workspace ============ -->
+        <div class="estate-diagram" data-estate-diagram>
+
+          <svg class="estate-diagram__canvas" data-estate-canvas
+               viewBox="0 0 434 80" aria-hidden="true" focusable="false"></svg>
+
+          <p class="prose" data-estate-empty></p>
+
+          <!-- The visible text equivalent. Compact on purpose: it says what
+               the picture says, and does not restate the panel. -->
+          <div class="estate-trace">
+            <h3 class="estate-trace__title" data-hook="trace-title"></h3>
+            <ol class="estate-trace__list" data-estate-trace></ol>
+            <p class="estate-trace__list" data-estate-trace-empty></p>
+          </div>
+
+        </div>
+
+        <!-- ============ the teaching panel ============ -->
+        <aside class="estate-panel" aria-labelledby="fo-panel-title">
+
+          <p class="estate-panel__signal" data-hook="signal" hidden>
+            <strong>You are learning</strong>
+            <span data-hook="signal-text"></span>
           </p>
-        </header>
 
-        <div class="activity__body">
+          <h3 class="estate-panel__title" id="fo-panel-title"
+              data-hook="panel-title" tabindex="-1"></h3>
 
-          <div class="activity__controls">
-            <button type="button" data-hook="add-web">Add the customer website</button>
-            <button type="button" data-hook="add-orders">Add the order service</button>
-            <button type="button" data-hook="add-pay">Add the payment provider</button>
+          <div class="estate-panel__body prose" data-hook="panel-body"></div>
+
+          <p class="prose" data-hook="hint" hidden></p>
+
+          <div class="estate-panel__choices" data-hook="choices"></div>
+
+          <div class="feedback" data-hook="feedback" hidden></div>
+
+          <dl class="estate-terms" data-hook="terms" hidden></dl>
+
+          <div class="prose" data-hook="closing" hidden></div>
+
+          <div class="estate-panel__actions">
+            <button class="button button--primary" type="button" data-hook="advance"></button>
           </div>
 
-          <div class="activity__stage" data-activity-stage>
+          <p class="estate-panel__progress" data-hook="progress"></p>
 
-            <div class="estate-diagram" data-estate-diagram>
+        </aside>
 
-              <svg class="estate-diagram__canvas" data-estate-canvas
-                   viewBox="0 0 320 60" aria-hidden="true" focusable="false"></svg>
+      </div>
 
-              <p class="prose" data-estate-empty>
-                Nothing added yet. The table below fills as you add systems.
-              </p>
+      <p class="activity__status" data-activity-status role="status"></p>
 
-              <!-- The text equivalent, and the reason the SVG above may be
-                   hidden from assistive technology: this says everything the
-                   picture says. It scrolls at narrow widths; it never
-                   disappears. -->
-              <div class="estate-diagram__scroll">
-                <table class="estate-diagram__table">
-                  <caption>What has been added, in order</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Step</th>
-                      <th scope="col">System</th>
-                      <th scope="col">Category</th>
-                      <th scope="col">Sourcing</th>
-                      <th scope="col">Reached from</th>
-                    </tr>
-                  </thead>
-                  <tbody data-estate-rows></tbody>
-                </table>
-              </div>
+      <div class="activity__actions">
+        <button type="button" data-variant="secondary" data-activity-reset>
+          Start again
+        </button>
+      </div>
 
-            </div>
-
-          </div>
-
-        </div>
-
-        <p class="activity__status" data-activity-status role="status"></p>
-
-        <div class="activity__actions">
-          <button type="button" data-variant="secondary" data-activity-reset>
-            Reset everything
-          </button>
-        </div>
-
-      </section>
-
+      <!-- ============ the artefact ============ -->
       <div class="artefact" data-artefact-export>
         <h3 class="artefact__title">Take this away</h3>
         <p class="artefact__lead" data-hook="artefact-lead"></p>
@@ -2614,47 +2688,64 @@
 /* =========================================================================
    Architecture Practice Lab — progressive estate diagram
    -------------------------------------------------------------------------
-   A diagram that is built by the learner rather than presented to them. Each
-   time they reach a system, a node and an edge appear — and a row appears in
-   a visible table at the same moment, from the same call.
+   A diagram the learner builds one system at a time while an activity teaches
+   them what each addition means. Every call that changes the picture changes
+   the visible trace list in the same breath, so the two cannot disagree.
 
-   The table is not a fallback and is not hidden on small screens. It is the
-   representation; the SVG is a second view of it for people who find a
-   picture faster. That is why the SVG is aria-hidden: a screen-reader user
-   gets the table, which says everything the picture says, rather than a pile
-   of unlabelled shapes. Nothing in this component is available only visually.
+   WHY THE TABLE IS NOT A FALLBACK
+     The trace list is a representation in its own right and is never hidden.
+     The SVG is aria-hidden because it is a second view of the same facts, not
+     a source of any: a screen-reader user gets the list, which says everything
+     the picture says, rather than a pile of unlabelled shapes.
 
-   Deliberately not a graph framework. Layout is a fixed grid — node i sits at
-   column i % COLUMNS, row i / COLUMNS — so the same sequence of calls always
-   produces the same picture, which is what makes a reset provable and a
-   screenshot comparable. There is no physics, no dragging and no routing.
+   GEOMETRY, DELIBERATELY DULL
+     Nodes are laid out in a serpentine: left to right along a row, then down
+     and back along the next. Consecutive nodes are therefore always either
+     side by side in one row or stacked in one column, which means every
+     connector is a single straight line running through an empty gutter,
+     perimeter to perimeter. A connector can never cross a node or its label,
+     because it never enters the band a node occupies. There is no routing, no
+     physics and no dragging.
+
+     An earlier version drew each connector between two node CENTRES. A line
+     between two rectangle centres passes through both rectangles and through
+     both labels. That was a geometry error, not a spacing preference, and it
+     is why the rule above is stated so plainly.
+
+   COLUMN COUNT is chosen from the available width — two on a wide screen, one
+   below the breakpoint, so a narrow viewport gets a readable vertical trace
+   instead of a shrunken estate diagram. The order of nodes is fixed by the
+   learner's path; only the geometry adapts, so a reset is still provable.
 
    Markup contract:
 
        <div class="estate-diagram" data-estate-diagram>
          <svg data-estate-canvas aria-hidden="true" focusable="false"></svg>
-         <p data-estate-empty>Nothing traced yet.</p>
-         <table>
-           <caption>…</caption>
-           <thead>…</thead>
-           <tbody data-estate-rows></tbody>
-         </table>
+         <p data-estate-empty>…</p>
+         <div class="estate-trace">
+           <h3>Current trace</h3>
+           <ol data-estate-trace></ol>
+           <p data-estate-trace-empty>…</p>
+         </div>
        </div>
 
    The activity drives it:
 
        var diagram = EstateDiagram.control(shell.$('[data-estate-diagram]'));
-       diagram.add('sys-web');           // node, edge and row, together
-       diagram.added();                  // ['sys-web']
+       diagram.add('sys-web');                    // first system, no interface
+       diagram.add('sys-orders', 'sys-web');      // node, connector, trace row
+       diagram.active('sys-orders');              // signals the current system
+       diagram.trace();                           // [{from: …, to: …}]
        diagram.reset();
 
-   System names come from APL_ESTATE when the activity embeds one (see
-   scripts/build-estates.py); an id with no matching system still renders,
-   labelled with the id, because a silent blank is worse than a visible one.
+   System names and categories come from APL_ESTATE, embedded per activity by
+   scripts/build-estates.py. Labels are never truncated: an activity picks
+   systems whose names fit, and scripts/test-follow-one-order.py enforces that
+   for the one activity that relies on it.
 
-   Ids are never used to find anything here — components/activity-shell.js
-   renames every id at attach time so an activity can appear twice on one
-   page, and everything below is scoped to the root element it was given.
+   Nothing is looked up by id — components/activity-shell.js renames every id
+   at attach time so an activity can appear twice on one page, and every query
+   below is scoped to the root element it was given.
 
    Exposed as a global rather than an ES module, because an activity folder
    opened over file:// cannot load modules.
@@ -2666,32 +2757,23 @@
   var doc = global.document;
   var SVG_NS = "http://www.w3.org/2000/svg";
 
-  var COLUMNS = 3;
-  var NODE_W = 88;
-  var NODE_H = 38;
-  var GAP_X = 16;
-  var GAP_Y = 26;
-  var PAD = 8;
+  var NODE_W = 184;
+  var NODE_H = 60;
+  var GUTTER_X = 56;
+  var GUTTER_Y = 46;
+  var PAD = 10;
+  var ARROW = 7;
+
+  /** Below this, one column: a vertical trace reads better than a miniature. */
+  var TWO_COLUMN_MIN_PX = 620;
 
   function systemsById() {
     var estate = global.APL_ESTATE;
     var map = {};
-    if (!estate || !estate.systems) {
-      return map;
+    if (estate && estate.systems) {
+      estate.systems.forEach(function (system) { map[system.id] = system; });
     }
-    estate.systems.forEach(function (system) {
-      map[system.id] = system;
-    });
     return map;
-  }
-
-  function position(index) {
-    var column = index % COLUMNS;
-    var row = Math.floor(index / COLUMNS);
-    return {
-      x: PAD + column * (NODE_W + GAP_X),
-      y: PAD + row * (NODE_H + GAP_Y)
-    };
   }
 
   function element(name, attributes) {
@@ -2702,131 +2784,208 @@
     return node;
   }
 
-  /** Fit a label to the box. Truncating in the picture is acceptable because
-      the table beside it always carries the full name. */
-  function fit(text) {
-    return text.length > 14 ? text.slice(0, 13) + "…" : text;
-  }
-
   function control(root) {
-    if (!root) {
-      return null;
-    }
-    if (root.aplEstateDiagram) {
-      return root.aplEstateDiagram;
-    }
+    if (!root) { return null; }
+    if (root.aplEstateDiagram) { return root.aplEstateDiagram; }
 
     var canvas = root.querySelector("[data-estate-canvas]");
-    var rows = root.querySelector("[data-estate-rows]");
     var empty = root.querySelector("[data-estate-empty]");
-    var order = [];
+    var traceList = root.querySelector("[data-estate-trace]");
+    var traceEmpty = root.querySelector("[data-estate-trace-empty]");
+
+    /* One ordered list of steps is the whole state. Everything drawn, and
+       every trace row, is derived from it. */
+    var steps = [];          // [{ id: 'sys-orders', from: 'sys-web' | null }]
+    var activeId = null;
+
+    function columns() {
+      var width = root.clientWidth || TWO_COLUMN_MIN_PX;
+      return width >= TWO_COLUMN_MIN_PX ? 2 : 1;
+    }
+
+    function position(index, cols) {
+      var row = Math.floor(index / cols);
+      var column = index % cols;
+      if (row % 2 === 1) { column = cols - 1 - column; }   // serpentine
+      return {
+        x: PAD + column * (NODE_W + GUTTER_X),
+        y: PAD + row * (NODE_H + GUTTER_Y),
+        row: row
+      };
+    }
+
+    /** Perimeter to perimeter, always through a gutter. */
+    function connector(from, to) {
+      if (from.row === to.row) {
+        var rightwards = to.x > from.x;
+        return {
+          x1: rightwards ? from.x + NODE_W : from.x,
+          y1: from.y + NODE_H / 2,
+          x2: rightwards ? to.x : to.x + NODE_W,
+          y2: to.y + NODE_H / 2,
+          horizontal: true,
+          rightwards: rightwards
+        };
+      }
+      return {
+        x1: from.x + NODE_W / 2, y1: from.y + NODE_H,
+        x2: to.x + NODE_W / 2, y2: to.y,
+        horizontal: false,
+        rightwards: false
+      };
+    }
+
+    function arrowhead(line) {
+      var points;
+      if (line.horizontal) {
+        var direction = line.rightwards ? -1 : 1;
+        points = [
+          line.x2, line.y2,
+          line.x2 + direction * ARROW, line.y2 - ARROW / 1.4,
+          line.x2 + direction * ARROW, line.y2 + ARROW / 1.4
+        ];
+      } else {
+        points = [
+          line.x2, line.y2,
+          line.x2 - ARROW / 1.4, line.y2 - ARROW,
+          line.x2 + ARROW / 1.4, line.y2 - ARROW
+        ];
+      }
+      return element("polygon", {
+        "class": "estate-diagram__arrow",
+        points: points.join(" ")
+      });
+    }
+
+    function label(system, index, cols) {
+      var at = position(index, cols);
+      var group = element("g", { "class": "estate-diagram__group" });
+
+      group.appendChild(element("rect", {
+        "class": "estate-diagram__node" +
+          (system.id === activeId ? " estate-diagram__node--active" : ""),
+        x: at.x, y: at.y, width: NODE_W, height: NODE_H, rx: 6
+      }));
+
+      var name = element("text", {
+        "class": "estate-diagram__name",
+        x: at.x + NODE_W / 2, y: at.y + 25, "text-anchor": "middle"
+      });
+      name.textContent = system.name || system.id;
+      group.appendChild(name);
+
+      var category = element("text", {
+        "class": "estate-diagram__category",
+        x: at.x + NODE_W / 2, y: at.y + 44, "text-anchor": "middle"
+      });
+      category.textContent = system.category || "";
+      group.appendChild(category);
+
+      return group;
+    }
 
     function draw() {
-      if (!canvas) {
-        return;
-      }
-      while (canvas.firstChild) {
-        canvas.removeChild(canvas.firstChild);
-      }
+      if (!canvas) { return; }
+      while (canvas.firstChild) { canvas.removeChild(canvas.firstChild); }
 
       var lookup = systemsById();
-      var rowCount = Math.max(1, Math.ceil(order.length / COLUMNS));
-      var width = PAD * 2 + COLUMNS * NODE_W + (COLUMNS - 1) * GAP_X;
-      var height = PAD * 2 + rowCount * NODE_H + (rowCount - 1) * GAP_Y;
+      var cols = columns();
+      var rows = Math.max(1, Math.ceil(steps.length / cols));
+      var width = PAD * 2 + cols * NODE_W + (cols - 1) * GUTTER_X;
+      var height = PAD * 2 + rows * NODE_H + (rows - 1) * GUTTER_Y;
       canvas.setAttribute("viewBox", "0 0 " + width + " " + height);
 
-      order.forEach(function (id, index) {
-        var here = position(index);
-
-        if (index > 0) {
-          var there = position(index - 1);
-          canvas.appendChild(element("line", {
-            "class": "estate-diagram__edge",
-            x1: there.x + NODE_W / 2, y1: there.y + NODE_H / 2,
-            x2: here.x + NODE_W / 2, y2: here.y + NODE_H / 2
-          }));
-        }
-
-        canvas.appendChild(element("rect", {
-          "class": "estate-diagram__node",
-          x: here.x, y: here.y, width: NODE_W, height: NODE_H, rx: 4
-        }));
-
-        var label = element("text", {
-          "class": "estate-diagram__label",
-          x: here.x + NODE_W / 2,
-          y: here.y + NODE_H / 2 + 4,
-          "text-anchor": "middle"
+      /* Connectors first, so a node always paints over the line that reaches
+         it rather than the other way round. */
+      steps.forEach(function (step, index) {
+        if (!step.from) { return; }
+        var fromIndex = -1;
+        steps.forEach(function (candidate, position_) {
+          if (candidate.id === step.from) { fromIndex = position_; }
         });
-        var system = lookup[id];
-        label.textContent = fit(system ? system.name : id);
-        canvas.appendChild(label);
+        if (fromIndex === -1) { return; }
+        var line = connector(position(fromIndex, cols), position(index, cols));
+        canvas.appendChild(element("line", {
+          "class": "estate-diagram__edge",
+          x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2
+        }));
+        canvas.appendChild(arrowhead(line));
       });
+
+      steps.forEach(function (step, index) {
+        canvas.appendChild(label(lookup[step.id] || { id: step.id }, index, cols));
+      });
+
+      if (empty) { empty.hidden = steps.length > 0; }
     }
 
     function tabulate() {
-      if (!rows) {
-        return;
-      }
-      while (rows.firstChild) {
-        rows.removeChild(rows.firstChild);
-      }
+      if (!traceList) { return; }
+      while (traceList.firstChild) { traceList.removeChild(traceList.firstChild); }
 
       var lookup = systemsById();
-      order.forEach(function (id, index) {
-        var system = lookup[id] || {};
-        var previous = index > 0 ? lookup[order[index - 1]] : null;
-        var line = doc.createElement("tr");
+      function named(id) {
+        var system = lookup[id];
+        return system ? system.name : id;
+      }
 
-        [
-          String(index + 1),
-          system.name || id,
-          system.category || "—",
-          system.sourcing || "—",
-          previous ? previous.name : "the start"
-        ].forEach(function (value, column) {
-          var cell = doc.createElement(column === 0 ? "th" : "td");
-          if (column === 0) {
-            cell.setAttribute("scope", "row");
-          }
-          cell.textContent = value;
-          line.appendChild(cell);
-        });
-
-        rows.appendChild(line);
+      steps.forEach(function (step) {
+        if (!step.from) { return; }
+        var row = doc.createElement("li");
+        row.textContent = named(step.from) + " → " + named(step.id);
+        traceList.appendChild(row);
       });
 
-      if (empty) {
-        empty.hidden = order.length > 0;
-      }
+      if (traceEmpty) { traceEmpty.hidden = traceList.childNodes.length > 0; }
     }
 
+    /* The single call. Picture and list are never updated separately, which
+       is the whole reason they cannot drift apart. */
     function render() {
       draw();
       tabulate();
     }
 
+    var resizeTimer = null;
+    function onResize() {
+      if (resizeTimer) { global.clearTimeout(resizeTimer); }
+      resizeTimer = global.setTimeout(function () {
+        resizeTimer = null;
+        draw();
+      }, 120);
+    }
+    if (global.addEventListener) { global.addEventListener("resize", onResize); }
+
     var api = {
-      /** Add a system. The picture and the table change in the same call, so
-          they cannot drift apart. Adding the same system twice is ignored. */
-      add: function (id) {
-        if (!id || order.indexOf(id) !== -1) {
-          return false;
-        }
-        order.push(id);
+      /** Add a system, optionally reached from one already present. */
+      add: function (id, from) {
+        if (!id || api.has(id)) { return false; }
+        steps.push({ id: id, from: from || null });
+        activeId = id;
         render();
         return true;
       },
+      has: function (id) {
+        var found = false;
+        steps.forEach(function (step) { if (step.id === id) { found = true; } });
+        return found;
+      },
+      active: function (id) {
+        activeId = id || null;
+        draw();
+      },
+      nodes: function () {
+        return steps.map(function (step) { return step.id; });
+      },
+      trace: function () {
+        return steps.filter(function (step) { return step.from; })
+          .map(function (step) { return { from: step.from, to: step.id }; });
+      },
+      system: function (id) { return systemsById()[id] || null; },
       reset: function () {
-        order = [];
+        steps = [];
+        activeId = null;
         render();
-      },
-      added: function () {
-        return order.slice();
-      },
-      /** What a system is, for an activity that wants to describe it. */
-      system: function (id) {
-        return systemsById()[id] || null;
       }
     };
 
@@ -2849,7 +3008,7 @@
   global.EstateDiagram = { control: control, init: initAll };
 })(window);
 
-/* ---- examples/progressive-estate/estate.js ---- */
+/* ---- domains/systems/activities/follow-one-order/estate.js ---- */
 /* =========================================================================
    GENERATED FILE — do not edit. Source: data/estates/retail-reference.json. Rebuild with scripts/check-all.py --fix.
    -------------------------------------------------------------------------
@@ -3097,137 +3256,633 @@ var APL_ESTATE = {
   ]
 };
 
-/* ---- examples/progressive-estate/activity.js ---- */
+/* ---- domains/systems/activities/follow-one-order/copy.js ---- */
 /* =========================================================================
-   Progressive estate diagram — build fixture
+   Follow one order — learner copy and flow data
    -------------------------------------------------------------------------
-   Not teaching content. This exercises the pattern the technical-foundation
-   activities need, so that the pattern is tested by something real before an
-   activity depends on it:
+   Every learner-facing sentence in this activity is in COPY. Read it top to
+   bottom and you have read everything a learner is ever shown. Prose that
+   lives inside a rendering function gets reviewed as code and stops being
+   edited like writing — see scripts/check-copy.py.
 
-     * an action adds a node, an edge and a table row in ONE call, so the
-       picture and its text equivalent cannot drift apart;
-     * the table is visible, not screen-reader-only, and scrolls rather than
-       disappearing at narrow widths;
-     * the estate facts come from the embedded APL_ESTATE, so the folder works
-       when downloaded on its own;
-     * reset returns it to empty, deterministically, every time;
-     * nothing is looked up by id — the shell renames ids per instance so an
-       activity can appear twice on one page.
+   THE TEACHING MODEL is Guided Technical Apprenticeship, defined in
+   docs/interactive-learning-standard.md: orient, pre-teach only what the next
+   step needs, show one worked example, let the learner do one, show the
+   technical consequence, name the principle after it has been felt, repeat
+   with less support, recap. Eight states, in order, learner-paced.
 
-   It teaches nothing, decides nothing, and scores nothing.
+   FOUR TERMS, AND NO OTHERS: system, responsibility, interface, dependency.
+   One term for one concept, every time. "Interface" is never called a
+   connection, a link or a channel. Systems send; they do not talk.
+
+   FOUR SYSTEMS, AND NO OTHERS. The shared estate holds twelve. This activity
+   uses the four the four terms need. A CRM, an ERP, an identity provider and a
+   warehouse of data all exist in the estate and are all deliberately absent
+   here, because each belongs to a later activity.
+
+   WHAT THIS ACTIVITY MUST NOT TEACH: system of record, CRM or ERP behaviour,
+   REST against SOAP, identity, queues, event-driven architecture, integration
+   topology, microservices, containers, eventual consistency, resilience
+   patterns, decision records, discovery. Every one has a later activity.
+
+   AND IT MUST NOT TEACH BUSINESS PROCESS. The consequence in state seven is
+   architectural: an unavailable system means an interface is not reached, so
+   the trace stops. It is not a policy about unpaid orders. If a step here can
+   only be explained by a business rule, the step is wrong.
+   ========================================================================= */
+
+/* The systems this activity uses, from the shared estate. Not the whole
+   estate — see the header. Ids resolve against APL_ESTATE in estate.js. */
+var SYSTEMS = [
+  { id: "sys-web" },
+  { id: "sys-orders" },
+  { id: "sys-pay" },
+  { id: "sys-warehouse" }
+];
+
+/* The trace, as a graph, so scripts/check-scenario.py can prove that every
+   system is reached and the trace has an end. */
+var TRACE = {
+  start: "sys-web",
+  hops: [
+    { id: "hop-web", system: "sys-web", next: ["sys-orders"] },
+    { id: "hop-orders", system: "sys-orders", next: ["sys-pay", "sys-warehouse"] },
+    { id: "hop-pay", system: "sys-pay", next: [] },
+    { id: "hop-warehouse", system: "sys-warehouse", next: [] }
+  ]
+};
+
+var COPY = {
+
+  /* --- page furniture -------------------------------------------------- */
+
+  title: "Follow one order",
+
+  lead:
+    "A customer places an order on a website. The website does not complete " +
+    "the order on its own. Four systems do the work together.",
+
+  progress: function (step, total) {
+    return "Step " + step + " of " + total + ".";
+  },
+
+  resetMessage: "Cleared. The trace starts again from the beginning.",
+
+  continueLabel: "Continue",
+
+  diagramEmpty:
+    "The diagram is empty. It fills as you follow the order.",
+
+  traceTitle: "Current trace",
+
+  traceEmpty: "No interface has been used yet.",
+
+  /* --- the eight states ------------------------------------------------ */
+
+  states: [
+
+    /* S1 ORIENT ------------------------------------------------------- */
+    {
+      signal: null,
+      title: "What happens between click and delivery?",
+      body: [
+        "A customer places an order on a website. The website does not " +
+        "complete the order on its own. Four systems do the work together.",
+        "Follow one order through them. You will see what each system does.",
+        "You will learn four terms: system, responsibility, interface and " +
+        "dependency."
+      ],
+      action: "Start"
+    },
+
+    /* S2 SYSTEM AND RESPONSIBILITY ------------------------------------ */
+    {
+      signal: "A system has a responsibility in this estate.",
+      title: "The customer website",
+      body: [
+        "This is the customer website. It is a system.",
+        "In this estate, the website collects the order. The website does " +
+        "not take the payment. The website does not send the goods.",
+        "What a system does is its responsibility."
+      ],
+      action: "Add the customer website"
+    },
+
+    /* S3 WORKED INTERFACE --------------------------------------------- */
+    {
+      signal: "Two systems communicate through an interface.",
+      title: "The website sends the order",
+      body: [
+        "The website collects the order. It cannot complete the order.",
+        "The website sends the order to the order service. The order " +
+        "service records the order and tracks its progress.",
+        "Watch what appears between the two systems."
+      ],
+      action: "Show me",
+      after: [
+        "The line between the two systems is an interface. An interface is " +
+        "how one system sends data to another system."
+      ]
+    },
+
+    /* S4 GUIDED HOP ---------------------------------------------------- */
+    {
+      signal: "Your turn.",
+      title: "The order needs payment",
+      body: [
+        "The order service must take the payment. It cannot take the " +
+        "payment itself.",
+        "Which system should the order service use?"
+      ],
+      hint:
+        "Read what each system is responsible for. Only one of them takes " +
+        "payments.",
+      choices: [
+        {
+          id: "sys-pay",
+          label: "Payment provider",
+          correct: true,
+          feedback:
+            "The order service sends a payment request to the payment " +
+            "provider. The payment provider takes the payment. It is " +
+            "external: your organisation does not run it."
+        },
+        {
+          id: "sys-web",
+          label: "Customer website",
+          feedback:
+            "In this estate, the customer website collects the order. It " +
+            "does not take payments. Choose again."
+        },
+        {
+          id: "sys-warehouse",
+          label: "Warehouse management",
+          feedback:
+            "In this estate, the warehouse management system sends the " +
+            "goods. It does not take payments. Choose again."
+        }
+      ]
+    },
+
+    /* S5 NAME THE DEPENDENCY ------------------------------------------ */
+    {
+      signal: "A dependency is one system needing another.",
+      title: "The order service depends on the payment provider",
+      body: [
+        "The order service cannot take the payment on its own. It needs the " +
+        "payment provider.",
+        "The order service depends on the payment provider for this step. " +
+        "That is a dependency."
+      ],
+      action: "Continue"
+    },
+
+    /* S6 LESS-GUIDED HOP ---------------------------------------------- */
+    {
+      signal: null,
+      title: "The goods must reach the customer",
+      body: [
+        "The payment is complete. Which system should the order service use " +
+        "next?"
+      ],
+      choices: [
+        {
+          id: "sys-warehouse",
+          label: "Warehouse management",
+          correct: true,
+          feedback:
+            "The order service sends the order to the warehouse management " +
+            "system. The warehouse management system sends the goods. The " +
+            "order service now has a second dependency."
+        },
+        {
+          id: "sys-pay",
+          label: "Payment provider",
+          feedback:
+            "The payment provider took the payment. It does not send goods " +
+            "in this estate. Choose again."
+        },
+        {
+          id: "sys-web",
+          label: "Customer website",
+          feedback:
+            "The customer website collected the order. It does not send " +
+            "goods in this estate. Choose again."
+        }
+      ]
+    },
+
+    /* S7 ONE TECHNICAL CONSEQUENCE ------------------------------------ */
+    {
+      signal: "A dependency tells you what stops.",
+      title: "The payment provider is not available",
+      body: [
+        "The payment provider does not answer. The order service sends the " +
+        "payment request and gets no reply.",
+        "Which of these still happen? Choose all that apply."
+      ],
+      options: [
+        { id: "record", label: "The order service records the order", holds: true },
+        { id: "payment", label: "The payment step completes", holds: false },
+        { id: "warehouse", label: "The order service reaches the warehouse management system", holds: false }
+      ],
+      action: "Check my answer",
+      resolution: [
+        "The order service still records the order. That work needs no other " +
+        "system.",
+        "The payment step does not complete. The order service waits for a " +
+        "reply that does not arrive, so the trace stops at the payment " +
+        "provider.",
+        "Because the trace stops there, the order service never uses the " +
+        "interface to the warehouse management system. An unavailable system " +
+        "stops the systems that depend on it, and every interface after them."
+      ]
+    },
+
+    /* S8 RECAP -------------------------------------------------------- */
+    {
+      signal: null,
+      title: "What you traced",
+      body: [
+        "You followed one order through four systems. Each system did one " +
+        "part of the work."
+      ],
+      terms: [
+        { term: "System", meaning: "A part of the estate with a responsibility." },
+        { term: "Responsibility", meaning: "What that system does in this estate." },
+        { term: "Interface", meaning: "How one system sends data to another system." },
+        { term: "Dependency", meaning: "One system needs another system to complete work." }
+      ],
+      closing: [
+        "Every fact here describes this estate. Another organisation can " +
+        "divide the same work between different systems."
+      ]
+    }
+  ],
+
+  /* --- announcements ---------------------------------------------------- */
+
+  announce: {
+    ready: "Ready. Four systems, one order.",
+
+    entered: function (title) {
+      return title + ".";
+    },
+
+    added: function (name) {
+      return name + " added to the diagram.";
+    },
+
+    interface_: function (from, to) {
+      return from + " now sends data to " + to + ".";
+    },
+
+    reconsider: "That system has a different responsibility. Choose again.",
+
+    finished: "Trace complete. Four terms, four systems."
+  },
+
+  /* --- the artefact ----------------------------------------------------- */
+
+  artefactLead:
+    "A short note recording the trace you followed and the four terms it " +
+    "taught. There is nothing to fill in.",
+
+  artefactNotReady:
+    "Finish the trace first. The note records what you followed.",
+
+  artefactHeading: "Follow one order",
+
+  artefactTraceHeading: "The trace",
+
+  artefactTermsHeading: "Four terms",
+
+  artefactNote:
+    "This is one technical trace through one fictional estate. It is not a " +
+    "complete architecture document. Another organisation can divide the " +
+    "same work between different systems."
+};
+
+/* ---- domains/systems/activities/follow-one-order/activity.js ---- */
+/* =========================================================================
+   Follow one order — behaviour
+   -------------------------------------------------------------------------
+   An eight-state Guided Technical Apprenticeship. Every learner-facing string
+   is in COPY (copy.js); this file decides only what happens when.
+
+   THE SHAPE, and why each state is the kind it is:
+
+     1 orient       read only        no interaction yet
+     2 system       one action       adds the first system
+     3 interface    WORKED           the first interface is shown, not asked
+     4 dependency   guided choice    three systems, with a hint
+     5 name it      read only        the principle, after it was felt
+     6 repeat       choice, no hint  the support is withdrawn
+     7 consequence  check several    an unavailable system stops the trace
+     8 recap        read only        four terms, then it ends
+
+   State 3 is demonstrated rather than requested on purpose: a learner should
+   never have to infer the interaction grammar. State 6 repeats state 4 without
+   the hint, which is what "less support" means here and is asserted by
+   scripts/test-follow-one-order.py.
+
+   Ids are never used to find anything. The shell renames every id at attach
+   time so the activity can appear twice on one page; lookups go through
+   shell.$ and data-hook.
    ========================================================================= */
 
 (function () {
   "use strict";
 
-  /* The three systems this fixture offers, in the order the buttons sit.
-     Real activities derive their order from the learner's path; a fixture
-     does not need to. */
-  var BUTTONS = [
-    { hook: "add-web", id: "sys-web" },
-    { hook: "add-orders", id: "sys-orders" },
-    { hook: "add-pay", id: "sys-pay" }
-  ];
-
-  /* =======================================================================
-     COPY — every learner-facing string in this fixture.
-     ===================================================================== */
-
-  var COPY = {
-    ready: "Nothing added yet. Three buttons, each adding one system.",
-
-    added: function (name, count) {
-      return name + " added. " + count +
-        (count === 1 ? " system" : " systems") + " on the diagram.";
-    },
-
-    alreadyThere: function (name) {
-      return name + " is already on the diagram. Nothing changed.";
-    },
-
-    cleared: "Diagram cleared. Nothing has been added.",
-
-    artefactLead:
-      "A real activity would hand you a responsibility and dependency note " +
-      "here. This one hands you the list you just built, so that the path is " +
-      "proven end to end.",
-
-    artefactNotReady:
-      "Add at least one system first — an artefact should never be an empty " +
-      "form.",
-
-    artefactTitle: "Systems added",
-
-    artefactNote:
-      "A build fixture's output, not a discovery document. The ownership " +
-      "facts behind it describe one fictional estate and nothing else."
+  /* Which system each state adds to the diagram once it is satisfied, and
+     which system it is reached from. A state with no entry adds nothing. */
+  var ADDS = {
+    1: { id: "sys-web", from: null },
+    2: { id: "sys-orders", from: "sys-web" },
+    3: { id: "sys-pay", from: "sys-orders" },
+    5: { id: "sys-warehouse", from: "sys-orders" }
   };
 
-  /* =======================================================================
-     Boot
-     ===================================================================== */
-
-  ActivityShell.attachAll('[data-activity="progressive-estate"]', function (shell) {
+  ActivityShell.attachAll('[data-activity="follow-one-order"]', function (shell) {
 
     var diagram = EstateDiagram.control(shell.$("[data-estate-diagram]"));
-    var artefactLead = shell.$('[data-hook="artefact-lead"]');
 
+    var lead = shell.$('[data-hook="lead"]');
+    var signal = shell.$('[data-hook="signal"]');
+    var signalText = shell.$('[data-hook="signal-text"]');
+    var panelTitle = shell.$('[data-hook="panel-title"]');
+    var panelBody = shell.$('[data-hook="panel-body"]');
+    var hint = shell.$('[data-hook="hint"]');
+    var choices = shell.$('[data-hook="choices"]');
+    var feedback = shell.$('[data-hook="feedback"]');
+    var terms = shell.$('[data-hook="terms"]');
+    var closing = shell.$('[data-hook="closing"]');
+    var advance = shell.$('[data-hook="advance"]');
+    var progress = shell.$('[data-hook="progress"]');
+    var artefactLead = shell.$('[data-hook="artefact-lead"]');
+    var traceTitle = shell.$('[data-hook="trace-title"]');
+    var diagramEmpty = shell.$("[data-estate-empty]");
+    var traceEmpty = shell.$("[data-estate-trace-empty]");
+
+    var index = 0;
+    var settled = false;      // the current state's question has been answered
+
+    lead.textContent = COPY.lead;
+    traceTitle.textContent = COPY.traceTitle;
+    diagramEmpty.textContent = COPY.diagramEmpty;
+    traceEmpty.textContent = COPY.traceEmpty;
     artefactLead.textContent = COPY.artefactLead;
 
-    function label(id) {
+    function state() { return COPY.states[index]; }
+
+    function named(id) {
       var system = diagram.system(id);
       return system ? system.name : id;
     }
 
-    BUTTONS.forEach(function (entry) {
-      var button = shell.$('[data-hook="' + entry.hook + '"]');
-      if (!button) {
+    function clear(node) {
+      while (node.firstChild) { node.removeChild(node.firstChild); }
+    }
+
+    function paragraphs(node, lines) {
+      clear(node);
+      lines.forEach(function (line) {
+        var paragraph = document.createElement("p");
+        paragraph.textContent = line;
+        node.appendChild(paragraph);
+      });
+    }
+
+    function say(lines, tone) {
+      clear(feedback);
+      feedback.setAttribute("data-tone", tone);
+      lines.forEach(function (line) {
+        var paragraph = document.createElement("p");
+        paragraph.textContent = line;
+        feedback.appendChild(paragraph);
+      });
+      feedback.hidden = false;
+    }
+
+    /* --- rendering one state -------------------------------------------- */
+
+    function render(options) {
+      var current = state();
+      var focusPanel = !(options && options.silent);
+
+      if (current.signal) {
+        signalText.textContent = current.signal;
+        signal.hidden = false;
+      } else {
+        signal.hidden = true;
+      }
+
+      panelTitle.textContent = current.title;
+      paragraphs(panelBody, current.body);
+
+      if (current.hint) {
+        hint.textContent = current.hint;
+        hint.hidden = false;
+      } else {
+        hint.hidden = true;
+      }
+
+      feedback.hidden = true;
+      clear(choices);
+      terms.hidden = true;
+      clear(terms);
+
+      if (current.choices) {
+        renderChoices(current.choices);
+      } else if (current.options) {
+        renderOptions(current.options);
+      }
+
+      if (current.terms) {
+        current.terms.forEach(function (entry) {
+          var term = document.createElement("dt");
+          var meaning = document.createElement("dd");
+          term.textContent = entry.term;
+          meaning.textContent = entry.meaning;
+          terms.appendChild(term);
+          terms.appendChild(meaning);
+        });
+        terms.hidden = false;
+      }
+
+      // A state with a question has no advance button until it is answered.
+      advance.hidden = !current.action;
+      if (current.action) { advance.textContent = current.action; }
+
+      progress.textContent = COPY.progress(index + 1, COPY.states.length);
+
+      if (current.closing) {
+        paragraphs(closing, current.closing);
+        closing.hidden = false;
+      } else {
+        closing.hidden = true;
+      }
+
+      if (focusPanel) { panelTitle.focus(); }
+    }
+
+    function renderChoices(list) {
+      list.forEach(function (choice) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = choice.label;
+        button.setAttribute("data-choice", choice.id);
+        button.addEventListener("click", function () {
+          answer(choice, button);
+        });
+        choices.appendChild(button);
+      });
+    }
+
+    /* A wrong choice is answered with the technical reason and left open, so
+       the learner corrects a model rather than collecting a mark. */
+    function answer(choice, button) {
+      if (settled) { return; }
+      say([choice.feedback], choice.correct ? "affirm" : "neutral");
+      if (!choice.correct) {
+        button.disabled = true;
+        shell.announce(COPY.announce.reconsider, { immediate: true });
         return;
       }
-      button.addEventListener("click", function () {
-        // One call changes the picture and the table together. Focus is left
-        // on the button the learner pressed; nothing moves under them.
-        var changed = diagram.add(entry.id);
-        shell.announce(
-          changed
-            ? COPY.added(label(entry.id), diagram.added().length)
-            : COPY.alreadyThere(label(entry.id)),
-          { immediate: true });
+      settled = true;
+      shell.$$("button", choices).forEach(function (each) {
+        each.disabled = true;
       });
+      applyAdd();
+      offerNext();
+    }
+
+    function renderOptions(list) {
+      list.forEach(function (option) {
+        var label = document.createElement("label");
+        label.className = "control--choice";
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.value = option.id;
+        box.setAttribute("data-option", option.id);
+        label.appendChild(box);
+        label.appendChild(document.createTextNode(" " + option.label));
+        choices.appendChild(label);
+      });
+    }
+
+    /* State seven. The resolution is the same whatever was ticked: this is a
+       consequence to understand, not an answer to score. */
+    function resolve() {
+      settled = true;
+      shell.$$('input[type="checkbox"]', choices).forEach(function (box) {
+        box.disabled = true;
+      });
+      say(state().resolution, "neutral");
+      offerNext();
+    }
+
+    function applyAdd() {
+      var addition = ADDS[index];
+      if (!addition) { return; }
+      diagram.add(addition.id, addition.from);
+      if (addition.from) {
+        shell.announce(
+          COPY.announce.interface_(named(addition.from), named(addition.id)),
+          { immediate: true });
+      } else {
+        shell.announce(COPY.announce.added(named(addition.id)),
+          { immediate: true });
+      }
+    }
+
+    function offerNext() {
+      if (index >= COPY.states.length - 1) { return; }
+      advance.hidden = false;
+      advance.textContent = COPY.continueLabel;
+      advance.focus();
+    }
+
+    /* --- advancing ------------------------------------------------------- */
+
+    advance.addEventListener("click", function () {
+      var current = state();
+
+      // A question state's button either checks the answer or, once answered,
+      // moves on.
+      if (current.options && !settled) {
+        resolve();
+        return;
+      }
+
+      // A worked state performs its own demonstration, then explains it.
+      if (current.after && !settled) {
+        settled = true;
+        applyAdd();
+        say(current.after, "neutral");
+        offerNext();
+        return;
+      }
+
+      if (index >= COPY.states.length - 1) { return; }
+
+      // States that simply add on the way past.
+      if (!current.choices && !current.options && !current.after) {
+        applyAdd();
+      }
+
+      index += 1;
+      settled = false;
+      render();
+
+      if (index === COPY.states.length - 1) {
+        diagram.active(null);
+        shell.announce(COPY.announce.finished, { immediate: true });
+      }
     });
 
-    /* --- The artefact -------------------------------------------------- */
+    /* --- the artefact ---------------------------------------------------- */
 
     ArtefactExport.register(shell.root, function () {
-      var added = diagram.added();
-      if (added.length === 0) {
+      if (index < COPY.states.length - 1) {
         return { ready: false, reason: COPY.artefactNotReady };
       }
-      var lines = added.map(function (id, index) {
-        var system = diagram.system(id) || {};
-        return (index + 1) + ". " + (system.name || id) +
-          " — " + (system.category || "unknown category") +
-          ", " + (system.sourcing || "unknown sourcing");
+
+      var lines = diagram.trace().map(function (hop) {
+        return named(hop.from) + " → " + named(hop.to);
       });
+      var definitions = COPY.states[COPY.states.length - 1].terms
+        .map(function (entry) {
+          return "- **" + entry.term + "** — " + entry.meaning;
+        });
+
       return {
         ready: true,
-        filename: "progressive-estate",
+        filename: "follow-one-order",
         markdown:
-          "# " + COPY.artefactTitle + "\n\n" +
+          "# " + COPY.artefactHeading + "\n\n" +
+          "## " + COPY.artefactTraceHeading + "\n\n" +
           lines.join("\n") + "\n\n" +
-          "_" + COPY.artefactNote + "_\n"
+          "## " + COPY.artefactTermsHeading + "\n\n" +
+          definitions.join("\n") + "\n\n" +
+          "---\n\n" +
+          COPY.artefactNote + "\n"
       };
     });
 
-    /* --- Reset ---------------------------------------------------------- */
+    /* --- reset -----------------------------------------------------------
+       Everything, including the state pointer. A reset that leaves the
+       learner mid-trace is the commonest defect in this kind of activity. */
 
     shell.onReset(function () {
+      index = 0;
+      settled = false;
       diagram.reset();
+      render({ silent: true });
     });
 
     shell.reset({ silent: true });
-    shell.announce(COPY.ready, { immediate: true });
+    shell.announce(COPY.announce.ready, { immediate: true });
   });
 })();
 

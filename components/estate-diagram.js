@@ -1,47 +1,64 @@
 /* =========================================================================
    Architecture Practice Lab — progressive estate diagram
    -------------------------------------------------------------------------
-   A diagram that is built by the learner rather than presented to them. Each
-   time they reach a system, a node and an edge appear — and a row appears in
-   a visible table at the same moment, from the same call.
+   A diagram the learner builds one system at a time while an activity teaches
+   them what each addition means. Every call that changes the picture changes
+   the visible trace list in the same breath, so the two cannot disagree.
 
-   The table is not a fallback and is not hidden on small screens. It is the
-   representation; the SVG is a second view of it for people who find a
-   picture faster. That is why the SVG is aria-hidden: a screen-reader user
-   gets the table, which says everything the picture says, rather than a pile
-   of unlabelled shapes. Nothing in this component is available only visually.
+   WHY THE TABLE IS NOT A FALLBACK
+     The trace list is a representation in its own right and is never hidden.
+     The SVG is aria-hidden because it is a second view of the same facts, not
+     a source of any: a screen-reader user gets the list, which says everything
+     the picture says, rather than a pile of unlabelled shapes.
 
-   Deliberately not a graph framework. Layout is a fixed grid — node i sits at
-   column i % COLUMNS, row i / COLUMNS — so the same sequence of calls always
-   produces the same picture, which is what makes a reset provable and a
-   screenshot comparable. There is no physics, no dragging and no routing.
+   GEOMETRY, DELIBERATELY DULL
+     Nodes are laid out in a serpentine: left to right along a row, then down
+     and back along the next. Consecutive nodes are therefore always either
+     side by side in one row or stacked in one column, which means every
+     connector is a single straight line running through an empty gutter,
+     perimeter to perimeter. A connector can never cross a node or its label,
+     because it never enters the band a node occupies. There is no routing, no
+     physics and no dragging.
+
+     An earlier version drew each connector between two node CENTRES. A line
+     between two rectangle centres passes through both rectangles and through
+     both labels. That was a geometry error, not a spacing preference, and it
+     is why the rule above is stated so plainly.
+
+   COLUMN COUNT is chosen from the available width — two on a wide screen, one
+   below the breakpoint, so a narrow viewport gets a readable vertical trace
+   instead of a shrunken estate diagram. The order of nodes is fixed by the
+   learner's path; only the geometry adapts, so a reset is still provable.
 
    Markup contract:
 
        <div class="estate-diagram" data-estate-diagram>
          <svg data-estate-canvas aria-hidden="true" focusable="false"></svg>
-         <p data-estate-empty>Nothing traced yet.</p>
-         <table>
-           <caption>…</caption>
-           <thead>…</thead>
-           <tbody data-estate-rows></tbody>
-         </table>
+         <p data-estate-empty>…</p>
+         <div class="estate-trace">
+           <h3>Current trace</h3>
+           <ol data-estate-trace></ol>
+           <p data-estate-trace-empty>…</p>
+         </div>
        </div>
 
    The activity drives it:
 
        var diagram = EstateDiagram.control(shell.$('[data-estate-diagram]'));
-       diagram.add('sys-web');           // node, edge and row, together
-       diagram.added();                  // ['sys-web']
+       diagram.add('sys-web');                    // first system, no interface
+       diagram.add('sys-orders', 'sys-web');      // node, connector, trace row
+       diagram.active('sys-orders');              // signals the current system
+       diagram.trace();                           // [{from: …, to: …}]
        diagram.reset();
 
-   System names come from APL_ESTATE when the activity embeds one (see
-   scripts/build-estates.py); an id with no matching system still renders,
-   labelled with the id, because a silent blank is worse than a visible one.
+   System names and categories come from APL_ESTATE, embedded per activity by
+   scripts/build-estates.py. Labels are never truncated: an activity picks
+   systems whose names fit, and scripts/test-follow-one-order.py enforces that
+   for the one activity that relies on it.
 
-   Ids are never used to find anything here — components/activity-shell.js
-   renames every id at attach time so an activity can appear twice on one
-   page, and everything below is scoped to the root element it was given.
+   Nothing is looked up by id — components/activity-shell.js renames every id
+   at attach time so an activity can appear twice on one page, and every query
+   below is scoped to the root element it was given.
 
    Exposed as a global rather than an ES module, because an activity folder
    opened over file:// cannot load modules.
@@ -53,32 +70,23 @@
   var doc = global.document;
   var SVG_NS = "http://www.w3.org/2000/svg";
 
-  var COLUMNS = 3;
-  var NODE_W = 88;
-  var NODE_H = 38;
-  var GAP_X = 16;
-  var GAP_Y = 26;
-  var PAD = 8;
+  var NODE_W = 184;
+  var NODE_H = 60;
+  var GUTTER_X = 56;
+  var GUTTER_Y = 46;
+  var PAD = 10;
+  var ARROW = 7;
+
+  /** Below this, one column: a vertical trace reads better than a miniature. */
+  var TWO_COLUMN_MIN_PX = 620;
 
   function systemsById() {
     var estate = global.APL_ESTATE;
     var map = {};
-    if (!estate || !estate.systems) {
-      return map;
+    if (estate && estate.systems) {
+      estate.systems.forEach(function (system) { map[system.id] = system; });
     }
-    estate.systems.forEach(function (system) {
-      map[system.id] = system;
-    });
     return map;
-  }
-
-  function position(index) {
-    var column = index % COLUMNS;
-    var row = Math.floor(index / COLUMNS);
-    return {
-      x: PAD + column * (NODE_W + GAP_X),
-      y: PAD + row * (NODE_H + GAP_Y)
-    };
   }
 
   function element(name, attributes) {
@@ -89,131 +97,208 @@
     return node;
   }
 
-  /** Fit a label to the box. Truncating in the picture is acceptable because
-      the table beside it always carries the full name. */
-  function fit(text) {
-    return text.length > 14 ? text.slice(0, 13) + "…" : text;
-  }
-
   function control(root) {
-    if (!root) {
-      return null;
-    }
-    if (root.aplEstateDiagram) {
-      return root.aplEstateDiagram;
-    }
+    if (!root) { return null; }
+    if (root.aplEstateDiagram) { return root.aplEstateDiagram; }
 
     var canvas = root.querySelector("[data-estate-canvas]");
-    var rows = root.querySelector("[data-estate-rows]");
     var empty = root.querySelector("[data-estate-empty]");
-    var order = [];
+    var traceList = root.querySelector("[data-estate-trace]");
+    var traceEmpty = root.querySelector("[data-estate-trace-empty]");
+
+    /* One ordered list of steps is the whole state. Everything drawn, and
+       every trace row, is derived from it. */
+    var steps = [];          // [{ id: 'sys-orders', from: 'sys-web' | null }]
+    var activeId = null;
+
+    function columns() {
+      var width = root.clientWidth || TWO_COLUMN_MIN_PX;
+      return width >= TWO_COLUMN_MIN_PX ? 2 : 1;
+    }
+
+    function position(index, cols) {
+      var row = Math.floor(index / cols);
+      var column = index % cols;
+      if (row % 2 === 1) { column = cols - 1 - column; }   // serpentine
+      return {
+        x: PAD + column * (NODE_W + GUTTER_X),
+        y: PAD + row * (NODE_H + GUTTER_Y),
+        row: row
+      };
+    }
+
+    /** Perimeter to perimeter, always through a gutter. */
+    function connector(from, to) {
+      if (from.row === to.row) {
+        var rightwards = to.x > from.x;
+        return {
+          x1: rightwards ? from.x + NODE_W : from.x,
+          y1: from.y + NODE_H / 2,
+          x2: rightwards ? to.x : to.x + NODE_W,
+          y2: to.y + NODE_H / 2,
+          horizontal: true,
+          rightwards: rightwards
+        };
+      }
+      return {
+        x1: from.x + NODE_W / 2, y1: from.y + NODE_H,
+        x2: to.x + NODE_W / 2, y2: to.y,
+        horizontal: false,
+        rightwards: false
+      };
+    }
+
+    function arrowhead(line) {
+      var points;
+      if (line.horizontal) {
+        var direction = line.rightwards ? -1 : 1;
+        points = [
+          line.x2, line.y2,
+          line.x2 + direction * ARROW, line.y2 - ARROW / 1.4,
+          line.x2 + direction * ARROW, line.y2 + ARROW / 1.4
+        ];
+      } else {
+        points = [
+          line.x2, line.y2,
+          line.x2 - ARROW / 1.4, line.y2 - ARROW,
+          line.x2 + ARROW / 1.4, line.y2 - ARROW
+        ];
+      }
+      return element("polygon", {
+        "class": "estate-diagram__arrow",
+        points: points.join(" ")
+      });
+    }
+
+    function label(system, index, cols) {
+      var at = position(index, cols);
+      var group = element("g", { "class": "estate-diagram__group" });
+
+      group.appendChild(element("rect", {
+        "class": "estate-diagram__node" +
+          (system.id === activeId ? " estate-diagram__node--active" : ""),
+        x: at.x, y: at.y, width: NODE_W, height: NODE_H, rx: 6
+      }));
+
+      var name = element("text", {
+        "class": "estate-diagram__name",
+        x: at.x + NODE_W / 2, y: at.y + 25, "text-anchor": "middle"
+      });
+      name.textContent = system.name || system.id;
+      group.appendChild(name);
+
+      var category = element("text", {
+        "class": "estate-diagram__category",
+        x: at.x + NODE_W / 2, y: at.y + 44, "text-anchor": "middle"
+      });
+      category.textContent = system.category || "";
+      group.appendChild(category);
+
+      return group;
+    }
 
     function draw() {
-      if (!canvas) {
-        return;
-      }
-      while (canvas.firstChild) {
-        canvas.removeChild(canvas.firstChild);
-      }
+      if (!canvas) { return; }
+      while (canvas.firstChild) { canvas.removeChild(canvas.firstChild); }
 
       var lookup = systemsById();
-      var rowCount = Math.max(1, Math.ceil(order.length / COLUMNS));
-      var width = PAD * 2 + COLUMNS * NODE_W + (COLUMNS - 1) * GAP_X;
-      var height = PAD * 2 + rowCount * NODE_H + (rowCount - 1) * GAP_Y;
+      var cols = columns();
+      var rows = Math.max(1, Math.ceil(steps.length / cols));
+      var width = PAD * 2 + cols * NODE_W + (cols - 1) * GUTTER_X;
+      var height = PAD * 2 + rows * NODE_H + (rows - 1) * GUTTER_Y;
       canvas.setAttribute("viewBox", "0 0 " + width + " " + height);
 
-      order.forEach(function (id, index) {
-        var here = position(index);
-
-        if (index > 0) {
-          var there = position(index - 1);
-          canvas.appendChild(element("line", {
-            "class": "estate-diagram__edge",
-            x1: there.x + NODE_W / 2, y1: there.y + NODE_H / 2,
-            x2: here.x + NODE_W / 2, y2: here.y + NODE_H / 2
-          }));
-        }
-
-        canvas.appendChild(element("rect", {
-          "class": "estate-diagram__node",
-          x: here.x, y: here.y, width: NODE_W, height: NODE_H, rx: 4
-        }));
-
-        var label = element("text", {
-          "class": "estate-diagram__label",
-          x: here.x + NODE_W / 2,
-          y: here.y + NODE_H / 2 + 4,
-          "text-anchor": "middle"
+      /* Connectors first, so a node always paints over the line that reaches
+         it rather than the other way round. */
+      steps.forEach(function (step, index) {
+        if (!step.from) { return; }
+        var fromIndex = -1;
+        steps.forEach(function (candidate, position_) {
+          if (candidate.id === step.from) { fromIndex = position_; }
         });
-        var system = lookup[id];
-        label.textContent = fit(system ? system.name : id);
-        canvas.appendChild(label);
+        if (fromIndex === -1) { return; }
+        var line = connector(position(fromIndex, cols), position(index, cols));
+        canvas.appendChild(element("line", {
+          "class": "estate-diagram__edge",
+          x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2
+        }));
+        canvas.appendChild(arrowhead(line));
       });
+
+      steps.forEach(function (step, index) {
+        canvas.appendChild(label(lookup[step.id] || { id: step.id }, index, cols));
+      });
+
+      if (empty) { empty.hidden = steps.length > 0; }
     }
 
     function tabulate() {
-      if (!rows) {
-        return;
-      }
-      while (rows.firstChild) {
-        rows.removeChild(rows.firstChild);
-      }
+      if (!traceList) { return; }
+      while (traceList.firstChild) { traceList.removeChild(traceList.firstChild); }
 
       var lookup = systemsById();
-      order.forEach(function (id, index) {
-        var system = lookup[id] || {};
-        var previous = index > 0 ? lookup[order[index - 1]] : null;
-        var line = doc.createElement("tr");
+      function named(id) {
+        var system = lookup[id];
+        return system ? system.name : id;
+      }
 
-        [
-          String(index + 1),
-          system.name || id,
-          system.category || "—",
-          system.sourcing || "—",
-          previous ? previous.name : "the start"
-        ].forEach(function (value, column) {
-          var cell = doc.createElement(column === 0 ? "th" : "td");
-          if (column === 0) {
-            cell.setAttribute("scope", "row");
-          }
-          cell.textContent = value;
-          line.appendChild(cell);
-        });
-
-        rows.appendChild(line);
+      steps.forEach(function (step) {
+        if (!step.from) { return; }
+        var row = doc.createElement("li");
+        row.textContent = named(step.from) + " → " + named(step.id);
+        traceList.appendChild(row);
       });
 
-      if (empty) {
-        empty.hidden = order.length > 0;
-      }
+      if (traceEmpty) { traceEmpty.hidden = traceList.childNodes.length > 0; }
     }
 
+    /* The single call. Picture and list are never updated separately, which
+       is the whole reason they cannot drift apart. */
     function render() {
       draw();
       tabulate();
     }
 
+    var resizeTimer = null;
+    function onResize() {
+      if (resizeTimer) { global.clearTimeout(resizeTimer); }
+      resizeTimer = global.setTimeout(function () {
+        resizeTimer = null;
+        draw();
+      }, 120);
+    }
+    if (global.addEventListener) { global.addEventListener("resize", onResize); }
+
     var api = {
-      /** Add a system. The picture and the table change in the same call, so
-          they cannot drift apart. Adding the same system twice is ignored. */
-      add: function (id) {
-        if (!id || order.indexOf(id) !== -1) {
-          return false;
-        }
-        order.push(id);
+      /** Add a system, optionally reached from one already present. */
+      add: function (id, from) {
+        if (!id || api.has(id)) { return false; }
+        steps.push({ id: id, from: from || null });
+        activeId = id;
         render();
         return true;
       },
+      has: function (id) {
+        var found = false;
+        steps.forEach(function (step) { if (step.id === id) { found = true; } });
+        return found;
+      },
+      active: function (id) {
+        activeId = id || null;
+        draw();
+      },
+      nodes: function () {
+        return steps.map(function (step) { return step.id; });
+      },
+      trace: function () {
+        return steps.filter(function (step) { return step.from; })
+          .map(function (step) { return { from: step.from, to: step.id }; });
+      },
+      system: function (id) { return systemsById()[id] || null; },
       reset: function () {
-        order = [];
+        steps = [];
+        activeId = null;
         render();
-      },
-      added: function () {
-        return order.slice();
-      },
-      /** What a system is, for an activity that wants to describe it. */
-      system: function (id) {
-        return systemsById()[id] || null;
       }
     };
 

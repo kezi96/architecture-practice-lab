@@ -40,6 +40,7 @@ STEPS = [
     # The checks decide whether a build is broken, so a bug in one of them is
     # invisible: everything passes. These test the checkers themselves.
     ("test-checks.py", [], None, "check self-tests"),
+    ("test-follow-one-order.py", [], None, "teaching shape"),
 ]
 
 
