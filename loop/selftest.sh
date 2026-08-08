@@ -105,11 +105,17 @@ chmod +x "$STUBS/herdr" "$STUBS/codex" "$STUBS/claude"
 # ------------------------------------------------------------------ helpers
 
 TOOLS="$REAL/loop/review_tools.py"
+JOB="demo"
+JOB_DIR_REL="loop/jobs/$JOB"
+JOB_CRITERIA="$WORK/$JOB_DIR_REL/CRITERIA.md"
 
 fresh_repo() {
   rm -rf "$WORK"; mkdir -p "$WORK"
-  cp -r "$REAL/loop" "$WORK/loop"; rm -rf "$WORK/loop/.run"
-  cp "$REAL/CRITERIA.md" "$REAL/GOAL.md" "$REAL/TASKS.md" "$WORK/"
+  cp -r "$REAL/loop" "$WORK/loop"; rm -rf "$WORK/loop/.run" "$WORK/loop/jobs"
+  mkdir -p "$WORK/loop/jobs/demo"
+  cp "$REAL/loop/jobs/what-are-we-actually-solving/CRITERIA.md" "$WORK/loop/jobs/demo/CRITERIA.md"
+  cp "$REAL/loop/jobs/what-are-we-actually-solving/GOAL.md"     "$WORK/loop/jobs/demo/GOAL.md"
+  cp "$REAL/loop/jobs/what-are-we-actually-solving/TASKS.md"    "$WORK/loop/jobs/demo/TASKS.md"
   mkdir -p "$WORK/scripts" "$WORK/domains/discovery/activities/demo"
   printf 'console.log("implementation");\n' > "$WORK/domains/discovery/activities/demo/activity.js"
   printf 'loop/.run/\n' > "$WORK/.gitignore"
@@ -129,7 +135,7 @@ PY
 }
 
 fixture() { # fixture <path> PASS | <path> FAIL <criterion> <location>
-  local sha; sha="$(python3 "$TOOLS" hash "$WORK/CRITERIA.md")"
+  local sha; sha="$(python3 "$TOOLS" hash "$JOB_CRITERIA")"
   if [ "$2" = "PASS" ]; then
     printf '{"status":"PASS","criteria_sha256":"%s","failures":[]}\n' "$sha" > "$1"
   else
@@ -138,10 +144,11 @@ fixture() { # fixture <path> PASS | <path> FAIL <criterion> <location>
   fi
 }
 
-valid() { python3 "$TOOLS" validate --review "$1" --criteria "$WORK/CRITERIA.md" --expect-hash "${2:-}" 2>/dev/null; }
+valid() { python3 "$TOOLS" validate --review "$1" --criteria "$JOB_CRITERIA" --expect-hash "${2:-}" 2>/dev/null; }
 
 run_loop() {
   ( cd "$WORK" && PATH="$STUBS:$PATH" HERDR_ENV=1 APL_CONSENT_TRIES=1 \
+      APL_JOB="${APL_JOB_OVERRIDE-$JOB}" \
       QA_EXIT_FILE="$WORK/qa_exit" timeout 120 bash "$WORK/loop/run-loop.sh" \
       > "$WORK/out.txt" 2>&1 )
 }
@@ -153,7 +160,7 @@ state_of() { grep -o 'TERMINAL STATE: [A-Z_]*' "$WORK/out.txt" | tail -1 | sed '
 echo
 echo "=== Review contract ================================================="
 fresh_repo
-SHA="$(python3 "$TOOLS" hash "$WORK/CRITERIA.md")"
+SHA="$(python3 "$TOOLS" hash "$JOB_CRITERIA")"
 T="$WORK/t.json"
 
 fixture "$T" PASS
@@ -204,7 +211,7 @@ C="$(python3 "$TOOLS" fingerprint --review "$WORK/c.json")"
 
 echo
 echo "=== Mutation detection =============================================="
-EXC=(--exclude loop/.run/ --exclude REVIEW.md --exclude REVIEW.json)
+EXC=(--exclude loop/.run/ --exclude "$JOB_DIR_REL/REVIEW.md" --exclude "$JOB_DIR_REL/REVIEW.json")
 BEFORE="$(python3 "$TOOLS" repo-state --repo "$WORK" "${EXC[@]}")"
 printf 'x\n' >> "$WORK/domains/discovery/activities/demo/activity.js"
 AFTER="$(python3 "$TOOLS" repo-state --repo "$WORK" "${EXC[@]}")"
@@ -212,10 +219,10 @@ AFTER="$(python3 "$TOOLS" repo-state --repo "$WORK" "${EXC[@]}")"
 git -C "$WORK" checkout -- domains/discovery/activities/demo/activity.js
 
 BEFORE="$(python3 "$TOOLS" repo-state --repo "$WORK" "${EXC[@]}")"
-printf 'anything\n' > "$WORK/REVIEW.md"; printf '{}\n' > "$WORK/REVIEW.json"
+printf 'anything\n' > "$WORK/$JOB_DIR_REL/REVIEW.md"; printf '{}\n' > "$WORK/$JOB_DIR_REL/REVIEW.json"
 AFTER="$(python3 "$TOOLS" repo-state --repo "$WORK" "${EXC[@]}")"
 [ "$BEFORE" = "$AFTER" ] && result "permitted review outputs ignored" ok || result "permitted review outputs ignored" no
-rm -f "$WORK/REVIEW.md" "$WORK/REVIEW.json"
+rm -f "$WORK/$JOB_DIR_REL/REVIEW.md" "$WORK/$JOB_DIR_REL/REVIEW.json"
 
 echo
 echo "=== Terminal states ================================================="
@@ -227,7 +234,7 @@ S="$(state_of)"
 [ "$S" = "PASS" ] && result "PASS" ok || result "PASS" no "got $S"
 N="$(git -C "$WORK" rev-list --count "$BASE"..HEAD 2>/dev/null || echo 0)"
 [ "$N" = "1" ] && result "PASS makes exactly one commit" ok || result "PASS makes exactly one commit" no "$N commits"
-[ -f "$WORK/REVIEW.md" ] && result "REVIEW.md rendered from REVIEW.json" ok || result "REVIEW.md rendered from REVIEW.json" no
+[ -f "$WORK/$JOB_DIR_REL/REVIEW.md" ] && result "REVIEW.md rendered into the job" ok || result "REVIEW.md rendered into the job" no
 
 fresh_repo; echo 0 > "$WORK/qa_exit"
 fixture "$WORK/fx.json" FAIL APL-PED-03 "domains/discovery/activities/demo/activity.js"
@@ -253,7 +260,7 @@ S="$(state_of)"
 [ ! -f "$CALLED" ] && result "QA failure blocks the reviewer" ok || result "QA failure blocks the reviewer" no "codex ran anyway"
 
 fresh_repo; echo 0 > "$WORK/qa_exit"; fixture "$WORK/fx.json" PASS
-printf 'printf "\\nweakened\\n" >> CRITERIA.md\n' > "$WORK/hook.sh"
+printf 'printf "\\nweakened\\n" >> %s/CRITERIA.md\n' "$JOB_DIR_REL" > "$WORK/hook.sh"
 STUB_CODEX_FIXTURE="$WORK/fx.json" STUB_BUILDER_HOOK="$WORK/hook.sh" run_loop
 S="$(state_of)"
 [ "$S" = "CRITERIA_CHANGED" ] && result "CRITERIA_CHANGED" ok || result "CRITERIA_CHANGED" no "got $S"
@@ -336,6 +343,49 @@ grep -q "herdr workspace close w1" "$WORK/out.txt" \
   && result "a stop says how to release the name" ok || result "a stop says how to release the name" no
 [ -s "$WORK/loop/.run/audit.jsonl" ] && result "audit trail written" ok \
   "$(wc -l < "$WORK/loop/.run/audit.jsonl") records" || result "audit trail written" no
+
+echo
+echo "=== Job model ======================================================"
+# Every run names the activity it builds. A job keeps its own control files and
+# its own last review, so a new activity cannot overwrite the standard a
+# previous one was judged against.
+
+fresh_repo; echo 0 > "$WORK/qa_exit"
+APL_JOB_OVERRIDE="" run_loop; RC=$?
+[ "$RC" = "2" ] && result "missing APL_JOB fails preflight" ok || result "missing APL_JOB fails preflight" no "exit $RC"
+grep -q "APL_JOB is not set" "$WORK/out.txt" && result "missing APL_JOB says so" ok || result "missing APL_JOB says so" no
+grep -q "  demo" "$WORK/out.txt" && result "missing APL_JOB lists available jobs" ok || result "missing APL_JOB lists available jobs" no
+
+fresh_repo; echo 0 > "$WORK/qa_exit"
+APL_JOB_OVERRIDE="nope" run_loop; RC=$?
+[ "$RC" = "2" ] && result "unknown job fails preflight" ok || result "unknown job fails preflight" no "exit $RC"
+grep -q "No job at loop/jobs/nope" "$WORK/out.txt" && result "unknown job names the path" ok || result "unknown job names the path" no
+grep -q "  demo" "$WORK/out.txt" && result "unknown job lists available jobs" ok || result "unknown job lists available jobs" no
+
+fresh_repo; echo 0 > "$WORK/qa_exit"
+rm -f "$JOB_CRITERIA"
+run_loop; RC=$?
+[ "$RC" = "2" ] && result "job without CRITERIA.md fails preflight" ok || result "job without CRITERIA.md fails preflight" no "exit $RC"
+
+# scope.txt travels with the job, so a refinement run with an empty diff still
+# gives the reviewer something to look at.
+fresh_repo; echo 0 > "$WORK/qa_exit"; fixture "$WORK/fx.json" PASS
+printf '# a comment\ndomains/discovery/activities/demo\n' > "$WORK/$JOB_DIR_REL/scope.txt"
+STUB_CODEX_FIXTURE="$WORK/fx.json" run_loop
+grep -qx "domains/discovery/activities/demo" "$WORK/loop/.run/scope.txt" 2>/dev/null \
+  && result "job scope.txt reaches the reviewer" ok || result "job scope.txt reaches the reviewer" no
+grep -q "^#" "$WORK/loop/.run/scope.txt" 2>/dev/null \
+  && result "scope.txt comments are stripped" no || result "scope.txt comments are stripped" ok
+
+# The permitted-write exclusion is exact, so a reviewer writing into a
+# different job is still a mutation.
+fresh_repo; echo 0 > "$WORK/qa_exit"; fixture "$WORK/fx.json" PASS
+mkdir -p "$WORK/loop/jobs/other"; printf 'previous\n' > "$WORK/loop/jobs/other/REVIEW.md"
+STUB_CODEX_FIXTURE="$WORK/fx.json" \
+  STUB_CODEX_MUTATE="$WORK/loop/jobs/other/REVIEW.md" run_loop
+S="$(state_of)"
+[ "$S" = "REVIEWER_MUTATED_IMPLEMENTATION" ] && result "writing another job's review is a mutation" ok \
+  || result "writing another job's review is a mutation" no "got $S"
 
 echo
 echo "===================================================================="

@@ -1,11 +1,11 @@
-An independent reviewer has evaluated the implementation against `CRITERIA.md`
+An independent reviewer has evaluated the implementation against the criteria
 and returned FAIL. This is repair cycle {{CYCLE}} of {{MAX_CYCLES}}.
 
 Read:
 
-- `CRITERIA.md` — the fixed standard, unchanged since the run started
-- `REVIEW.md` — the failures, human readable
-- `REVIEW.json` — the same failures, machine readable
+- `loop/jobs/{{JOB}}/CRITERIA.md` — the fixed standard, unchanged since the run started
+- `loop/jobs/{{JOB}}/REVIEW.md` — the failures, human readable
+- `loop/jobs/{{JOB}}/REVIEW.json` — the same failures, machine readable
 - the implementation named in each failure
 
 Then:
@@ -14,7 +14,7 @@ Then:
 - Preserve behaviour that already passes.
 - Do not redesign unrelated work. A large diff in a file nobody complained
   about is a regression risk, not thoroughness.
-- Do not modify `CRITERIA.md`.
+- Do not modify the criteria file.
 - Do not touch `../open-psychology-interactives`.
 - Do not use `sudo`, install packages, create commits or push.
 - Stop and say so if you are genuinely blocked.

@@ -8,9 +8,14 @@
 # models say to each other passes through files in the repository root, so a
 # human can read the whole exchange afterwards without a transcript.
 #
-#   bash loop/run-loop.sh              build and review until PASS or a stop
-#   APL_MAX_CYCLES=3 bash loop/run-loop.sh
-#   APL_DRY_RUN=1 bash loop/run-loop.sh   preflight only, start nothing
+#   APL_JOB=<activity-slug> bash loop/run-loop.sh
+#   APL_JOB=<slug> APL_MAX_CYCLES=3 bash loop/run-loop.sh
+#   APL_JOB=<slug> APL_DRY_RUN=1 bash loop/run-loop.sh   preflight only
+#
+# Control files live in loop/jobs/<activity-slug>/: GOAL.md, TASKS.md,
+# CRITERIA.md, an optional scope.txt, and the REVIEW.md/REVIEW.json this run
+# writes. One job per activity, so a new build never overwrites the standard a
+# previous activity was judged against.
 #
 # Every exit is an explicit named state. An unknown Herdr state is never
 # treated as success.
@@ -22,10 +27,19 @@ RUN_DIR="$REPO/loop/.run"
 PROMPTS="$REPO/loop/prompts"
 TOOLS="$REPO/loop/review_tools.py"
 SCHEMA="$REPO/loop/review-schema.json"
-CRITERIA="$REPO/CRITERIA.md"
-REVIEW_JSON="$REPO/REVIEW.json"
-REVIEW_MD="$REPO/REVIEW.md"
 AUDIT="$RUN_DIR/audit.jsonl"
+
+# One job per activity. Each keeps its own control files and its own last
+# review, so a new activity never overwrites the standard a previous one was
+# judged against.
+JOBS_DIR="$REPO/loop/jobs"
+JOB="${APL_JOB:-}"
+JOB_DIR="$JOBS_DIR/$JOB"
+GOAL="$JOB_DIR/GOAL.md"
+TASKS="$JOB_DIR/TASKS.md"
+CRITERIA="$JOB_DIR/CRITERIA.md"
+REVIEW_JSON="$JOB_DIR/REVIEW.json"
+REVIEW_MD="$JOB_DIR/REVIEW.md"
 
 MAX_CYCLES="${APL_MAX_CYCLES:-5}"
 QA_REPAIR_ATTEMPTS="${APL_QA_REPAIR_ATTEMPTS:-2}"
@@ -45,8 +59,11 @@ export GIT_CONFIG_KEY_0=safe.directory
 export GIT_CONFIG_VALUE_0="$REPO"
 
 # Paths the reviewer is permitted to affect. Everything else changing across
-# the review stage is a mutation.
-PERMITTED=(--exclude "loop/.run/" --exclude "REVIEW.md" --exclude "REVIEW.json")
+# the review stage is a mutation. These are exact per-job paths, so a reviewer
+# that wrote into a different job's files would still be caught.
+PERMITTED=(--exclude "loop/.run/"
+           --exclude "loop/jobs/$JOB/REVIEW.md"
+           --exclude "loop/jobs/$JOB/REVIEW.json")
 
 WORKSPACE_ID=""
 BUILDER_PANE=""
@@ -135,16 +152,40 @@ repo_state() { python3 "$TOOLS" repo-state --repo "$REPO" "${PERMITTED[@]}"; }
 # ---------------------------------------------------------------- preflight
 
 preflight() {
-  [ -f "$CRITERIA" ] || { echo "missing CRITERIA.md"; exit 2; }
-  [ -f "$REPO/GOAL.md" ] || { echo "missing GOAL.md"; exit 2; }
-  [ -f "$REPO/TASKS.md" ] || { echo "missing TASKS.md"; exit 2; }
+  available() {
+    if [ -d "$JOBS_DIR" ]; then
+      find "$JOBS_DIR" -mindepth 1 -maxdepth 1 -type d -printf '  %f\n' 2>/dev/null | sort
+    fi
+  }
+
+  if [ -z "$JOB" ]; then
+    { echo "APL_JOB is not set. Every run names the activity it is building."
+      echo
+      echo "  APL_JOB=<activity-slug> bash loop/run-loop.sh"
+      echo
+      echo "Available jobs:"; available; } >&2
+    exit 2
+  fi
+
+  if [ ! -d "$JOB_DIR" ]; then
+    { echo "No job at loop/jobs/$JOB"
+      echo
+      echo "Available jobs:"; available; } >&2
+    exit 2
+  fi
+
+  for required in "$GOAL" "$TASKS" "$CRITERIA"; do
+    [ -f "$required" ] || {
+      echo "job $JOB is missing $(basename "$required") — a job needs GOAL.md, TASKS.md and CRITERIA.md" >&2
+      exit 2; }
+  done
 
   if [ "${HERDR_ENV:-}" != "1" ]; then
     cat >&2 <<'EOF'
 This loop drives Herdr panes and must run inside a Herdr-managed pane.
 
   Start Herdr:            herdr
-  Then, in a Herdr pane:  bash loop/run-loop.sh
+  Then, in a Herdr pane:  APL_JOB=<slug> bash loop/run-loop.sh
 EOF
     exit 2
   fi
@@ -209,10 +250,11 @@ EOF
   CRITERIA_SHA="$(criteria_hash)"
 
   say "repository   $REPO"
+  say "job          $JOB  (loop/jobs/$JOB)"
   say "start commit ${START_COMMIT:0:12}"
   say "criteria     ${CRITERIA_SHA:0:12}…  ($(python3 "$TOOLS" criteria-ids "$CRITERIA" | wc -l) criteria)"
-  audit "stage=start" "start_commit=$START_COMMIT" "criteria_sha=$CRITERIA_SHA" \
-        "max_cycles=$MAX_CYCLES"
+  audit "stage=start" "job=$JOB" "start_commit=$START_COMMIT" \
+        "criteria_sha=$CRITERIA_SHA" "max_cycles=$MAX_CYCLES"
 }
 
 # ------------------------------------------------------------------- panes
@@ -359,11 +401,14 @@ build_scope() {
   # folder it was made for.
   { git -C "$REPO" diff --name-only "$START_COMMIT" 2>/dev/null
     git -C "$REPO" ls-files --others --exclude-standard 2>/dev/null; } \
-    | grep -v '^loop/\.run/' | grep -v '^REVIEW\.' | sort -u > "$RUN_DIR/changed.txt"
+    | grep -v '^loop/' | sort -u > "$RUN_DIR/changed.txt"
 
-  { # the directories under review, plus any explicitly requested scope
+  { # the directories under review, plus the job's own declared scope, plus
+    # any explicit override. The declared scope matters on a refinement run,
+    # where the builder may legitimately change very little.
     awk -F/ '/^domains\/.*\/activities\//{print $1"/"$2"/"$3"/"$4}' "$RUN_DIR/changed.txt"
     grep -E '^(components|data|scripts|templates)/' "$RUN_DIR/changed.txt"
+    [ -f "$JOB_DIR/scope.txt" ] && grep -v '^[[:space:]]*#' "$JOB_DIR/scope.txt"
     printf '%s\n' ${APL_SCOPE:-}
   } | sed '/^$/d' | sort -u > "$RUN_DIR/scope.txt"
 }
@@ -381,6 +426,7 @@ changed = pathlib.Path("$RUN_DIR/changed.txt").read_text(encoding="utf-8").strip
 for key, value in {
     "{{REPO}}": "$REPO",
     "{{CRITERIA_SHA}}": "$CRITERIA_SHA",
+    "{{JOB}}": "$JOB",
     "{{QA_LOG}}": "$QA_LOG",
     "{{QA_EXIT}}": "$QA_EXIT",
     "{{SCOPE}}": scope,
@@ -459,6 +505,7 @@ start_builder
 say "builder: initial implementation"
 INITIAL="$(cat "$PROMPTS/builder-initial.md")"
 INITIAL="${INITIAL//\{\{REPO\}\}/$REPO}"
+INITIAL="${INITIAL//\{\{JOB\}\}/$JOB}"
 prompt_builder "$INITIAL"
 case $? in
   2) finish "BUILDER_BLOCKED" "the builder is waiting for human input" ;;
@@ -543,6 +590,7 @@ EOF
   REPAIR="$(cat "$PROMPTS/builder-repair.md")"
   REPAIR="${REPAIR//\{\{CYCLE\}\}/$CYCLE}"
   REPAIR="${REPAIR//\{\{MAX_CYCLES\}\}/$MAX_CYCLES}"
+  REPAIR="${REPAIR//\{\{JOB\}\}/$JOB}"
   prompt_builder "$REPAIR"
   case $? in
     2) finish "BUILDER_BLOCKED" "the builder is waiting for human input" ;;

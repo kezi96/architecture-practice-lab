@@ -1,0 +1,7 @@
+# Paths the reviewer must look at, whatever the diff happens to contain.
+# Lines beginning with # are ignored. APL_SCOPE adds to this; it does not
+# replace it.
+#
+# A refinement run may change very little, and an empty diff would otherwise
+# leave the reviewer with no scope at all.
+domains/discovery/activities/what-are-we-actually-solving

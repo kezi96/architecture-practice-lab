@@ -6,8 +6,8 @@ Working directory: `{{REPO}}`
 
 ## Your task
 
-Evaluate the implementation against every criterion in `CRITERIA.md`. Read
-that file first. Its sha256 is `{{CRITERIA_SHA}}` — echo that exact value in
+Evaluate the implementation against every criterion in
+`loop/jobs/{{JOB}}/CRITERIA.md`. Read that file first. Its sha256 is `{{CRITERIA_SHA}}` — echo that exact value in
 your output as `criteria_sha256`.
 
 ## What counts as evidence
@@ -24,9 +24,8 @@ anything, which is intended. Do not attempt to change any file.
 
 ## What you must ignore
 
-There is no builder rationale available to you, by design. `GOAL.md` and
-`TASKS.md` are deliberately withheld: a task marked complete is not evidence,
-and the stated goal is not the standard. `CRITERIA.md` is the standard.
+There is no builder rationale available to you, by design. The builder's goal and task files are deliberately withheld: a task marked complete is not evidence,
+and the stated goal is not the standard. That criteria file is the standard.
 
 ## Review scope
 
@@ -48,7 +47,7 @@ different reason.
 - Verify claims yourself against the code or the generated output. If you
   cannot find evidence for a failure, it is not a failure.
 - Do not report style preferences, optional improvements or anything outside
-  `CRITERIA.md`.
+  the criteria file.
 - Do not lower the standard because the implementation looks difficult, and do
   not raise it beyond what the criterion says.
 - Do not rewrite the implementation or propose patches. Locate and evidence
@@ -62,7 +61,7 @@ Return an object matching the supplied schema exactly:
 - `status`: `PASS` or `FAIL`
 - `criteria_sha256`: the hash given above
 - `failures`: empty if PASS; otherwise one entry per failing criterion, each
-  with `criterion` (the exact ID from `CRITERIA.md`), `location`
+  with `criterion` (the exact ID from the criteria file), `location`
   (repository-relative path, optionally with `:line`), `failure` (one
   sentence) and `evidence` (concrete, quoted or specifically located).
 

@@ -5,7 +5,8 @@ independently. Claude repairs what the review found. That repeats until the
 review passes or the loop stops and asks for you.
 
 The two models never see each other's conversation. They communicate through
-files in the repository root, so you can read the whole exchange afterwards.
+files under `loop/jobs/<activity-slug>/`, so you can read the whole exchange
+afterwards.
 
 ## Starting it
 
@@ -16,8 +17,12 @@ herdr                        # start the Herdr session
 Then, **in a Herdr pane**, from the repository root:
 
 ```sh
-bash loop/run-loop.sh
+APL_JOB=<activity-slug> bash loop/run-loop.sh
 ```
+
+Every run names the activity it is building. `APL_JOB` selects a directory
+under `loop/jobs/`, and that job supplies the goal, the tasks and the review
+standard. Run it without `APL_JOB` and it lists the jobs that exist.
 
 The loop refuses to start outside Herdr, because it drives Herdr panes. It
 also refuses to start if `codex` is not logged in — fix that with
@@ -26,7 +31,7 @@ also refuses to start if `codex` is not logged in — fix that with
 To check everything is ready without starting any agent:
 
 ```sh
-APL_DRY_RUN=1 bash loop/run-loop.sh
+APL_JOB=<activity-slug> APL_DRY_RUN=1 bash loop/run-loop.sh
 ```
 
 To check the orchestrator itself still behaves — every terminal state, the
@@ -42,7 +47,7 @@ Useful knobs, all optional:
 ```sh
 APL_MAX_CYCLES=3             # repair cycles before stopping (default 5)
 APL_QA_REPAIR_ATTEMPTS=2     # QA repair attempts per cycle (default 2)
-APL_SCOPE="components/x.js"  # extra paths the reviewer must look at
+APL_SCOPE="components/x.js"  # extra paths, on top of the job's scope.txt
 ```
 
 ## Watching it
@@ -63,22 +68,31 @@ it stops for you.
 
 ## Where things are
 
+One directory per activity, under `loop/jobs/<activity-slug>/`:
+
 | What | Where |
 | --- | --- |
-| What the build is for | `GOAL.md` |
-| Implementation units | `TASKS.md` |
-| The review standard | `CRITERIA.md` |
-| The review, readable | `REVIEW.md` |
-| The review, machine-readable | `REVIEW.json` |
+| What the build is for | `loop/jobs/<slug>/GOAL.md` |
+| Implementation units | `loop/jobs/<slug>/TASKS.md` |
+| The review standard | `loop/jobs/<slug>/CRITERIA.md` |
+| Paths the reviewer must see | `loop/jobs/<slug>/scope.txt` (optional) |
+| The review, readable | `loop/jobs/<slug>/REVIEW.md` |
+| The review, machine-readable | `loop/jobs/<slug>/REVIEW.json` |
+| Starting point for a new standard | `loop/criteria-template.md` |
 | Audit trail | `loop/.run/audit.jsonl` |
 | QA logs, reviewer logs, prompts | `loop/.run/` |
+
+Each activity keeps its own criteria and its own last review permanently, so
+building a new activity never overwrites the standard an earlier one was judged
+against. Starting a new activity means creating a new job directory with a
+`GOAL.md`, a `TASKS.md` and a self-contained `CRITERIA.md`.
 
 `REVIEW.md` is generated from `REVIEW.json`. Do not edit it — edit nothing and
 re-run instead. `loop/.run/` is scratch and is not committed.
 
 ## What PASS means
 
-Every criterion in `CRITERIA.md` passed an independent review, and
+Every criterion in the job's `CRITERIA.md` passed an independent review, and
 `python3 scripts/check-all.py` exited 0 immediately before committing. The
 loop then makes **one** local commit. It never pushes.
 
@@ -97,7 +111,7 @@ nothing, and prints the pane IDs.
 | `BUILDER_BLOCKED` | Claude is waiting for a human, or settled in an unrecognised state | Attach to the builder pane and look |
 | `REVIEWER_BLOCKED` | Codex failed, timed out, or returned something that is not a valid review | Read `loop/.run/review-*.log` and `loop/.run/validate-*.txt` |
 | `QA_FAILURE_UNRESOLVED` | `check-all.py` still fails after its repair attempts | Read the QA log named in the message |
-| `CRITERIA_CHANGED` | `CRITERIA.md` changed mid-run | Nothing may weaken the standard during a run. Check `git diff CRITERIA.md` |
+| `CRITERIA_CHANGED` | The job's `CRITERIA.md` changed mid-run | Nothing may weaken the standard during a run. Check `git diff loop/jobs/<slug>/CRITERIA.md` |
 | `REVIEWER_MUTATED_IMPLEMENTATION` | The reviewer changed something it may not | Should be impossible — the reviewer is sandboxed read-only. Treat as a bug and inspect `git status` |
 | `HERDR_AGENT_ERROR` | Herdr could not start or drive an agent | Check `herdr status` and the pane |
 
@@ -106,7 +120,7 @@ still there when you look.
 
 ## Resuming after you intervene
 
-There is no resume. Fix what you found, then run `bash loop/run-loop.sh`
+There is no resume. Fix what you found, then run the loop
 again — it re-reads the control files, re-hashes `CRITERIA.md` and starts a
 fresh run from the current working tree. Your changes are the starting point.
 
@@ -117,8 +131,8 @@ herdr workspace list
 herdr workspace close <workspace-id>
 ```
 
-`REVIEW.md` and `REVIEW.json` from the previous run are overwritten by the
-next review. Copy them elsewhere first if you want to keep them.
+A job's `REVIEW.md` and `REVIEW.json` are overwritten by the next review **of
+that job**. Other jobs are untouched.
 
 ## About the builder's permissions
 
@@ -134,7 +148,7 @@ pane content and answers it before sending any work.
 
 The builder is constrained by instruction rather than by sandbox: repository
 only, no pushes, no `sudo`, no package installs, no edits to
-`../open-psychology-interactives`, no edits to `CRITERIA.md`, and stop when
+`../open-psychology-interactives`, no edits to the criteria file, and stop when
 blocked. The reviewer, by contrast, is constrained structurally — it runs in
 Codex's read-only sandbox and physically cannot write to the repository. The
 loop also compares repository state either side of each review as a backstop.
