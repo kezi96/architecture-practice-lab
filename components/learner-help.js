@@ -67,8 +67,59 @@
     }
   }
 
+  /* -----------------------------------------------------------------------
+     Step providers
+     -----------------------------------------------------------------------
+     An activity with a meaningful state can register a function that returns
+     the steps that are useful *now*. The guidance a learner needs three
+     questions in is not the guidance they needed at the start, and a static
+     list has to be written for whichever moment you guessed.
+
+     Registered by scope element rather than by the disclosure, because an
+     activity knows its own root and should not have to know where its helper
+     sits inside it.
+
+     The provider is consulted at RENDER time, never captured at init. Script
+     order makes that necessary — this component initialises during deferred
+     execution, before the activity script that registers the provider has
+     run — and it is also what lets the steps change while the guide is open.
+
+     A provider must be deterministic: the same state returns the same steps,
+     so the guidance can be reasoned about and tested. The rules in
+     docs/authoring-an-activity.md still apply — no step may click a control,
+     decide anything, or state the conclusion.
+     --------------------------------------------------------------------- */
+
+  var providers = [];
+
+  /**
+   * @param {Element} scope   Usually the activity root.
+   * @param {Function} fn     () -> [{text, target}]
+   */
+  function provide(scope, fn) {
+    if (!scope || typeof fn !== "function") {
+      return;
+    }
+    for (var i = 0; i < providers.length; i += 1) {
+      if (providers[i].scope === scope) {
+        providers[i].fn = fn;
+        return;
+      }
+    }
+    providers.push({ scope: scope, fn: fn });
+  }
+
+  function providerFor(root) {
+    for (var i = 0; i < providers.length; i += 1) {
+      if (providers[i].scope.contains(root)) {
+        return providers[i].fn;
+      }
+    }
+    return null;
+  }
+
   function init(root) {
-    var steps = parseSteps(root);
+    var fallbackSteps = parseSteps(root);
     var startButton = root.querySelector("[data-guide-start]");
     var guide = root.querySelector("[data-guide]");
     var textBox = root.querySelector("[data-guide-text]");
@@ -77,17 +128,39 @@
     var next = root.querySelector("[data-guide-next]");
     var close = root.querySelector("[data-guide-close]");
 
-    if (!steps.length || !startButton || !guide || !textBox) {
-      // Nothing to drive. Leave the glossary alone — it is plain markup and
-      // works without any of this.
-      if (startButton) {
-        startButton.hidden = true;
-      }
+    /* A provider may register after this runs, so the absence of fallback
+       steps is not on its own a reason to give up — only the absence of the
+       controls is. A disclosure with neither is a glossary, and works
+       without any of this. */
+    if (!startButton || !guide || !textBox) {
+      return;
+    }
+    if (!fallbackSteps.length && !root.querySelector("[data-guide-steps]")) {
+      startButton.hidden = true;
       return;
     }
 
     var index = 0;
     var highlighted = null;
+
+    /** The steps that apply right now. */
+    function steps() {
+      var provider = providerFor(root);
+      if (!provider) {
+        return fallbackSteps;
+      }
+      var supplied;
+      try {
+        supplied = provider();
+      } catch (error) {
+        if (global.console && console.warn) {
+          console.warn("learner-help: the step provider threw.", error);
+        }
+        return fallbackSteps;
+      }
+      return (Array.isArray(supplied) && supplied.length)
+        ? supplied : fallbackSteps;
+    }
 
     function clearHighlight() {
       if (highlighted) {
@@ -136,16 +209,25 @@
     }
 
     function render() {
-      var step = steps[index];
+      var current = steps();
+      if (!current.length) {
+        return;
+      }
+      /* The provider may have returned a shorter list than last time, so the
+         index is clamped rather than trusted. */
+      if (index > current.length - 1) {
+        index = current.length - 1;
+      }
+      var step = current[index];
       textBox.textContent = step.text;
       if (progress) {
-        progress.textContent = "Step " + (index + 1) + " of " + steps.length;
+        progress.textContent = "Step " + (index + 1) + " of " + current.length;
       }
       if (prev) {
         prev.disabled = index === 0;
       }
       if (next) {
-        next.disabled = index === steps.length - 1;
+        next.disabled = index === current.length - 1;
       }
       highlight(step.target);
     }
@@ -173,10 +255,10 @@
 
     if (next) {
       next.addEventListener("click", function () {
-        if (index < steps.length - 1) {
+        if (index < steps().length - 1) {
           index += 1;
-          render();
         }
+        render();
       });
     }
 
@@ -215,5 +297,5 @@
     initAll();
   }
 
-  global.LearnerHelp = { init: initAll };
+  global.LearnerHelp = { init: initAll, provide: provide };
 })(window);

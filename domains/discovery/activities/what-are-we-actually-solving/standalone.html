@@ -1,0 +1,4581 @@
+<!-- What are we actually solving?
+     From Architecture Practice Lab - https://github.com/utman5454/architecture-practice-lab
+     Self-contained: no stylesheets, scripts, fonts, images or network requests.
+     Styles are scoped to .apl-activity and do not affect the page around them.
+     Nothing is saved, sent or tracked. MIT licensed; please keep this notice.
+     Paste anywhere that accepts HTML, or save as a .html file and open it. -->
+<div class="apl-activity">
+<style>
+/* Defensive baseline. See scripts/build-standalone.py for why this
+   is `revert` rather than an enumerated reset, and how the specificity ladder
+   keeps the activity's own styling on top of it. */
+.apl-activity *:not(svg *) {
+  all: revert;
+}
+.apl-activity, .apl-activity *, .apl-activity *::before, .apl-activity *::after {
+  box-sizing: border-box;
+}
+.apl-activity {
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  text-transform: none;
+  text-indent: 0;
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  white-space: normal;
+  visibility: visible;
+  float: none;
+  max-width: none;
+}
+.apl-activity svg { max-width: 100%; }
+.apl-activity img { max-width: 100%; height: auto; }
+.apl-activity [hidden] { display: none !important; }
+
+/* Host resistance: the colours the stylesheets leave to
+   inheritance, stated explicitly. See scripts/build-standalone.py. */
+.apl-activity.apl-activity.apl-activity :where(
+  table, thead, tbody, tfoot, tr, th, td, caption, colgroup, col,
+  p, ul, ol, li, dl, dt, dd, blockquote, figure, figcaption,
+  h1, h2, h3, h4, h5, h6, span, strong, b, em, i, small, sub, sup,
+  div, section, article, aside, header, footer, main, form, fieldset,
+  legend, label, output, details, summary, abbr, cite, q, time, mark
+) {
+  color: inherit;
+}
+.apl-activity.apl-activity.apl-activity :where(
+  table, thead, tbody, tfoot, tr, th, td, caption,
+  p, ul, ol, li, dl, dt, dd, figure, figcaption, legend, label, output,
+  h1, h2, h3, h4, h5, h6, div, section, article, aside, header, footer, main
+) {
+  background-color: transparent;
+}
+/* Form controls are coloured by class rules throughout this product, which
+   outrank this; the fallback matters only for a control no rule reaches. */
+.apl-activity.apl-activity.apl-activity :where(button, input, select, textarea) {
+  color: inherit;
+}
+
+/* assets/css/tokens.css */
+.apl-activity.apl-activity.apl-activity {
+  color-scheme: light dark;
+  --colour-page: #F7F3EC;
+  --colour-surface: #F1EBE1;
+  --colour-surface-raised: #FFFDFC;
+  --colour-text: #292522;
+  --colour-text-muted: #574E45;
+  --colour-accent: #AF562C;
+  --colour-accent-hover: #8E4523;
+  --colour-accent-soft: #F6E7DE;
+  --colour-accent-warm: #C9683A;
+  --colour-on-accent: #FFFFFF;
+  --colour-amber: #E3A15F;
+  --colour-on-amber: #292522;
+  --colour-border: #DDD3C8;
+  --colour-border-strong: #998B7A;
+  --colour-focus: #1D5C7A;
+  --tone-affirm: #558F47;
+  --tone-caution: #9C7D3D;
+  --tone-warn: #BE686E;
+  --tone-neutral: #8B8071;
+  --chart-series-a: #AF562C;
+  --chart-series-b: #4A7397;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-base: 17px;
+  --text-lg: 19px;
+  --text-xl: 23px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 2px rgb(41 37 34 / 0.05);
+  --shadow-md: 0 2px 10px rgb(41 37 34 / 0.07);
+  --measure: 68ch;
+  --container: 1184px;
+  --target: 44px;
+}
+@media (prefers-color-scheme: dark) {
+.apl-activity.apl-activity.apl-activity {
+  --colour-page: #17130E;
+  --colour-surface: #1D1811;
+  --colour-surface-raised: #221C15;
+  --colour-text: #F2ECE3;
+  --colour-text-muted: #B3A695;
+  --colour-accent: #D28763;
+  --colour-accent-hover: #E0A183;
+  --colour-accent-soft: #2E211A;
+  --colour-accent-warm: #D28763;
+  --colour-on-accent: #17130E;
+  --colour-amber: #E3A15F;
+  --colour-border: #382F25;
+  --colour-border-strong: #776D62;
+  --colour-focus: #559BBE;
+  --tone-affirm: #47783B;
+  --tone-caution: #826833;
+  --tone-warn: #B04C52;
+  --tone-neutral: #746B5F;
+  --chart-series-a: #D28763;
+  --chart-series-b: #719EC5;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+}
+
+/* assets/css/domains.css */
+.apl-activity.apl-activity.apl-activity {
+  --domain-discovery: #7166AC;
+  --domain-decisions: #AF562C;
+  --domain-distributed: #4A7397;
+  --domain-scale: #527A3F;
+  --domain-resilience: #AB5561;
+  --domain-evolution: #905C9D;
+  --domain-socio-technical: #397977;
+}
+@media (prefers-color-scheme: dark) {
+.apl-activity.apl-activity.apl-activity {
+  --domain-discovery: #9C93C5;
+  --domain-decisions: #CD8A69;
+  --domain-distributed: #719EC5;
+  --domain-scale: #6DA94F;
+  --domain-resilience: #CF858F;
+  --domain-evolution: #B988C5;
+  --domain-socio-technical: #48A8A5;
+}
+}
+.apl-activity.apl-activity.apl-activity .domain--discovery {
+  --card-accent: var(--domain-discovery);
+}
+.apl-activity.apl-activity.apl-activity .domain--decisions {
+  --card-accent: var(--domain-decisions);
+}
+.apl-activity.apl-activity.apl-activity .domain--distributed {
+  --card-accent: var(--domain-distributed);
+}
+.apl-activity.apl-activity.apl-activity .domain--scale {
+  --card-accent: var(--domain-scale);
+}
+.apl-activity.apl-activity.apl-activity .domain--resilience {
+  --card-accent: var(--domain-resilience);
+}
+.apl-activity.apl-activity.apl-activity .domain--evolution {
+  --card-accent: var(--domain-evolution);
+}
+.apl-activity.apl-activity.apl-activity .domain--socio-technical {
+  --card-accent: var(--domain-socio-technical);
+}
+
+/* assets/css/site.css */
+.apl-activity.apl-activity.apl-activity, .apl-activity.apl-activity.apl-activity *,
+.apl-activity.apl-activity.apl-activity *::before,
+.apl-activity.apl-activity.apl-activity *::after {
+  box-sizing: border-box;
+}
+.apl-activity.apl-activity.apl-activity {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--colour-text);
+  background-color: var(--colour-page);
+}
+.apl-activity.apl-activity.apl-activity main {
+  flex: 1 0 auto;
+}
+.apl-activity.apl-activity.apl-activity h1,
+.apl-activity.apl-activity.apl-activity h2,
+.apl-activity.apl-activity.apl-activity h3,
+.apl-activity.apl-activity.apl-activity h4,
+.apl-activity.apl-activity.apl-activity h5,
+.apl-activity.apl-activity.apl-activity h6 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.apl-activity.apl-activity.apl-activity h1 {
+  font-size: var(--text-3xl); letter-spacing: -0.015em;
+}
+.apl-activity.apl-activity.apl-activity h2 {
+  font-size: var(--text-2xl); letter-spacing: -0.01em;
+}
+.apl-activity.apl-activity.apl-activity h3 {
+  font-size: var(--text-xl);
+}
+.apl-activity.apl-activity.apl-activity h4 {
+  font-size: var(--text-lg);
+}
+.apl-activity.apl-activity.apl-activity p,
+.apl-activity.apl-activity.apl-activity ul,
+.apl-activity.apl-activity.apl-activity ol,
+.apl-activity.apl-activity.apl-activity dl {
+  margin: 0 0 var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity a {
+  color: var(--colour-accent);
+  text-underline-offset: 0.15em;
+}
+.apl-activity.apl-activity.apl-activity a:hover {
+  color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity code,
+.apl-activity.apl-activity.apl-activity kbd,
+.apl-activity.apl-activity.apl-activity samp,
+.apl-activity.apl-activity.apl-activity pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.apl-activity.apl-activity.apl-activity code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity img,
+.apl-activity.apl-activity.apl-activity svg {
+  max-width: 100%;
+}
+.apl-activity.apl-activity.apl-activity hr {
+  height: 0;
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity :focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .section {
+  padding-block: var(--space-7);
+}
+.apl-activity.apl-activity.apl-activity .section--tinted {
+  background-color: var(--colour-surface);
+  border-block: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .section__header {
+  max-width: var(--measure);
+  margin-bottom: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .prose {
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity .text-muted {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .split {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 56em) {
+.apl-activity.apl-activity.apl-activity .split {
+  grid-template-columns: 3fr 2fr;
+}
+.apl-activity.apl-activity.apl-activity .split--wide {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .panel {
+  padding: var(--space-5);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .panel__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .panel > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3.2px 9.6px;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: 999px;
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--colour-accent-warm);
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding: 6.4px 20px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .button--primary {
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .button--primary:hover {
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent-hover);
+  border-color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity .button--secondary {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .button--secondary:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .hero__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.apl-activity.apl-activity.apl-activity .hero__lead {
+  max-width: var(--measure);
+  font-size: var(--text-lg);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .placeholder {
+  padding: var(--space-6);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface);
+  text-align: left;
+}
+.apl-activity.apl-activity.apl-activity .placeholder__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity, .apl-activity.apl-activity.apl-activity *,
+.apl-activity.apl-activity.apl-activity *::before,
+.apl-activity.apl-activity.apl-activity *::after {
+  animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .panel,
+.apl-activity.apl-activity.apl-activity .card,
+.apl-activity.apl-activity.apl-activity .placeholder,
+.apl-activity.apl-activity.apl-activity .badge {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .button--primary,
+.apl-activity.apl-activity.apl-activity .nav-toggle {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .button--secondary {
+  border: 1px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .button:disabled {
+  opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+}
+.apl-activity.apl-activity.apl-activity :focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: 2px;
+}
+}
+
+/* components/activity-shell.css */
+.apl-activity.apl-activity.apl-activity .activity {
+  --shell-page: var(--colour-page, #F7F3EC);
+  --shell-surface: var(--colour-surface, #F1EBE1);
+  --shell-raised: var(--colour-surface-raised, #FFFDFC);
+  --shell-border: var(--colour-border, #DDD3C8);
+  --shell-border-strong: var(--colour-border-strong, #998B7A);
+  --shell-text: var(--colour-text, #292522);
+  --shell-muted: var(--colour-text-muted, #574E45);
+  --shell-accent: var(--colour-accent, #AF562C);
+  --shell-accent-soft: var(--colour-accent-soft, #F6E7DE);
+  
+  --shell-on-accent: var(--colour-on-accent, #FFFFFF);
+  
+  --shell-focus: var(--colour-focus, #1D5C7A);
+  --shell-radius: var(--radius-lg, 10px);
+  --shell-gap: var(--space-5, 24px);
+
+  display: block;
+  background-color: var(--shell-raised);
+  color: var(--shell-text);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--shell-radius);
+  
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.apl-activity.apl-activity.apl-activity .activity__header {
+  padding: var(--shell-gap);
+  border-bottom: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.apl-activity.apl-activity.apl-activity .activity__brief {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--shell-muted);
+  font-size: 15px;
+}
+.apl-activity.apl-activity.apl-activity .activity__body {
+  display: grid;
+  gap: var(--shell-gap);
+  padding: var(--shell-gap);
+}
+@media (min-width: 52em) {
+.apl-activity.apl-activity.apl-activity .activity__body {
+  grid-template-columns: minmax(240px, 320px) 1fr;
+    align-items: start;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity__controls {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__controls fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shell-muted);
+}
+.apl-activity.apl-activity.apl-activity .control {
+  display: grid;
+  gap: 5.6px;
+}
+.apl-activity.apl-activity.apl-activity .control + .control {
+  margin-top: 16px;
+}
+.apl-activity.apl-activity.apl-activity .control__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.apl-activity.apl-activity.apl-activity .control__label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .control__value {
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--shell-accent);
+}
+.apl-activity.apl-activity.apl-activity .control__hint {
+  font-size: 13px;
+  color: var(--shell-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--shell-accent);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls select,
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="number"],
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 5.6px 9.6px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--shell-text);
+  background-color: var(--shell-raised);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: var(--radius-sm, 4px);
+}
+.apl-activity.apl-activity.apl-activity .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  min-height: 44px;
+}
+.apl-activity.apl-activity.apl-activity .control--choice input {
+  width: 18.4px;
+  height: 18.4px;
+  accent-color: var(--shell-accent);
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage {
+  min-height: 256px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-page);
+}
+@media (min-width: 52em) {
+.apl-activity.apl-activity.apl-activity .activity__body--pinned {
+  align-items: stretch;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage > .stage__primary {
+  position: sticky;
+    top: 0;
+    z-index: 2;
+    
+    margin: -16px -16px 0;
+    padding: 16px 16px 12px;
+    background-color: var(--shell-page);
+    border-bottom: 1px solid var(--shell-border);
+}
+}
+@media (min-width: 52em) and (max-height: 30em) {
+.apl-activity.apl-activity.apl-activity .activity__stage > .stage__primary {
+  position: static;
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity__stage > * {
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity :where(.activity__stage) svg,
+.apl-activity.apl-activity.apl-activity :where(.activity__stage) canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout div {
+  padding: 9.6px 12px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__readout dt {
+  font-size: 13px;
+  color: var(--shell-muted);
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout dd {
+  margin: 2.4px 0 0;
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .activity__status {
+  margin: 0;
+  padding: 12px var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+  font-size: 15px;
+  color: var(--shell-muted);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button {
+  min-height: 44px;
+  padding: 6.4px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--shell-on-accent);
+  background-color: var(--shell-accent);
+  border: 1px solid var(--shell-accent);
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button[data-variant="secondary"] {
+  color: var(--shell-text);
+  background-color: transparent;
+  border-color: var(--shell-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:hover {
+  filter: brightness(1.08);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes {
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary {
+  padding: 13.6px var(--shell-gap);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary:focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: -3px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > div {
+  padding: 0 var(--shell-gap) var(--shell-gap);
+  max-width: 68ch;
+  font-size: 15px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > div > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity :focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity .activity *,
+.apl-activity.apl-activity.apl-activity .activity *::before,
+.apl-activity.apl-activity.apl-activity .activity *::after {
+  animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+}
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .activity,
+.apl-activity.apl-activity.apl-activity .activity__controls,
+.apl-activity.apl-activity.apl-activity .activity__stage,
+.apl-activity.apl-activity.apl-activity .activity__readout div {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__header {
+  border-bottom: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__status,
+.apl-activity.apl-activity.apl-activity .activity__actions,
+.apl-activity.apl-activity.apl-activity .activity__notes {
+  border-top: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button[data-variant="secondary"] {
+  border-width: 1px;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:disabled {
+  opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls select,
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="number"],
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="text"] {
+  border: 1px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .activity :focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: 2px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary:focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: -3px;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage svg {
+  forced-color-adjust: auto;
+}
+}
+
+/* components/activity-kit.css */
+@media (min-width: 56em) {
+.apl-activity.apl-activity.apl-activity .split--wide {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .how-to {
+  padding-left: 19.2px;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .how-to > li {
+  margin-top: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .table-scroll {
+  overflow-x: auto;
+  
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .prediction {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 832px;
+}
+.apl-activity.apl-activity.apl-activity .prediction > *,
+.apl-activity.apl-activity.apl-activity .challenge > * {
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity .prediction__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .prediction__legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 650;
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .prediction .control--choice,
+.apl-activity.apl-activity.apl-activity .challenge .control--choice,
+.apl-activity.apl-activity.apl-activity .evidence .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .prediction .control--choice input,
+.apl-activity.apl-activity.apl-activity .challenge .control--choice input,
+.apl-activity.apl-activity.apl-activity .evidence .control--choice input {
+  width: 18.4px;
+  height: 18.4px;
+  flex: none;
+  accent-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .prediction__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .prediction__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-status-border);
+  border-left: 4px solid var(--colour-status-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-status-bg);
+  color: var(--colour-status-text);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .prediction__readback {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .feedback {
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .feedback > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="warn"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .feedback__verdict {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .verdict {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .verdict__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .verdict__body {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .verdict__body + .verdict__body {
+  margin-top: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .verdict__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="warn"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .goal__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .goal__text {
+  flex: 1 1 256px;
+}
+.apl-activity.apl-activity.apl-activity .goal strong {
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: 2.4px;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li {
+  margin-top: 0;
+  padding-left: 22.4px;
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 9.6px;
+  height: 9.6px;
+  border: 2px solid var(--colour-border-strong);
+  border-radius: 2px;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li[data-met="yes"]::before {
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .stage-track {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li {
+  margin-top: 0;
+  flex: 1 1 160px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-bottom: 3px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li > span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[data-state="done"] {
+  border-bottom-color: var(--colour-border-strong);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[aria-current="step"] {
+  border-bottom-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  color: var(--colour-text);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .stage__heading {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .data-table,
+.apl-activity.apl-activity.apl-activity .chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .data-table th,
+.apl-activity.apl-activity.apl-activity .data-table td,
+.apl-activity.apl-activity.apl-activity .chart__table th,
+.apl-activity.apl-activity.apl-activity .chart__table td {
+  padding: 6.4px 9.6px;
+  border: 1px solid var(--colour-border);
+  text-align: left;
+  vertical-align: top;
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .data-table thead th,
+.apl-activity.apl-activity.apl-activity .chart__table thead th {
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .data-table td,
+.apl-activity.apl-activity.apl-activity .chart__table td {
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .chart__table tbody th,
+.apl-activity.apl-activity.apl-activity .data-table tbody th {
+  font-weight: 550;
+}
+.apl-activity.apl-activity.apl-activity .data-table__total > th,
+.apl-activity.apl-activity.apl-activity .data-table__total > td {
+  border-top: 2px solid var(--colour-border-strong);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .chart__caption {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart__svg {
+  max-width: 100%;
+  height: auto;
+}
+.apl-activity.apl-activity.apl-activity .chart__label,
+.apl-activity.apl-activity.apl-activity .chart__count,
+.apl-activity.apl-activity.apl-activity .chart__inline,
+.apl-activity.apl-activity.apl-activity .chart__axis {
+  font-family: var(--font-body);
+  fill: var(--colour-text);
+  font-size: 13px;
+}
+.apl-activity.apl-activity.apl-activity .chart__count,
+.apl-activity.apl-activity.apl-activity .chart__axis {
+  fill: var(--colour-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .chart__inline {
+  fill: var(--colour-on-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart__track {
+  fill: var(--colour-surface);
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--one {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--two {
+  fill: var(--chart-series-b);
+}
+.apl-activity.apl-activity.apl-activity .chart__baseline,
+.apl-activity.apl-activity.apl-activity .chart__grid {
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+.apl-activity.apl-activity.apl-activity .chart__line {
+  fill: none;
+  stroke: var(--colour-accent);
+  stroke-width: 2.5;
+}
+.apl-activity.apl-activity.apl-activity .chart__line--two {
+  stroke: var(--chart-series-b);
+  stroke-dasharray: 6 4;
+}
+.apl-activity.apl-activity.apl-activity .chart__point {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .reveal > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .reveal__lead {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .reveal__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.apl-activity.apl-activity.apl-activity .reveal__figures > li {
+  margin-top: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .reveal__figure-label {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .reveal__figure-value {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .challenge {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.apl-activity.apl-activity.apl-activity .challenge__locked {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .panel--caution {
+  background-color: var(--colour-status-bg);
+  border-color: var(--colour-status-border);
+}
+.apl-activity.apl-activity.apl-activity .panel--caution li + li {
+  margin-top: var(--space-3);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .goal,
+.apl-activity.apl-activity.apl-activity .verdict,
+.apl-activity.apl-activity.apl-activity .feedback,
+.apl-activity.apl-activity.apl-activity .prediction__error,
+.apl-activity.apl-activity.apl-activity .prediction__readback,
+.apl-activity.apl-activity.apl-activity .stage-track > li,
+.apl-activity.apl-activity.apl-activity .reveal__figures > li {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[aria-current="step"] {
+  border: 2px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar,
+.apl-activity.apl-activity.apl-activity .chart__bar--one {
+  fill: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--two {
+  fill: Highlight;
+}
+.apl-activity.apl-activity.apl-activity .chart__inline {
+  fill: Canvas;
+}
+.apl-activity.apl-activity.apl-activity .chart__line {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .chart__line--two {
+  stroke: Highlight;
+}
+}
+.apl-activity.apl-activity.apl-activity .stage__more {
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .stage__more > summary {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.apl-activity.apl-activity.apl-activity .stage__more[open] > summary {
+  border-bottom: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .stage__more > *:not(summary) {
+  margin: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--colour-border);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button {
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong, var(--colour-border));
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button:hover {
+  background-color: var(--colour-page);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-busy="true"] {
+  cursor: progress;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[data-copy-state="ok"] {
+  border-color: var(--tone-affirm);
+  box-shadow: inset 0 0 0 1px var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-pressed="true"] {
+  border-color: var(--colour-accent);
+  box-shadow: inset 0 0 0 1px var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__trainer {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3) var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text);
+  text-decoration: none;
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong, var(--colour-border));
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download:hover,
+.apl-activity.apl-activity.apl-activity .activity-utilities__download:focus-visible {
+  background-color: var(--colour-page);
+  text-decoration: underline;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__note {
+  flex: 1 1 256px;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .activity-utilities button {
+  border: 1px solid ButtonBorder;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-pressed="true"] {
+  border: 2px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download {
+  color: LinkText;
+    border: 1px solid LinkText;
+}
+}
+.apl-activity:fullscreen,
+.apl-activity.apl-activity.apl-activity main:fullscreen,
+.apl-activity.apl-activity.apl-activity .activity:fullscreen {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--colour-page);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity main:fullscreen > .section:first-child,
+.apl-activity:fullscreen > .section:first-child {
+  padding-top: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .helper {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  color: var(--colour-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__summary:hover {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .helper[open] > .helper__summary {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .helper__body {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--colour-border-strong);
+  background-color: var(--colour-surface);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__offer {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .helper__start,
+.apl-activity.apl-activity.apl-activity .helper__actions button {
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border: 1px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .helper__actions button[data-variant="secondary"] {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .helper__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .helper__progress {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__step {
+  margin: 0 0 var(--space-3);
+  max-width: 672px;
+  min-height: 3.4em;
+}
+@media (max-width: 40em) {
+.apl-activity.apl-activity.apl-activity .helper__step {
+  min-height: 6.8em;
+}
+}
+.apl-activity.apl-activity.apl-activity .helper__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .helper__aside {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__terms {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary {
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .helper__body > .helper__glossary {
+  margin-top: 0;
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dt {
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dd {
+  margin: 0 0 var(--space-2);
+  max-width: 672px;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dd:last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-guide-target] {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-guide-target] {
+  outline: 3px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .helper__body {
+  border-left: 3px solid CanvasText;
+}
+}
+.apl-activity.apl-activity.apl-activity .artefact {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .artefact__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .artefact__lead {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button {
+  min-height: var(--target);
+  padding: 6.4px 18.4px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border: 1px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"] {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button:hover {
+  background-color: var(--colour-accent-hover);
+  border-color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"]:hover {
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .artefact__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="ok"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="pending"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="error"] {
+  border-left-color: var(--tone-warn);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .artefact {
+  border: 1px solid CanvasText;
+    border-left: 4px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"] {
+  border-width: 1px;
+}
+}
+
+/* domains/discovery/activities/what-are-we-actually-solving/activity.css */
+.apl-activity.apl-activity.apl-activity .brief {
+  max-width: 736px;
+  margin: 0 0 var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent-warm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .brief__quote {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.apl-activity.apl-activity.apl-activity .brief__source {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .qgroup + .qgroup {
+  margin-top: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .qgroup__name {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .qlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .qlist__item {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .qlist__ask {
+  display: block;
+  width: 100%;
+  min-height: var(--target);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .qlist__ask:hover {
+  background-color: var(--colour-accent-soft);
+}
+.apl-activity.apl-activity.apl-activity .qlist__item[data-state="asked"] {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .qlist__asked {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .qlist__answer {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .qlist__answer > p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .qlist__item[data-state="locked"] {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .qlist__locked {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .qlist__reason {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .frame {
+  display: grid;
+  gap: var(--space-3);
+}
+@media (min-width: 52em) {
+.apl-activity.apl-activity.apl-activity .interactive .frame,
+.apl-activity.apl-activity.apl-activity .activity .frame {
+  max-height: 60vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+}
+.apl-activity.apl-activity.apl-activity .frame__row {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .frame__label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .frame__qualifier {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-style: italic;
+}
+.apl-activity.apl-activity.apl-activity .frame__text {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-solution] {
+  border-left-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="request"] {
+  border-left-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="problem"],
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="problem-two"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="evidence"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="constraint"],
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="org"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="unknown"] {
+  border-left-color: var(--tone-neutral);
+  border-left-style: dashed;
+}
+.apl-activity.apl-activity.apl-activity .frame__link {
+  margin: calc(var(--space-3) * -1) 0;
+  text-align: center;
+  font-size: var(--text-lg);
+  line-height: 1;
+  color: var(--colour-accent-warm);
+}
+.apl-activity.apl-activity.apl-activity .frame__note {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .frame__why {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+}
+.apl-activity.apl-activity.apl-activity .frame__why > summary {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  color: var(--colour-text-muted);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .frame__why > summary:hover {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .frame__why > p {
+  margin: var(--space-2) 0 0;
+  max-width: 704px;
+}
+.apl-activity.apl-activity.apl-activity .goal__complete {
+  margin-top: var(--space-2);
+  padding-left: 0;
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .goal__complete::before {
+  content: none;
+}
+.apl-activity.apl-activity.apl-activity .sort-item + .sort-item {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .sort-item__statement {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .sort-item__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .sort-item select {
+  min-height: var(--target);
+  padding: 5.6px 9.6px;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--colour-text);
+  background-color: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .sort-item__feedback {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone] {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-neutral);
+}
+.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone="affirm"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .own-locked {
+  margin: 0 0 var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .own-form {
+  display: grid;
+  gap: var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity .own-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.apl-activity.apl-activity.apl-activity .own-field__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .own-field__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .own-form textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--colour-text);
+  background-color: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+.apl-activity.apl-activity.apl-activity .own-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .own-form__actions button[data-armed] {
+  border-color: var(--tone-warn);
+  box-shadow: inset 0 0 0 1px var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .suggestions {
+  margin: var(--space-2) 0 0;
+  padding-left: 17.6px;
+  font-size: var(--text-sm);
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .suggestions > li {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .suggestions__always {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--colour-border);
+  font-style: italic;
+  color: var(--colour-text-muted);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .brief,
+.apl-activity.apl-activity.apl-activity .frame__row,
+.apl-activity.apl-activity.apl-activity .qlist__ask {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-row="unknown"] {
+  border-style: dashed;
+}
+.apl-activity.apl-activity.apl-activity .frame__row[data-solution] {
+  border: 2px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .qlist__item[data-state="asked"],
+.apl-activity.apl-activity.apl-activity .qlist__item[data-state="locked"] {
+  border-left: 3px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone] {
+  border-left: 3px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .own-form textarea,
+.apl-activity.apl-activity.apl-activity .sort-item select {
+  border: 1px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .own-form__actions button[data-armed] {
+  border: 2px solid Highlight;
+}
+}
+</style>
+
+  <!-- =====================================================================
+       What are we actually solving?
+
+       This file is the contents of <main>. scripts/build-pages.py wraps it
+       in the site chrome; scripts/build-standalone.py builds the embeddable
+       copy from the same file. There is no index.html to edit.
+
+       Everything the activity owns sits inside [data-activity], including
+       the own-work section, so ids are namespaced and shell.$ is scoped to
+       all of it.
+       ===================================================================== -->
+
+  <div data-activity="what-are-we-actually-solving"
+       data-reset-message="The case is back to the brief. Your own notes are untouched.">
+
+  <section class="section domain--discovery" aria-labelledby="page-heading">
+    <div class="container">
+
+      <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">
+        Discovery and Framing
+      </p>
+      <h1 id="page-heading">What are we actually solving?</h1>
+      <p class="hero__lead">
+        A client arrives with a clear request and a named technology. Both
+        are reasonable. Neither is the problem.
+      </p>
+
+      <p>
+        <span class="badge">
+          <span class="badge__dot" aria-hidden="true"></span>
+          Fictional client &mdash; invented figures
+        </span>
+      </p>
+
+      <div class="split split--wide">
+        <div class="panel">
+          <h2 class="panel__title">What you will do</h2>
+          <p>
+            Interrogate a brief until the problem it describes stops being the
+            problem you were given.
+          </p>
+          <p class="text-muted">
+            About 20 minutes. Nothing you type is saved or sent anywhere.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title">Marlow &amp; Finch</h2>
+          <p>
+            A homeware retailer. Their customer portal is eight years old.
+            Founders&rsquo; Week, in November, is the largest trading event of
+            their year.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== The brief and the gate ===================== -->
+  <section class="section section--tinted" aria-labelledby="brief-heading">
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="brief-heading">The brief</h2>
+      </div>
+
+      <blockquote class="brief">
+        <p class="brief__quote">
+          Our customer portal is struggling. We need to move it to
+          microservices and Kubernetes before the November campaign.
+        </p>
+        <footer class="brief__source">
+          Operations Director, Marlow &amp; Finch
+        </footer>
+      </blockquote>
+
+      <noscript>
+        <div class="placeholder">
+          <h3 class="placeholder__title">This activity needs JavaScript</h3>
+          <p class="prose">
+            The discovery workspace runs entirely in your browser, so it
+            cannot work with JavaScript switched off. Everything else on this
+            page is readable without it.
+          </p>
+        </div>
+      </noscript>
+
+      <form class="panel prediction" data-hook="gate-form">
+        <fieldset class="prediction__group">
+          <legend class="prediction__legend">
+            Would you start designing from this brief?
+          </legend>
+          <label class="control--choice">
+            <input type="radio" name="gate" value="begin">
+            Yes &mdash; there is enough to begin
+          </label>
+          <label class="control--choice">
+            <input type="radio" name="gate" value="clarify">
+            I would clarify a few things first
+          </label>
+          <label class="control--choice">
+            <input type="radio" name="gate" value="undefined">
+            No &mdash; the problem is not defined well enough
+          </label>
+        </fieldset>
+
+        <p class="prediction__error" data-hook="gate-error" role="alert" hidden></p>
+
+        <div class="prediction__actions">
+          <button class="button button--primary" type="submit">
+            Record my answer and open the workspace
+          </button>
+          <button class="button button--secondary" type="button" data-hook="gate-skip">
+            Skip &mdash; I am demonstrating this
+          </button>
+        </div>
+
+        <div class="feedback" data-hook="gate-feedback" hidden></div>
+      </form>
+
+    </div>
+  </section>
+
+  <!-- ===================== Discovery workspace ===================== -->
+  <section class="section" data-hook="workspace" aria-labelledby="workspace-heading" hidden>
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="workspace-heading" tabindex="-1">Discovery</h2>
+        <p class="prose">
+          Ask what you need to know.
+        </p>
+      </div>
+
+      <details class="helper" data-learner-help>
+        <summary class="helper__summary">Need a hand?</summary>
+        <div class="helper__body">
+
+          <p class="helper__offer">
+            <button class="helper__start" type="button" data-guide-start>
+              Show me what to do
+            </button>
+          </p>
+
+          <div class="helper__guide" data-guide hidden>
+            <p class="helper__progress" data-guide-progress></p>
+            <div class="helper__step" data-guide-text tabindex="-1" aria-live="polite"></div>
+            <div class="helper__actions">
+              <button type="button" data-guide-prev>Back</button>
+              <button type="button" data-guide-next>Next</button>
+              <button type="button" data-variant="secondary" data-guide-close>
+                Close the guide
+              </button>
+            </div>
+            <p class="helper__aside">
+              This follows where you have got to. It never asks a question for
+              you, and it never says what you are going to find.
+            </p>
+          </div>
+
+          <!-- Fallback steps only. activity.js registers a provider with
+               LearnerHelp, so the guidance follows the learner's state; these
+               are what shows if that never runs. -->
+          <script type="application/json" data-guide-steps>
+          [
+            { "text": "Start with the symptom. “Struggling” is a feeling. Find out what it looks like.",
+              "target": "[data-hook=\"questions\"]" },
+            { "text": "Watch the frame rather than the answer you just read. That is where the work shows.",
+              "target": "[data-hook=\"frame\"]" }
+          ]
+          </script>
+
+          <details class="helper__terms">
+            <summary class="helper__summary">Key terms</summary>
+            <dl class="helper__glossary">
+
+              <dt>Constraint</dt>
+              <dd>
+                Something fixed outside the design. You can plan around it; you
+                cannot trade it away.
+              </dd>
+
+              <dt>Assumption</dt>
+              <dd>
+                Something being treated as settled that nobody has actually
+                established.
+              </dd>
+
+              <dt>Solution-shaped requirement</dt>
+              <dd>
+                A request that names an answer rather than a need &mdash;
+                &ldquo;must run on Kubernetes&rdquo; rather than &ldquo;must
+                deploy without downtime&rdquo;. Usually it encodes a real
+                concern imperfectly.
+              </dd>
+
+            </dl>
+          </details>
+
+        </div>
+      </details>
+
+      <section class="activity">
+
+        <header class="activity__header">
+          <h3 class="activity__title">Ask, and watch the frame</h3>
+          <p class="activity__brief">
+            Some questions only become worth asking once an earlier one has
+            been answered.
+          </p>
+        </header>
+
+        <div class="activity__body activity__body--pinned">
+
+          <div class="activity__controls" data-activity-controls>
+            <fieldset data-hook="questions">
+              <legend>Ask the client</legend>
+              <div data-hook="question-groups"></div>
+            </fieldset>
+          </div>
+
+          <div class="activity__stage" data-activity-stage>
+
+            <div class="stage__primary" data-hook="frame">
+              <h4 class="stage__heading" data-hook="frame-heading"></h4>
+              <div class="frame" data-hook="frame-rows"></div>
+            </div>
+
+            <div class="goal" data-hook="checks">
+              <span class="goal__label">Where the frame stands</span>
+              <ul class="goal__checks" data-hook="check-list"></ul>
+            </div>
+
+          </div>
+
+        </div>
+
+        <p class="activity__status" data-activity-status role="status"></p>
+
+        <div class="activity__actions">
+          <button type="button" data-variant="secondary" data-activity-reset>
+            Reset the case
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ===================== Classification ===================== -->
+      <section class="panel challenge" data-hook="sorter" aria-labelledby="sorter-heading" hidden>
+        <h3 id="sorter-heading" class="panel__title">Sort what you have been told</h3>
+        <p class="text-muted">
+          Statements appear here as discovery turns them up.
+        </p>
+        <div data-hook="sorter-items"></div>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- ===================== Own work ===================== -->
+  <section class="section section--tinted" data-hook="own" aria-labelledby="own-heading" hidden>
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="own-heading" data-hook="own-heading" tabindex="-1">Now one of yours</h2>
+        <p class="prose" data-hook="own-lead"></p>
+        <p class="text-muted" data-hook="own-note"></p>
+      </div>
+
+      <!-- Visible from the moment the workspace opens, but closed. The
+           learner should be able to see where this is going; they should
+           not be able to practise a method they have not yet watched work.
+           The escape is there for whoever is demonstrating. -->
+      <p class="own-locked" data-hook="own-locked">
+        <button type="button" class="button button--secondary" data-hook="own-open"></button>
+      </p>
+
+      <div data-hook="own-body" hidden>
+        <div class="split split--wide">
+
+          <form class="own-form" data-hook="own-form">
+            <div data-hook="own-fields"></div>
+            <div class="own-form__actions">
+              <button type="button" class="button button--secondary" data-hook="own-clear"></button>
+            </div>
+          </form>
+
+          <aside class="panel" aria-labelledby="suggest-heading">
+            <h3 class="panel__title" id="suggest-heading" data-hook="suggest-legend"></h3>
+            <p class="text-muted" data-hook="suggest-note"></p>
+            <ul class="suggestions" data-hook="suggestions"></ul>
+          </aside>
+
+        </div>
+
+      <!-- The artefact. This travels into an exported copy: a learner
+           meeting this activity embedded in a course page needs it exactly
+           as much as one meeting it here. -->
+      <div class="artefact" data-artefact-export>
+        <h3 class="artefact__title" data-hook="artefact-title"></h3>
+        <p class="artefact__lead" data-hook="artefact-lead"></p>
+        <div class="artefact__actions">
+          <button type="button" data-artefact-copy>Copy as Markdown</button>
+          <button type="button" data-variant="secondary" data-artefact-download>
+            Download .md
+          </button>
+        </div>
+        <p class="artefact__note" data-artefact-note></p>
+      </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== Debrief ===================== -->
+  <section class="section" data-hook="debrief" aria-labelledby="debrief-heading" hidden>
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="debrief-heading">What just happened</h2>
+      </div>
+
+      <div class="split split--wide">
+
+        <div class="prose">
+          <h3>The brief contained four different kinds of statement</h3>
+          <p>
+            A symptom, a deadline, an organisational fact and a technology
+            choice arrived in one sentence, in the same tone of voice, and
+            architecture that treats them as one kind of information starts
+            from the wrong place. Separating them is most of the work, and it
+            costs one meeting.
+          </p>
+
+          <h3>The proposal was not foolish</h3>
+          <p>
+            Kubernetes came from somebody who had watched a release freeze eat
+            six weeks before a campaign and wanted it to stop. That is a real
+            concern, accurately felt and imperfectly encoded. Discovery does
+            not discredit it &mdash; it recovers the outcome underneath it, so
+            the outcome can be met by whatever meets it best. The answer may
+            still turn out to be Kubernetes.
+          </p>
+
+          <h3>Two problems, not one</h3>
+          <p>
+            Peak checkout latency and a four-hour release outage are separate.
+            They have different causes, different remedies and different
+            urgencies, and only one of them is on the critical path to
+            November. A single architecture programme aimed at both is how a
+            deadline gets missed for a problem that was never the deadline&rsquo;s.
+          </p>
+
+          <h3>The most valuable question had no answer</h3>
+          <p>
+            Nobody could state a required availability. That absence changes
+            what every option is worth: the cost of a multi-node platform, the
+            acceptability of a cache, the case for doing anything at all
+            before November. An unknown that changes what the options are
+            worth is worth more than a fact that confirms what you already
+            suspected.
+          </p>
+        </div>
+
+        <aside class="panel panel--caution" aria-labelledby="limits-heading">
+          <h3 class="panel__title" id="limits-heading">
+            What this does <em>not</em> show
+          </h3>
+          <ul>
+            <li>
+              <strong>Discovery is not this tidy.</strong> Here every question
+              has an answer and the answers agree with each other. Real
+              stakeholders contradict one another, and the most important
+              person is often not in the room.
+            </li>
+            <li>
+              <strong>The client is not wrong.</strong> Nothing here
+              establishes that Marlow &amp; Finch should not adopt Kubernetes.
+              It establishes that the decision has not been made yet.
+            </li>
+            <li>
+              <strong>No architecture has been done.</strong> This is the work
+              before the work. A well-framed problem is not a design, and a
+              framing note is not a discovery pack.
+            </li>
+            <li>
+              <strong>The numbers are invented.</strong> They are internally
+              consistent and they are not measurements of anything.
+            </li>
+          </ul>
+        </aside>
+
+      </div>
+
+    </div>
+  </section>
+
+  </div>
+
+  <div class="activity-utilities">
+    <div class="activity-utilities__viewing" data-activity-fullscreen>
+  <button type="button" data-fullscreen-toggle aria-pressed="false">
+    Full screen
+  </button>
+    </div>
+  </div>
+
+<script>
+/* ---- components/activity-shell.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — activity shell
+   -------------------------------------------------------------------------
+   Ported from Open Psychology Interactives (components/interactive-shell.js,
+   MIT) and extended. The original's job was the repetitive, easy-to-get-wrong
+   accessibility plumbing, and that part is kept almost unchanged because it
+   was right:
+
+     * announcing changes through a polite live region;
+     * keeping a range slider and its <output> in step;
+     * wiring the standard Reset button;
+     * reporting the reader's reduced-motion preference.
+
+   Three things are new here.
+
+   1. ID NAMESPACING.
+      The reference project documented a hard limit: "one copy per page.
+      Activities use element IDs internally, and two copies on the same page
+      would collide." An exported activity is meant to be pasted into
+      somebody else's page, and a trainer who wants the same activity twice —
+      two teams, two scenarios, side by side — should not be told no.
+
+      On attach, the shell rewrites every `id` inside the activity, and every
+      attribute that references one, with a per-instance prefix. Labels,
+      aria-labelledby, aria-controls, <output for>, internal #anchors and so
+      on all follow. Nothing else in the product has to know this happened.
+
+      The cost is two rules, both enforced by scripts/check-copy.py rather
+      than left to memory:
+
+        * activity code must never look an element up by id. Use the data-*
+          hooks and the scoped helpers below.
+        * an id CREATED AT RUNTIME must carry `shell.namespace` itself. Only
+          the ids present when attach() ran were rewritten; an element built
+          afterwards was not there to be renamed, so two copies would mint
+          the same id and the second copy's <label for> would bind to the
+          first copy's control.
+
+   2. attachAll().
+      Namespacing is pointless if the boot code can only ever find the first
+      instance. attachAll() is the supported entry point.
+
+   3. SCOPED QUERIES.
+      shell.$ and shell.$$ search inside the activity only, which is what
+      makes two instances independent.
+
+   Usage:
+
+       <script src="../../../components/activity-shell.js" defer><\/script>
+       <script src="activity.js" defer><\/script>
+
+       // in activity.js
+       ActivityShell.attachAll('[data-activity="seam-finder"]', function (shell) {
+         shell.onReset(function () { ...restore defaults...; draw(shell); });
+         shell.bindRange('[data-hook="teams"]', { format: function (n) { return n + ' teams'; } });
+         shell.announce('Six teams. Two boundaries cross an ownership line.');
+       });
+
+   Exposed as a global rather than an ES module, and written in ES5. Both are
+   deliberate: an activity folder opened straight from disk over file:// is
+   blocked from loading modules by CORS, and the product promises those
+   folders keep working. That constraint is the whole reason for the older
+   syntax here.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  /* Instance counter, kept on `window` rather than in this closure.
+     -----------------------------------------------------------------------
+     This looks like an odd place for it, and the reason is the export.
+
+     Every standalone.html inlines its own copy of this file. Two exported
+     copies of the same activity on one page therefore run this IIFE twice,
+     and a counter declared here would be a separate variable each time —
+     so both copies would allocate the token "apl1", both would namespace
+     their ids identically, and the second copy's <label for> would resolve
+     to the FIRST copy's control. Which is precisely the bug the namespacing
+     exists to prevent, reintroduced by the mechanism meant to fix it.
+
+     A document-level counter is shared by every copy of this script in the
+     page, so tokens stay unique however many times it has been inlined.
+
+     Found by pasting standalone.html into a page twice and reading the ids
+     back, which is why that test is in the QA checklist rather than being
+     left to reasoning. */
+  function nextToken() {
+    global.__aplActivityInstances =
+      (global.__aplActivityInstances || 0) + 1;
+    return "apl" + global.__aplActivityInstances;
+  }
+
+  /* Attributes whose value is one or more space-separated IDREFs. `for`,
+     `form`, `list` and the single-value aria-* attributes hold exactly one
+     token; splitting a single token on whitespace yields that token, so they
+     can safely share the token-list path rather than needing a second one. */
+  var IDREF_ATTRIBUTES = [
+    "for", "form", "list", "headers",
+    "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns",
+    "aria-flowto", "aria-details", "aria-errormessage", "aria-activedescendant"
+  ];
+
+  /* -----------------------------------------------------------------------
+     Internal helpers
+     --------------------------------------------------------------------- */
+
+  function resolve(target, scope) {
+    if (!target) { return null; }
+    if (typeof target === "string") {
+      return (scope || doc).querySelector(target);
+    }
+    return target;
+  }
+
+  function all(selector, scope) {
+    return Array.prototype.slice.call((scope || doc).querySelectorAll(selector));
+  }
+
+  /**
+   * True when the reader has asked the operating system to reduce motion.
+   * Activities should check this before animating — for example by drawing a
+   * settled queue rather than animating it filling.
+   * @returns {boolean}
+   */
+  function prefersReducedMotion() {
+    return (
+      typeof global.matchMedia === "function" &&
+      global.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  /* -----------------------------------------------------------------------
+     ID namespacing
+     -----------------------------------------------------------------------
+     Runs once, before any activity code has had a chance to look at the DOM,
+     because attach() is what calls it and the shell script is loaded first.
+
+     Only ids INSIDE the activity are touched. An id on the page around it is
+     none of our business, and rewriting one would break the host.
+     --------------------------------------------------------------------- */
+
+  /**
+   * @param {Element} root
+   * @param {string} token  Prefix applied to every id in the subtree.
+   * @returns {Object} map of original id -> namespaced id
+   */
+  function namespaceIds(root, token) {
+    var map = {};
+    var owned = [root].concat(all("[id]", root));
+
+    owned.forEach(function (node) {
+      var original = node.getAttribute("id");
+      if (!original || map[original] !== undefined) { return; }
+      var namespaced = token + "-" + original;
+      map[original] = namespaced;
+      node.setAttribute("id", namespaced);
+    });
+
+    if (!Object.keys(map).length) { return map; }
+
+    // Re-point every reference. The node set is recomputed rather than reused
+    // because an attribute may sit on the root itself.
+    IDREF_ATTRIBUTES.forEach(function (attribute) {
+      var holders = all("[" + attribute + "]", root);
+      if (root.hasAttribute(attribute)) { holders.unshift(root); }
+      holders.forEach(function (node) {
+        var tokens = node.getAttribute(attribute).split(/\s+/).filter(Boolean);
+        var rewritten = tokens.map(function (one) {
+          return map[one] !== undefined ? map[one] : one;
+        });
+        node.setAttribute(attribute, rewritten.join(" "));
+      });
+    });
+
+    // Internal anchors. An href to an id we did not rename is left alone, so
+    // a link out of the activity still works.
+    all('a[href^="#"]', root).forEach(function (link) {
+      var target = link.getAttribute("href").slice(1);
+      if (map[target] !== undefined) { link.setAttribute("href", "#" + map[target]); }
+    });
+
+    return map;
+  }
+
+  /* -----------------------------------------------------------------------
+     Shell controller
+     --------------------------------------------------------------------- */
+
+  /**
+   * Attach the shell behaviour to one activity root.
+   *
+   * @param {string|Element} target  Selector or element for the activity root.
+   * @returns {object|null}  Controller, or null if the root was not found.
+   */
+  function attach(target) {
+    var root = resolve(target);
+
+    if (!root) {
+      if (global.console && console.warn) {
+        console.warn("ActivityShell: activity root not found.", target);
+      }
+      return null;
+    }
+
+    /* Already live. Not an error, and deliberately quiet: when two exported
+       copies sit on one page, each carries its own inlined activity.js, and
+       the first one to run attaches BOTH roots because attachAll searches the
+       document. The second copy's boot call then finds everything already
+       attached and has nothing to do. Warning here would mean a console
+       warning on every correctly working two-copy page. */
+    if (root.hasAttribute("data-activity-attached")) {
+      return null;
+    }
+    root.setAttribute("data-activity-attached", "");
+
+    var token = nextToken();
+    var idMap = namespaceIds(root, token);
+
+    /* Scoped queries. `within` narrows the search to a element already found
+       inside this activity — handy for "the radios in this form" — and
+       defaults to the activity root. Neither ever touches `document`, which
+       is what keeps two instances independent. */
+    function $(selector, within) {
+      return (within || root).querySelector(selector);
+    }
+    function $$(selector, within) {
+      return all(selector, within || root);
+    }
+
+    var controls = $("[data-activity-controls]");
+    var stage = $("[data-activity-stage]");
+    var status = $("[data-activity-status]");
+    var resetButton = $("[data-activity-reset]");
+    var resetHandlers = [];
+    /* Every range bound with bindRange() registers its sync function here so
+       reset() can refresh the visible values after the activity's own reset
+       handlers have restored the inputs. See reset() for why. */
+    var rangeSyncs = [];
+
+    /* --- Live region ----------------------------------------------------
+       The status element is role="status" (implicitly aria-live="polite").
+       Two details matter:
+
+         1. Assistive technology announces only *changes* to a live region,
+            so writing the same string twice is silently dropped. A trailing
+            zero-width space is added to a repeat so that re-running the same
+            action is still announced.
+         2. Announcements are debounced. A slider dragged across its range
+            fires dozens of input events; without a delay a screen reader
+            queues every intermediate value and falls far behind.
+       ------------------------------------------------------------------ */
+
+    var announceTimer = null;
+    var lastMessage = "";
+
+    /**
+     * Announce a short sentence describing what just changed.
+     * @param {string} message
+     * @param {object} [options]
+     * @param {boolean} [options.immediate]  Skip the debounce. Use for
+     *   discrete actions (a button press); leave off for continuous input.
+     */
+    function announce(message, options) {
+      if (!status) { return; }
+
+      var text = String(message == null ? "" : message);
+      var immediate = Boolean(options && options.immediate);
+
+      if (announceTimer !== null) {
+        global.clearTimeout(announceTimer);
+        announceTimer = null;
+      }
+
+      function write() {
+        status.textContent = text === lastMessage ? text + "​" : text;
+        lastMessage = text;
+      }
+
+      if (immediate) { write(); } else {
+        announceTimer = global.setTimeout(write, 350);
+      }
+    }
+
+    /* --- Reset ----------------------------------------------------------
+       Reset must restore the ENTIRE initial state, including anything the
+       activity revealed, unlocked or disabled along the way. Partial resets
+       are the most common defect in this kind of activity, which is why the
+       QA checklist tests reset twice rather than once.
+       ------------------------------------------------------------------ */
+
+    function onReset(handler) {
+      if (typeof handler === "function") { resetHandlers.push(handler); }
+    }
+
+    /**
+     * Run the reset handlers, then re-sync every bound range.
+     *
+     * The re-sync is not optional. A reset handler restores an input by
+     * assigning to `input.value`, and assigning to a value in script does not
+     * fire an `input` event — so without this the slider would jump back to
+     * its default while its <output> went on showing the old number. Doing it
+     * here, after the handlers, also means the sync sees restored values
+     * whatever order things were registered in.
+     *
+     * @param {object} [options]
+     * @param {boolean} [options.silent]  Suppress the status announcement.
+     */
+    function reset(options) {
+      resetHandlers.forEach(function (handler) { handler(); });
+      rangeSyncs.forEach(function (sync) { sync(); });
+      if (!options || !options.silent) {
+        announce(
+          root.getAttribute("data-reset-message") || "Reset to the starting state.",
+          { immediate: true }
+        );
+      }
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener("click", function (event) {
+        // Reset buttons commonly sit inside the controls <form>; stop the
+        // browser's own form reset from fighting with ours.
+        event.preventDefault();
+        reset();
+      });
+    }
+
+    /* --- Range binding --------------------------------------------------
+       Keeps a slider's <output> in step with its value. The <output> must
+       carry `for="<input id>"`, which is what associates the two for
+       assistive technology; this only handles the visible text. Namespacing
+       has already rewritten both sides, so the pairing survives.
+       ------------------------------------------------------------------ */
+
+    /**
+     * @param {string|Element} inputTarget  The range (or number) input.
+     * @param {object} [options]
+     * @param {Function} [options.format]  value -> string shown in <output>.
+     * @param {Function} [options.describe]  value -> string for
+     *   aria-valuetext. Defaults to options.format. This is how a screen
+     *   reader says "120 requests per second" instead of a bare "120".
+     * @param {Function} [options.onInput]  value -> void, after the display
+     *   has updated. Redraw here.
+     * @returns {HTMLInputElement|null}
+     */
+    function bindRange(inputTarget, options) {
+      var input = resolve(inputTarget, root);
+      if (!input) { return null; }
+
+      var settings = options || {};
+      var format = typeof settings.format === "function"
+        ? settings.format
+        : function (value) { return String(value); };
+      var describe = typeof settings.describe === "function"
+        ? settings.describe : format;
+
+      var output = input.id
+        ? $('output[for~="' + input.id + '"]')
+        : null;
+
+      function sync() {
+        var value = Number(input.value);
+        if (output) { output.textContent = format(value); }
+        input.setAttribute("aria-valuetext", describe(value));
+        if (typeof settings.onInput === "function") { settings.onInput(value); }
+      }
+
+      input.addEventListener("input", sync);
+      rangeSyncs.push(sync);
+      sync();
+
+      return input;
+    }
+
+    /* --- Public surface -------------------------------------------------- */
+
+    return {
+      /** The activity root element. */
+      root: root,
+      /** This instance's id prefix. */
+      namespace: token,
+      /** Scoped querySelector. Use this instead of document.*. */
+      $: $,
+      /** Scoped querySelectorAll, returning a real array. */
+      $$: $$,
+      /** The namespaced form of an id written in this activity's markup. */
+      id: function (original) {
+        return idMap[original] !== undefined ? idMap[original] : original;
+      },
+      /** The controls panel, or null. */
+      controls: controls,
+      /** The stage element where the visualisation is drawn, or null. */
+      stage: stage,
+      /** The live-region element, or null. */
+      status: status,
+      announce: announce,
+      onReset: onReset,
+      reset: reset,
+      bindRange: bindRange,
+      prefersReducedMotion: prefersReducedMotion
+    };
+  }
+
+  /**
+   * Attach every matching activity in the document and hand each shell to
+   * `init`. This is the supported entry point: it is what allows the same
+   * activity to appear more than once on a host page.
+   *
+   * @param {string} selector
+   * @param {Function} init  Called once per instance with its shell.
+   * @returns {Array} the shells that attached
+   */
+  function attachAll(selector, init) {
+    var nodes = all(selector);
+    /* Nothing in the document matches: a genuine mistake, usually a typo in
+       the slug. An empty RESULT is not, because the roots may already have
+       been attached by another inlined copy of this script. */
+    if (!nodes.length && global.console && console.warn) {
+      console.warn("ActivityShell: nothing matched.", selector);
+    }
+    var shells = [];
+    nodes.forEach(function (node) {
+      var shell = attach(node);
+      if (!shell) { return; }
+      shells.push(shell);
+      if (typeof init === "function") { init(shell); }
+    });
+    return shells;
+  }
+
+  global.ActivityShell = {
+    attach: attach,
+    attachAll: attachAll,
+    prefersReducedMotion: prefersReducedMotion
+  };
+})(window);
+
+/* ---- components/activity-fullscreen.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — full-screen control for one activity
+   -------------------------------------------------------------------------
+   Puts a single activity full screen, which matters most when it has been
+   embedded in a teaching page: the surrounding page furniture goes away and
+   the interactive gets the whole display.
+
+   Unlike the "Copy activity HTML" control, this one *is* part of the copied
+   payload. A trainer who pastes an activity into their own page should still
+   be able to expand it, so scripts/build-standalone.py keeps this block and
+   inlines this script.
+
+   Markup contract:
+
+       <div class="activity-utilities" data-activity-fullscreen>
+         <button type="button" data-fullscreen-toggle
+                 aria-pressed="false">Full screen</button>
+       </div>
+
+   The element that goes full screen is the closest `.apl-activity` wrapper if
+   there is one — which is the case in an exported copy — and otherwise the
+   nearest `.activity` or the page's <main>. That is what keeps the site
+   version from putting the whole page, header and footer included, full
+   screen.
+
+   Exposed as a global rather than an ES module, for the same reason as the
+   rest of the collection: a tool folder opened straight from disk over file://
+   cannot load modules.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  var LABEL_ENTER = "Full screen";
+  var LABEL_EXIT = "Exit full screen";
+
+  /* -----------------------------------------------------------------------
+     Feature detection
+     -----------------------------------------------------------------------
+     Two separate questions, and they have different answers:
+
+       * does this browser have the API at all?
+       * is this document *permitted* to use it?
+
+     An <iframe> without `allow="fullscreen"` has the methods but every call
+     rejects. `document.fullscreenEnabled` is the check for permission, and it
+     is the one that matters in a VLE, where the activity may well be inside a
+     sandboxed frame. When it says no, the control is removed rather than left
+     to fail on click.
+     --------------------------------------------------------------------- */
+
+  function apiFor(element) {
+    if (element.requestFullscreen) {
+      return {
+        request: "requestFullscreen",
+        exit: "exitFullscreen",
+        element: "fullscreenElement",
+        enabled: "fullscreenEnabled",
+        event: "fullscreenchange",
+        error: "fullscreenerror"
+      };
+    }
+    if (element.webkitRequestFullscreen) {
+      return {
+        request: "webkitRequestFullscreen",
+        exit: "webkitExitFullscreen",
+        element: "webkitFullscreenElement",
+        enabled: "webkitFullscreenEnabled",
+        event: "webkitfullscreenchange",
+        error: "webkitfullscreenerror"
+      };
+    }
+    return null;
+  }
+
+  /* -----------------------------------------------------------------------
+     Wiring
+     --------------------------------------------------------------------- */
+
+  /**
+   * The element that should fill the screen: the exported wrapper when there
+   * is one, else the interactive, else <main>. Never <body>, because on the
+   * site that would take the header and footer with it.
+   * @param {Element} button
+   * @returns {Element|null}
+   */
+  function targetFor(button) {
+    return (
+      button.closest(".apl-activity") ||
+      doc.querySelector(".apl-activity") ||
+      button.closest("main") ||
+      doc.querySelector(".activity") ||
+      doc.querySelector("main")
+    );
+  }
+
+  function initButton(button) {
+    var target = targetFor(button);
+    if (!target) {
+      return;
+    }
+
+    var api = apiFor(target);
+    var container = button.closest("[data-activity-fullscreen]") || button.parentNode;
+
+    // No API, or the frame is not allowed to use it: remove the control
+    // rather than leave something that looks pressable and is not.
+    if (!api || doc[api.enabled] === false) {
+      if (container && container.hasAttribute("data-activity-fullscreen")) {
+        container.hidden = true;
+      } else {
+        button.hidden = true;
+      }
+      return;
+    }
+
+    /* A polite live region, because the label change on a button the reader
+       has just pressed is announced inconsistently, and entering full screen
+       is a large change of context. */
+    var live = doc.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    container.appendChild(live);
+
+    function isActive() {
+      return doc[api.element] === target;
+    }
+
+    function render() {
+      var active = isActive();
+      button.textContent = active ? LABEL_EXIT : LABEL_ENTER;
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      target.setAttribute("data-fullscreen", active ? "on" : "off");
+    }
+
+    button.addEventListener("click", function () {
+      if (isActive()) {
+        if (doc[api.exit]) { doc[api.exit](); }
+        return;
+      }
+      var result;
+      try {
+        result = target[api.request]();
+      } catch (error) {
+        result = null;
+      }
+      // Blocked by permissions policy, or refused because the click was not
+      // treated as a user gesture. Say so once and leave the control alone.
+      if (result && typeof result.catch === "function") {
+        result.catch(function () {
+          live.textContent =
+            "This page is not allowed to use full screen. Open the activity " +
+            "in its own tab instead.";
+        });
+      }
+    });
+
+    /* Driven by the event, not by the click, so that leaving full screen with
+       Escape — which fires no click — updates the label too. */
+    doc.addEventListener(api.event, function () {
+      render();
+      if (doc[api.element] === target) {
+        live.textContent = "Full screen. Press Escape to leave it.";
+        // Keep the keyboard where it was. The button travels into full
+        // screen with the activity, so it can hold focus.
+        if (doc.activeElement === doc.body) { button.focus(); }
+      } else if (button.getAttribute("aria-pressed") === "false") {
+        live.textContent = "";
+      }
+    });
+
+    doc.addEventListener(api.error, function () {
+      live.textContent = "Full screen could not be started.";
+      render();
+    });
+
+    render();
+  }
+
+  function init() {
+    var buttons = doc.querySelectorAll("[data-fullscreen-toggle]");
+    Array.prototype.forEach.call(buttons, initButton);
+  }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  global.ActivityFullscreen = { init: init };
+})(window);
+
+/* ---- components/learner-help.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — optional learner support
+   -------------------------------------------------------------------------
+   Drives the "Need a hand?" disclosure: a step-at-a-time guide that points a
+   learner at the part of the activity they should be looking at, and a short
+   glossary. Both are optional and collapsed, so a learner who is not stuck
+   sees the page they would have seen anyway.
+
+   This is learner support, not repository furniture, so it travels into an
+   exported copy. scripts/build-standalone.py inlines this file for any tool
+   whose markup contains data-learner-help.
+
+   What it deliberately does not do
+   --------------------------------
+     * change a control on the learner's behalf - the steps ask them to do it,
+       because the point is that they act and then look;
+     * say whether a prediction was right;
+     * state the conclusion the activity exists to produce. Step 4 and step 5
+       ask what happened; they do not answer it.
+
+   Markup contract:
+
+       <details class="helper" data-learner-help>
+         <summary>Need a hand?</summary>
+         ...
+         <button data-guide-start>Show me what to do</button>
+         <div data-guide hidden>
+           <p data-guide-progress></p>
+           <div data-guide-text tabindex="-1" aria-live="polite"></div>
+           <button data-guide-prev>Back</button>
+           <button data-guide-next>Next</button>
+           <button data-guide-close>Close</button>
+         </div>
+       </details>
+
+   Steps come from a <script type="application/json" data-guide-steps> block
+   inside the disclosure, so the copy is content rather than code: each entry
+   is {"text": "...", "target": "<css selector>"} and `target` is optional.
+
+   Exposed as a global rather than an ES module, for the same reason as the
+   rest of the collection: a tool folder opened from disk over file:// cannot
+   load modules.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  /** Marks the element a step is pointing at. Outline, not border: an outline
+      is drawn outside the box and shifts nothing. */
+  var HIGHLIGHT_ATTRIBUTE = "data-guide-target";
+
+  function parseSteps(root) {
+    var holder = root.querySelector("[data-guide-steps]");
+    if (!holder) {
+      return [];
+    }
+    try {
+      var parsed = JSON.parse(holder.textContent);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      if (global.console && console.warn) {
+        console.warn("learner-help: could not parse the guide steps.", error);
+      }
+      return [];
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     Step providers
+     -----------------------------------------------------------------------
+     An activity with a meaningful state can register a function that returns
+     the steps that are useful *now*. The guidance a learner needs three
+     questions in is not the guidance they needed at the start, and a static
+     list has to be written for whichever moment you guessed.
+
+     Registered by scope element rather than by the disclosure, because an
+     activity knows its own root and should not have to know where its helper
+     sits inside it.
+
+     The provider is consulted at RENDER time, never captured at init. Script
+     order makes that necessary — this component initialises during deferred
+     execution, before the activity script that registers the provider has
+     run — and it is also what lets the steps change while the guide is open.
+
+     A provider must be deterministic: the same state returns the same steps,
+     so the guidance can be reasoned about and tested. The rules in
+     docs/authoring-an-activity.md still apply — no step may click a control,
+     decide anything, or state the conclusion.
+     --------------------------------------------------------------------- */
+
+  var providers = [];
+
+  /**
+   * @param {Element} scope   Usually the activity root.
+   * @param {Function} fn     () -> [{text, target}]
+   */
+  function provide(scope, fn) {
+    if (!scope || typeof fn !== "function") {
+      return;
+    }
+    for (var i = 0; i < providers.length; i += 1) {
+      if (providers[i].scope === scope) {
+        providers[i].fn = fn;
+        return;
+      }
+    }
+    providers.push({ scope: scope, fn: fn });
+  }
+
+  function providerFor(root) {
+    for (var i = 0; i < providers.length; i += 1) {
+      if (providers[i].scope.contains(root)) {
+        return providers[i].fn;
+      }
+    }
+    return null;
+  }
+
+  function init(root) {
+    var fallbackSteps = parseSteps(root);
+    var startButton = root.querySelector("[data-guide-start]");
+    var guide = root.querySelector("[data-guide]");
+    var textBox = root.querySelector("[data-guide-text]");
+    var progress = root.querySelector("[data-guide-progress]");
+    var prev = root.querySelector("[data-guide-prev]");
+    var next = root.querySelector("[data-guide-next]");
+    var close = root.querySelector("[data-guide-close]");
+
+    /* A provider may register after this runs, so the absence of fallback
+       steps is not on its own a reason to give up — only the absence of the
+       controls is. A disclosure with neither is a glossary, and works
+       without any of this. */
+    if (!startButton || !guide || !textBox) {
+      return;
+    }
+    if (!fallbackSteps.length && !root.querySelector("[data-guide-steps]")) {
+      startButton.hidden = true;
+      return;
+    }
+
+    var index = 0;
+    var highlighted = null;
+
+    /** The steps that apply right now. */
+    function steps() {
+      var provider = providerFor(root);
+      if (!provider) {
+        return fallbackSteps;
+      }
+      var supplied;
+      try {
+        supplied = provider();
+      } catch (error) {
+        if (global.console && console.warn) {
+          console.warn("learner-help: the step provider threw.", error);
+        }
+        return fallbackSteps;
+      }
+      return (Array.isArray(supplied) && supplied.length)
+        ? supplied : fallbackSteps;
+    }
+
+    function clearHighlight() {
+      if (highlighted) {
+        highlighted.removeAttribute(HIGHLIGHT_ATTRIBUTE);
+        highlighted = null;
+      }
+    }
+
+    /* The activity this guide belongs to, if any. Steps are resolved inside
+       it rather than across the document, so that two copies of the same
+       activity on one page each highlight their own controls. */
+    var scope = root.closest("[data-activity]") ||
+      (root.parentNode && root.parentNode.querySelector("[data-activity]")) ||
+      doc;
+
+    /**
+     * The highlight is decoration. Every step names its target in words, so a
+     * reader who never sees the outline is not missing an instruction.
+     *
+     * Targets must be data-attribute selectors, never `#id`. The shell
+     * rewrites every id in an activity at attach time so that the same
+     * activity can appear twice on a page (see components/activity-shell.js),
+     * which means an id written into a step here would no longer match
+     * anything by the time the guide runs. scripts/check-copy.py rejects a
+     * step that uses one; the warning below is the runtime backstop.
+     */
+    function highlight(selector) {
+      clearHighlight();
+      if (!selector) {
+        return;
+      }
+      if (selector.indexOf("#") !== -1) {
+        if (global.console && console.warn) {
+          console.warn(
+            "learner-help: step targets must not use an id selector — ids are " +
+            "namespaced per instance. Use a data-* hook instead.", selector);
+        }
+        return;
+      }
+      var target = scope.querySelector(selector);
+      if (!target) {
+        return;
+      }
+      target.setAttribute(HIGHLIGHT_ATTRIBUTE, "");
+      highlighted = target;
+    }
+
+    function render() {
+      var current = steps();
+      if (!current.length) {
+        return;
+      }
+      /* The provider may have returned a shorter list than last time, so the
+         index is clamped rather than trusted. */
+      if (index > current.length - 1) {
+        index = current.length - 1;
+      }
+      var step = current[index];
+      textBox.textContent = step.text;
+      if (progress) {
+        progress.textContent = "Step " + (index + 1) + " of " + current.length;
+      }
+      if (prev) {
+        prev.disabled = index === 0;
+      }
+      if (next) {
+        next.disabled = index === current.length - 1;
+      }
+      highlight(step.target);
+    }
+
+    function open() {
+      index = 0;
+      guide.hidden = false;
+      startButton.hidden = true;
+      render();
+      // Focus the step itself: the reader hears the step, and the buttons
+      // follow it in document order.
+      textBox.focus();
+    }
+
+    function shut(options) {
+      guide.hidden = true;
+      startButton.hidden = false;
+      clearHighlight();
+      if (!options || options.restoreFocus !== false) {
+        startButton.focus();
+      }
+    }
+
+    startButton.addEventListener("click", open);
+
+    if (next) {
+      next.addEventListener("click", function () {
+        if (index < steps().length - 1) {
+          index += 1;
+        }
+        render();
+      });
+    }
+
+    if (prev) {
+      prev.addEventListener("click", function () {
+        if (index > 0) {
+          index -= 1;
+          render();
+        }
+      });
+    }
+
+    if (close) {
+      close.addEventListener("click", function () {
+        shut();
+      });
+    }
+
+    /* Collapsing the disclosure must take the highlight with it, or an outline
+       is left sitting on a control with nothing on screen explaining it. */
+    root.addEventListener("toggle", function () {
+      if (!root.open) {
+        shut({ restoreFocus: false });
+      }
+    });
+  }
+
+  function initAll() {
+    var roots = doc.querySelectorAll("[data-learner-help]");
+    Array.prototype.forEach.call(roots, init);
+  }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", initAll);
+  } else {
+    initAll();
+  }
+
+  global.LearnerHelp = { init: initAll, provide: provide };
+})(window);
+
+/* ---- components/artefact-export.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — artefact export
+   -------------------------------------------------------------------------
+   Hands the learner the thing they just made: a decision record, a capacity
+   estimate with its assumptions, a blast-radius map, a seam analysis. As
+   Markdown, so it pastes into a repository, a wiki, a ticket or a pull
+   request without being reformatted first.
+
+   This is the "EXPORT SOMETHING USEFUL" half of the product, and it is NOT
+   the same thing as components/copy-activity.js. The two are opposites and
+   must never share a code path:
+
+     copy-activity.js   the ACTIVITY, with no learner state. Fetches a
+                        committed artefact so a copy can never carry whatever
+                        somebody happened to have clicked. For a trainer.
+                        Stripped out of an exported copy.
+
+     artefact-export.js the LEARNER'S WORK, with no activity. Built in the
+                        browser at press time, because capturing that state
+                        is the entire point. For the learner. TRAVELS INTO an
+                        exported copy, because a learner meeting this
+                        activity embedded in a course page needs it just as
+                        much as one meeting it here.
+
+   Markup contract:
+
+       <div class="artefact" data-artefact-export>
+         <button type="button" data-artefact-copy>Copy as Markdown</button>
+         <button type="button" data-artefact-download>Download .md</button>
+         <p class="artefact__note" data-artefact-note>…</p>
+       </div>
+
+   The activity supplies the content:
+
+       ArtefactExport.register(shell.root, function () {
+         if (!enoughDone()) {
+           return { ready: false, reason: 'Record a decision on all four options first.' };
+         }
+         return {
+           ready: true,
+           filename: 'adr-cache-invalidation',
+           markdown: '# Decision record\n\n…'
+         };
+       });
+
+   The builder is called at PRESS time, never cached, so it always reflects
+   the current state. Returning `ready: false` with a reason is the supported
+   way to say "not yet" — the control stays visible and explains itself
+   rather than being hidden, because a control that appears only once you
+   have done the right thing cannot teach you what the right thing was.
+
+   Nothing is uploaded. The Markdown is assembled in the tab and goes to the
+   clipboard or to a local file. There is no network request in this file.
+
+   ES5 and a global, for the same reason as the rest of the components: an
+   activity folder opened over file:// cannot load modules.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  /** How long a confirmation stays before the label reverts. */
+  var FEEDBACK_MS = 2600;
+
+  /* Root element -> builder function. A WeakMap would be tidier; a plain
+     array of pairs is used so this file keeps working in older browsers that
+     an offline classroom machine may still be running. */
+  var registrations = [];
+
+  /**
+   * Register the builder for one activity instance.
+   * @param {Element} root     The activity root (shell.root).
+   * @param {Function} builder Returns {ready, reason} or {ready, filename, markdown}.
+   */
+  function register(root, builder) {
+    if (!root || typeof builder !== "function") { return; }
+    for (var i = 0; i < registrations.length; i += 1) {
+      if (registrations[i].root === root) {
+        registrations[i].builder = builder;
+        return;
+      }
+    }
+    registrations.push({ root: root, builder: builder });
+    initWithin(root);
+  }
+
+  function builderFor(node) {
+    for (var i = 0; i < registrations.length; i += 1) {
+      if (registrations[i].root.contains(node)) { return registrations[i].builder; }
+    }
+    return null;
+  }
+
+  /* -----------------------------------------------------------------------
+     Clipboard
+     -----------------------------------------------------------------------
+     Two routes, because the modern one is not always available:
+
+       * navigator.clipboard needs a secure context. https and localhost
+         qualify; plain http from a LAN address does not, and neither does
+         file:// — which is exactly how a downloaded activity folder is
+         opened.
+       * document.execCommand("copy") is deprecated but works everywhere
+         current and has no secure-context requirement. It needs the text
+         inside a selected, focused element, hence the temporary textarea.
+
+     The textarea is positioned off-screen rather than hidden, because a
+     display:none element cannot hold a selection.
+     --------------------------------------------------------------------- */
+
+  function writeToClipboard(text) {
+    if (global.navigator && global.navigator.clipboard &&
+        global.isSecureContext !== false) {
+      return global.navigator.clipboard.writeText(text)
+        .catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var area = doc.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.setAttribute("aria-hidden", "true");
+      area.setAttribute("tabindex", "-1");
+      area.style.cssText =
+        "position:fixed;top:0;left:-9999px;width:1px;height:1px;opacity:0;";
+      doc.body.appendChild(area);
+
+      var previous = doc.activeElement;
+      var ok = false;
+      try {
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = doc.execCommand("copy");
+      } catch (error) { ok = false; }
+      area.remove();
+      if (previous && typeof previous.focus === "function") { previous.focus(); }
+      if (ok) { resolve(); } else { reject(new Error("Clipboard unavailable")); }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     Download
+     -----------------------------------------------------------------------
+     A Blob and an object URL. Unlike the activity download — which is a
+     plain <a href> to a committed file and needs no script at all — this one
+     has to be built, because it does not exist until the learner makes it.
+     --------------------------------------------------------------------- */
+
+  function download(filename, text) {
+    var blob = new global.Blob([text], { type: "text/markdown;charset=utf-8" });
+    var url = global.URL.createObjectURL(blob);
+    var link = doc.createElement("a");
+    link.href = url;
+    link.download = filename + ".md";
+    link.style.display = "none";
+    doc.body.appendChild(link);
+    link.click();
+    // Revoking immediately can cancel the download in some browsers.
+    global.setTimeout(function () {
+      link.remove();
+      global.URL.revokeObjectURL(url);
+    }, 4000);
+  }
+
+  /* -----------------------------------------------------------------------
+     Wiring
+     --------------------------------------------------------------------- */
+
+  function initBlock(block) {
+    if (block.hasAttribute("data-artefact-ready")) { return; }
+    block.setAttribute("data-artefact-ready", "");
+
+    var copyButton = block.querySelector("[data-artefact-copy]");
+    var downloadButton = block.querySelector("[data-artefact-download]");
+    var note = block.querySelector("[data-artefact-note]");
+    var defaultNote = note ? note.textContent : "";
+    var revertTimer = null;
+
+    /* A polite live region of its own. The label on a button the reader has
+       just pressed is announced inconsistently across screen readers, and
+       both of these are discrete actions that deserve a reliable one. */
+    var live = doc.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    block.appendChild(live);
+
+    function say(message, tone) {
+      if (note) { note.textContent = message; }
+      live.textContent = message;
+      if (tone) { block.setAttribute("data-artefact-state", tone); }
+      else { block.removeAttribute("data-artefact-state"); }
+      if (revertTimer !== null) { global.clearTimeout(revertTimer); }
+      revertTimer = global.setTimeout(function () {
+        if (note) { note.textContent = defaultNote; }
+        live.textContent = "";
+        block.removeAttribute("data-artefact-state");
+      }, FEEDBACK_MS);
+    }
+
+    /**
+     * Ask the activity for the current artefact.
+     * @returns {object|null} null when there is no builder or it is not ready
+     */
+    function build(button) {
+      var builder = builderFor(button);
+      if (!builder) {
+        say("This activity has not been wired up to produce an artefact yet.", "error");
+        return null;
+      }
+      var result;
+      try {
+        result = builder();
+      } catch (error) {
+        if (global.console && console.error) { console.error(error); }
+        say("Something went wrong assembling the artefact.", "error");
+        return null;
+      }
+      if (!result || result.ready === false) {
+        say((result && result.reason) ||
+          "There is nothing to export yet. Work through the activity first.", "pending");
+        return null;
+      }
+      return result;
+    }
+
+    if (copyButton) {
+      copyButton.addEventListener("click", function () {
+        var artefact = build(copyButton);
+        if (!artefact) { return; }
+        writeToClipboard(artefact.markdown).then(function () {
+          say("Copied as Markdown. Paste it into a repository, a wiki or a ticket.", "ok");
+        }).catch(function () {
+          say("This browser would not let the page copy for you. Use Download instead.", "error");
+        });
+      });
+    }
+
+    if (downloadButton) {
+      downloadButton.addEventListener("click", function () {
+        var artefact = build(downloadButton);
+        if (!artefact) { return; }
+        try {
+          download(artefact.filename || "artefact", artefact.markdown);
+          say("Saved as " + (artefact.filename || "artefact") + ".md.", "ok");
+        } catch (error) {
+          say("This browser would not save the file. Use Copy as Markdown instead.", "error");
+        }
+      });
+    }
+  }
+
+  function initWithin(root) {
+    var blocks = (root || doc).querySelectorAll("[data-artefact-export]");
+    Array.prototype.forEach.call(blocks, initBlock);
+  }
+
+  function init() { initWithin(doc); }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  global.ArtefactExport = { register: register, init: init };
+})(window);
+
+/* ---- domains/discovery/activities/what-are-we-actually-solving/copy.js ---- */
+/* =========================================================================
+   What are we actually solving? — all learner-facing content
+   -------------------------------------------------------------------------
+   Read this file top to bottom and you have read everything the learner is
+   ever shown, plus the scenario that drives it. That is the point of the
+   convention: prose assembled inside rendering functions gets reviewed as
+   code and stops being edited like writing.
+
+   The scenario lives here rather than in activity.js because it is almost
+   entirely prose. activity.js holds the state machine and the rendering and
+   contains no sentences of its own.
+
+   Marlow & Finch is fictional. So is every number.
+   ========================================================================= */
+
+window.APL_COPY = window.APL_COPY || {};
+
+window.APL_COPY["what-are-we-actually-solving"] = {
+
+  /* -----------------------------------------------------------------------
+     The gate. Not scored: the job is to make the learner commit to a
+     judgement before discovery moves it.
+     --------------------------------------------------------------------- */
+
+  gate: {
+    missing: "Choose one before opening the workspace.",
+    answers: {
+      begin: {
+        verdict: "Noted.",
+        body: "Hold on to that. You will be able to check it against the frame at the end."
+      },
+      clarify: {
+        verdict: "Noted.",
+        body: "Which few? Keep your list. It is worth comparing with what discovery actually turns up."
+      },
+      undefined: {
+        verdict: "Noted.",
+        body: "Then the useful question is which missing piece matters most. That one is harder."
+      }
+    },
+    skipped: {
+      verdict: "Skipped.",
+      body: "The workspace is open."
+    }
+  },
+
+  /* -----------------------------------------------------------------------
+     Discovery questions.
+
+       requires   fact ids that must already be known. Kept to the cases
+                  where the dependency is real: you cannot ask what the slow
+                  step calls before you know which step is slow.
+       locked     what the learner sees instead, while it is unavailable.
+                  Names the missing knowledge, never the answer.
+       reveals    the fact id this question establishes.
+       answer     what discovery turns up. Evidence, not interpretation —
+                  the frame does the interpreting.
+     --------------------------------------------------------------------- */
+
+  questions: [
+    {
+      id: "q-symptom",
+      group: "The complaint",
+      ask: "What specifically is failing?",
+      reveals: "f-symptom",
+      answer: "Not the whole portal. Browsing and search hold up fine. It is checkout that degrades, and only under campaign load."
+    },
+    {
+      id: "q-numbers",
+      group: "The complaint",
+      ask: "What does “struggling” look like in numbers?",
+      requires: ["f-symptom"],
+      locked: "Available once you know what is failing.",
+      reveals: "f-numbers",
+      answer: "Checkout completes in about 1.2 seconds at p95 on an ordinary day. During last November's peak it reached 9 seconds. Abandonment at the payment step went from 4% to 13%."
+    },
+    {
+      id: "q-stage",
+      group: "The complaint",
+      ask: "Where in checkout does the time go?",
+      requires: ["f-symptom"],
+      locked: "Available once you know what is failing.",
+      reveals: "f-stage",
+      answer: "Between the basket and the payment page. That step recalculates the basket total."
+    },
+    {
+      id: "q-deps",
+      group: "The complaint",
+      ask: "What does that recalculation call?",
+      requires: ["f-stage"],
+      locked: "Available once you know which step is slow.",
+      reveals: "f-pricing",
+      answer: "A promotions service, synchronously, once per basket line. Under peak the calls queue behind each other. It accounts for roughly 70% of p95 checkout time."
+    },
+    {
+      id: "q-cache",
+      group: "The complaint",
+      ask: "How often do the promotion rules actually change?",
+      requires: ["f-pricing"],
+      locked: "Available once you know what sits on the slow path.",
+      reveals: "f-cache",
+      answer: "Two or three times a day during a campaign. The result is recalculated on every request."
+    },
+
+    {
+      id: "q-november",
+      group: "The deadline",
+      ask: "Why November?",
+      reveals: "f-november",
+      answer: "Founders' Week runs 7–14 November. It is about 40% of the year's trade and the media buying is already contracted."
+    },
+    {
+      id: "q-deploy",
+      group: "The deadline",
+      ask: "What does releasing a change involve today?",
+      reveals: "f-deploy",
+      answer: "A four-hour window with the site down, scheduled overnight. So they stop releasing six weeks before a campaign and go into it on whatever was working in September."
+    },
+
+    {
+      id: "q-origin",
+      group: "The proposal",
+      ask: "Where did the microservices proposal come from?",
+      reveals: "f-origin",
+      answer: "A senior engineer wrote it up after last November. The paper opens with the release freeze. Latency appears on page four."
+    },
+    {
+      id: "q-k8s",
+      group: "The proposal",
+      ask: "What is Kubernetes expected to fix?",
+      requires: ["f-origin"],
+      locked: "Available once you know where the proposal came from.",
+      reveals: "f-k8s",
+      answer: "Two things, once you ask: “deploy without taking the site down”, and “handle the peak without paying for it all year”."
+    },
+    {
+      id: "q-capability",
+      group: "The proposal",
+      ask: "Who would run the platform?",
+      requires: ["f-origin"],
+      locked: "Available once you know where the proposal came from.",
+      reveals: "f-capability",
+      answer: "Two operations engineers. No container platform today, and no one on call at weekends. Founders' Week contains two."
+    },
+
+    {
+      id: "q-availability",
+      group: "The expectations",
+      ask: "What availability is required?",
+      reveals: "f-availability",
+      answer: "Nobody has written one down. The answer offered is “it needs to be up”. There is no recovery target either."
+    },
+    {
+      id: "q-users",
+      group: "The expectations",
+      ask: "How many customers use the portal?",
+      reveals: "f-users",
+      answer: "About 90,000 sessions a day. Roughly 400,000 on the first day of Founders' Week."
+    },
+    {
+      id: "q-hosting",
+      group: "The expectations",
+      ask: "Where does it run today?",
+      reveals: "f-hosting",
+      answer: "Three virtual machines in a rented data centre, scaled up rather than out."
+    }
+  ],
+
+  /* -----------------------------------------------------------------------
+     The problem frame.
+
+     `rows` are ordered as they should read. A row appears when `when` is
+     satisfied, and can be rewritten by a later fact through `upgrades`.
+     `why` is what the "Why did this change?" disclosure says.
+     --------------------------------------------------------------------- */
+
+  frame: {
+    heading: "The problem, as it currently stands",
+    naiveNote: "Nothing has been established yet. This is the brief restated.",
+
+    request: {
+      label: "As stated",
+      text: "The customer portal is struggling."
+    },
+
+    solution: {
+      label: "Requirement",
+      qualifier: "as the brief presents it",
+      text: "Move to microservices and Kubernetes before November.",
+      stages: [
+        {
+          when: "f-origin",
+          label: "Proposed solution",
+          qualifier: "not a requirement",
+          text: "Move to microservices and Kubernetes before November.",
+          why: "Because discovery found where it came from. It was written up as an answer to the release freeze, months before anybody measured the latency it is now expected to fix."
+        },
+        {
+          when: "f-k8s",
+          label: "One possible response",
+          qualifier: "to a better-defined problem",
+          text: "Move to microservices and Kubernetes. Chosen to deliver deployment without downtime, and peak capacity without paying for it all year.",
+          why: "Because the outcomes it was chosen for are now stated, and neither of them names Kubernetes. It may still be the right answer. It is no longer the only one on the table."
+        }
+      ]
+    },
+
+    rows: [
+      {
+        id: "problem",
+        label: "Problem",
+        when: "f-symptom",
+        text: "Checkout degrades under campaign load. Browsing and search do not.",
+        why: "Because “struggling” was traced to one part of the journey, under one condition. The rest of the portal was never the problem.",
+        upgrades: [
+          {
+            when: "f-numbers",
+            text: "Under campaign load, checkout p95 rises from 1.2s to 9s and abandonment at the payment step triples.",
+            why: "Because a complaint became a measurement. You can design against a measurement."
+          }
+        ]
+      },
+      {
+        id: "evidence",
+        label: "Evidence",
+        when: "f-pricing",
+        text: "One synchronous promotions call, made once per basket line, accounts for about 70% of peak checkout time.",
+        why: "Because the slow step was located, and then what it calls was named. Until both were known, the cause was a guess.",
+        upgrades: [
+          {
+            when: "f-cache",
+            text: "One synchronous promotions call, once per basket line, accounts for about 70% of peak checkout time. The rules behind it change two or three times a day.",
+            why: "Because the cost is now known to be paid on every request, for an answer that changes a few times a day."
+          }
+        ]
+      },
+      {
+        id: "problem-two",
+        label: "Second problem",
+        when: "f-deploy",
+        text: "Releasing takes a four-hour outage, so changes are frozen for six weeks before every campaign.",
+        why: "Because it turned up on its own. It is not the latency problem, it is not caused by it, and it will not be fixed by fixing it."
+      },
+      {
+        id: "constraint",
+        label: "Hard constraint",
+        when: "f-november",
+        text: "Founders' Week, 7–14 November. Fixed by contracted media buying.",
+        why: "Because it was checked rather than assumed. It is genuinely immovable, which not every date is."
+      },
+      {
+        id: "org",
+        label: "Organisational constraint",
+        when: "f-capability",
+        text: "Two operations engineers, no container platform, and no weekend on-call — during a campaign that spans two weekends.",
+        why: "Because the proposal needs somebody to run it, and this is who that would be."
+      },
+      {
+        id: "unknown",
+        label: "Important unknown",
+        when: "f-availability",
+        text: "No stated availability or recovery target.",
+        why: "Because every option on the table costs a different amount depending on the answer, and nobody has one."
+      },
+      {
+        id: "context",
+        label: "Context",
+        when: "f-users",
+        text: "90,000 sessions a day, about 400,000 on the first day of the campaign.",
+        also: "f-hosting",
+        alsoText: "90,000 sessions a day, about 400,000 on the first day. Three virtual machines in a rented data centre, scaled up rather than out."
+      }
+    ],
+
+    whyLabel: "Why did this change?"
+  },
+
+  /* -----------------------------------------------------------------------
+     What the frame still lacks. Deliberately qualitative — there is no
+     discovery score, because a score would tell the learner they were
+     finished rather than making them look at the frame.
+     --------------------------------------------------------------------- */
+
+  checks: {
+    legend: "Where the frame stands",
+    items: [
+      { id: "measured", when: "f-numbers", text: "The problem is stated in measurable terms" },
+      { id: "caused", when: "f-pricing", text: "The cause is supported by evidence" },
+      { id: "separated", when: "f-k8s", text: "The proposed solution is separated from the outcome it serves" },
+      { id: "unknown", when: "f-availability", text: "A decision-changing unknown is named" }
+    ],
+    met: "(met)",
+    notYet: "(not yet)",
+    complete: "The frame has changed enough to be worth taking somewhere."
+  },
+
+  /* -----------------------------------------------------------------------
+     Classification. Statements appear as the facts behind them land, so the
+     learner is always sorting something they have just seen.
+     --------------------------------------------------------------------- */
+
+  classify: {
+    legend: "What kind of statement is this?",
+    prompt: "Sort it.",
+    options: [
+      { value: "requirement", label: "Requirement" },
+      { value: "constraint", label: "Constraint" },
+      { value: "assumption", label: "Assumption" },
+      { value: "solution", label: "Proposed solution" },
+      { value: "unusable", label: "Not yet usable" }
+    ],
+    items: [
+      {
+        id: "c-scalable",
+        when: "f-symptom",
+        statement: "“The portal must be scalable.”",
+        answer: "unusable",
+        right: "Scalable to what, under what load, at what cost?",
+        wrong: "There is nothing to design against yet. Scalable is a direction, not a target."
+      },
+      {
+        id: "c-november",
+        when: "f-november",
+        statement: "“Founders' Week begins on 7 November and cannot move.”",
+        answer: "constraint",
+        right: "Nothing you design changes that date.",
+        wrong: "It is not something you can trade away. The date is fixed outside the project."
+      },
+      {
+        id: "c-p95",
+        when: "f-numbers",
+        statement: "“Checkout p95 must stay under 2 seconds during campaign traffic.”",
+        answer: "requirement",
+        right: "A measure, a condition, and something you can test.",
+        wrong: "It has a number and a condition attached. That is exactly what makes it usable."
+      },
+      {
+        id: "c-k8s",
+        when: "f-origin",
+        statement: "“The portal must run on Kubernetes.”",
+        answer: "solution",
+        right: "It names a technology, not an outcome.",
+        wrong: "It arrived dressed as a requirement. Ask what it is for and it becomes an answer to something else."
+      },
+      {
+        id: "c-recalc",
+        when: "f-cache",
+        statement: "“The promotions result has to be recalculated on every request.”",
+        answer: "assumption",
+        right: "And an expensive one, given how rarely the rules change.",
+        wrong: "Nobody established this. It is how the system happens to behave, not something anybody decided."
+      }
+    ]
+  },
+
+  /* -----------------------------------------------------------------------
+     Need a hand? — context-sensitive and deterministic. The same state
+     always produces the same step. No step clicks anything, classifies
+     anything, or says what will be found.
+     --------------------------------------------------------------------- */
+
+  guide: {
+    start: [
+      {
+        text: "Start with the symptom. “Struggling” is a feeling. Find out what it looks like.",
+        target: "[data-hook=\"questions\"]"
+      },
+      {
+        text: "Watch the frame on the right rather than the answer you just read. That is where the work shows.",
+        target: "[data-hook=\"frame\"]"
+      }
+    ],
+    measured: [
+      {
+        text: "You know what fails. Now make it a number — nothing here is designable until it is.",
+        target: "[data-hook=\"questions\"]"
+      }
+    ],
+    caused: [
+      {
+        text: "You have a measurement. Next, follow it: which step, and then what that step calls.",
+        target: "[data-hook=\"questions\"]"
+      }
+    ],
+    separated: [
+      {
+        text: "The problem is getting clearer. The proposal has not been touched yet — ask where it came from.",
+        target: "[data-hook=\"questions\"]"
+      }
+    ],
+    unknown: [
+      {
+        text: "One of these questions has no answer at all. That is usually the one worth finding.",
+        target: "[data-hook=\"questions\"]"
+      }
+    ],
+    done: [
+      {
+        text: "Read the frame from top to bottom, then read the brief again. Notice which one you could design from.",
+        target: "[data-hook=\"frame\"]"
+      },
+      {
+        text: "Now do the same to something of your own, further down the page.",
+        target: "[data-hook=\"own\"]"
+      }
+    ]
+  },
+
+  /* -----------------------------------------------------------------------
+     Own work.
+     --------------------------------------------------------------------- */
+
+  own: {
+    heading: "Now one of yours",
+    lead: "Take a request you were actually given. Two sentences is plenty. Then do to it what you just did to Marlow & Finch.",
+    unlockedNote: "This section keeps what you type. Resetting the case above will not touch it.",
+    lockedNote: "Available once the frame above has genuinely changed — there is no point practising a method you have not seen work yet.",
+    open: "Take this to my own work",
+    fields: [
+      {
+        id: "request",
+        label: "The request, as you were given it",
+        hint: "Quote it. Do not tidy it up.",
+        placeholder: "“We need to move this application to the cloud before the end of the financial year.”",
+        artefact: "Original request"
+      },
+      {
+        id: "problem",
+        label: "The problem, as far as you can currently state it",
+        hint: "What is failing, for whom, under what conditions.",
+        placeholder: "",
+        artefact: "Current problem statement"
+      },
+      {
+        id: "requirements",
+        label: "Confirmed requirements",
+        hint: "One per line. Only the ones with a measure and a condition.",
+        placeholder: "",
+        artefact: "Confirmed requirements",
+        list: true
+      },
+      {
+        id: "constraints",
+        label: "Constraints",
+        hint: "One per line. Things that are fixed outside your control.",
+        placeholder: "",
+        artefact: "Constraints",
+        list: true
+      },
+      {
+        id: "assumptions",
+        label: "Assumptions to validate",
+        hint: "One per line. Things everybody is treating as settled.",
+        placeholder: "",
+        artefact: "Assumptions to validate",
+        list: true
+      },
+      {
+        id: "solutions",
+        label: "Proposed solutions under consideration",
+        hint: "One per line. Including any that arrived inside the request.",
+        placeholder: "",
+        artefact: "Proposed solutions under consideration",
+        list: true
+      },
+      {
+        id: "unknowns",
+        label: "Important unknowns",
+        hint: "One per line. The ones that could change the decision.",
+        placeholder: "",
+        artefact: "Important unknowns",
+        list: true
+      }
+    ],
+
+    /* Generated from the empty slots. This is the reuse of the method rather
+       than a form: the gaps in the frame are the next questions. */
+    suggestLegend: "Next discovery questions",
+    suggestNote: "Generated from what your frame is still missing.",
+    suggestions: {
+      problem: "What specifically is failing, for whom, and under what conditions?",
+      requirements: "Which of the stated needs has a measure and a condition attached?",
+      constraints: "What is already fixed — dates, contracts, platforms, people?",
+      assumptions: "What is everybody treating as settled that nobody has checked?",
+      solutions: "What solution is already inside the request, and who put it there?",
+      unknowns: "Which unanswered question could change the decision?"
+    },
+    always: "Of your unknowns, which would you spend a week on, and which would you accept and move on?",
+
+    clear: "Clear my notes",
+    clearConfirm: "Press again to clear",
+    cleared: "Your notes have been cleared.",
+    clearAborted: "Left alone."
+  },
+
+  /* -----------------------------------------------------------------------
+     The artefact.
+     --------------------------------------------------------------------- */
+
+  artefact: {
+    title: "Take this away",
+    lead: "A discovery and problem-framing note, as Markdown. It goes in a repository, a ticket or a wiki.",
+    note: "Markdown, so it pastes wherever your team already writes things down.",
+    notReady: "Fill in at least the request and the problem statement in your own section first.",
+    heading: "Discovery / Problem Framing Note",
+    nextSection: "Next discovery questions",
+    footer: "Produced with Architecture Practice Lab — “What are we actually solving?”. This is the output of one framing exercise, not a complete discovery pack.",
+    empty: "_Not yet established._"
+  },
+
+  /* -----------------------------------------------------------------------
+     Short interface strings and announcements.
+     --------------------------------------------------------------------- */
+
+  ui: {
+    questionsLegend: "Ask the client",
+    asked: "Asked",
+    answerLabel: "What you were told",
+    ready: "Ready. Answer the question above to open the workspace.",
+    opened: "Workspace open. Thirteen questions on the left; the frame on the right changes as you ask them.",
+    /* Named rather than generic. "The frame has changed" eleven times is
+       the noise that makes people switch a screen reader's live regions off;
+       the row that moved is both shorter to hear and more useful. */
+    frameChanged: function (labels) {
+      return "Frame updated: " + labels.join("; ") + ".";
+    },
+    ownUnlocked: "Your own-work section is now open, below the case.",
+    resetCase: "The case is back to the brief. Your own notes are untouched."
+  }
+};
+
+/* ---- domains/discovery/activities/what-are-we-actually-solving/activity.js ---- */
+/* =========================================================================
+   What are we actually solving? — behaviour
+   -------------------------------------------------------------------------
+   Every learner-facing sentence, and the whole scenario, is in copy.js. This
+   file contains the state machine and the rendering and no prose of its own.
+
+   THE STATE MODEL
+   ---------------
+   Deliberately small. Three sets and two maps:
+
+       known    fact ids established by questions already asked
+       asked    question ids, in order
+       sorted   classification id -> the option chosen
+       own      the learner's own-work fields
+
+   A question is available when every id in its `requires` is in `known`.
+   That is the entire branching mechanism — there is no tree, no scripting
+   language and no interpreter, because thirteen questions do not need one.
+   If a later prototype needs more, it can earn it.
+
+   The frame is DERIVED from `known` on every render rather than mutated as
+   things happen. That is what makes reset trivially correct and what makes
+   the "why did this change?" note attachable to a row rather than to an
+   event.
+
+   OWN WORK IS NOT PART OF THE CASE
+   --------------------------------
+   `own` deliberately sits outside everything the shell's reset touches.
+   Resetting the case must never delete something the learner typed about
+   their own job; that has its own clearing control, with its own
+   confirmation.
+   ========================================================================= */
+
+(function () {
+  "use strict";
+
+  var SLUG = "what-are-we-actually-solving";
+  var COPY = (window.APL_COPY || {})[SLUG];
+  if (!COPY) { return; }
+
+  /** How long the "press again" state on Clear my notes stays armed. */
+  var CONFIRM_MS = 4000;
+
+  ActivityShell.attachAll('[data-activity="' + SLUG + '"]', function (shell) {
+
+    /* --- Elements ------------------------------------------------------- */
+
+    var gateForm = shell.$('[data-hook="gate-form"]');
+    var gateError = shell.$('[data-hook="gate-error"]');
+    var gateFeedback = shell.$('[data-hook="gate-feedback"]');
+    var gateSkip = shell.$('[data-hook="gate-skip"]');
+
+    var workspace = shell.$('[data-hook="workspace"]');
+    var workspaceHeading = shell.$('[data-hook="workspace"] h2');
+    var questionGroups = shell.$('[data-hook="question-groups"]');
+    var frameHeading = shell.$('[data-hook="frame-heading"]');
+    var frameRows = shell.$('[data-hook="frame-rows"]');
+    var checkList = shell.$('[data-hook="check-list"]');
+
+    var sorter = shell.$('[data-hook="sorter"]');
+    var sorterItems = shell.$('[data-hook="sorter-items"]');
+
+    var own = shell.$('[data-hook="own"]');
+    var ownLocked = shell.$('[data-hook="own-locked"]');
+    var ownBody = shell.$('[data-hook="own-body"]');
+    var ownOpen = shell.$('[data-hook="own-open"]');
+    var ownHeading = shell.$('[data-hook="own-heading"]');
+    var ownLead = shell.$('[data-hook="own-lead"]');
+    var ownNote = shell.$('[data-hook="own-note"]');
+    var ownFields = shell.$('[data-hook="own-fields"]');
+    var ownClear = shell.$('[data-hook="own-clear"]');
+    var suggestLegend = shell.$('[data-hook="suggest-legend"]');
+    var suggestNote = shell.$('[data-hook="suggest-note"]');
+    var suggestions = shell.$('[data-hook="suggestions"]');
+
+    var artefactTitle = shell.$('[data-hook="artefact-title"]');
+    var artefactLead = shell.$('[data-hook="artefact-lead"]');
+    var artefactNote = shell.$('[data-artefact-note]');
+    var debrief = shell.$('[data-hook="debrief"]');
+
+    /* --- State ---------------------------------------------------------- */
+
+    var known = {};
+    var asked = [];
+    var sorted = {};
+    var ownValues = {};       // survives a case reset, on purpose
+    var ownOpened = false;
+    var lastRowLines = {};      // row id -> last rendered content
+    var confirmTimer = null;
+
+    function knows(id) { return known[id] === true; }
+
+    function available(question) {
+      if (!question.requires) { return true; }
+      for (var i = 0; i < question.requires.length; i += 1) {
+        if (!knows(question.requires[i])) { return false; }
+      }
+      return true;
+    }
+
+    function checkMet(item) { return knows(item.when); }
+
+    function allChecksMet() {
+      return COPY.checks.items.every(checkMet);
+    }
+
+    /* --- Small DOM helpers ---------------------------------------------- */
+
+    function make(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) { node.className = className; }
+      if (text !== undefined) { node.textContent = text; }
+      return node;
+    }
+
+    function clear(node) {
+      while (node.firstChild) { node.removeChild(node.firstChild); }
+    }
+
+    /* --- The frame ------------------------------------------------------
+       Derived from `known` every time. Returns a list of plain descriptors
+       so that rendering and the change-detection signature read from the
+       same source. */
+
+    function frameModel() {
+      var rows = [];
+      var naive = asked.length === 0;
+
+      rows.push({
+        id: "request",
+        label: COPY.frame.request.label,
+        text: COPY.frame.request.text,
+        stated: true
+      });
+
+      COPY.frame.rows.forEach(function (row) {
+        if (!knows(row.when)) { return; }
+        var text = row.text;
+        var why = row.why;
+        (row.upgrades || []).forEach(function (upgrade) {
+          if (knows(upgrade.when)) {
+            text = upgrade.text;
+            why = upgrade.why;
+          }
+        });
+        if (row.also && knows(row.also)) { text = row.alsoText; }
+        rows.push({ id: row.id, label: row.label, text: text, why: why });
+      });
+
+      var solution = {
+        id: "solution",
+        label: COPY.frame.solution.label,
+        qualifier: COPY.frame.solution.qualifier,
+        text: COPY.frame.solution.text,
+        solution: true
+      };
+      COPY.frame.solution.stages.forEach(function (stage) {
+        if (knows(stage.when)) {
+          solution.label = stage.label;
+          solution.qualifier = stage.qualifier;
+          solution.text = stage.text;
+          solution.why = stage.why;
+        }
+      });
+      rows.push(solution);
+
+      return { rows: rows, naive: naive };
+    }
+
+    function renderFrame() {
+      var model = frameModel();
+      clear(frameRows);
+      frameRows.setAttribute("data-naive", model.naive ? "yes" : "no");
+      frameHeading.textContent = COPY.frame.heading;
+
+      model.rows.forEach(function (row, index) {
+        var item = make("div", "frame__row");
+        item.setAttribute("data-row", row.id);
+        if (row.solution) { item.setAttribute("data-solution", ""); }
+
+        var label = make("p", "frame__label", row.label);
+        if (row.qualifier) {
+          label.appendChild(make("span", "frame__qualifier", " — " + row.qualifier));
+        }
+        item.appendChild(label);
+        item.appendChild(make("p", "frame__text", row.text));
+
+        if (row.why) {
+          var why = make("details", "frame__why");
+          why.appendChild(make("summary", null, COPY.frame.whyLabel));
+          why.appendChild(make("p", null, row.why));
+          item.appendChild(why);
+        }
+        frameRows.appendChild(item);
+
+        /* The connector only exists while the brief is still being taken at
+           face value: problem, therefore solution. The moment discovery puts
+           anything between the two, the arrow is no longer true and goes. */
+        if (model.naive && index === 0) {
+          var link = make("p", "frame__link");
+          link.setAttribute("aria-hidden", "true");
+          link.textContent = "↓";
+          frameRows.appendChild(link);
+        }
+      });
+
+      if (model.naive) {
+        frameRows.appendChild(make("p", "frame__note", COPY.frame.naiveNote));
+      }
+
+      /* Which rows are new or rewritten since the last render. That is what
+         gets announced, so the live region names the change rather than
+         repeating that there was one. */
+      var moved = [];
+      model.rows.forEach(function (r) {
+        var line = r.id + "|" + r.label + "|" + r.text;
+        if (lastRowLines[r.id] !== line) { moved.push(r.label); }
+        lastRowLines[r.id] = line;
+      });
+      return moved;
+    }
+
+    /* --- Checks --------------------------------------------------------- */
+
+    function renderChecks() {
+      clear(checkList);
+      COPY.checks.items.forEach(function (item) {
+        var met = checkMet(item);
+        var li = make("li", null,
+          item.text + " " + (met ? COPY.checks.met : COPY.checks.notYet));
+        li.setAttribute("data-met", met ? "yes" : "no");
+        checkList.appendChild(li);
+      });
+      if (allChecksMet()) {
+        checkList.appendChild(make("li", "goal__complete", COPY.checks.complete));
+      }
+    }
+
+    /* --- Questions ------------------------------------------------------ */
+
+    function renderQuestions() {
+      clear(questionGroups);
+      var groups = [];
+      COPY.questions.forEach(function (question) {
+        if (groups.indexOf(question.group) === -1) { groups.push(question.group); }
+      });
+
+      groups.forEach(function (groupName) {
+        var wrap = make("div", "qgroup");
+        wrap.appendChild(make("h5", "qgroup__name", groupName));
+        var list = make("ul", "qlist");
+
+        COPY.questions.forEach(function (question) {
+          if (question.group !== groupName) { return; }
+          var li = make("li", "qlist__item");
+
+          if (asked.indexOf(question.id) !== -1) {
+            li.setAttribute("data-state", "asked");
+            li.appendChild(make("p", "qlist__asked", question.ask));
+            var answer = make("div", "qlist__answer");
+            answer.setAttribute("tabindex", "-1");
+            answer.setAttribute("data-answer", question.id);
+            answer.appendChild(make("p", null, question.answer));
+            li.appendChild(answer);
+          } else if (available(question)) {
+            var button = make("button", "qlist__ask", question.ask);
+            button.type = "button";
+            button.addEventListener("click", function () { ask(question); });
+            li.appendChild(button);
+          } else {
+            li.setAttribute("data-state", "locked");
+            var locked = make("p", "qlist__locked", question.ask);
+            li.appendChild(locked);
+            li.appendChild(make("p", "qlist__reason", question.locked));
+          }
+
+          list.appendChild(li);
+        });
+
+        wrap.appendChild(list);
+        questionGroups.appendChild(wrap);
+      });
+    }
+
+    function ask(question) {
+      if (asked.indexOf(question.id) !== -1) { return; }
+      asked.push(question.id);
+      known[question.reveals] = true;
+
+      renderQuestions();
+      var moved = renderFrame();
+      renderChecks();
+      renderSorter();
+      maybeUnlockOwn();
+
+      /* The answer takes focus, so it is read where it appeared. The live
+         region is reserved for the consequence — otherwise every question
+         would announce a paragraph and then the thing that actually
+         mattered. */
+      var landed = shell.$('[data-answer="' + question.id + '"]');
+      if (landed) { landed.focus(); }
+      if (moved.length) { shell.announce(COPY.ui.frameChanged(moved)); }
+    }
+
+    /* --- Classification -------------------------------------------------- */
+
+    function renderSorter() {
+      var live = COPY.classify.items.filter(function (item) {
+        return knows(item.when);
+      });
+      sorter.hidden = live.length === 0;
+      clear(sorterItems);
+
+      live.forEach(function (item) {
+        var wrap = make("div", "sort-item");
+        wrap.appendChild(make("p", "sort-item__statement", item.statement));
+
+        var label = make("label", "sort-item__label", COPY.classify.legend);
+        var select = document.createElement("select");
+        select.id = shell.namespace + "-sort-" + item.id;   // see renderOwnFields
+        label.setAttribute("for", select.id);
+
+        var blank = make("option", null, COPY.classify.prompt);
+        blank.value = "";
+        select.appendChild(blank);
+        COPY.classify.options.forEach(function (option) {
+          var node = make("option", null, option.label);
+          node.value = option.value;
+          select.appendChild(node);
+        });
+        select.value = sorted[item.id] || "";
+
+        var feedback = make("p", "sort-item__feedback");
+        function judge() {
+          if (!select.value) {
+            feedback.textContent = "";
+            feedback.removeAttribute("data-tone");
+            return;
+          }
+          var right = select.value === item.answer;
+          feedback.textContent = right ? item.right : item.wrong;
+          feedback.setAttribute("data-tone", right ? "affirm" : "caution");
+        }
+        select.addEventListener("change", function () {
+          sorted[item.id] = select.value;
+          judge();
+        });
+        judge();
+
+        wrap.appendChild(label);
+        wrap.appendChild(select);
+        wrap.appendChild(feedback);
+        sorterItems.appendChild(wrap);
+      });
+    }
+
+    /* --- Own work -------------------------------------------------------- */
+
+    function renderOwnFields() {
+      clear(ownFields);
+      COPY.own.fields.forEach(function (field) {
+        var wrap = make("div", "own-field");
+        var area = document.createElement("textarea");
+        /* Any id CREATED AT RUNTIME has to carry the namespace itself. The
+           shell rewrites the ids present in the markup when it attaches, and
+           this element did not exist then — so without the prefix two copies
+           of this activity on one page would both mint "own-request", and the
+           second copy's label would point at the first copy's textarea. */
+        area.id = shell.namespace + "-own-" + field.id;
+        area.rows = field.list ? 4 : 3;
+        if (field.placeholder) { area.placeholder = field.placeholder; }
+        area.value = ownValues[field.id] || "";
+
+        var label = make("label", "own-field__label", field.label);
+        label.setAttribute("for", area.id);
+        var hint = make("p", "own-field__hint", field.hint);
+        hint.id = area.id + "-hint";
+        area.setAttribute("aria-describedby", hint.id);
+
+        area.addEventListener("input", function () {
+          ownValues[field.id] = area.value;
+          renderSuggestions();
+        });
+
+        wrap.appendChild(label);
+        wrap.appendChild(hint);
+        wrap.appendChild(area);
+        ownFields.appendChild(wrap);
+      });
+    }
+
+    function filled(id) {
+      return String(ownValues[id] || "").trim().length > 0;
+    }
+
+    /* The gaps in the frame are the next questions. That is the method the
+       learner has just used, applied to their own material, rather than a
+       form with a submit button. */
+    function renderSuggestions() {
+      clear(suggestions);
+      COPY.own.fields.forEach(function (field) {
+        if (field.id === "request") { return; }
+        if (filled(field.id)) { return; }
+        var text = COPY.own.suggestions[field.id];
+        if (text) { suggestions.appendChild(make("li", null, text)); }
+      });
+      suggestions.appendChild(make("li", "suggestions__always", COPY.own.always));
+    }
+
+    function maybeUnlockOwn() {
+      if (ownOpened || !allChecksMet()) { return; }
+      openOwn();
+    }
+
+    function openOwn() {
+      if (ownOpened) { return; }
+      ownOpened = true;
+      ownLocked.hidden = true;
+      ownBody.hidden = false;
+      debrief.hidden = false;
+      ownNote.textContent = COPY.own.unlockedNote;
+      renderSuggestions();
+      shell.announce(COPY.ui.ownUnlocked, { immediate: true });
+    }
+
+    ownOpen.addEventListener("click", function () {
+      openOwn();
+      if (ownHeading) { ownHeading.focus(); }
+    });
+
+    function armClear() {
+      if (confirmTimer !== null) {
+        window.clearTimeout(confirmTimer);
+        confirmTimer = null;
+        ownClear.textContent = COPY.own.clear;
+        ownClear.removeAttribute("data-armed");
+        shell.announce(COPY.own.clearAborted, { immediate: true });
+        return;
+      }
+      ownClear.textContent = COPY.own.clearConfirm;
+      ownClear.setAttribute("data-armed", "");
+      confirmTimer = window.setTimeout(function () {
+        confirmTimer = null;
+        ownClear.textContent = COPY.own.clear;
+        ownClear.removeAttribute("data-armed");
+      }, CONFIRM_MS);
+    }
+
+    /* Two presses, never a dialog. A confirm() would block every subsequent
+       event in an embedded copy, and a single press would throw away
+       something the learner wrote about their own job. */
+    ownClear.addEventListener("click", function () {
+      if (confirmTimer === null) { armClear(); return; }
+      window.clearTimeout(confirmTimer);
+      confirmTimer = null;
+      ownClear.textContent = COPY.own.clear;
+      ownClear.removeAttribute("data-armed");
+      ownValues = {};
+      renderOwnFields();
+      renderSuggestions();
+      shell.announce(COPY.own.cleared, { immediate: true });
+    });
+
+    /* --- The artefact ---------------------------------------------------- */
+
+    function lines(value) {
+      return String(value || "").split("\n")
+        .map(function (line) { return line.trim(); })
+        .filter(function (line) { return line.length > 0; });
+    }
+
+    function section(heading, body) {
+      return "## " + heading + "\n\n" + body + "\n\n";
+    }
+
+    function buildArtefact() {
+      var out = "# " + COPY.artefact.heading + "\n\n";
+
+      COPY.own.fields.forEach(function (field) {
+        var value = ownValues[field.id];
+        var body;
+        if (!String(value || "").trim()) {
+          body = COPY.artefact.empty;
+        } else if (field.list) {
+          body = lines(value).map(function (line) { return "- " + line; }).join("\n");
+        } else {
+          body = String(value).trim();
+        }
+        out += section(field.artefact, body);
+      });
+
+      var open = [];
+      COPY.own.fields.forEach(function (field) {
+        if (field.id === "request" || filled(field.id)) { return; }
+        var text = COPY.own.suggestions[field.id];
+        if (text) { open.push("- " + text); }
+      });
+      open.push("- " + COPY.own.always);
+      out += section(COPY.artefact.nextSection, open.join("\n"));
+
+      out += "---\n\n" + COPY.artefact.footer + "\n";
+      return out;
+    }
+
+    ArtefactExport.register(shell.root, function () {
+      if (!filled("request") || !filled("problem")) {
+        return { ready: false, reason: COPY.artefact.notReady };
+      }
+      return {
+        ready: true,
+        filename: "discovery-problem-framing-note",
+        markdown: buildArtefact()
+      };
+    });
+
+    /* --- Need a hand? ----------------------------------------------------
+       Deterministic: the same state always returns the same steps. Nothing
+       here clicks anything, sorts anything, or says what will be found. */
+
+    LearnerHelp.provide(shell.root, function () {
+      if (allChecksMet()) { return COPY.guide.done; }
+      if (!knows("f-symptom")) { return COPY.guide.start; }
+      if (!knows("f-numbers")) { return COPY.guide.measured; }
+      if (!knows("f-pricing")) { return COPY.guide.caused; }
+      if (!knows("f-k8s")) { return COPY.guide.separated; }
+      return COPY.guide.unknown;
+    });
+
+    /* --- The gate --------------------------------------------------------- */
+
+    function feedback(container, response, tone) {
+      clear(container);
+      container.setAttribute("data-tone", tone);
+      var paragraph = make("p");
+      paragraph.appendChild(make("strong", "feedback__verdict", response.verdict));
+      paragraph.appendChild(document.createTextNode(" " + response.body));
+      container.appendChild(paragraph);
+      container.hidden = false;
+    }
+
+    function lockGate() {
+      shell.$$("input, button", gateForm).forEach(function (control) {
+        control.disabled = true;
+      });
+    }
+
+    function openWorkspace() {
+      workspace.hidden = false;
+      own.hidden = false;
+      renderQuestions();
+      renderFrame();
+      renderChecks();
+      renderSorter();
+      if (workspaceHeading) { workspaceHeading.focus(); }
+      shell.announce(COPY.ui.opened, { immediate: true });
+    }
+
+    gateForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var chosen = shell.$('input[name="gate"]:checked', gateForm);
+      if (!chosen) {
+        gateError.textContent = COPY.gate.missing;
+        gateError.hidden = false;
+        return;
+      }
+      gateError.hidden = true;
+      feedback(gateFeedback, COPY.gate.answers[chosen.value], "neutral");
+      lockGate();
+      openWorkspace();
+    });
+
+    gateSkip.addEventListener("click", function () {
+      gateError.hidden = true;
+      feedback(gateFeedback, COPY.gate.skipped, "neutral");
+      lockGate();
+      openWorkspace();
+    });
+
+    /* --- Reset ------------------------------------------------------------
+       The CASE only. `ownValues` is untouched, and the reset message says so,
+       because somebody who has just typed three paragraphs about their own
+       system deserves to know that a button labelled Reset did not eat it. */
+
+    shell.onReset(function () {
+      known = {};
+      asked = [];
+      sorted = {};
+      lastRowLines = {};
+
+      shell.$$("input, button", gateForm).forEach(function (control) {
+        control.disabled = false;
+      });
+      gateForm.reset();
+      gateFeedback.hidden = true;
+      gateError.hidden = true;
+      workspace.hidden = true;
+      sorter.hidden = true;
+      /* If the learner has already opened their own section, it stays open
+         and stays on screen. Telling somebody their notes are untouched and
+         then hiding the panel containing them is not reassuring. */
+      own.hidden = ownOpened === false;
+
+      renderQuestions();
+      renderFrame();
+      renderChecks();
+      renderSorter();
+    });
+
+    /* --- Start-up ---------------------------------------------------------- */
+
+    ownLead.textContent = COPY.own.lead;
+    ownNote.textContent = COPY.own.lockedNote;
+    ownOpen.textContent = COPY.own.open;
+    ownClear.textContent = COPY.own.clear;
+    suggestLegend.textContent = COPY.own.suggestLegend;
+    suggestNote.textContent = COPY.own.suggestNote;
+    artefactTitle.textContent = COPY.artefact.title;
+    artefactLead.textContent = COPY.artefact.lead;
+    artefactNote.textContent = COPY.artefact.note;
+
+    renderOwnFields();
+    renderSuggestions();
+
+    shell.reset({ silent: true });
+    shell.announce(COPY.ui.ready, { immediate: true });
+  });
+})();
+
+</script>
+</div>

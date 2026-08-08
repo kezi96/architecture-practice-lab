@@ -1,0 +1,442 @@
+/* =========================================================================
+   What are we actually solving? — activity styling
+   -------------------------------------------------------------------------
+   Only what is specific to this activity. The shell, the panels, the
+   feedback boxes, the goal checklist and the artefact block are all shared.
+
+   Two house rules this file follows:
+
+     * no id selectors. Ids are renamed per instance by the shell so the same
+       activity can appear twice on one page, so a rule written against an id
+       would stop matching. scripts/build-standalone.py refuses to export a
+       stylesheet that breaks this.
+     * no raw colours. Everything resolves to a token, so both themes and
+       forced colours work without restatement.
+
+   The architectural motif here is a boundary and a relationship: the frame
+   is a stack of labelled rows, and while the brief is still being taken at
+   face value there is a single connector between the problem and the
+   solution. Discovery removes it. That is the whole visual argument, and it
+   is drawn with a border and one character.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   The brief
+   ---------------------------------------------------------------------- */
+
+.brief {
+  max-width: 46rem;
+  margin: 0 0 var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent-warm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+.brief__quote {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.brief__source {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The question list
+   ---------------------------------------------------------------------- */
+
+.qgroup + .qgroup {
+  margin-top: var(--space-5);
+}
+
+.qgroup__name {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+.qlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.qlist__item {
+  margin: 0;
+}
+
+/* An askable question. Full width so the whole row is the target, and left
+   aligned because these are sentences rather than labels. */
+.qlist__ask {
+  display: block;
+  width: 100%;
+  min-height: var(--target);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.qlist__ask:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+/* Asked. The question stays visible — what you asked is part of what you
+   know — but recedes, and the answer is what now carries weight. */
+.qlist__item[data-state="asked"] {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+.qlist__asked {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text-muted);
+}
+
+.qlist__answer {
+  margin: 0;
+}
+
+.qlist__answer > p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Not available yet. Deliberately not a disabled button: there is nothing to
+   press, and a control that looks pressable and is not is worse than plain
+   text. The reason names the missing knowledge, never the answer. */
+.qlist__item[data-state="locked"] {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border);
+  color: var(--colour-text-muted);
+}
+
+.qlist__locked {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.qlist__reason {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The problem frame
+   -------------------------------------------------------------------------
+   The pinned primary result. It is what changes, so it is what stays on
+   screen while the question list scrolls beside it. Bounded and scrollable
+   on wide screens, because by the end it is eight rows tall and a sticky
+   element that fills the viewport has stopped being useful.
+   ---------------------------------------------------------------------- */
+
+.frame {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 52em) {
+  .interactive .frame,
+  .activity .frame {
+    max-height: 60vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.frame__row {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+.frame__label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+.frame__qualifier {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-style: italic;
+}
+
+.frame__text {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* The proposal. Accent-marked throughout, because it never stops being a
+   real candidate — what changes is what it is understood to be. */
+.frame__row[data-solution] {
+  border-left-color: var(--colour-accent);
+}
+
+/* The row the client actually said. */
+.frame__row[data-row="request"] {
+  border-left-color: var(--colour-border-strong);
+}
+
+.frame__row[data-row="problem"],
+.frame__row[data-row="problem-two"] {
+  border-left-color: var(--tone-warn);
+}
+
+.frame__row[data-row="evidence"] {
+  border-left-color: var(--tone-affirm);
+}
+
+.frame__row[data-row="constraint"],
+.frame__row[data-row="org"] {
+  border-left-color: var(--tone-caution);
+}
+
+.frame__row[data-row="unknown"] {
+  border-left-color: var(--tone-neutral);
+  border-left-style: dashed;
+}
+
+/* The connector. Only drawn while the frame is still the brief restated:
+   this problem, therefore that solution. Discovery earns its removal. */
+.frame__link {
+  margin: calc(var(--space-3) * -1) 0;
+  text-align: center;
+  font-size: var(--text-lg);
+  line-height: 1;
+  color: var(--colour-accent-warm);
+}
+
+.frame__note {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--colour-text-muted);
+}
+
+.frame__why {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.frame__why > summary {
+  min-height: 1.75rem;
+  display: flex;
+  align-items: center;
+  color: var(--colour-text-muted);
+  cursor: pointer;
+}
+
+.frame__why > summary:hover {
+  color: var(--colour-text);
+}
+
+.frame__why > p {
+  margin: var(--space-2) 0 0;
+  max-width: 44rem;
+}
+
+.goal__complete {
+  margin-top: var(--space-2);
+  padding-left: 0;
+  font-weight: 600;
+}
+
+.goal__complete::before {
+  content: none;
+}
+
+/* -------------------------------------------------------------------------
+   Classification
+   ---------------------------------------------------------------------- */
+
+.sort-item + .sort-item {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--colour-border);
+}
+
+.sort-item__statement {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.sort-item__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.sort-item select {
+  min-height: var(--target);
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--colour-text);
+  background-color: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* The verdict is always in the words as well; the rule only reinforces it. */
+.sort-item__feedback {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+.sort-item__feedback[data-tone] {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-neutral);
+}
+
+.sort-item__feedback[data-tone="affirm"] {
+  border-left-color: var(--tone-affirm);
+}
+
+.sort-item__feedback[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+
+/* -------------------------------------------------------------------------
+   Own work
+   ---------------------------------------------------------------------- */
+
+.own-locked {
+  margin: 0 0 var(--space-5);
+}
+
+.own-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.own-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.own-field__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.own-field__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+.own-form textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--colour-text);
+  background-color: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.own-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Armed for a second press. The label changes too, so the state is never
+   carried by colour alone. */
+.own-form__actions button[data-armed] {
+  border-color: var(--tone-warn);
+  box-shadow: inset 0 0 0 1px var(--tone-warn);
+}
+
+.suggestions {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-sm);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.suggestions > li {
+  margin: 0;
+}
+
+.suggestions__always {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--colour-border);
+  font-style: italic;
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   -------------------------------------------------------------------------
+   Author backgrounds are discarded, so every boundary carried by a tint is
+   redrawn. The frame's row colours all collapse to one system colour, which
+   is correct: they were reinforcement, and each row is labelled in words.
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .brief,
+  .frame__row,
+  .qlist__ask {
+    border: 1px solid CanvasText;
+  }
+
+  .frame__row[data-row="unknown"] {
+    border-style: dashed;
+  }
+
+  .frame__row[data-solution] {
+    border: 2px solid Highlight;
+  }
+
+  .qlist__item[data-state="asked"],
+  .qlist__item[data-state="locked"] {
+    border-left: 3px solid CanvasText;
+  }
+
+  .sort-item__feedback[data-tone] {
+    border-left: 3px solid CanvasText;
+  }
+
+  .own-form textarea,
+  .sort-item select {
+    border: 1px solid ButtonText;
+  }
+
+  .own-form__actions button[data-armed] {
+    border: 2px solid Highlight;
+  }
+}

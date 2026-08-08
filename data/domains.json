@@ -27,6 +27,18 @@
   "provisional": true,
   "domains": [
     {
+      "slug": "discovery",
+      "name": "Discovery and Framing",
+      "shortName": "Discovery",
+      "order": 0,
+      "status": "in-preparation",
+      "accent": "#7166AC",
+      "accentDark": "#9C93C5",
+      "summary": "Interrogating a request before accepting the solution inside it: separating the problem from the proposal, turning vague words into measurable ones, and finding the unanswered question that would change the decision.",
+      "artefact": "A discovery and problem-framing note.",
+      "practiceQuestion": "What are we actually solving?"
+    },
+    {
       "slug": "decisions",
       "name": "Architectural Decision-Making",
       "shortName": "Decisions",

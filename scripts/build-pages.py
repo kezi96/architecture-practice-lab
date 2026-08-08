@@ -131,10 +131,18 @@ def domain_card(domain, root, count):
 
 
 def activity_card(activity, domain):
+    """A card on a domain landing page.
+
+    The href is `activities/<slug>/`, not `<slug>/`. The domain page sits at
+    domains/<domain>/index.html and its activities one level below that, in
+    domains/<domain>/activities/<slug>/ — a distinction that is invisible
+    until somebody clicks the link, which is what scripts/linkcheck.py is
+    for.
+    """
     meta = activity.meta
     return f"""            <li class="card domain--{domain['slug']}">
               <p class="card__eyebrow">{apl.escape(domain['shortName'])}</p>
-              <h3 class="card__title"><a href="{apl.escape(meta['slug'])}/index.html">{apl.escape(meta['title'])}</a></h3>
+              <h3 class="card__title"><a href="activities/{apl.escape(meta['slug'])}/index.html">{apl.escape(meta['title'])}</a></h3>
               <p class="card__summary">{apl.escape(meta['summary'])}</p>
               <p class="card__meta"><span>{apl.escape(meta['difficulty'])}</span><span>About {meta['estimatedMinutes']} minutes</span><span>Produces: {apl.escape(meta['artefact']['name'])}</span></p>
             </li>"""

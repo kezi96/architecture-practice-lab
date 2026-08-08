@@ -34,6 +34,7 @@ STEPS = [
     ("build-standalone.py", ["--all", "--check"], ["--all", "--quiet"], "exports"),
     ("check-contrast.py", [], None, "contrast"),
     ("check-copy.py", [], None, "learner copy"),
+    ("check-scenario.py", [], None, "scenario graph"),
     ("linkcheck.py", [], None, "links"),
 ]
 

@@ -11,6 +11,7 @@
    ========================================================================= */
 
 :root {
+  --domain-discovery: #7166AC;
   --domain-decisions: #AF562C;
   --domain-distributed: #4A7397;
   --domain-scale: #527A3F;
@@ -21,6 +22,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --domain-discovery: #9C93C5;
     --domain-decisions: #CD8A69;
     --domain-distributed: #719EC5;
     --domain-scale: #6DA94F;
@@ -28,6 +30,10 @@
     --domain-evolution: #B988C5;
     --domain-socio-technical: #48A8A5;
   }
+}
+
+.domain--discovery {
+  --card-accent: var(--domain-discovery);
 }
 
 .domain--decisions {

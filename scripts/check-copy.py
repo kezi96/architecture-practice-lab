@@ -194,6 +194,38 @@ def check_script(path, max_words, problems, stats):
             problems.append(f"{where}:{line}: {message}")
             break   # one report per pattern per file is enough to act on
 
+    check_runtime_ids(source, where, problems)
+
+
+#: An id assigned from a string literal at runtime.
+RUNTIME_ID_RE = re.compile(r"\.id\s*=\s*[\"'`]")
+
+
+def check_runtime_ids(source, where, problems):
+    """An id created at runtime must carry the instance namespace.
+
+    The shell renames the ids present in the markup when it attaches, so two
+    copies of an activity on one page do not collide. An element created
+    afterwards was not there to be renamed — so `area.id = "own-request"`
+    mints the same id in both copies, and the second copy's <label for> binds
+    to the first copy's control.
+
+    Found in the browser rather than by reasoning, on the first activity that
+    generated form controls from data. It is now a build failure.
+    """
+    for match in RUNTIME_ID_RE.finditer(source):
+        start = source.rfind("\n", 0, match.start()) + 1
+        end = source.find("\n", match.end())
+        statement = source[start:end if end != -1 else len(source)]
+        if "namespace" in statement:
+            continue
+        line = source[:match.start()].count("\n") + 1
+        problems.append(
+            f"{where}:{line}: an id assigned at runtime without the instance "
+            f"namespace — {statement.strip()[:60]}\n"
+            f"      Use shell.namespace + \"-…\", or two copies of this "
+            f"activity on one page will collide.")
+
 
 GUIDE_RE = re.compile(
     r'<script[^>]*data-guide-steps[^>]*>(.*?)</script>', re.S | re.I)

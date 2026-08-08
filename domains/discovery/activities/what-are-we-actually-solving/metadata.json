@@ -1,0 +1,44 @@
+{
+  "id": "what-are-we-actually-solving",
+  "title": "What are we actually solving?",
+  "domain": "discovery",
+  "slug": "what-are-we-actually-solving",
+  "summary": "A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Both are reasonable. Neither is the problem. You have one meeting and thirteen possible questions, some of which only become worth asking once an earlier one has been answered. As evidence accumulates, the problem frame rewrites itself in front of you, and the proposal moves from apparent requirement to one possible response to a better-defined problem. You then do the same to a request from your own work and export it as a discovery note.",
+  "learningObjectives": [
+    "Separate the problem, the constraints, the assumptions and the proposed solution inside a single stakeholder request.",
+    "Turn an unmeasurable complaint into a statement that can be designed against.",
+    "Recognise a solution-shaped requirement, and recover the outcome it was chosen to deliver rather than dismissing it.",
+    "Judge which unanswered question would change an architecture decision, and which would only confirm what you already suspect."
+  ],
+  "topics": [
+    "discovery",
+    "problem framing",
+    "requirements",
+    "constraints",
+    "assumptions",
+    "solution-shaped requirements",
+    "quality attributes",
+    "stakeholder analysis"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "branching-reasoning",
+    "progressive-evidence",
+    "classification",
+    "contextual-guidance",
+    "learning-to-practice",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 20,
+  "difficulty": "Foundational",
+  "status": "published",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-08",
+  "artefact": {
+    "name": "A discovery and problem-framing note",
+    "description": "Markdown, structured as original request, current problem statement, confirmed requirements, constraints, assumptions to validate, proposed solutions under consideration, important unknowns, and next discovery questions. Built from the learner's own material, not from the fictional case, and it says on its face that it is the output of one framing exercise rather than a complete discovery pack."
+  },
+  "modelNotes": "Marlow & Finch is fictional and every figure in the scenario is invented. They are internally consistent — the p95 latency, the share attributed to the promotions call, the abandonment rate and the campaign share of annual trade all hang together — and none of them is a measurement of anything. The state model is deliberately small: thirteen questions, each revealing one fact, with a question becoming available when the facts it names are known. There is no scoring, no weighting and no hidden model of discovery quality; the four qualitative checks simply report whether four named facts are yet known. Two simplifications are worth stating. Every question has a straight answer and no stakeholder contradicts another, which is not what discovery is like. And the ordering constraints are only applied where the dependency is genuine — you cannot ask what the slow step calls before you know which step is slow — rather than being used to enforce a single intended path.",
+  "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the opening judgement, buttons for each question, a labelled select per classification item, and labelled textareas with associated hints for the own-work section. Asking a question moves focus to the answer that appeared, so it is read where it landed, while the polite live region is reserved for the consequence — the frame changing — so progressive evidence does not produce a paragraph of speech on every click. Unavailable questions are rendered as plain text with a written reason rather than as disabled buttons, so nothing looks pressable that is not. The problem frame is a stack of rows, each labelled in words, and its colour coding is reinforcement only; in forced-colours mode the row colours collapse to one system colour and nothing is lost. The frame is bounded and scrollable at desktop widths so the sticky primary cannot fill the viewport, and unpins on short viewports. Clearing own-work notes takes two presses with a changed label rather than a modal dialog, which would block events in an embedded copy. Layout is usable at 320px with no horizontal page scrolling.",
+  "readmeTopic": "Interrogating a request before accepting the solution inside it"
+}

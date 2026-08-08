@@ -153,6 +153,22 @@ So:
 and id-targeted guide steps. `scripts/build-standalone.py` refuses to export
 a stylesheet containing an id selector.
 
+**Ids you create at runtime must carry the namespace yourself.** The shell
+renames the ids that were in the markup when it attached; an element you
+build afterwards was not there to be renamed:
+
+```js
+// wrong — two copies on one page both mint "own-request"
+area.id = "own-request";
+
+// right
+area.id = shell.namespace + "-own-request";
+```
+
+This is checked too, but it is worth understanding rather than obeying: it is
+the one sharp edge the namespacing mechanism creates, and it bit the first
+activity that generated form controls from data.
+
 ---
 
 ## The shell API
@@ -218,6 +234,65 @@ standard and quietly stopped following it in exactly one place — strings
 assembled inside render functions, which get reviewed as code rather than as
 writing. One of its best tools generated a 180-word paragraph that way,
 against its own stated limit of fifty.
+
+---
+
+## Optional learner support: when to add it
+
+Neither of these is house style. Both are collapsed, both are skipped
+entirely by anybody who does not need them, and **neither is added
+automatically**.
+
+### Need a hand?
+
+> Add it when the learner may understand the task perfectly well but needs
+> help **directing their attention** or **deciding what to examine next**.
+
+That is a different problem from not understanding the instructions. If the
+instructions are the problem, fix the instructions.
+
+A guide is warranted where the learner has to hold two or more live things
+against each other — what they did and what changed — and the page does not
+already say which two. It is not warranted merely because an activity is
+sophisticated, has many controls, or covers difficult material.
+
+A guide step may direct attention, ask for a manipulation, ask for a
+comparison, or ask what changed. A step **never**:
+
+- moves a control on the learner's behalf;
+- classifies or decides anything for them;
+- says whether they were right;
+- states the conclusion the activity exists to produce.
+
+Where an activity has a meaningful state, prefer **context-sensitive**
+guidance: the step that is useful depends on what the learner has already
+done. Keep it deterministic — the same state always produces the same step —
+so it can be reasoned about and tested.
+
+### Key terms
+
+> Add it when understanding the activity **genuinely depends** on technical
+> vocabulary the learner may not have.
+
+Not because the activity contains professional terminology. It will. These
+are practising architects, and a glossary of words they use daily is
+condescending and adds noise.
+
+A term earns a place only if not knowing it would stop somebody **using or
+reading this particular activity**. Ordinary words are not defined. Anything
+already stated plainly beside the interaction is not restated.
+
+The default is stronger than a glossary: **teach a necessary term plainly
+once, in place, then use it normally.** See §3 of
+[`../LEARNER_COPY_STYLE.md`](../LEARNER_COPY_STYLE.md). A glossary is what you
+add when a term is needed in several places and defining it in each would
+interrupt the work every time.
+
+There is no quota. Three entries is not a deficiency; six is usually too many.
+
+One trap specific to this product: a definition must not give away what the
+activity exists to reveal. Naming the parts is fair; reporting what the
+learner will find is not.
 
 ---
 

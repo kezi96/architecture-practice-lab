@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/discovery/activities/what-are-we-actually-solving. Rebuild with scripts/check-all.py --fix. -->
+
+  <title>What are we actually solving? — Architecture Practice Lab</title>
+  <meta name="description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Both are reasonable. Neither is the problem. You have one meeting and thirteen possible questions, some of which only become worth asking once an earlier one has been answered. As evidence accumulates, the problem frame rewrites itself in front of you, and the proposal moves from apparent requirement to one possible response to a better-defined problem. You then do the same to a request from your own work and export it as a discovery note.">
+  <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://utman5454.github.io/architecture-practice-lab/domains/discovery/activities/what-are-we-actually-solving/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Architecture Practice Lab">
+  <meta property="og:title" content="What are we actually solving?">
+  <meta property="og:description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Both are reasonable. Neither is the problem. You have one meeting and thirteen possible questions, some of which only become worth asking once an earlier one has been answered. As evidence accumulates, the problem frame rewrites itself in front of you, and the proposal moves from apparent requirement to one possible response to a better-defined problem. You then do the same to a request from your own work and export it as a discovery note.">
+  <meta property="og:url" content="https://utman5454.github.io/architecture-practice-lab/domains/discovery/activities/what-are-we-actually-solving/">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="What are we actually solving?">
+  <meta name="twitter:description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Both are reasonable. Neither is the problem. You have one meeting and thirteen possible questions, some of which only become worth asking once an earlier one has been answered. As evidence accumulates, the problem frame rewrites itself in front of you, and the proposal moves from apparent requirement to one possible response to a better-defined problem. You then do the same to a request from your own work and export it as a discovery note.">
+
+  <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="../../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../../assets/css/domains.css">
+  <link rel="stylesheet" href="../../../../assets/css/site.css">
+  <link rel="stylesheet" href="../../../../components/activity-shell.css">
+  <link rel="stylesheet" href="../../../../components/activity-kit.css">
+  <link rel="stylesheet" href="activity.css">
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../components/activity-shell.js" defer></script>
+  <script src="../../../../components/activity-fullscreen.js" defer></script>
+  <script src="../../../../components/copy-activity.js" defer></script>
+  <script src="../../../../components/learner-help.js" defer></script>
+  <script src="../../../../components/artefact-export.js" defer></script>
+  <script src="copy.js" defer></script>
+  <script src="activity.js" defer></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+
+      <a class="brand" href="../../../../index.html" aria-label="Architecture Practice Lab, home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="2"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+          <rect x="9" y="9" width="14" height="14" rx="1"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+        </svg>
+        <span>
+          <span class="brand__name">Architecture Practice Lab</span>
+          <span class="brand__tagline">Practise the method. Take the artefact to work.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="site-nav" hidden>
+        <svg class="nav-toggle__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="../../../../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/discovery/index.html" aria-current="page">Discovery</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/decisions/index.html">Decisions</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/distributed/index.html">Distributed</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/scale/index.html">Scale</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/resilience/index.html">Resilience</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/evolution/index.html">Evolution</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/socio-technical/index.html">Socio-technical</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="../../../../index.html">Home</a></li>
+        <li><a href="../../../../index.html#domains">Domains</a></li>
+        <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
+        <li aria-current="page">What are we actually solving?</li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- =====================================================================
+         What are we actually solving?
+
+         This file is the contents of <main>. scripts/build-pages.py wraps it
+         in the site chrome; scripts/build-standalone.py builds the embeddable
+         copy from the same file. There is no index.html to edit.
+
+         Everything the activity owns sits inside [data-activity], including
+         the own-work section, so ids are namespaced and shell.$ is scoped to
+         all of it.
+         ===================================================================== -->
+
+    <div data-activity="what-are-we-actually-solving"
+         data-reset-message="The case is back to the brief. Your own notes are untouched.">
+
+    <section class="section domain--discovery" aria-labelledby="page-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">
+          Discovery and Framing
+        </p>
+        <h1 id="page-heading">What are we actually solving?</h1>
+        <p class="hero__lead">
+          A client arrives with a clear request and a named technology. Both
+          are reasonable. Neither is the problem.
+        </p>
+
+        <p>
+          <span class="badge">
+            <span class="badge__dot" aria-hidden="true"></span>
+            Fictional client &mdash; invented figures
+          </span>
+        </p>
+
+        <div class="split split--wide">
+          <div class="panel">
+            <h2 class="panel__title">What you will do</h2>
+            <p>
+              Interrogate a brief until the problem it describes stops being the
+              problem you were given.
+            </p>
+            <p class="text-muted">
+              About 20 minutes. Nothing you type is saved or sent anywhere.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel__title">Marlow &amp; Finch</h2>
+            <p>
+              A homeware retailer. Their customer portal is eight years old.
+              Founders&rsquo; Week, in November, is the largest trading event of
+              their year.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== The brief and the gate ===================== -->
+    <section class="section section--tinted" aria-labelledby="brief-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="brief-heading">The brief</h2>
+        </div>
+
+        <blockquote class="brief">
+          <p class="brief__quote">
+            Our customer portal is struggling. We need to move it to
+            microservices and Kubernetes before the November campaign.
+          </p>
+          <footer class="brief__source">
+            Operations Director, Marlow &amp; Finch
+          </footer>
+        </blockquote>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The discovery workspace runs entirely in your browser, so it
+              cannot work with JavaScript switched off. Everything else on this
+              page is readable without it.
+            </p>
+          </div>
+        </noscript>
+
+        <form class="panel prediction" data-hook="gate-form">
+          <fieldset class="prediction__group">
+            <legend class="prediction__legend">
+              Would you start designing from this brief?
+            </legend>
+            <label class="control--choice">
+              <input type="radio" name="gate" value="begin">
+              Yes &mdash; there is enough to begin
+            </label>
+            <label class="control--choice">
+              <input type="radio" name="gate" value="clarify">
+              I would clarify a few things first
+            </label>
+            <label class="control--choice">
+              <input type="radio" name="gate" value="undefined">
+              No &mdash; the problem is not defined well enough
+            </label>
+          </fieldset>
+
+          <p class="prediction__error" data-hook="gate-error" role="alert" hidden></p>
+
+          <div class="prediction__actions">
+            <button class="button button--primary" type="submit">
+              Record my answer and open the workspace
+            </button>
+            <button class="button button--secondary" type="button" data-hook="gate-skip">
+              Skip &mdash; I am demonstrating this
+            </button>
+          </div>
+
+          <div class="feedback" data-hook="gate-feedback" hidden></div>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- ===================== Discovery workspace ===================== -->
+    <section class="section" data-hook="workspace" aria-labelledby="workspace-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="workspace-heading" tabindex="-1">Discovery</h2>
+          <p class="prose">
+            Ask what you need to know.
+          </p>
+        </div>
+
+        <details class="helper" data-learner-help>
+          <summary class="helper__summary">Need a hand?</summary>
+          <div class="helper__body">
+
+            <p class="helper__offer">
+              <button class="helper__start" type="button" data-guide-start>
+                Show me what to do
+              </button>
+            </p>
+
+            <div class="helper__guide" data-guide hidden>
+              <p class="helper__progress" data-guide-progress></p>
+              <div class="helper__step" data-guide-text tabindex="-1" aria-live="polite"></div>
+              <div class="helper__actions">
+                <button type="button" data-guide-prev>Back</button>
+                <button type="button" data-guide-next>Next</button>
+                <button type="button" data-variant="secondary" data-guide-close>
+                  Close the guide
+                </button>
+              </div>
+              <p class="helper__aside">
+                This follows where you have got to. It never asks a question for
+                you, and it never says what you are going to find.
+              </p>
+            </div>
+
+            <!-- Fallback steps only. activity.js registers a provider with
+                 LearnerHelp, so the guidance follows the learner's state; these
+                 are what shows if that never runs. -->
+            <script type="application/json" data-guide-steps>
+            [
+              { "text": "Start with the symptom. “Struggling” is a feeling. Find out what it looks like.",
+                "target": "[data-hook=\"questions\"]" },
+              { "text": "Watch the frame rather than the answer you just read. That is where the work shows.",
+                "target": "[data-hook=\"frame\"]" }
+            ]
+            </script>
+
+            <details class="helper__terms">
+              <summary class="helper__summary">Key terms</summary>
+              <dl class="helper__glossary">
+
+                <dt>Constraint</dt>
+                <dd>
+                  Something fixed outside the design. You can plan around it; you
+                  cannot trade it away.
+                </dd>
+
+                <dt>Assumption</dt>
+                <dd>
+                  Something being treated as settled that nobody has actually
+                  established.
+                </dd>
+
+                <dt>Solution-shaped requirement</dt>
+                <dd>
+                  A request that names an answer rather than a need &mdash;
+                  &ldquo;must run on Kubernetes&rdquo; rather than &ldquo;must
+                  deploy without downtime&rdquo;. Usually it encodes a real
+                  concern imperfectly.
+                </dd>
+
+              </dl>
+            </details>
+
+          </div>
+        </details>
+
+        <section class="activity">
+
+          <header class="activity__header">
+            <h3 class="activity__title">Ask, and watch the frame</h3>
+            <p class="activity__brief">
+              Some questions only become worth asking once an earlier one has
+              been answered.
+            </p>
+          </header>
+
+          <div class="activity__body activity__body--pinned">
+
+            <div class="activity__controls" data-activity-controls>
+              <fieldset data-hook="questions">
+                <legend>Ask the client</legend>
+                <div data-hook="question-groups"></div>
+              </fieldset>
+            </div>
+
+            <div class="activity__stage" data-activity-stage>
+
+              <div class="stage__primary" data-hook="frame">
+                <h4 class="stage__heading" data-hook="frame-heading"></h4>
+                <div class="frame" data-hook="frame-rows"></div>
+              </div>
+
+              <div class="goal" data-hook="checks">
+                <span class="goal__label">Where the frame stands</span>
+                <ul class="goal__checks" data-hook="check-list"></ul>
+              </div>
+
+            </div>
+
+          </div>
+
+          <p class="activity__status" data-activity-status role="status"></p>
+
+          <div class="activity__actions">
+            <button type="button" data-variant="secondary" data-activity-reset>
+              Reset the case
+            </button>
+          </div>
+
+        </section>
+
+        <!-- ===================== Classification ===================== -->
+        <section class="panel challenge" data-hook="sorter" aria-labelledby="sorter-heading" hidden>
+          <h3 id="sorter-heading" class="panel__title">Sort what you have been told</h3>
+          <p class="text-muted">
+            Statements appear here as discovery turns them up.
+          </p>
+          <div data-hook="sorter-items"></div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ===================== Own work ===================== -->
+    <section class="section section--tinted" data-hook="own" aria-labelledby="own-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="own-heading" data-hook="own-heading" tabindex="-1">Now one of yours</h2>
+          <p class="prose" data-hook="own-lead"></p>
+          <p class="text-muted" data-hook="own-note"></p>
+        </div>
+
+        <!-- Visible from the moment the workspace opens, but closed. The
+             learner should be able to see where this is going; they should
+             not be able to practise a method they have not yet watched work.
+             The escape is there for whoever is demonstrating. -->
+        <p class="own-locked" data-hook="own-locked">
+          <button type="button" class="button button--secondary" data-hook="own-open"></button>
+        </p>
+
+        <div data-hook="own-body" hidden>
+          <div class="split split--wide">
+
+            <form class="own-form" data-hook="own-form">
+              <div data-hook="own-fields"></div>
+              <div class="own-form__actions">
+                <button type="button" class="button button--secondary" data-hook="own-clear"></button>
+              </div>
+            </form>
+
+            <aside class="panel" aria-labelledby="suggest-heading">
+              <h3 class="panel__title" id="suggest-heading" data-hook="suggest-legend"></h3>
+              <p class="text-muted" data-hook="suggest-note"></p>
+              <ul class="suggestions" data-hook="suggestions"></ul>
+            </aside>
+
+          </div>
+
+        <!-- The artefact. This travels into an exported copy: a learner
+             meeting this activity embedded in a course page needs it exactly
+             as much as one meeting it here. -->
+        <div class="artefact" data-artefact-export>
+          <h3 class="artefact__title" data-hook="artefact-title"></h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note></p>
+        </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== Debrief ===================== -->
+    <section class="section" data-hook="debrief" aria-labelledby="debrief-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="debrief-heading">What just happened</h2>
+        </div>
+
+        <div class="split split--wide">
+
+          <div class="prose">
+            <h3>The brief contained four different kinds of statement</h3>
+            <p>
+              A symptom, a deadline, an organisational fact and a technology
+              choice arrived in one sentence, in the same tone of voice, and
+              architecture that treats them as one kind of information starts
+              from the wrong place. Separating them is most of the work, and it
+              costs one meeting.
+            </p>
+
+            <h3>The proposal was not foolish</h3>
+            <p>
+              Kubernetes came from somebody who had watched a release freeze eat
+              six weeks before a campaign and wanted it to stop. That is a real
+              concern, accurately felt and imperfectly encoded. Discovery does
+              not discredit it &mdash; it recovers the outcome underneath it, so
+              the outcome can be met by whatever meets it best. The answer may
+              still turn out to be Kubernetes.
+            </p>
+
+            <h3>Two problems, not one</h3>
+            <p>
+              Peak checkout latency and a four-hour release outage are separate.
+              They have different causes, different remedies and different
+              urgencies, and only one of them is on the critical path to
+              November. A single architecture programme aimed at both is how a
+              deadline gets missed for a problem that was never the deadline&rsquo;s.
+            </p>
+
+            <h3>The most valuable question had no answer</h3>
+            <p>
+              Nobody could state a required availability. That absence changes
+              what every option is worth: the cost of a multi-node platform, the
+              acceptability of a cache, the case for doing anything at all
+              before November. An unknown that changes what the options are
+              worth is worth more than a fact that confirms what you already
+              suspected.
+            </p>
+          </div>
+
+          <aside class="panel panel--caution" aria-labelledby="limits-heading">
+            <h3 class="panel__title" id="limits-heading">
+              What this does <em>not</em> show
+            </h3>
+            <ul>
+              <li>
+                <strong>Discovery is not this tidy.</strong> Here every question
+                has an answer and the answers agree with each other. Real
+                stakeholders contradict one another, and the most important
+                person is often not in the room.
+              </li>
+              <li>
+                <strong>The client is not wrong.</strong> Nothing here
+                establishes that Marlow &amp; Finch should not adopt Kubernetes.
+                It establishes that the decision has not been made yet.
+              </li>
+              <li>
+                <strong>No architecture has been done.</strong> This is the work
+                before the work. A well-framed problem is not a design, and a
+                framing note is not a discovery pack.
+              </li>
+              <li>
+                <strong>The numbers are invented.</strong> They are internally
+                consistent and they are not measurements of anything.
+              </li>
+            </ul>
+          </aside>
+
+        </div>
+
+      </div>
+    </section>
+
+    </div>
+
+    <!-- Utility controls, last inside <main> so they do not sit in a section
+         that starts hidden: somebody reusing this should not have to work
+         through the activity to expand or copy it. Full screen travels into an
+         exported copy; Copy and Download do not. Both blocks are generated —
+         see scripts/aplbuild.py. -->
+    <div class="section" data-activity-utilities>
+      <div class="container">
+        <div class="activity-utilities">
+        <div class="activity-utilities__viewing" data-activity-fullscreen>
+          <button type="button" data-fullscreen-toggle aria-pressed="false">
+            Full screen
+          </button>
+        </div>
+        <div class="activity-utilities__trainer" data-activity-export>
+          <button type="button" data-copy-activity="standalone.html">
+            Copy activity HTML
+          </button>
+          <!-- A plain link, deliberately. The browser fetches the committed
+               artefact itself, so this needs no script, keeps working with
+               scripting unavailable, and cannot drift from what Copy puts on
+               the clipboard, because there is no second code path. -->
+          <a class="activity-utilities__download" href="standalone.html"
+             download="what-are-we-actually-solving.html" data-download-activity>
+            Download activity HTML
+          </a>
+          <p class="activity-utilities__note" data-copy-activity-note>
+            Reusing this elsewhere? Take the activity as one self-contained
+            block of HTML, on the clipboard or as a file. Either way it is
+            scoped so it will not disturb the page you put it into.
+          </p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+
+        <div>
+          <h2>Architecture Practice Lab</h2>
+          <p class="text-muted">Practise technical architecture in the browser. Every activity is self-contained, openly licensed, and ends with something you can take to work.</p>
+        </div>
+
+        <div>
+          <h2>Domains</h2>
+          <ul>
+            <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
+            <li><a href="../../../../domains/decisions/index.html">Architectural Decision-Making</a></li>
+            <li><a href="../../../../domains/distributed/index.html">Distributed Behaviour</a></li>
+            <li><a href="../../../../domains/scale/index.html">Scale and Performance</a></li>
+            <li><a href="../../../../domains/resilience/index.html">Resilience and Failure</a></li>
+            <li><a href="../../../../domains/evolution/index.html">Evolution and Modernisation</a></li>
+            <li><a href="../../../../domains/socio-technical/index.html">Socio-Technical Architecture</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/utman5454/architecture-practice-lab">Repository</a></li>
+            <li><a href="../../../../docs/authoring-an-activity.md">Authoring an activity</a></li>
+            <li><a href="../../../../docs/accessibility.md">Accessibility</a></li>
+            <li><a href="https://github.com/utman5454/architecture-practice-lab/blob/main/LICENSE">MIT licence</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>&copy; <span data-current-year>2026</span> Architecture Practice Lab. Released under the MIT licence.</p>
+        <p>Built as plain HTML, CSS and JavaScript. No accounts, no trackers, no network requests.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

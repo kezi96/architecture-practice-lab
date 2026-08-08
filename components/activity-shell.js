@@ -25,9 +25,16 @@
       aria-labelledby, aria-controls, <output for>, internal #anchors and so
       on all follow. Nothing else in the product has to know this happened.
 
-      The cost is a rule: activity code must never look an element up by id.
-      Use the data-* hooks and the scoped helpers below. This is enforced by
-      scripts/check-copy.py, not left to memory.
+      The cost is two rules, both enforced by scripts/check-copy.py rather
+      than left to memory:
+
+        * activity code must never look an element up by id. Use the data-*
+          hooks and the scoped helpers below.
+        * an id CREATED AT RUNTIME must carry `shell.namespace` itself. Only
+          the ids present when attach() ran were rewritten; an element built
+          afterwards was not there to be renamed, so two copies would mint
+          the same id and the second copy's <label for> would bind to the
+          first copy's control.
 
    2. attachAll().
       Namespacing is pointless if the boot code can only ever find the first
