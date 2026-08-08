@@ -9,5 +9,9 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Scratch and audit for one run of the automated build/review loop. The loop's
+# durable outputs — REVIEW.md and REVIEW.json — are committed on purpose.
+loop/.run/
+
 # Nothing else. There is no build output to ignore: generated files are
 # committed on purpose, so they can be reviewed in a diff and opened directly.

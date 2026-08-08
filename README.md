@@ -126,6 +126,7 @@ are opposites and share no code.
 | [`docs/authoring-an-activity.md`](docs/authoring-an-activity.md) | The markup contract, the shell API, and how to build or adapt an activity |
 | [`LEARNER_COPY_STYLE.md`](LEARNER_COPY_STYLE.md) | The writing standard. Read it before writing any learner-facing prose |
 | [`docs/accessibility.md`](docs/accessibility.md) | What is implemented, what every activity must do, and what is still missing |
+| [`docs/automated-loop.md`](docs/automated-loop.md) | The optional build-and-independent-review loop: how to start it, watch it, and read where it stopped |
 | [`CLAUDE.md`](CLAUDE.md) | Working instructions for this repository |
 
 ---

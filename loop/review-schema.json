@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "criteria_sha256", "failures"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL"]
+    },
+    "criteria_sha256": {
+      "type": "string",
+      "description": "The sha256 of the CRITERIA.md the reviewer actually read."
+    },
+    "failures": {
+      "type": "array",
+      "description": "Empty if and only if status is PASS. Report failures only, never passes.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterion", "location", "failure", "evidence"],
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "description": "A criterion ID exactly as written in CRITERIA.md, e.g. APL-PED-03."
+          },
+          "location": {
+            "type": "string",
+            "description": "Repository-relative path, optionally with :line or #anchor."
+          },
+          "failure": {
+            "type": "string",
+            "description": "One sentence stating what fails."
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Concrete observable evidence: quoted code, output or absence."
+          }
+        }
+      }
+    }
+  }
+}
