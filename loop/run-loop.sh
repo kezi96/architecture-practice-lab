@@ -98,8 +98,22 @@ finish() {
   Inspect a pane:  herdr pane read <pane-id> --source recent-unwrapped --lines 200
   Attach the UI :  herdr
   Audit trail   :  loop/.run/audit.jsonl
+
+  The builder agent is still live and still holds the name 'builder', so the
+  next run will refuse to start until you close this workspace:
+
+    herdr workspace close ${WORKSPACE_ID:-<id>}
 EOF
     exit 1
+  fi
+
+  # A PASS has nothing left to inspect: the commit and the audit trail are the
+  # record. Close the workspace so the builder releases the name and the next
+  # run can start without a manual step.
+  if [ -n "$WORKSPACE_ID" ]; then
+    herdr workspace close "$WORKSPACE_ID" >/dev/null 2>&1 \
+      && say "closed workspace $WORKSPACE_ID" \
+      || say "could not close workspace $WORKSPACE_ID — close it before the next run"
   fi
   exit 0
 }
@@ -136,6 +150,39 @@ EOF
   fi
 
   herdr workspace list >/dev/null 2>&1 || { echo "herdr server is not reachable" >&2; exit 2; }
+
+  # Agent names must be unique among live agents. A previous run that stopped
+  # for a human leaves its builder alive, and `agent start` would then fail with
+  # agent_name_taken after this script had already built a workspace — reported
+  # as "claude did not start", which is not what happened. Catch it here, before
+  # any pane exists, and say what to do about it.
+  local stale
+  stale="$(herdr agent list 2>/dev/null | python3 -c "
+import json, sys
+try:
+    agents = json.load(sys.stdin)['result']['agents']
+except Exception:
+    agents = []
+for a in agents:
+    if a.get('name') == 'builder':
+        print(f\"{a.get('pane_id','?')} {a.get('workspace_id','?')}\")
+        break" 2>/dev/null)"
+  if [ -n "$stale" ]; then
+    set -- $stale
+    cat >&2 <<EOF
+An agent named 'builder' is already running in pane $1 (workspace $2).
+
+Herdr requires agent names to be unique, so this run cannot start one. That
+agent belongs to an earlier loop run. Close its workspace and try again:
+
+  herdr workspace close $2
+
+Check first that you have finished inspecting it:
+
+  herdr pane read $1 --source recent-unwrapped --lines 200
+EOF
+    exit 2
+  fi
   command -v claude >/dev/null || { echo "claude not on PATH" >&2; exit 2; }
   command -v codex  >/dev/null || { echo "codex not on PATH" >&2; exit 2; }
 
@@ -193,10 +240,25 @@ create_panes() {
 }
 
 start_builder() {
-  herdr agent start builder --kind claude --pane "$BUILDER_PANE" \
-    --timeout "$AGENT_START_TIMEOUT_MS" -- --dangerously-skip-permissions \
-    > "$RUN_DIR/agent-start.json" 2>&1 \
-    || finish "HERDR_AGENT_ERROR" "claude did not start in $BUILDER_PANE"
+  if ! herdr agent start builder --kind claude --pane "$BUILDER_PANE" \
+       --timeout "$AGENT_START_TIMEOUT_MS" -- --dangerously-skip-permissions \
+       > "$RUN_DIR/agent-start.json" 2>&1; then
+    # Report what actually went wrong. "claude did not start" is wrong when
+    # claude was never launched.
+    local code
+    code="$(python3 -c "
+import json
+try:
+    print(json.load(open('$RUN_DIR/agent-start.json'))['error']['code'])
+except Exception:
+    print('')" 2>/dev/null)"
+    if [ "$code" = "agent_name_taken" ]; then
+      finish "HERDR_AGENT_ERROR" \
+        "an agent named 'builder' is already live from an earlier run, so claude was never launched in $BUILDER_PANE. Close the old workspace and re-run. See loop/.run/agent-start.json"
+    fi
+    finish "HERDR_AGENT_ERROR" \
+      "claude did not start in $BUILDER_PANE${code:+ ($code)}. See loop/.run/agent-start.json"
+  fi
 
   # `--dangerously-skip-permissions` opens a one-time consent modal. Herdr
   # reports that state as idle with interactive_ready true, so agent start
@@ -438,8 +500,15 @@ while : ; do
     if git -C "$REPO" diff --cached --quiet; then
       say "nothing to commit"
     else
+      # Name what was built, not whatever sorts first — the previous form
+      # produced the subject "Build reviewed and passed: REVIEW.json".
+      SUBJECT="$(git -C "$REPO" diff --cached --name-only \
+        | awk -F/ '/^domains\/[^/]+\/activities\/[^/]+/{print $2"/"$4; exit}')"
+      [ -n "$SUBJECT" ] || SUBJECT="$(git -C "$REPO" diff --cached --name-only \
+        | grep -v '^REVIEW\.' | head -1 | cut -d/ -f1-2)"
+      [ -n "$SUBJECT" ] || SUBJECT="the working tree"
       git -C "$REPO" commit -q -m "$(cat <<EOF
-Build reviewed and passed: $(git -C "$REPO" diff --cached --name-only | head -1 | cut -d/ -f1-4)
+Build reviewed and passed: $SUBJECT
 
 Independent review PASS against CRITERIA.md ($CRITERIA_SHA).
 Deterministic checks: python3 scripts/check-all.py exit 0.

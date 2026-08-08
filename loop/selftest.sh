@@ -41,8 +41,22 @@ for a in "$@"; do [ "$prev" = "--match" ] && match="$a"; prev="$a"; done
 case "$cmd $sub" in
   "workspace list")   echo '{"result":{"type":"workspace_list","workspaces":[]}}' ;;
   "workspace create") echo '{"result":{"workspace":{"workspace_id":"w1"},"tab":{"tab_id":"w1:t1"},"root_pane":{"pane_id":"w1:p1"}}}' ;;
+  "workspace close")
+    [ -n "${STUB_CLOSE_LOG:-}" ] && echo "${3:-?}" >> "$STUB_CLOSE_LOG"
+    echo '{"result":{"type":"ok"}}' ;;
   "pane split")       echo '{"result":{"pane":{"pane_id":"w1:p2"}}}' ;;
-  "agent start")      echo '{"result":{"agent":{"name":"builder","agent_status":"idle"}}}' ;;
+  "agent list")
+    if [ "${STUB_EXISTING_BUILDER:-0}" = "1" ]; then
+      echo '{"result":{"agents":[{"name":"builder","agent_status":"idle","pane_id":"w9:p2","workspace_id":"w9"}],"type":"agent_list"}}'
+    else
+      echo '{"result":{"agents":[],"type":"agent_list"}}'
+    fi ;;
+  "agent start")
+    if [ "${STUB_START_ERROR:-}" = "agent_name_taken" ]; then
+      echo '{"error":{"code":"agent_name_taken","message":"agent name builder is already used"},"id":"cli:agent:start"}' >&2
+      exit 1
+    fi
+    echo '{"result":{"agent":{"name":"builder","agent_status":"idle"}}}' ;;
   "agent get")
     [ "${STUB_AGENT_GONE:-0}" = "1" ] && { echo '{"error":{"code":"agent_not_found"}}' >&2; exit 1; }
     echo '{"result":{"agent":{"name":"builder","agent_status":"idle"}}}' ;;
@@ -278,6 +292,48 @@ S="$(state_of)"
 [ "$S" = "BUILDER_BLOCKED" ] && result "unknown state is never success" ok || result "unknown state is never success" no "got $S"
 
 grep -q "builder   : w1:p2" "$WORK/out.txt" && result "a stop prints the pane IDs" ok || result "a stop prints the pane IDs" no
+
+echo
+echo "=== Re-runnability ================================================="
+# A previous run that stopped for a human leaves its builder alive holding the
+# name. The second run must say so before building anything, not report it as
+# "claude did not start" after creating a workspace.
+
+fresh_repo; echo 0 > "$WORK/qa_exit"
+STUB_EXISTING_BUILDER=1 run_loop; RC=$?
+[ "$RC" = "2" ] && result "stale builder fails preflight" ok || result "stale builder fails preflight" no "exit $RC"
+grep -q "already running in pane w9:p2" "$WORK/out.txt" \
+  && result "stale builder names the pane and workspace" ok || result "stale builder names the pane and workspace" no
+grep -q "herdr workspace close w9" "$WORK/out.txt" \
+  && result "stale builder gives the fix" ok || result "stale builder gives the fix" no
+grep -q "TERMINAL STATE" "$WORK/out.txt" \
+  && result "stale builder stops before any workspace" no || result "stale builder stops before any workspace" ok
+
+fresh_repo; echo 0 > "$WORK/qa_exit"
+STUB_START_ERROR=agent_name_taken run_loop
+S="$(state_of)"
+[ "$S" = "HERDR_AGENT_ERROR" ] && result "agent_name_taken is HERDR_AGENT_ERROR" ok || result "agent_name_taken is HERDR_AGENT_ERROR" no "got $S"
+grep -q "never launched" "$WORK/out.txt" \
+  && result "agent_name_taken is not reported as a start failure" ok \
+  || result "agent_name_taken is not reported as a start failure" no
+
+fresh_repo; echo 0 > "$WORK/qa_exit"; fixture "$WORK/fx.json" PASS
+CLOSED="$TMP/closed"; rm -f "$CLOSED"
+# The builder edits the activity, so the commit has something to be named after.
+printf 'printf "// built\\n" >> domains/discovery/activities/demo/activity.js\n' > "$WORK/hook.sh"
+STUB_CODEX_FIXTURE="$WORK/fx.json" STUB_BUILDER_HOOK="$WORK/hook.sh" STUB_CLOSE_LOG="$CLOSED" run_loop
+grep -qx "w1" "$CLOSED" 2>/dev/null \
+  && result "PASS closes its workspace" ok || result "PASS closes its workspace" no
+git -C "$WORK" log -1 --format=%s | grep -q "discovery/demo" \
+  && result "commit subject names the activity" ok \
+  || result "commit subject names the activity" no "$(git -C "$WORK" log -1 --format=%s)"
+
+fresh_repo; echo 0 > "$WORK/qa_exit"
+CLOSED="$TMP/closed2"; rm -f "$CLOSED"
+STUB_BUILDER_STATUS=blocked STUB_CLOSE_LOG="$CLOSED" run_loop
+[ ! -f "$CLOSED" ] && result "a stop leaves its workspace open" ok || result "a stop leaves its workspace open" no
+grep -q "herdr workspace close w1" "$WORK/out.txt" \
+  && result "a stop says how to release the name" ok || result "a stop says how to release the name" no
 [ -s "$WORK/loop/.run/audit.jsonl" ] && result "audit trail written" ok \
   "$(wc -l < "$WORK/loop/.run/audit.jsonl") records" || result "audit trail written" no
 
