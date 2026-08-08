@@ -69,6 +69,11 @@ complete discovery pack, and it should say so on its face.
 
 ## Scope boundaries
 
+The activity already exists, published at version 1.0.0, with the deterministic
+checks passing. This work brings that implementation up to the review standard.
+It is a refinement, not a rebuild, and behaviour that already works should
+survive it.
+
 In scope: the single activity directory, its generated exports, its teaching
 notes, and any shared component change the activity genuinely requires.
 
