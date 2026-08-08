@@ -1,0 +1,18 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+
+# Generated. Marking them keeps a rebuild from dominating a pull request diff
+# and keeps them out of language statistics, while still committing them so
+# they can be reviewed and opened directly.
+domains/*/activities/*/index.html   linguist-generated=true
+domains/*/activities/*/standalone.html linguist-generated=true
+examples/*/standalone.html          linguist-generated=true
+domains/*/index.html                linguist-generated=true
+index.html                          linguist-generated=true
+assets/css/domains.css              linguist-generated=true
+data/catalogue.json                 linguist-generated=true

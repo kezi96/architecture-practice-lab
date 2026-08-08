@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Nothing else. There is no build output to ignore: generated files are
+# committed on purpose, so they can be reviewed in a diff and opened directly.

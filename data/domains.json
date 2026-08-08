@@ -1,0 +1,102 @@
+{
+  "$comment": [
+    "THE taxonomy. This file is the only place a domain slug, name or accent",
+    "colour is written down. Nothing else in the repository may hard-code a",
+    "domain name.",
+    "",
+    "Everything downstream is generated from here:",
+    "  assets/css/domains.css   scripts/build-domains.py",
+    "  site chrome and nav      scripts/build-pages.py",
+    "  data/catalogue.json      scripts/build-catalogue.py",
+    "",
+    "So changing the taxonomy is: edit this file, run scripts/check-all.py",
+    "--fix, move the activity folders. It is deliberately a small job,",
+    "because the taxonomy below is PROVISIONAL and expected to change once",
+    "real activities exist.",
+    "",
+    "Accents are measured: light >= 4.5:1 as label text on --colour-page,",
+    "dark >= 6.5:1 on the dark page. Verified by scripts/check-contrast.py.",
+    "Colour never carries meaning alone — every domain is named in text",
+    "wherever its accent appears.",
+    "",
+    "'decisions' shares the brand accent deliberately. It is the flagship",
+    "domain and the one every other domain feeds; giving it its own colour",
+    "would imply it sits beside the others rather than under them."
+  ],
+  "schemaVersion": 1,
+  "provisional": true,
+  "domains": [
+    {
+      "slug": "decisions",
+      "name": "Architectural Decision-Making",
+      "shortName": "Decisions",
+      "order": 1,
+      "status": "in-preparation",
+      "accent": "#AF562C",
+      "accentDark": "#CD8A69",
+      "summary": "Framing a choice, naming the constraints that actually bind, comparing options honestly, and recording the decision so the next person understands why rather than merely what.",
+      "artefact": "A completed architecture decision record.",
+      "practiceQuestion": "What would you have to believe for the other option to be right?"
+    },
+    {
+      "slug": "distributed",
+      "name": "Distributed Behaviour",
+      "shortName": "Distributed",
+      "order": 2,
+      "status": "in-preparation",
+      "accent": "#4A7397",
+      "accentDark": "#719EC5",
+      "summary": "What stops being true once a call crosses a network: ordering, duplication, partial failure, idempotency and the consistency a system actually needs rather than the one it was sold.",
+      "artefact": "A consistency and failure-behaviour requirements table.",
+      "practiceQuestion": "What does this system do when that message arrives twice, late, or not at all?"
+    },
+    {
+      "slug": "scale",
+      "name": "Scale and Performance",
+      "shortName": "Scale",
+      "order": 3,
+      "status": "in-preparation",
+      "accent": "#527A3F",
+      "accentDark": "#6DA94F",
+      "summary": "Where load actually goes, why queues behave the way they do, how tail latency diverges from the average, and what a capacity number is worth without its assumptions written beside it.",
+      "artefact": "A capacity estimate with its assumptions stated.",
+      "practiceQuestion": "At what load does this stop being slow and start being broken?"
+    },
+    {
+      "slug": "resilience",
+      "name": "Resilience and Failure",
+      "shortName": "Resilience",
+      "order": 4,
+      "status": "in-preparation",
+      "accent": "#AB5561",
+      "accentDark": "#CF858F",
+      "summary": "Blast radius, degradation that is designed rather than accidental, the arithmetic of retries and timeouts, and the dependencies nobody drew because everybody assumed they were always there.",
+      "artefact": "A blast-radius and degradation map.",
+      "practiceQuestion": "When this fails, who finds out, and what still works?"
+    },
+    {
+      "slug": "evolution",
+      "name": "Evolution and Modernisation",
+      "shortName": "Evolution",
+      "order": 5,
+      "status": "in-preparation",
+      "accent": "#905C9D",
+      "accentDark": "#B988C5",
+      "summary": "Reading coupling in a system you did not build, finding the seams that already exist, and sequencing a migration so that each step is independently worth doing.",
+      "artefact": "A seam analysis and migration sequence.",
+      "practiceQuestion": "What is the first change that is safe, useful and reversible?"
+    },
+    {
+      "slug": "socio-technical",
+      "name": "Socio-Technical Architecture",
+      "shortName": "Socio-technical",
+      "order": 6,
+      "status": "in-preparation",
+      "accent": "#397977",
+      "accentDark": "#48A8A5",
+      "summary": "Boundaries as an organisational fact as much as a technical one: ownership, cognitive load, the interfaces teams actually maintain, and what Conway's law predicts about a design before it is built.",
+      "artefact": "A boundary and ownership proposal.",
+      "practiceQuestion": "Which team has to be in the room for this interface to change?"
+    }
+  ]
+}

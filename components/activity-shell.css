@@ -1,0 +1,552 @@
+/* =========================================================================
+   Architecture Practice Lab — activity shell
+   -------------------------------------------------------------------------
+   Ported from Open Psychology Interactives (components/interactive-shell.css,
+   MIT) and rebranded. The frame is unchanged because it was right: heading
+   and brief, a controls panel, a stage for the diagram or simulation, a live
+   status line, and a collapsed notes area.
+
+   Why this file exists
+   --------------------
+   Two reasons, both practical:
+
+     1. Consistency. Every activity behaves the same way, so somebody who has
+        worked through one already knows how to work through the next.
+     2. Portability. An activity can be lifted out of this repository by
+        copying its own folder plus this file and
+        components/activity-shell.js. It does not depend on the site
+        stylesheets, although it adopts their tokens when they are loaded and
+        falls back to its own values when it is used alone.
+
+   Load order on a site page:
+       <link rel="stylesheet" href="…/assets/css/tokens.css">
+       <link rel="stylesheet" href="…/assets/css/site.css">
+       <link rel="stylesheet" href="…/components/activity-shell.css">
+       <link rel="stylesheet" href="…/components/activity-kit.css">
+       <link rel="stylesheet" href="activity.css">
+
+   See docs/authoring-an-activity.md for the markup contract. The page
+   furniture around the frame — prediction panels, feedback, verdicts,
+   tables, diagrams and the artefact block — lives in
+   components/activity-kit.css.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   Fallback tokens
+   -------------------------------------------------------------------------
+   Each custom property falls back to a literal, so the shell is usable on a
+   page that does not load assets/css/tokens.css. When tokens.css IS loaded,
+   its :root definitions win and the shell adopts the full palette
+   automatically, dark theme included.
+
+   The literals below are the light-theme values from tokens.css. They are
+   duplicated here on purpose and checked against tokens.css by
+   scripts/check-contrast.py, so the two cannot drift apart silently.
+   ---------------------------------------------------------------------- */
+
+.activity {
+  --shell-page: var(--colour-page, #F7F3EC);
+  --shell-surface: var(--colour-surface, #F1EBE1);
+  --shell-raised: var(--colour-surface-raised, #FFFDFC);
+  --shell-border: var(--colour-border, #DDD3C8);
+  --shell-border-strong: var(--colour-border-strong, #998B7A);
+  --shell-text: var(--colour-text, #292522);
+  --shell-muted: var(--colour-text-muted, #574E45);
+  --shell-accent: var(--colour-accent, #AF562C);
+  --shell-accent-soft: var(--colour-accent-soft, #F6E7DE);
+  /* Text on an accent-filled surface; flips with the palette so the lighter
+     dark-theme terracotta does not end up carrying white text. */
+  --shell-on-accent: var(--colour-on-accent, #FFFFFF);
+  /* Cool on purpose: a focus ring must not share a hue with the accent, or
+     it vanishes on the control that most needs it. See tokens.css. */
+  --shell-focus: var(--colour-focus, #1D5C7A);
+  --shell-radius: var(--radius-lg, 10px);
+  --shell-gap: var(--space-5, 1.5rem);
+
+  display: block;
+  background-color: var(--shell-raised);
+  color: var(--shell-text);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--shell-radius);
+  /* Clip sideways so a wide table cannot break the rounded box, but do NOT
+     use `overflow: hidden`: that would make this a scroll container and
+     silently disable `position: sticky` on .stage__primary below. `clip`
+     does not create one. */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* -------------------------------------------------------------------------
+   Header
+   ---------------------------------------------------------------------- */
+
+.activity__header {
+  padding: var(--shell-gap);
+  border-bottom: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+
+.activity__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.activity__brief {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--shell-muted);
+  font-size: 0.9375rem;
+}
+
+/* -------------------------------------------------------------------------
+   Body: controls beside stage, stacked on narrow screens
+   -------------------------------------------------------------------------
+   Controls come first in the DOM so that the reading and tab order is
+   "change something, then see the result" — which is the order the activity
+   is walked through when somebody is running it from the front.
+   ---------------------------------------------------------------------- */
+
+.activity__body {
+  display: grid;
+  gap: var(--shell-gap);
+  padding: var(--shell-gap);
+}
+
+@media (min-width: 52em) {
+  .activity__body {
+    /* Controls take a fixed-ish column; the stage absorbs the rest. */
+    grid-template-columns: minmax(15rem, 20rem) 1fr;
+    align-items: start;
+  }
+}
+
+/* --- Controls ---------------------------------------------------------- */
+
+.activity__controls {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-surface);
+}
+
+/* Group related controls. Always use a <fieldset> with a <legend> in the
+   markup so the grouping is announced, not just drawn. */
+.activity__controls fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.activity__controls legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shell-muted);
+}
+
+.control {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.control + .control {
+  margin-top: 1rem;
+}
+
+/* Label and current value sit on one line. The value is inside the <label>'s
+   sibling <output>, associated with the input via the `for` attribute. */
+.control__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.control__label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.control__value {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--shell-accent);
+}
+
+.control__hint {
+  font-size: 0.8125rem;
+  color: var(--shell-muted);
+}
+
+/* Range inputs get a 44px-tall hit area even though the track is thin. */
+.activity__controls input[type="range"] {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--shell-accent);
+  cursor: pointer;
+}
+
+.activity__controls select,
+.activity__controls input[type="number"],
+.activity__controls input[type="text"] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--shell-text);
+  background-color: var(--shell-raised);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: var(--radius-sm, 4px);
+}
+
+/* Checkbox and radio rows: the whole label is clickable and comfortably
+   sized for touch. */
+.control--choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.control--choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--shell-accent);
+  flex: none;
+}
+
+/* --- Stage ------------------------------------------------------------- */
+
+/* Where the visualisation is drawn. Interactives should render inline SVG or
+   a <canvas> here. Any canvas must be paired with a text alternative — see
+   .activity__readout below and docs/accessibility.md. */
+.activity__stage {
+  min-height: 16rem;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-page);
+}
+
+/* -------------------------------------------------------------------------
+   The pinned primary result
+   -------------------------------------------------------------------------
+   Some interactives need a long controls column — a bank of items to choose
+   from, one slider per parameter, a list of things to rate. Without help, the
+   learner scrolls down to reach the fifth control and the thing it changes has
+   scrolled off the top: they can no longer see what they are doing.
+
+   Wrapping the ONE result that answers "what am I looking at to see the
+   effect?" in .stage__primary pins it to the top of the stage while the rest
+   of the page scrolls underneath. Everything below it stays reachable, which
+   is why this is used instead of pinning the whole stage column.
+
+   Only the primary result should carry this class. Secondary diagnostics,
+   tables and interpretation stay in normal flow beneath it.
+   ---------------------------------------------------------------------- */
+
+@media (min-width: 52em) {
+  /* The pin can only travel inside its own column, so the stage has to be as
+     tall as the controls beside it. Add this modifier to .activity__body
+     whenever the stage contains a .stage__primary. */
+  .activity__body--pinned {
+    align-items: stretch;
+  }
+
+  .activity__stage > .stage__primary {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    /* Span the stage padding so content scrolling under it is covered. */
+    margin: -1rem -1rem 0;
+    padding: 1rem 1rem 0.75rem;
+    background-color: var(--shell-page);
+    border-bottom: 1px solid var(--shell-border);
+  }
+}
+
+/* On a short viewport a pinned block would take most of the screen, so it
+   returns to normal flow. */
+@media (min-width: 52em) and (max-height: 30em) {
+  .activity__stage > .stage__primary {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+}
+
+/* A grid item's automatic minimum size is its min-content width, so a wide
+   table inside a .table-scroll widens the whole stage track and can push a
+   pinned primary past the viewport. Every stage child opts out. */
+.activity__stage > * {
+  min-width: 0;
+}
+
+/* :where() keeps this at specificity (0,0,1) so a tool's own `.some-chart {
+   max-width: 30rem }` can still cap an oversized SVG. Written as
+   `.activity__stage svg` it was (0,1,1) and silently beat every such rule,
+   which made the documented way of capping a chart impossible. */
+:where(.activity__stage) svg,
+:where(.activity__stage) canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+/* Numeric summary shown beside or beneath the graphic. This doubles as the
+   accessible alternative to the visualisation, so it is never hidden on
+   small screens — it reflows instead. */
+.activity__readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.activity__readout div {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--shell-surface);
+}
+
+.activity__readout dt {
+  font-size: 0.8125rem;
+  color: var(--shell-muted);
+  margin: 0;
+}
+
+.activity__readout dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+   Status line
+   -------------------------------------------------------------------------
+   A polite live region. Interactives announce the outcome of an action here
+   ("Sample of 25 drawn; mean 4.8") so that a screen-reader user learns what
+   changed on the stage without having to hunt for it.
+   ---------------------------------------------------------------------- */
+
+.activity__status {
+  margin: 0;
+  padding: 0.75rem var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+  font-size: 0.9375rem;
+  color: var(--shell-muted);
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+}
+
+/* -------------------------------------------------------------------------
+   Actions
+   ---------------------------------------------------------------------- */
+
+.activity__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+}
+
+/* Standalone button styling, so the shell does not require tokens.css. When
+   tokens.css is present, `.button` from that file can be used instead. */
+.activity__actions button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.25rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--shell-on-accent);
+  background-color: var(--shell-accent);
+  border: 1px solid var(--shell-accent);
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+}
+
+.activity__actions button[data-variant="secondary"] {
+  color: var(--shell-text);
+  background-color: transparent;
+  border-color: var(--shell-border-strong);
+}
+
+.activity__actions button:hover {
+  filter: brightness(1.08);
+}
+
+.activity__actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* -------------------------------------------------------------------------
+   Teaching notes
+   -------------------------------------------------------------------------
+   Collapsed by default so the interactive itself is what the learner meets
+   first. <details> gives keyboard support and correct semantics for free.
+   ---------------------------------------------------------------------- */
+
+.activity__notes {
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+
+.activity__notes > summary {
+  padding: 0.85rem var(--shell-gap);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.activity__notes > summary:focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: -3px;
+}
+
+.activity__notes > div {
+  padding: 0 var(--shell-gap) var(--shell-gap);
+  max-width: 68ch;
+  font-size: 0.9375rem;
+}
+
+.activity__notes > div > :last-child {
+  margin-bottom: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Focus, motion and forced colours
+   ---------------------------------------------------------------------- */
+
+/* The shell repeats the site's focus treatment locally so that it survives
+   being used without tokens.css. */
+.activity :focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity *,
+  .activity *::before,
+  .activity *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Windows High Contrast / forced-colours mode
+   -------------------------------------------------------------------------
+   When forced colours are active the browser discards the author palette and
+   substitutes the reader's system colours. Two consequences drive everything
+   below:
+
+     1. Any boundary drawn with a background tint alone disappears, because
+        backgrounds are replaced. Those boundaries have to be redrawn as
+        borders in a system colour keyword.
+     2. Only system colour keywords (CanvasText, ButtonText, Highlight,
+        GrayText, …) are honoured. A custom property resolving to a hex value
+        is ignored here, which is why this block repeats values rather than
+        using the --shell-* tokens.
+
+   forced-color-adjust is deliberately left at its default of `auto`
+   throughout: overriding it would opt elements out of the reader's chosen
+   palette, which is the opposite of what this mode is for.
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  /* --- Boundaries ---
+     Panels that were separated from each other by a background tint. */
+  .activity,
+  .activity__controls,
+  .activity__stage,
+  .activity__readout div {
+    border: 1px solid CanvasText;
+  }
+
+  /* Section dividers within the shell, which were also tint-only. */
+  .activity__header {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .activity__status,
+  .activity__actions,
+  .activity__notes {
+    border-top: 1px solid CanvasText;
+  }
+
+  /* --- Interactive control states ---
+     Buttons keep the system's own fill and text. Primary and secondary are
+     distinguished by border weight rather than colour, because in this mode
+     both would otherwise resolve to the same ButtonFace/ButtonText pair. */
+  .activity__actions button {
+    border: 2px solid ButtonText;
+  }
+
+  .activity__actions button[data-variant="secondary"] {
+    border-width: 1px;
+  }
+
+  /* GrayText is the system's disabled colour. The author stylesheet dims
+     disabled buttons with opacity, which is *not* replaced in forced-colours
+     mode and would leave faint-but-full-contrast text, so it is reset here
+     and the state carried by colour keyword instead. */
+  .activity__actions button:disabled {
+    opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  /* Text inputs and selects need an explicit boundary for the same reason. */
+  .activity__controls select,
+  .activity__controls input[type="number"],
+  .activity__controls input[type="text"] {
+    border: 1px solid ButtonText;
+  }
+
+  /* --- Focus ---
+     Highlight is the system's selection colour and is guaranteed to contrast
+     with both Canvas and ButtonFace. Both rules are needed: the summary rule
+     in the main stylesheet is more specific than the general one and would
+     otherwise keep its author colour. */
+  .activity :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .activity__notes > summary:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  /* --- Visualisations ---
+     Graphics drawn with `currentColor` follow the system text colour
+     automatically. Interactives should therefore stroke and fill with
+     currentColor rather than fixed values; anything hard-coded will keep its
+     own colour here and may become illegible. Where a chart distinguishes
+     series, it must not rely on hue alone — see docs/accessibility.md. */
+  .activity__stage svg {
+    forced-color-adjust: auto;
+  }
+}

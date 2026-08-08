@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Run every build and check in the right order.
+
+    python scripts/check-all.py          # verify; writes nothing; CI runs this
+    python scripts/check-all.py --fix    # regenerate everything, then verify
+
+One command, so that "did I remember to rebuild?" is never a question anybody
+has to answer from memory. This is what .github/workflows/checks.yml runs.
+
+ORDER MATTERS, ONCE
+    build-domains must run before build-pages, because a page references the
+    generated domain classes. Everything else is independent — in particular,
+    regenerating pages does not staleify a single export, because exports are
+    built from activity.html, which the page builder never touches.
+
+EXIT CODE
+    Non-zero if anything is stale, broken or missing. That is the whole
+    contract: a stale generated file is a build failure, not a surprise
+    somebody discovers in a browser three weeks later.
+"""
+
+import argparse
+import subprocess
+import sys
+
+import aplbuild as apl
+
+#: (script, args-when-verifying, args-when-fixing, human label)
+#: A step with no fixing form is a check rather than a builder.
+STEPS = [
+    ("build-domains.py", ["--check"], [], "domain stylesheet"),
+    ("build-pages.py", ["--check"], [], "pages"),
+    ("build-catalogue.py", ["--check"], [], "catalogue"),
+    ("build-standalone.py", ["--all", "--check"], ["--all", "--quiet"], "exports"),
+    ("check-contrast.py", [], None, "contrast"),
+    ("check-copy.py", [], None, "learner copy"),
+    ("linkcheck.py", [], None, "links"),
+]
+
+
+def run(script, arguments):
+    return subprocess.run(
+        [sys.executable, str(apl.REPO / "scripts" / script)] + arguments,
+        cwd=apl.REPO).returncode
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--fix", action="store_true",
+                        help="regenerate everything before verifying")
+    args = parser.parse_args()
+
+    if args.fix:
+        print("Rebuilding generated files\n" + "-" * 60)
+        for script, _, fix_args, label in STEPS:
+            if fix_args is None:
+                continue
+            print(f"\n> {script} {' '.join(fix_args)}".rstrip())
+            if run(script, fix_args):
+                print(f"\nFAILED while rebuilding: {label}")
+                return 1
+        print("\n" + "=" * 60)
+
+    print("Checking\n" + "-" * 60)
+    failed = []
+    for script, check_args, _, label in STEPS:
+        print(f"\n> {script} {' '.join(check_args)}".rstrip())
+        if run(script, check_args):
+            failed.append(label)
+
+    print("\n" + "=" * 60)
+    if failed:
+        print(f"FAILED: {', '.join(failed)}")
+        if not args.fix:
+            print("If a generated file is stale, run: "
+                  "python scripts/check-all.py --fix")
+        return 1
+
+    print(f"All {len(STEPS)} checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

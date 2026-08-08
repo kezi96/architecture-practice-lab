@@ -1,0 +1,229 @@
+/* =========================================================================
+   Architecture Practice Lab — design tokens
+   -------------------------------------------------------------------------
+   The single source of every colour, size and shape value in the product.
+   Nothing else in the repository may declare a raw colour, with two stated
+   exceptions:
+
+     1. system colour keywords inside @media (forced-colors: active), which
+        is the one context where custom properties are not honoured;
+     2. assets/css/domains.css, which is GENERATED from data/domains.json —
+        see scripts/build-domains.py. Domain identity is taxonomy data, not
+        design, and must not be hard-coded anywhere a component can see it.
+
+   Every ratio below is measured, not estimated, and is verified on every
+   run by scripts/check-contrast.py. If you change a value here and the
+   check fails, the value is wrong — not the check.
+
+   Character: warm, quiet, technical, premium. The palette is a warm
+   parchment system rather than a tinted grey one, so the neutrals carry a
+   little chroma on purpose; they should never read as "beige grey".
+   ========================================================================= */
+
+:root {
+  color-scheme: light dark;
+
+  /* -----------------------------------------------------------------------
+     Surfaces — warm parchment
+     --------------------------------------------------------------------- */
+  --colour-page: #F7F3EC;           /* parchment; the page itself           */
+  --colour-surface: #F1EBE1;        /* recessed: control wells, table heads */
+  --colour-surface-raised: #FFFDFC; /* raised: cards, panels, the stage     */
+
+  /* -----------------------------------------------------------------------
+     Text
+       --colour-text       on page 13.74:1 · on raised 14.98:1   AAA
+       --colour-text-muted on page  7.36:1 · on raised  8.02:1   AAA
+     Muted was darkened from the brief's #6E655D (5.16:1, AA only) so that
+     secondary prose clears AAA like the primary text does. Nothing else
+     about it changed.
+     --------------------------------------------------------------------- */
+  --colour-text: #292522;
+  --colour-text-muted: #574E45;
+
+  /* -----------------------------------------------------------------------
+     Brand accent — terracotta
+     -----------------------------------------------------------------------
+     Two tokens, and the split is the important part.
+
+     --colour-accent is the WORKING accent: link text, filled buttons,
+     anything a reader must be able to read. It is the brief's terracotta
+     darkened along the same hue (19.3°) until it clears AA both as text on
+     parchment and beneath white on a filled control:
+
+         as text on page      4.53:1      white on accent fill   5.01:1
+         as text on raised    4.94:1
+
+     --colour-accent-warm is the brief's #C9683A exactly, kept for anything
+     where nothing has to be read from it: the wordmark, section rules,
+     diagram strokes, decorative fills. At 3.44:1 it is a fine graphic and
+     an unusable text colour, so it is deliberately not available as one.
+     --------------------------------------------------------------------- */
+  --colour-accent: #AF562C;
+  --colour-accent-hover: #8E4523;
+  --colour-accent-soft: #F6E7DE;    /* pale wash for current/selected state */
+  --colour-accent-warm: #C9683A;    /* brand graphic only — never text      */
+  --colour-on-accent: #FFFFFF;      /* 5.01:1 on --colour-accent            */
+
+  /* Amber is a fill, never text and never a hairline. As text on parchment
+     it is 1.99:1.
+
+     --colour-on-amber deliberately does NOT flip with the theme. Amber is a
+     light fill in both palettes, so text on it must be dark in both; using
+     --colour-text here put light text on a light fill at 1.88:1 in dark mode.
+     Charcoal on amber is 6.90:1. */
+  --colour-amber: #E3A15F;
+  --colour-on-amber: #292522;
+
+  /* -----------------------------------------------------------------------
+     Lines
+       --colour-border        1.33:1 — hairlines and dividers, decorative
+       --colour-border-strong 3.00:1 page · 3.27:1 raised — anything whose
+                              boundary must be identifiable: inputs, selects,
+                              secondary buttons (WCAG 1.4.11).
+     --------------------------------------------------------------------- */
+  --colour-border: #DDD3C8;
+  --colour-border-strong: #998B7A;
+
+  /* -----------------------------------------------------------------------
+     Focus
+     -----------------------------------------------------------------------
+     Petrol blue, and the hue is the point. The rule inherited from the
+     reference project is that the focus ring must not share a hue with the
+     accent, or it disappears exactly where it is needed most. There the
+     accent was blue and focus was amber; here the accent is warm, so focus
+     goes cool. Same rule, rebranded.
+
+         on page 6.63:1 · on raised 7.23:1
+
+     Against a terracotta fill it is only 1.46:1 — which is why every focus
+     rule in this product uses `outline-offset` so the ring is painted on
+     the page behind the control rather than on the control. Do not remove
+     the offset.
+     --------------------------------------------------------------------- */
+  --colour-focus: #1D5C7A;
+
+  /* -----------------------------------------------------------------------
+     Semantic tone
+     -----------------------------------------------------------------------
+     Genuine semantic tokens. The reference project mapped feedback tones
+     onto unrelated module identity colours, which meant "correct" was
+     rendered in the neuropsychology brand colour; that was a latent bug and
+     is not reproduced here.
+
+     Each is >= 3.5:1 against the page, so a 4px tone rule is perceivable.
+     Tone is NEVER the sole carrier of meaning: every toned box also states
+     its verdict in words. See components/activity-kit.css.
+     --------------------------------------------------------------------- */
+  --tone-affirm: #558F47;    /* 3.51:1 — confirmed, correct, sound        */
+  --tone-caution: #9C7D3D;   /* 3.51:1 — partially right, needs attention */
+  --tone-warn: #BE686E;      /* 3.52:1 — wrong, or a real hazard          */
+  --tone-neutral: #8B8071;   /* 3.50:1 — informational, no verdict        */
+
+  /* -----------------------------------------------------------------------
+     Chart series
+     -----------------------------------------------------------------------
+     Two only, deliberately. A diagram that needs a third series usually
+     needs to be two diagrams. Both clear 4.5:1 as text on the page, because
+     a series label is drawn in its series colour.
+
+     Colour is never the only difference between two series: the shared
+     stylesheet also gives series B a dashed stroke, and every chart in this
+     product is paired with a table carrying the same numbers. A fuller
+     analytical palette will be derived when a real diagram needs one —
+     inventing five semantic colours before anything uses them is how you
+     get a palette nobody can justify.
+     --------------------------------------------------------------------- */
+  --chart-series-a: #AF562C;  /* 4.53:1 on page */
+  --chart-series-b: #4A7397;  /* 4.53:1 on page */
+
+  /* -----------------------------------------------------------------------
+     Typography
+     -----------------------------------------------------------------------
+     System stack only. No web fonts: nothing is fetched, the export stays
+     self-contained, and there is no third-party licence to track.
+     --------------------------------------------------------------------- */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* --- Spacing --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* --- Shape ---
+     Slightly tighter than the reference project. Architecture drawing is
+     square; heavily rounded corners fight the subject matter. */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* --- Elevation — kept very quiet. This is a document, not an app. --- */
+  --shadow-sm: 0 1px 2px rgb(41 37 34 / 0.05);
+  --shadow-md: 0 2px 10px rgb(41 37 34 / 0.07);
+
+  /* --- Layout --- */
+  --measure: 68ch;
+  --container: 74rem;
+
+  /* --- Minimum interactive target. WCAG 2.2 asks 24px; 44px is the
+         comfortable touch size and is used throughout. --- */
+  --target: 2.75rem;
+}
+
+/* =========================================================================
+   Dark palette — warm, not neutral
+   -------------------------------------------------------------------------
+   A parchment brand should not turn into a cold grey product after dark, so
+   the dark surfaces keep the same warm hue family. Applied only on request,
+   so an explicit reader preference is never overridden.
+   ========================================================================= */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --colour-page: #17130E;
+    --colour-surface: #1D1811;
+    --colour-surface-raised: #221C15;
+
+    --colour-text: #F2ECE3;         /* 15.74:1 on page                     */
+    --colour-text-muted: #B3A695;   /*  7.75:1 on page · 7.07:1 on raised  */
+
+    --colour-accent: #D28763;       /*  6.50:1 on page                     */
+    --colour-accent-hover: #E0A183;
+    --colour-accent-soft: #2E211A;
+    --colour-accent-warm: #D28763;
+    --colour-on-accent: #17130E;    /*  6.50:1 on --colour-accent          */
+    --colour-amber: #E3A15F;
+
+    --colour-border: #382F25;
+    --colour-border-strong: #776D62;
+
+    --colour-focus: #559BBE;        /*  6.00:1 on page · 5.48:1 on raised  */
+
+    --tone-affirm: #47783B;
+    --tone-caution: #826833;
+    --tone-warn: #B04C52;
+    --tone-neutral: #746B5F;
+
+    --chart-series-a: #D28763;  /* 6.50:1 on dark page */
+    --chart-series-b: #719EC5;  /* 6.51:1 on dark page */
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 2px 10px rgb(0 0 0 / 0.5);
+  }
+}

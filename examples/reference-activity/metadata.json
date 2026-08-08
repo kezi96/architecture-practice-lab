@@ -1,0 +1,40 @@
+{
+  "$comment": [
+    "A build fixture, not teaching content, and deliberately not one of the",
+    "planned activities.",
+    "",
+    "It exists so the export pipeline, the shell, the learner-help component,",
+    "the artefact export and every check script are exercised by something",
+    "real on every run. Without it the whole build system would be untested",
+    "code that happens to have no input.",
+    "",
+    "status 'reference' keeps it out of the catalogue, off the domain pages",
+    "and out of the navigation. It gets a standalone.html, because that is",
+    "the artefact under test, but no index.html."
+  ],
+  "id": "reference-activity",
+  "title": "Reference activity",
+  "domain": "reference",
+  "slug": "reference-activity",
+  "summary": "A minimal activity that exercises every shared component: the shell, a prediction gate, a live readout with its text equivalent, the optional learner guide, deterministic reset, and the artefact export. It teaches nothing and is not listed anywhere.",
+  "learningObjectives": [
+    "Not applicable. This is a build fixture rather than a learning activity."
+  ],
+  "topics": ["build fixture", "component harness"],
+  "interactionTypes": [
+    "prediction before reveal",
+    "single continuous control",
+    "artefact export"
+  ],
+  "estimatedMinutes": 2,
+  "difficulty": "Foundational",
+  "status": "reference",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-08",
+  "artefact": {
+    "name": "A two-line Markdown note",
+    "description": "Exists to prove the artefact export path works end to end, including the not-ready state."
+  },
+  "modelNotes": "The number shown is the control value multiplied by three. There is no model and nothing is simulated; the arithmetic exists only so that something observable changes when a control moves.",
+  "accessibilityNotes": "One labelled range with a paired output and a spoken aria-valuetext; a diagram hidden from assistive technology and paired with a visible readout carrying the same number; a polite live region announcing every change; a prediction gate that moves focus to the revealed section; full keyboard operation; forced-colours rules inherited from the shared components; usable at 320px."
+}

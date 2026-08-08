@@ -1,0 +1,232 @@
+    <!-- =====================================================================
+         Reference activity — a build fixture.
+
+         This file is the contents of <main> and nothing else. On the website
+         scripts/build-pages.py wraps it in the shared chrome and appends the
+         utility controls; scripts/build-standalone.py builds the embeddable
+         copy from this same file. There is no index.html to edit.
+
+         It exercises, in order: a prediction gate, the shell, a bound range,
+         a live region, a diagram with its text equivalent, the optional
+         learner guide, deterministic reset, and the artefact export.
+         ===================================================================== -->
+
+    <section class="section" aria-labelledby="ref-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--colour-accent)">Build fixture</p>
+        <h1 id="ref-heading">Reference activity</h1>
+        <p class="hero__lead">
+          Nothing here is teaching content. This activity exists so that the
+          shared components are exercised by something real every time the
+          repository is built.
+        </p>
+
+        <p>
+          <span class="badge">
+            <span class="badge__dot" aria-hidden="true"></span>
+            Fixture &mdash; not listed in any domain
+          </span>
+        </p>
+
+      </div>
+    </section>
+
+    <!-- The activity root. Everything the activity owns lives inside it:
+         the prediction gate, the shell frame and the artefact block. The
+         shell namespaces every id in here and scopes shell.$ to it, which is
+         what lets the same activity appear twice on one page. -->
+    <div data-activity="reference-activity"
+         data-reset-message="Everything cleared. Back to the opening question.">
+
+    <!-- ===================== Prediction gate ===================== -->
+    <section class="section section--tinted" aria-labelledby="ref-predict-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="ref-predict-heading">First, commit to an answer</h2>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The workspace below is driven entirely in your browser, so it
+              cannot run with JavaScript switched off. Everything else on this
+              page is readable without it.
+            </p>
+          </div>
+        </noscript>
+
+        <form class="panel prediction" data-hook="predict-form">
+          <fieldset class="prediction__group">
+            <legend class="prediction__legend">
+              Moving the control will change the number by how much?
+            </legend>
+            <label class="control--choice">
+              <input type="radio" name="ref-predict" value="same"> The same amount
+            </label>
+            <label class="control--choice">
+              <input type="radio" name="ref-predict" value="triple"> Three times as much
+            </label>
+          </fieldset>
+
+          <p class="prediction__error" data-hook="predict-error" role="alert" hidden></p>
+
+          <div class="prediction__actions">
+            <button class="button button--primary" type="submit">
+              Record my answer and open the workspace
+            </button>
+            <button class="button button--secondary" type="button" data-hook="skip">
+              Skip &mdash; I am demonstrating this
+            </button>
+          </div>
+
+          <div class="feedback" data-hook="predict-feedback" hidden></div>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- ===================== Workspace ===================== -->
+    <section class="section" data-hook="workspace" aria-labelledby="ref-workspace-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="ref-workspace-heading" tabindex="-1">The workspace</h2>
+        </div>
+
+        <details class="helper" data-learner-help>
+          <summary class="helper__summary">Need a hand?</summary>
+          <div class="helper__body">
+
+            <p class="helper__offer">
+              <button class="helper__start" type="button" data-guide-start>
+                Show me what to do
+              </button>
+            </p>
+
+            <div class="helper__guide" data-guide hidden>
+              <p class="helper__progress" data-guide-progress></p>
+              <div class="helper__step" data-guide-text tabindex="-1" aria-live="polite"></div>
+              <div class="helper__actions">
+                <button type="button" data-guide-prev>Back</button>
+                <button type="button" data-guide-next>Next</button>
+                <button type="button" data-variant="secondary" data-guide-close>
+                  Close the guide
+                </button>
+              </div>
+              <p class="helper__aside">
+                Nothing here changes the controls for you, and none of it says
+                what you are going to find.
+              </p>
+            </div>
+
+            <!-- Steps as content, not code. Targets are data-* hooks and never
+                 ids: the shell renames every id when it attaches, so that the
+                 same activity can appear twice on one page. -->
+            <script type="application/json" data-guide-steps>
+            [
+              { "text": "Start with the control on the left. It is the only thing on this page you can move.",
+                "target": "[data-hook=\"amount\"]" },
+              { "text": "Now move it, and watch the figure beside the diagram rather than the diagram itself.",
+                "target": "[data-hook=\"readout\"]" },
+              { "text": "Move it back to where it started. What returned to its original value, and what did not?",
+                "target": "[data-activity-stage]" }
+            ]
+            </script>
+
+            <details class="helper__terms">
+              <summary class="helper__summary">Key terms</summary>
+              <dl class="helper__glossary">
+                <dt>Fixture</dt>
+                <dd>
+                  Something that exists to be tested against rather than to be
+                  used. This whole activity is one.
+                </dd>
+                <dt>Artefact</dt>
+                <dd>
+                  What you take away at the end. In a real activity it is a
+                  decision record, an estimate or a map; here it is two lines.
+                </dd>
+              </dl>
+            </details>
+
+          </div>
+        </details>
+
+        <section class="activity">
+
+          <header class="activity__header">
+            <h3 class="activity__title">One control, one consequence</h3>
+            <p class="activity__brief">
+              The bar and the figure both follow the control. Only one of them
+              can be read aloud.
+            </p>
+          </header>
+
+          <div class="activity__body">
+
+            <form class="activity__controls" data-activity-controls>
+              <fieldset>
+                <legend>Input</legend>
+                <div class="control">
+                  <div class="control__header">
+                    <label class="control__label" for="amount">Amount</label>
+                    <output class="control__value" for="amount">4</output>
+                  </div>
+                  <input type="range" id="amount" data-hook="amount"
+                         min="1" max="12" step="1" value="4">
+                  <p class="control__hint">
+                    The only control on the page.
+                  </p>
+                </div>
+              </fieldset>
+            </form>
+
+            <div class="activity__stage" data-activity-stage>
+              <figure class="chart">
+                <figcaption class="visually-hidden">
+                  A single horizontal bar whose length follows the control
+                </figcaption>
+                <svg class="chart__svg" data-hook="bar" viewBox="0 0 320 60"
+                     aria-hidden="true" focusable="false"></svg>
+              </figure>
+
+              <!-- The text equivalent. Never hidden on small screens: this is
+                   what a screen-reader user gets instead of the diagram. -->
+              <dl class="activity__readout" data-hook="readout"></dl>
+            </div>
+
+          </div>
+
+          <p class="activity__status" data-activity-status role="status"></p>
+
+          <div class="activity__actions">
+            <button type="button" data-hook="double">Set it to the maximum</button>
+            <button type="button" data-variant="secondary" data-activity-reset>
+              Reset everything
+            </button>
+          </div>
+
+        </section>
+
+        <!-- ===================== Artefact ===================== -->
+        <div class="artefact" data-artefact-export>
+          <h3 class="artefact__title">Take this away</h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note>
+            Markdown, so it pastes into a repository, a wiki or a ticket.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    </div>

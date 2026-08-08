@@ -1,0 +1,55 @@
+name: checks
+
+# Runs on every push and every pull request, from the first commit.
+#
+# The reference project had a --check flag designed as a CI guard and no CI to
+# run it, so a stale generated file could sit in the repository indefinitely.
+# That is the one thing this workflow exists to prevent.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # No dependencies to install. Everything here is the standard library,
+      # which is deliberate: a build that needs a lockfile is a build that
+      # stops working when the lockfile rots.
+      - name: Verify generated files, contrast, copy conventions and links
+        run: python scripts/check-all.py
+
+      # A separate step so the log shows the palette even on a green run —
+      # useful when reviewing a colour change in a pull request.
+      - name: Contrast table
+        if: always()
+        run: python scripts/check-contrast.py --table
+
+      - name: Learner copy density
+        if: always()
+        run: python scripts/check-copy.py --stats
+
+      # Fails if any generated file would change, which is the same thing
+      # check-all.py asserts — this catches the case where somebody commits a
+      # rebuild that was never run.
+      - name: Working tree must be clean after a rebuild
+        run: |
+          python scripts/check-all.py --fix
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Rebuilding changed tracked files. Run 'python scripts/check-all.py --fix' and commit the result."
+            git status --porcelain
+            git diff
+            exit 1
+          fi

@@ -1,0 +1,31 @@
+/* =========================================================================
+   Reference activity — build fixture
+   -------------------------------------------------------------------------
+   An activity's own stylesheet holds ONLY what is specific to it. Everything
+   here is deliberately tiny, because almost everything this fixture needs is
+   already in the shared components.
+
+   Two rules this file also demonstrates:
+
+     * no id selectors. Element ids are renamed per instance by the shell so
+       the same activity can appear twice on one page, so a rule written
+       against `#amount` would stop matching. Target a data-* hook instead.
+       scripts/build-standalone.py refuses to export a stylesheet that breaks
+       this.
+
+     * no raw colours. Everything resolves to a token, so both themes and
+       forced colours work without restatement.
+   ========================================================================= */
+
+/* The bar's empty track. .chart__bar itself is styled by the shared kit. */
+[data-hook="bar"] .chart__track {
+  fill: var(--colour-surface);
+  stroke: var(--colour-border-strong);
+  stroke-width: 1;
+}
+
+/* The fixture has one control and a short stage, so the default minimum
+   stage height leaves an awkward gap. */
+.activity .activity__stage {
+  min-height: 10rem;
+}

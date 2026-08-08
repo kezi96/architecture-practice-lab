@@ -1,0 +1,55 @@
+/* =========================================================================
+   GENERATED FILE — do not edit. Source: data/domains.json. Rebuild with scripts/check-all.py --fix.
+   -------------------------------------------------------------------------
+   Domain accents. Each is measured: light >= 4.5:1 as label text on
+   --colour-page, dark >= 6.5:1 on the dark page, verified by
+   scripts/check-contrast.py.
+
+   Colour never carries meaning on its own. Every domain is named in text
+   wherever its accent appears, so nothing is lost in greyscale, in forced
+   colours, or to a reader who does not distinguish these hues.
+   ========================================================================= */
+
+:root {
+  --domain-decisions: #AF562C;
+  --domain-distributed: #4A7397;
+  --domain-scale: #527A3F;
+  --domain-resilience: #AB5561;
+  --domain-evolution: #905C9D;
+  --domain-socio-technical: #397977;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --domain-decisions: #CD8A69;
+    --domain-distributed: #719EC5;
+    --domain-scale: #6DA94F;
+    --domain-resilience: #CF858F;
+    --domain-evolution: #B988C5;
+    --domain-socio-technical: #48A8A5;
+  }
+}
+
+.domain--decisions {
+  --card-accent: var(--domain-decisions);
+}
+
+.domain--distributed {
+  --card-accent: var(--domain-distributed);
+}
+
+.domain--scale {
+  --card-accent: var(--domain-scale);
+}
+
+.domain--resilience {
+  --card-accent: var(--domain-resilience);
+}
+
+.domain--evolution {
+  --card-accent: var(--domain-evolution);
+}
+
+.domain--socio-technical {
+  --card-accent: var(--domain-socio-technical);
+}

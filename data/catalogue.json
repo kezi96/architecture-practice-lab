@@ -1,0 +1,125 @@
+{
+  "$comment": [
+    "GENERATED FILE — do not edit. Source: data/site.json, data/domains.json and each activity's metadata.json. Rebuild with scripts/check-all.py --fix.",
+    "",
+    "Derived index of Architecture Practice Lab. Edit an activity's own",
+    "metadata.json, or data/domains.json, and rebuild.",
+    "",
+    "Only activities with status 'published' appear on the site. Every",
+    "activity appears here, so this file is an honest picture of the",
+    "repository rather than a shop window."
+  ],
+  "schemaVersion": 1,
+  "generatedFrom": "per-activity metadata.json",
+  "project": {
+    "name": "Architecture Practice Lab",
+    "tagline": "Practise the method. Take the artefact to work.",
+    "description": "Free, accessible, self-contained browser activities for practising technical architecture: decision-making, distributed behaviour, scale, resilience, evolution and socio-technical design. Learn the method, practise on a realistic case, adapt it to your own problem, and export something you can use.",
+    "identity": {
+      "promise": [
+        "Learn the method",
+        "Practise on a realistic case",
+        "Adapt it to your own problem",
+        "Export something useful"
+      ]
+    },
+    "repository": "https://github.com/utman5454/architecture-practice-lab",
+    "site": "https://utman5454.github.io/architecture-practice-lab/",
+    "basePath": "/architecture-practice-lab/",
+    "licenceCode": "MIT",
+    "licenceContent": "CC BY 4.0",
+    "accessibilityTarget": "WCAG 2.2 AA",
+    "privacy": "Nothing is collected, stored or transmitted. Every activity runs entirely in the browser tab, asks nothing about the person using it, and makes no network request of any kind."
+  },
+  "counts": {
+    "domains": 6,
+    "activities": 0,
+    "published": 0
+  },
+  "domains": [
+    {
+      "slug": "decisions",
+      "name": "Architectural Decision-Making",
+      "shortName": "Decisions",
+      "path": "domains/decisions/index.html",
+      "activitiesDirectory": "domains/decisions/activities/",
+      "summary": "Framing a choice, naming the constraints that actually bind, comparing options honestly, and recording the decision so the next person understands why rather than merely what.",
+      "practiceQuestion": "What would you have to believe for the other option to be right?",
+      "artefact": "A completed architecture decision record.",
+      "accent": "#AF562C",
+      "status": "in-preparation",
+      "publishedCount": 0,
+      "activities": []
+    },
+    {
+      "slug": "distributed",
+      "name": "Distributed Behaviour",
+      "shortName": "Distributed",
+      "path": "domains/distributed/index.html",
+      "activitiesDirectory": "domains/distributed/activities/",
+      "summary": "What stops being true once a call crosses a network: ordering, duplication, partial failure, idempotency and the consistency a system actually needs rather than the one it was sold.",
+      "practiceQuestion": "What does this system do when that message arrives twice, late, or not at all?",
+      "artefact": "A consistency and failure-behaviour requirements table.",
+      "accent": "#4A7397",
+      "status": "in-preparation",
+      "publishedCount": 0,
+      "activities": []
+    },
+    {
+      "slug": "scale",
+      "name": "Scale and Performance",
+      "shortName": "Scale",
+      "path": "domains/scale/index.html",
+      "activitiesDirectory": "domains/scale/activities/",
+      "summary": "Where load actually goes, why queues behave the way they do, how tail latency diverges from the average, and what a capacity number is worth without its assumptions written beside it.",
+      "practiceQuestion": "At what load does this stop being slow and start being broken?",
+      "artefact": "A capacity estimate with its assumptions stated.",
+      "accent": "#527A3F",
+      "status": "in-preparation",
+      "publishedCount": 0,
+      "activities": []
+    },
+    {
+      "slug": "resilience",
+      "name": "Resilience and Failure",
+      "shortName": "Resilience",
+      "path": "domains/resilience/index.html",
+      "activitiesDirectory": "domains/resilience/activities/",
+      "summary": "Blast radius, degradation that is designed rather than accidental, the arithmetic of retries and timeouts, and the dependencies nobody drew because everybody assumed they were always there.",
+      "practiceQuestion": "When this fails, who finds out, and what still works?",
+      "artefact": "A blast-radius and degradation map.",
+      "accent": "#AB5561",
+      "status": "in-preparation",
+      "publishedCount": 0,
+      "activities": []
+    },
+    {
+      "slug": "evolution",
+      "name": "Evolution and Modernisation",
+      "shortName": "Evolution",
+      "path": "domains/evolution/index.html",
+      "activitiesDirectory": "domains/evolution/activities/",
+      "summary": "Reading coupling in a system you did not build, finding the seams that already exist, and sequencing a migration so that each step is independently worth doing.",
+      "practiceQuestion": "What is the first change that is safe, useful and reversible?",
+      "artefact": "A seam analysis and migration sequence.",
+      "accent": "#905C9D",
+      "status": "in-preparation",
+      "publishedCount": 0,
+      "activities": []
+    },
+    {
+      "slug": "socio-technical",
+      "name": "Socio-Technical Architecture",
+      "shortName": "Socio-technical",
+      "path": "domains/socio-technical/index.html",
+      "activitiesDirectory": "domains/socio-technical/activities/",
+      "summary": "Boundaries as an organisational fact as much as a technical one: ownership, cognitive load, the interfaces teams actually maintain, and what Conway's law predicts about a design before it is built.",
+      "practiceQuestion": "Which team has to be in the room for this interface to change?",
+      "artefact": "A boundary and ownership proposal.",
+      "accent": "#397977",
+      "status": "in-preparation",
+      "publishedCount": 0,
+      "activities": []
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$comment": [
+    "Project identity. Read by the page, catalogue and export builders so",
+    "that the product name, repository and base path are written once.",
+    "",
+    "The reference project hard-coded its owner, repository and Pages path",
+    "into CLAUDE.md, every page's canonical tag, the 404 page and the",
+    "catalogue. Renaming or moving it would have been a repository-wide",
+    "find-and-replace. This file is the fix."
+  ],
+  "schemaVersion": 1,
+  "name": "Architecture Practice Lab",
+  "tagline": "Practise the method. Take the artefact to work.",
+  "description": "Free, accessible, self-contained browser activities for practising technical architecture: decision-making, distributed behaviour, scale, resilience, evolution and socio-technical design. Learn the method, practise on a realistic case, adapt it to your own problem, and export something you can use.",
+  "identity": {
+    "promise": [
+      "Learn the method",
+      "Practise on a realistic case",
+      "Adapt it to your own problem",
+      "Export something useful"
+    ]
+  },
+  "owner": "utman5454",
+  "repositoryName": "architecture-practice-lab",
+  "repository": "https://github.com/utman5454/architecture-practice-lab",
+  "site": "https://utman5454.github.io/architecture-practice-lab/",
+  "basePath": "/architecture-practice-lab/",
+  "licenceCode": "MIT",
+  "licenceContent": "CC BY 4.0",
+  "accessibilityTarget": "WCAG 2.2 AA",
+  "exportWrapperClass": "apl-activity",
+  "privacy": "Nothing is collected, stored or transmitted. Every activity runs entirely in the browser tab, asks nothing about the person using it, and makes no network request of any kind."
+}
