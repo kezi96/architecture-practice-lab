@@ -1660,6 +1660,13 @@
   margin: var(--space-2) 0 0;
   max-width: 704px;
 }
+.apl-activity.apl-activity.apl-activity .frame__why > .frame__cause,
+.apl-activity.apl-activity.apl-activity .frame__why > .frame__before {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .frame__asked {
+  font-style: italic;
+}
 .apl-activity.apl-activity.apl-activity .goal__complete {
   margin-top: var(--space-2);
   padding-left: 0;
@@ -1693,19 +1700,32 @@
   border: 1px solid var(--colour-border-strong);
   border-radius: var(--radius-sm);
 }
-.apl-activity.apl-activity.apl-activity .sort-item__feedback {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
-}
-.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone] {
+.apl-activity.apl-activity.apl-activity .sort-item__response[data-answered] {
+  margin-top: var(--space-2);
   padding-left: var(--space-3);
   border-left: 3px solid var(--tone-neutral);
 }
-.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone="affirm"] {
-  border-left-color: var(--tone-affirm);
+.apl-activity.apl-activity.apl-activity .sort-item__consequence {
+  margin: 0;
+  font-size: var(--text-sm);
 }
-.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone="caution"] {
-  border-left-color: var(--tone-caution);
+.apl-activity.apl-activity.apl-activity .sort-item__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .recall {
+  margin-bottom: var(--space-5);
+  border-left: 3px solid var(--colour-accent-warm);
+}
+.apl-activity.apl-activity.apl-activity .recall__choice {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.apl-activity.apl-activity.apl-activity .recall__note {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 .apl-activity.apl-activity.apl-activity .own-locked {
   margin: 0 0 var(--space-5);
@@ -1781,7 +1801,7 @@
 .apl-activity.apl-activity.apl-activity .qlist__item[data-state="locked"] {
   border-left: 3px solid CanvasText;
 }
-.apl-activity.apl-activity.apl-activity .sort-item__feedback[data-tone] {
+.apl-activity.apl-activity.apl-activity .sort-item__response[data-answered] {
   border-left: 3px solid CanvasText;
 }
 .apl-activity.apl-activity.apl-activity .own-form textarea,
@@ -1816,9 +1836,13 @@
         Discovery and Framing
       </p>
       <h1 id="page-heading">What are we actually solving?</h1>
+      <!-- The opening establishes the situation and the task and stops
+           there. What the interrogation turns out to be worth is the thing
+           the learner is here to find out, and a hook that reports it has
+           spent the activity before it starts. -->
       <p class="hero__lead">
-        A client arrives with a clear request and a named technology. Both
-        are reasonable. Neither is the problem.
+        A client has told you what they want built, and by when. Before you
+        design anything, you get one meeting.
       </p>
 
       <p>
@@ -1832,8 +1856,8 @@
         <div class="panel">
           <h2 class="panel__title">What you will do</h2>
           <p>
-            Interrogate a brief until the problem it describes stops being the
-            problem you were given.
+            Read the brief, say whether you would design from it, then ask
+            the client what you need to know.
           </p>
           <p class="text-muted">
             About 20 minutes. Nothing you type is saved or sent anywhere.
@@ -1882,6 +1906,12 @@
         </div>
       </noscript>
 
+      <!-- The gate. There is deliberately no way past it: the workspace
+           opens only when one of these has been chosen, because the whole
+           activity is the distance between what you answer here and what
+           the frame says later. A demonstrator answers it too — it costs
+           one click, and a room with a recorded position in front of it is
+           the point rather than an obstacle to getting started. -->
       <form class="panel prediction" data-hook="gate-form">
         <fieldset class="prediction__group">
           <legend class="prediction__legend">
@@ -1906,9 +1936,6 @@
         <div class="prediction__actions">
           <button class="button button--primary" type="submit">
             Record my answer and open the workspace
-          </button>
-          <button class="button button--secondary" type="button" data-hook="gate-skip">
-            Skip &mdash; I am demonstrating this
           </button>
         </div>
 
@@ -1960,13 +1987,17 @@
                are what shows if that never runs. -->
           <script type="application/json" data-guide-steps>
           [
-            { "text": "Start with the symptom. “Struggling” is a feeling. Find out what it looks like.",
+            { "text": "Nothing here has been established yet. The brief says how the portal feels, not what it does.",
               "target": "[data-hook=\"questions\"]" },
             { "text": "Watch the frame rather than the answer you just read. That is where the work shows.",
               "target": "[data-hook=\"frame\"]" }
           ]
           </script>
 
+          <!-- Three terms, and each is here because the activity uses it
+               and does not define it in place. Nothing that names what
+               discovery will turn up: a glossary that reports the finding
+               has taken the activity's work away from it. -->
           <details class="helper__terms">
             <summary class="helper__summary">Key terms</summary>
             <dl class="helper__glossary">
@@ -1983,12 +2014,11 @@
                 established.
               </dd>
 
-              <dt>Solution-shaped requirement</dt>
+              <dt>p95</dt>
               <dd>
-                A request that names an answer rather than a need &mdash;
-                &ldquo;must run on Kubernetes&rdquo; rather than &ldquo;must
-                deploy without downtime&rdquo;. Usually it encodes a real
-                concern imperfectly.
+                The 95th percentile: the figure 95% of requests come in under.
+                &ldquo;1.2 seconds at p95&rdquo; means one request in twenty
+                took longer than that.
               </dd>
 
             </dl>
@@ -2046,7 +2076,9 @@
       <section class="panel challenge" data-hook="sorter" aria-labelledby="sorter-heading" hidden>
         <h3 id="sorter-heading" class="panel__title">Sort what you have been told</h3>
         <p class="text-muted">
-          Statements appear here as discovery turns them up.
+          Statements appear here as discovery turns them up. Nothing you
+          choose is marked; sorting one tells you what that classification
+          would commit you to.
         </p>
         <div data-hook="sorter-items"></div>
       </section>
@@ -2118,74 +2150,32 @@
         <h2 id="debrief-heading">What just happened</h2>
       </div>
 
+      <!-- The other end of the opening judgement. Filled by activity.js
+           from what the learner actually chose, before any of the evidence
+           below was on screen. It asks them to look at the frame again; it
+           does not tell them whether they were right, because all three
+           answers were defensible at the time. -->
+      <div class="panel recall" data-hook="recall" hidden>
+        <h3 class="panel__title" data-hook="recall-heading"></h3>
+        <p class="recall__choice" data-hook="recall-choice"></p>
+        <p class="recall__note" data-hook="recall-note"></p>
+      </div>
+
+      <!-- Both panels are EMPTY in the markup, and that is the point. What
+           the case turns out to mean is the whole of what the learner is
+           here to arrive at, so it is not written into a page they can read
+           before they have asked anything — hidden or not. activity.js
+           fills these from copy.js at the moment the frame has changed
+           enough to have earned them, and empties them again on reset. -->
       <div class="split split--wide">
 
-        <div class="prose">
-          <h3>The brief contained four different kinds of statement</h3>
-          <p>
-            A symptom, a deadline, an organisational fact and a technology
-            choice arrived in one sentence, in the same tone of voice, and
-            architecture that treats them as one kind of information starts
-            from the wrong place. Separating them is most of the work, and it
-            costs one meeting.
-          </p>
-
-          <h3>The proposal was not foolish</h3>
-          <p>
-            Kubernetes came from somebody who had watched a release freeze eat
-            six weeks before a campaign and wanted it to stop. That is a real
-            concern, accurately felt and imperfectly encoded. Discovery does
-            not discredit it &mdash; it recovers the outcome underneath it, so
-            the outcome can be met by whatever meets it best. The answer may
-            still turn out to be Kubernetes.
-          </p>
-
-          <h3>Two problems, not one</h3>
-          <p>
-            Peak checkout latency and a four-hour release outage are separate.
-            They have different causes, different remedies and different
-            urgencies, and only one of them is on the critical path to
-            November. A single architecture programme aimed at both is how a
-            deadline gets missed for a problem that was never the deadline&rsquo;s.
-          </p>
-
-          <h3>The most valuable question had no answer</h3>
-          <p>
-            Nobody could state a required availability. That absence changes
-            what every option is worth: the cost of a multi-node platform, the
-            acceptability of a cache, the case for doing anything at all
-            before November. An unknown that changes what the options are
-            worth is worth more than a fact that confirms what you already
-            suspected.
-          </p>
-        </div>
+        <div class="prose" data-hook="debrief-sections"></div>
 
         <aside class="panel panel--caution" aria-labelledby="limits-heading">
           <h3 class="panel__title" id="limits-heading">
             What this does <em>not</em> show
           </h3>
-          <ul>
-            <li>
-              <strong>Discovery is not this tidy.</strong> Here every question
-              has an answer and the answers agree with each other. Real
-              stakeholders contradict one another, and the most important
-              person is often not in the room.
-            </li>
-            <li>
-              <strong>The client is not wrong.</strong> Nothing here
-              establishes that Marlow &amp; Finch should not adopt Kubernetes.
-              It establishes that the decision has not been made yet.
-            </li>
-            <li>
-              <strong>No architecture has been done.</strong> This is the work
-              before the work. A well-framed problem is not a design, and a
-              framing note is not a discovery pack.
-            </li>
-            <li>
-              <strong>The numbers are invented.</strong> They are internally
-              consistent and they are not measurements of anything.
-            </li>
-          </ul>
+          <ul data-hook="debrief-limits"></ul>
         </aside>
 
       </div>
@@ -3437,8 +3427,17 @@ window.APL_COPY = window.APL_COPY || {};
 window.APL_COPY["what-are-we-actually-solving"] = {
 
   /* -----------------------------------------------------------------------
-     The gate. Not scored: the job is to make the learner commit to a
-     judgement before discovery moves it.
+     The gate. Not scored, and not skippable: the job is to make the learner
+     commit to a judgement before discovery moves it, and evidence read
+     without a position to hold it against is just a document in order.
+
+     `recall` is what that commitment is worth later. The judgement is quoted
+     back once the frame has genuinely changed, so the reveal lands as a
+     correction of a position the learner took rather than a story they
+     watched. Every one of the three asks them to look at something; none of
+     them says whether the answer was a good one, because all three are
+     defensible and scoring them would teach that there is a correct amount
+     of caution to display in front of a client.
      --------------------------------------------------------------------- */
 
   gate: {
@@ -3446,20 +3445,22 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     answers: {
       begin: {
         verdict: "Noted.",
-        body: "Hold on to that. You will be able to check it against the frame at the end."
+        body: "Hold on to that. You will be able to check it against the frame at the end.",
+        recall: "You could have begun. Read the frame now and name the row you would not have had."
       },
       clarify: {
         verdict: "Noted.",
-        body: "Which few? Keep your list. It is worth comparing with what discovery actually turns up."
+        body: "Which few? Keep your list. It is worth comparing with what discovery actually turns up.",
+        recall: "Which few? Compare your list with the rows the frame actually gained."
       },
       undefined: {
         verdict: "Noted.",
-        body: "Then the useful question is which missing piece matters most. That one is harder."
+        body: "Then the useful question is which missing piece matters most. That one is harder.",
+        recall: "It is better defined now. Name the single answer that did most of that work, and what it cost you to get it."
       }
     },
-    skipped: {
-      verdict: "Skipped.",
-      body: "The workspace is open."
+    recall: {
+      heading: "Before you started, you said"
     }
   },
 
@@ -3590,7 +3591,11 @@ window.APL_COPY["what-are-we-actually-solving"] = {
 
      `rows` are ordered as they should read. A row appears when `when` is
      satisfied, and can be rewritten by a later fact through `upgrades`.
-     `why` is what the "Why did this change?" disclosure says.
+
+     `why` is the explanation half of the "Why did this change?" disclosure.
+     The other half is derived at render time: the question that produced the
+     current wording, and what the row said before it. A row with no
+     transition behind it has no `why` and shows no disclosure.
      --------------------------------------------------------------------- */
 
   frame: {
@@ -3686,12 +3691,17 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         label: "Context",
         when: "f-users",
         text: "90,000 sessions a day, about 400,000 on the first day of the campaign.",
+        why: "Because the scale is now on the record. Worth knowing — and notice that it did not change what the problem is.",
         also: "f-hosting",
-        alsoText: "90,000 sessions a day, about 400,000 on the first day. Three virtual machines in a rented data centre, scaled up rather than out."
+        alsoText: "90,000 sessions a day, about 400,000 on the first day. Three virtual machines in a rented data centre, scaled up rather than out.",
+        alsoWhy: "Because where it runs today is now on the record too. Also worth knowing, and also not a change to the problem."
       }
     ],
 
-    whyLabel: "Why did this change?"
+    whyLabel: "Why did this change?",
+    whyAsked: "What you asked:",
+    whyBefore: "It previously read:",
+    whyBeforeLabel: "It was previously listed as:"
   },
 
   /* -----------------------------------------------------------------------
@@ -3716,6 +3726,17 @@ window.APL_COPY["what-are-we-actually-solving"] = {
   /* -----------------------------------------------------------------------
      Classification. Statements appear as the facts behind them land, so the
      learner is always sorting something they have just seen.
+
+     There is no answer key here, on purpose. Statements like these are
+     regularly two things at once — a date can be a constraint to one party
+     and a preference to another — and a page that marked a choice would be
+     teaching that the categories are cleaner than they are.
+
+     So a choice produces two things instead. `consequences` says what that
+     classification commits you to and hands back the question it obliges
+     you to ask. The `note` on the item is an observation about the
+     statement, the same whichever category was chosen. Putting the two
+     together is the exercise.
      --------------------------------------------------------------------- */
 
   classify: {
@@ -3728,60 +3749,66 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       { value: "solution", label: "Proposed solution" },
       { value: "unusable", label: "Not yet usable" }
     ],
+
+    /* Each names the category, so the response stands on its own in the live
+       region rather than depending on the control above it. */
+    consequences: {
+      requirement: "Call it a requirement and somebody has to be able to tell whether it has been met. By how much, and under what conditions?",
+      constraint: "Call it a constraint and nothing you design changes it. Who fixed it, and what would it take for them to unfix it?",
+      assumption: "Call it an assumption and it might not be true. What would you check, and what changes if the answer surprises you?",
+      solution: "Call it a proposed solution and it is an answer to something. What outcome was it chosen to deliver, and who else could deliver that?",
+      unusable: "Call it not yet usable and it has to become something you can design against. What is missing — a measure, a condition, an owner?"
+    },
+
     items: [
       {
         id: "c-scalable",
         when: "f-symptom",
         statement: "“The portal must be scalable.”",
-        answer: "unusable",
-        right: "Scalable to what, under what load, at what cost?",
-        wrong: "There is nothing to design against yet. Scalable is a direction, not a target."
+        note: "Nobody has said scalable to what, under what load, or at what cost."
       },
       {
         id: "c-november",
         when: "f-november",
         statement: "“Founders' Week begins on 7 November and cannot move.”",
-        answer: "constraint",
-        right: "Nothing you design changes that date.",
-        wrong: "It is not something you can trade away. The date is fixed outside the project."
+        note: "The date was set outside the project, by media buying that is already contracted."
       },
       {
         id: "c-p95",
         when: "f-numbers",
         statement: "“Checkout p95 must stay under 2 seconds during campaign traffic.”",
-        answer: "requirement",
-        right: "A measure, a condition, and something you can test.",
-        wrong: "It has a number and a condition attached. That is exactly what makes it usable."
+        note: "It carries a measure and a condition, so you could tell whether it had been met."
       },
       {
         id: "c-k8s",
         when: "f-origin",
         statement: "“The portal must run on Kubernetes.”",
-        answer: "solution",
-        right: "It names a technology, not an outcome.",
-        wrong: "It arrived dressed as a requirement. Ask what it is for and it becomes an answer to something else."
+        note: "It names a technology rather than an outcome, and it arrived written as a need."
       },
       {
         id: "c-recalc",
         when: "f-cache",
         statement: "“The promotions result has to be recalculated on every request.”",
-        answer: "assumption",
-        right: "And an expensive one, given how rarely the rules change.",
-        wrong: "Nobody established this. It is how the system happens to behave, not something anybody decided."
+        note: "Nobody decided this. It is how the system happens to behave, and everybody is treating it as settled."
       }
     ]
   },
 
   /* -----------------------------------------------------------------------
      Need a hand? — context-sensitive and deterministic. The same state
-     always produces the same step. No step clicks anything, classifies
-     anything, or says what will be found.
+     always produces the same step.
+
+     A step directs attention. It never names the question to ask, never says
+     which statement is a constraint or an assumption, and never states what
+     discovery will turn up. Each one describes where the learner has got to
+     and what is still missing from it; choosing the question is the work,
+     and handing that over would leave nothing to practise.
      --------------------------------------------------------------------- */
 
   guide: {
     start: [
       {
-        text: "Start with the symptom. “Struggling” is a feeling. Find out what it looks like.",
+        text: "Nothing here has been established yet. The brief says how the portal feels, not what it does.",
         target: "[data-hook=\"questions\"]"
       },
       {
@@ -3791,25 +3818,25 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     ],
     measured: [
       {
-        text: "You know what fails. Now make it a number — nothing here is designable until it is.",
+        text: "You know what fails. You do not yet know how badly, or how anybody would tell.",
         target: "[data-hook=\"questions\"]"
       }
     ],
     caused: [
       {
-        text: "You have a measurement. Next, follow it: which step, and then what that step calls.",
+        text: "You know how bad it is. You do not know why. Getting from one to the other usually takes more than one question.",
         target: "[data-hook=\"questions\"]"
       }
     ],
     separated: [
       {
-        text: "The problem is getting clearer. The proposal has not been touched yet — ask where it came from.",
+        text: "The complaint is getting clearer. Meanwhile the technology named in the brief has not been examined at all.",
         target: "[data-hook=\"questions\"]"
       }
     ],
     unknown: [
       {
-        text: "One of these questions has no answer at all. That is usually the one worth finding.",
+        text: "Some questions are worth asking for the answer. Some are worth asking because there is not one.",
         target: "[data-hook=\"questions\"]"
       }
     ],
@@ -3913,6 +3940,58 @@ window.APL_COPY["what-are-we-actually-solving"] = {
   },
 
   /* -----------------------------------------------------------------------
+     The debrief.
+
+     This is the only place in the activity that says what the case turned
+     out to mean, and it lives here rather than in activity.html so that it
+     is not sitting in the page for somebody to read before they have asked a
+     question. It is written into the document when the four checks are met
+     and taken out again when the case is reset. Longer than anything else
+     here, legitimately: the learner now has something to think with.
+     --------------------------------------------------------------------- */
+
+  debrief: {
+    sections: [
+      {
+        heading: "The brief contained four different kinds of statement",
+        body: "A symptom, a deadline, an organisational fact and a technology choice arrived in one sentence, in the same tone of voice, and architecture that treats them as one kind of information starts from the wrong place. Separating them is most of the work, and it costs one meeting."
+      },
+      {
+        heading: "The proposal was not foolish",
+        body: "Kubernetes came from somebody who had watched a release freeze eat six weeks before a campaign and wanted it to stop. That is a real concern, accurately felt and imperfectly encoded. Discovery does not discredit it — it recovers the outcome underneath it, so the outcome can be met by whatever meets it best. The answer may still turn out to be Kubernetes."
+      },
+      {
+        heading: "Two problems, not one",
+        body: "Peak checkout latency and a four-hour release outage are separate. They have different causes, different remedies and different urgencies, and only one of them is on the critical path to November. A single architecture programme aimed at both is how a deadline gets missed for a problem that was never the deadline's."
+      },
+      {
+        heading: "The most valuable question had no answer",
+        body: "Nobody could state a required availability. That absence changes what every option is worth: the cost of a multi-node platform, the acceptability of a cache, the case for doing anything at all before November. An unknown that changes what the options are worth is worth more than a fact that confirms what you already suspected."
+      }
+    ],
+
+    /* `lead` is set in bold and read as the claim; `body` qualifies it. */
+    limits: [
+      {
+        lead: "Discovery is not this tidy.",
+        body: "Here every question has an answer and the answers agree with each other. Real stakeholders contradict one another, and the most important person is often not in the room."
+      },
+      {
+        lead: "The client is not wrong.",
+        body: "Nothing here establishes that Marlow & Finch should not adopt Kubernetes. It establishes that the decision has not been made yet."
+      },
+      {
+        lead: "No architecture has been done.",
+        body: "This is the work before the work. A well-framed problem is not a design, and a framing note is not a discovery pack."
+      },
+      {
+        lead: "The numbers are invented.",
+        body: "They are internally consistent and they are not measurements of anything."
+      }
+    ]
+  },
+
+  /* -----------------------------------------------------------------------
      The artefact.
      --------------------------------------------------------------------- */
 
@@ -3944,6 +4023,8 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       return "Frame updated: " + labels.join("; ") + ".";
     },
     ownUnlocked: "Your own-work section is now open, below the case.",
+    unlocked: "The debrief and your own-work section are open below the case.",
+    debriefOpen: "The debrief is open below the case.",
     resetCase: "The case is back to the brief. Your own notes are untouched."
   }
 };
@@ -3974,6 +4055,25 @@ window.APL_COPY["what-are-we-actually-solving"] = {
    the "why did this change?" note attachable to a row rather than to an
    event.
 
+   Each row therefore carries the fact that produced its current wording, and
+   what it said before that fact arrived. The disclosure is assembled from
+   those two things plus the explanation in copy.js, so it reports the
+   transition that actually happened on this path rather than a fixed
+   sentence — and a row with no transition behind it has no disclosure at all.
+
+   THE OPENING JUDGEMENT
+   ---------------------
+   `committed` is the learner's answer to the gate, and the gate is the only
+   route into the workspace. There is no skip: everything below the gate is
+   the evidence, and evidence reached without a position to hold it against
+   is a document being read in order rather than a problem changing shape.
+
+   It is kept, not scored:
+   once the frame has changed enough, it is quoted back beside the debrief so
+   the reveal corrects a position the learner took rather than one they
+   watched somebody else take. Nothing branches on it, and it never reaches
+   the artefact — it is a judgement about the fictional case.
+
    OWN WORK IS NOT PART OF THE CASE
    --------------------------------
    `own` deliberately sits outside everything the shell's reset touches.
@@ -3999,7 +4099,6 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     var gateForm = shell.$('[data-hook="gate-form"]');
     var gateError = shell.$('[data-hook="gate-error"]');
     var gateFeedback = shell.$('[data-hook="gate-feedback"]');
-    var gateSkip = shell.$('[data-hook="gate-skip"]');
 
     var workspace = shell.$('[data-hook="workspace"]');
     var workspaceHeading = shell.$('[data-hook="workspace"] h2');
@@ -4028,16 +4127,31 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     var artefactLead = shell.$('[data-hook="artefact-lead"]');
     var artefactNote = shell.$('[data-artefact-note]');
     var debrief = shell.$('[data-hook="debrief"]');
+    var debriefSections = shell.$('[data-hook="debrief-sections"]');
+    var debriefLimits = shell.$('[data-hook="debrief-limits"]');
+    var recall = shell.$('[data-hook="recall"]');
+    var recallHeading = shell.$('[data-hook="recall-heading"]');
+    var recallChoice = shell.$('[data-hook="recall-choice"]');
+    var recallNote = shell.$('[data-hook="recall-note"]');
 
     /* --- State ---------------------------------------------------------- */
 
     var known = {};
     var asked = [];
     var sorted = {};
+    var committed = null;     // {value, label} from the gate, or null
     var ownValues = {};       // survives a case reset, on purpose
     var ownOpened = false;
     var lastRowLines = {};      // row id -> last rendered content
     var confirmTimer = null;
+
+    /* fact id -> the question that establishes it. Built from the same list
+       the learner presses, so the disclosure can name what was asked without
+       a second copy of the wording to keep in step. */
+    var revealedBy = {};
+    COPY.questions.forEach(function (question) {
+      revealedBy[question.reveals] = question.ask;
+    });
 
     function knows(id) { return known[id] === true; }
 
@@ -4068,6 +4182,11 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       while (node.firstChild) { node.removeChild(node.firstChild); }
     }
 
+    function quote(text) { return "“" + text + "”"; }
+
+    /** Collapse the whitespace in markup-authored text, e.g. a radio label. */
+    function tidy(text) { return String(text || "").replace(/\s+/g, " ").trim(); }
+
     /* --- The frame ------------------------------------------------------
        Derived from `known` every time. Returns a list of plain descriptors
        so that rendering and the change-detection signature read from the
@@ -4086,16 +4205,32 @@ window.APL_COPY["what-are-we-actually-solving"] = {
 
       COPY.frame.rows.forEach(function (row) {
         if (!knows(row.when)) { return; }
+        /* `cause` is the fact that produced the wording now on screen, and
+           `before` is what the row said before that fact arrived. Both are
+           recomputed from `known`, so they describe this learner's path
+           rather than the order the data happens to be written in. */
         var text = row.text;
         var why = row.why;
+        var cause = row.when;
+        var before = null;
         (row.upgrades || []).forEach(function (upgrade) {
           if (knows(upgrade.when)) {
+            before = text;
             text = upgrade.text;
             why = upgrade.why;
+            cause = upgrade.when;
           }
         });
-        if (row.also && knows(row.also)) { text = row.alsoText; }
-        rows.push({ id: row.id, label: row.label, text: text, why: why });
+        if (row.also && knows(row.also)) {
+          before = text;
+          text = row.alsoText;
+          why = row.alsoWhy;
+          cause = row.also;
+        }
+        rows.push({
+          id: row.id, label: row.label, text: text,
+          why: why, cause: cause, before: before
+        });
       });
 
       var solution = {
@@ -4107,10 +4242,15 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       };
       COPY.frame.solution.stages.forEach(function (stage) {
         if (knows(stage.when)) {
+          /* The solution row is identified by its label — Requirement, then
+             Proposed solution, then One possible response — so what it used
+             to be is the label rather than the sentence under it. */
+          solution.beforeLabel = solution.label + " — " + solution.qualifier;
           solution.label = stage.label;
           solution.qualifier = stage.qualifier;
           solution.text = stage.text;
           solution.why = stage.why;
+          solution.cause = stage.when;
         }
       });
       rows.push(solution);
@@ -4136,9 +4276,29 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         item.appendChild(label);
         item.appendChild(make("p", "frame__text", row.text));
 
+        /* The disclosure exists only where a transition actually happened,
+           and it reports that transition: what was asked, what the row said
+           before, and why the two differ. The first two are derived from the
+           learner's own path; only the third is written down in advance. */
         if (row.why) {
           var why = make("details", "frame__why");
           why.appendChild(make("summary", null, COPY.frame.whyLabel));
+          if (revealedBy[row.cause]) {
+            /* The question is set apart rather than quoted: two of them
+               contain quotation marks of their own, and nesting the two
+               kinds is unreadable. What the row said before has no such
+               problem and keeps its quotes. */
+            var cause = make("p", "frame__cause", COPY.frame.whyAsked + " ");
+            cause.appendChild(make("span", "frame__asked", revealedBy[row.cause]));
+            why.appendChild(cause);
+          }
+          if (row.beforeLabel) {
+            why.appendChild(make("p", "frame__before",
+              COPY.frame.whyBeforeLabel + " " + quote(row.beforeLabel)));
+          } else if (row.before) {
+            why.appendChild(make("p", "frame__before",
+              COPY.frame.whyBefore + " " + quote(row.before)));
+          }
           why.appendChild(make("p", null, row.why));
           item.appendChild(why);
         }
@@ -4242,18 +4402,33 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       var moved = renderFrame();
       renderChecks();
       renderSorter();
-      maybeUnlockOwn();
+      var opened = maybeUnlockOwn();
+      var appeared = renderDebrief();
 
       /* The answer takes focus, so it is read where it appeared. The live
          region is reserved for the consequence — otherwise every question
          would announce a paragraph and then the thing that actually
-         mattered. */
+         mattered. One announcement per press, the largest thing first. */
       var landed = shell.$('[data-answer="' + question.id + '"]');
       if (landed) { landed.focus(); }
-      if (moved.length) { shell.announce(COPY.ui.frameChanged(moved)); }
+      if (opened) { shell.announce(COPY.ui.unlocked, { immediate: true }); }
+      else if (appeared) { shell.announce(COPY.ui.debriefOpen, { immediate: true }); }
+      else if (moved.length) { shell.announce(COPY.ui.frameChanged(moved)); }
     }
 
-    /* --- Classification -------------------------------------------------- */
+    /* --- Classification ---------------------------------------------------
+       Nothing here is marked. There is no answer key, no comparison against
+       one, and no right or wrong tone, because these five statements are the
+       kind that are frequently two things at once and a page that graded
+       them would be teaching that they are not.
+
+       What a choice produces instead is the consequence of having made it —
+       what calling something a constraint commits you to, and the question
+       that commitment now obliges you to ask — followed by an observation
+       about the statement itself, which is the same whichever category was
+       chosen. The learner puts the two together. That is the work, and it is
+       the same work the frame is doing above.
+       ------------------------------------------------------------------- */
 
     function renderSorter() {
       var live = COPY.classify.items.filter(function (item) {
@@ -4281,26 +4456,36 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         });
         select.value = sorted[item.id] || "";
 
-        var feedback = make("p", "sort-item__feedback");
-        function judge() {
+        var response = make("div", "sort-item__response");
+
+        /** @returns {string} what was said, for the live region. */
+        function respond() {
+          clear(response);
           if (!select.value) {
-            feedback.textContent = "";
-            feedback.removeAttribute("data-tone");
-            return;
+            response.removeAttribute("data-answered");
+            return "";
           }
-          var right = select.value === item.answer;
-          feedback.textContent = right ? item.right : item.wrong;
-          feedback.setAttribute("data-tone", right ? "affirm" : "caution");
+          var consequence = COPY.classify.consequences[select.value];
+          response.appendChild(make("p", "sort-item__consequence", consequence));
+          response.appendChild(make("p", "sort-item__note", item.note));
+          response.setAttribute("data-answered", "");
+          return consequence + " " + item.note;
         }
+
+        /* The response sits after the select in the DOM, so a screen-reader
+           user who has just changed it would not hear the response without
+           this. It is short, and it is the whole of what appeared, so it is
+           announced whole rather than summarised. */
         select.addEventListener("change", function () {
           sorted[item.id] = select.value;
-          judge();
+          var said = respond();
+          if (said) { shell.announce(said, { immediate: true }); }
         });
-        judge();
+        respond();
 
         wrap.appendChild(label);
         wrap.appendChild(select);
-        wrap.appendChild(feedback);
+        wrap.appendChild(response);
         sorterItems.appendChild(wrap);
       });
     }
@@ -4358,9 +4543,11 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       suggestions.appendChild(make("li", "suggestions__always", COPY.own.always));
     }
 
+    /** @returns {boolean} true if this call is what opened it. */
     function maybeUnlockOwn() {
-      if (ownOpened || !allChecksMet()) { return; }
+      if (ownOpened || !allChecksMet()) { return false; }
       openOwn();
+      return true;
     }
 
     function openOwn() {
@@ -4368,16 +4555,69 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       ownOpened = true;
       ownLocked.hidden = true;
       ownBody.hidden = false;
-      debrief.hidden = false;
       ownNote.textContent = COPY.own.unlockedNote;
       renderSuggestions();
-      shell.announce(COPY.ui.ownUnlocked, { immediate: true });
     }
 
     ownOpen.addEventListener("click", function () {
       openOwn();
       if (ownHeading) { ownHeading.focus(); }
+      shell.announce(COPY.ui.ownUnlocked, { immediate: true });
     });
+
+    /* --- The debrief, and the opening judgement --------------------------
+       The debrief belongs to the fictional case, so it appears when the case
+       has been discovered and goes away when the case is reset. Own-work
+       notes, which do not belong to the case, stay either way.
+
+       Its prose is WRITTEN INTO the document here rather than hidden in the
+       markup. What the case means is what the learner is here to arrive at,
+       and a page that carries the answer in its source has handed it to
+       anybody willing to look before asking. Hiding a section is a display
+       decision; not writing it yet is the honest version.
+
+       The recall is the other end of the gate. It quotes what the learner
+       committed to before any of this was visible and asks them to look at
+       the frame again; it does not tell them whether the commitment was a
+       good one, because all three answers were defensible when they made it.
+
+       @returns {boolean} true if this call is what revealed the debrief. */
+
+    function renderDebrief() {
+      var done = allChecksMet();
+      var appearing = done && debrief.hidden;
+      debrief.hidden = !done;
+
+      clear(debriefSections);
+      clear(debriefLimits);
+      if (!done) {
+        recall.hidden = true;
+        return false;
+      }
+
+      COPY.debrief.sections.forEach(function (part) {
+        debriefSections.appendChild(make("h3", null, part.heading));
+        debriefSections.appendChild(make("p", null, part.body));
+      });
+      COPY.debrief.limits.forEach(function (limit) {
+        var item = make("li");
+        item.appendChild(make("strong", null, limit.lead));
+        item.appendChild(document.createTextNode(" " + limit.body));
+        debriefLimits.appendChild(item);
+      });
+
+      /* `committed` is set by the only route into the workspace, so this is
+         always true here. The guard is there so that a future change which
+         opened the workspace some other way would show no recall rather than
+         invent one. */
+      if (committed) {
+        recallHeading.textContent = COPY.gate.recall.heading;
+        recallChoice.textContent = quote(committed.label);
+        recallNote.textContent = COPY.gate.answers[committed.value].recall;
+        recall.hidden = false;
+      }
+      return appearing;
+    }
 
     function armClear() {
       if (confirmTimer !== null) {
@@ -4515,14 +4755,14 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         return;
       }
       gateError.hidden = true;
+      /* The wording is read back off the control the learner pressed rather
+         than kept a second time in copy.js. One source, and the quote in the
+         debrief is verbatim by construction. */
+      committed = {
+        value: chosen.value,
+        label: tidy(chosen.parentNode ? chosen.parentNode.textContent : "")
+      };
       feedback(gateFeedback, COPY.gate.answers[chosen.value], "neutral");
-      lockGate();
-      openWorkspace();
-    });
-
-    gateSkip.addEventListener("click", function () {
-      gateError.hidden = true;
-      feedback(gateFeedback, COPY.gate.skipped, "neutral");
       lockGate();
       openWorkspace();
     });
@@ -4536,6 +4776,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       known = {};
       asked = [];
       sorted = {};
+      committed = null;
       lastRowLines = {};
 
       shell.$$("input, button", gateForm).forEach(function (control) {
@@ -4555,6 +4796,11 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       renderFrame();
       renderChecks();
       renderSorter();
+      /* Hides the debrief and takes its prose back out of the document: it
+         interprets a case that no longer has any evidence behind it, and
+         leaving it there would put the conclusion in front of the second
+         run's opening judgement. */
+      renderDebrief();
     });
 
     /* --- Start-up ---------------------------------------------------------- */

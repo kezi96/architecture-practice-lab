@@ -262,6 +262,18 @@
   max-width: 44rem;
 }
 
+/* The two derived lines: what was asked, and what the row said before. They
+   are the record of the transition, so they read as quoted evidence and the
+   explanation underneath them keeps the body colour. */
+.frame__why > .frame__cause,
+.frame__why > .frame__before {
+  color: var(--colour-text-muted);
+}
+
+.frame__asked {
+  font-style: italic;
+}
+
 .goal__complete {
   margin-top: var(--space-2);
   padding-left: 0;
@@ -305,23 +317,50 @@
   border-radius: var(--radius-sm);
 }
 
-/* The verdict is always in the words as well; the rule only reinforces it. */
-.sort-item__feedback {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
-}
-
-.sort-item__feedback[data-tone] {
+/* One neutral rule, and only once something has been chosen. There is no
+   affirm and no caution here because nothing is being marked: the response
+   says what the classification commits you to, not whether it was the right
+   one, and a green or amber edge would answer a question the activity is
+   deliberately leaving with the learner. */
+.sort-item__response[data-answered] {
+  margin-top: var(--space-2);
   padding-left: var(--space-3);
   border-left: 3px solid var(--tone-neutral);
 }
 
-.sort-item__feedback[data-tone="affirm"] {
-  border-left-color: var(--tone-affirm);
+.sort-item__consequence {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 
-.sort-item__feedback[data-tone="caution"] {
-  border-left-color: var(--tone-caution);
+.sort-item__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The opening judgement, quoted back
+   -------------------------------------------------------------------------
+   Set apart from the debrief that follows it, and marked with the same warm
+   accent as the brief, because it is the other thing the learner said before
+   they knew anything.
+   ---------------------------------------------------------------------- */
+
+.recall {
+  margin-bottom: var(--space-5);
+  border-left: 3px solid var(--colour-accent-warm);
+}
+
+.recall__choice {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.recall__note {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 
 /* -------------------------------------------------------------------------
@@ -427,7 +466,7 @@
     border-left: 3px solid CanvasText;
   }
 
-  .sort-item__feedback[data-tone] {
+  .sort-item__response[data-answered] {
     border-left: 3px solid CanvasText;
   }
 

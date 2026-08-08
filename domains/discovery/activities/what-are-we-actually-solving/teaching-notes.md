@@ -8,6 +8,12 @@ useful moment is not that people change their minds; it is that the people
 who said "there is enough to begin" can usually now say what they would have
 missed.
 
+The page does the same thing on its own: whatever the learner chose at the
+gate is quoted back at the top of the debrief, once the frame has changed
+enough, with a question attached. It is not marked. If you are running this
+from the front, take the vote anyway — a room comparing its own split is
+better than a screen doing it for one person.
+
 ---
 
 ## Purpose
@@ -43,9 +49,10 @@ technology and nothing about Kubernetes beyond the fact that it exists.
 
 ## Preparation
 
-None. If you are running it for a group, take the **Skip — I am
-demonstrating this** route once beforehand so you know what the thirteen
-questions turn up.
+Work through it once beforehand so you know what the thirteen questions turn
+up. There is no way past the opening question, for you or for them: answer it
+honestly, because the page quotes it back at the end and a facilitator with a
+recorded position is more use in front of a room than one without.
 
 ## Running it from the front
 
@@ -60,12 +67,14 @@ questions turn up.
    evidence, and the proposal has not been touched.
 5. **Now** ask where the microservices proposal came from, and then what
    Kubernetes is expected to fix. Watch the solution row change label twice.
-   Open its *Why did this change?*.
+   Open its *Why did this change?* — it quotes the question that was just
+   asked and what the row said before it, so the room can see the transition
+   rather than take it on trust.
 6. Ask what availability is required. The answer is that nobody knows. Ask
    the room what that absence costs.
 7. Finish on the two lower-value questions — customers, hosting. They are
-   perfectly sensible and they change nothing. That contrast is the point of
-   including them.
+   perfectly sensible, and all they add is context; the frame says so in the
+   row's *Why did this change?*. That contrast is the point of including them.
 
 ## Scenario logic
 
@@ -130,6 +139,24 @@ The four qualitative checks are simply `f-numbers`, `f-pricing`, `f-k8s` and
 discovery quality — deliberately, because a score tells people they have
 finished instead of making them read the frame.
 
+Meeting all four is also what opens the debrief and the own-work section. The
+debrief interprets the case, so **resetting the case takes it away again**
+along with the quoted opening judgement; own-work notes are not part of the
+case and stay exactly where they were.
+
+The debrief is not merely hidden until then — its text is not in the page.
+It is written into the document from `copy.js` at the moment the four checks
+are met and removed again on reset, so somebody who reads the source, or runs
+a find on the page, cannot get the conclusion out of it before working for it.
+Worth knowing if you are preparing: read `copy.js`, not the rendered page.
+
+Every row that changed offers *Why did this change?*, and two of the three
+lines in it are derived rather than written: the question that produced the
+current wording, and what the row said before that question was asked. A row
+that has only just appeared shows the question and the explanation; a row that
+was rewritten also shows what it replaced. Rows that never changed — the
+client's own words at the top — have no disclosure at all.
+
 ## Reference state a facilitator can verify
 
 Asking only these six, in any order, satisfies all four checks and opens the
@@ -152,6 +179,12 @@ enough.
 
 Deliberately not scored. All three are defensible, and scoring it would teach
 that there is a correct amount of caution to display in front of a client.
+
+Equally deliberately, there is no way round it. The workspace opens on one of
+these three being chosen and on nothing else, because the activity is the
+distance between the answer given here and what the frame says an hour later;
+somebody who reaches the evidence without a position to hold it against gets a
+document read in order instead. It costs one click, including yours.
 
 ## Debrief questions
 
@@ -189,8 +222,12 @@ State these if anybody asks, and they should:
   ordering is not used to push people down one intended path.
 - **The numbers are invented.** They are internally consistent and they are
   not measurements of anything.
-- **The classification has right answers.** Real statements are frequently
-  two things at once. Five clean examples are a teaching device.
+- **The classification is not marked, and that is not an oversight.** Real
+  statements are frequently two things at once — the November date is a
+  constraint to this project and a decision somebody else could revisit — so
+  sorting one produces what that classification would commit you to, plus an
+  observation about the statement, and leaves the judgement where it belongs.
+  If somebody asks what the right answer was, that question is the discussion.
 
 ## What this demonstrates
 
@@ -224,10 +261,29 @@ reset. Resetting the case never touches own-work notes, and the reset message
 says so. If you are running this in a room, say it out loud too: people are
 reluctant to type anything real into a page that has a Reset button on it.
 
+## Optional support
+
+**Need a hand?** is context-sensitive: the step depends on how far the frame
+has got, and the same state always produces the same step. No step names the
+question to ask, says which statement is a constraint or an assumption, or
+reports what discovery will turn up — it says where the learner has got to and
+what is still missing from it. If somebody is genuinely stuck, that is what
+you are for.
+
+**Key terms** carries three entries: *constraint*, *assumption* and *p95*.
+Each is used by the activity and defined nowhere else in it. The concept the
+activity exists to reveal — a proposal arriving dressed as a requirement — is
+deliberately **not** in the glossary; it is taught by the solution row
+changing its own label, and a definition would hand it over before anybody
+had asked a question.
+
 ## Accessibility notes for facilitators
 
 - Asking a question moves focus to the answer, so screen-reader users hear it
-  where it appeared. The live region announces only which frame row changed.
+  where it appeared. The live region announces only which frame row changed —
+  or, on the press that opens them, the debrief and own-work section.
+- Sorting a statement announces the response, which is rendered underneath
+  the select and would otherwise be seen but not heard.
 - Unavailable questions are plain text with a written reason, not disabled
   buttons.
 - The frame's row colours are reinforcement only; every row is labelled in

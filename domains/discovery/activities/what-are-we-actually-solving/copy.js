@@ -18,8 +18,17 @@ window.APL_COPY = window.APL_COPY || {};
 window.APL_COPY["what-are-we-actually-solving"] = {
 
   /* -----------------------------------------------------------------------
-     The gate. Not scored: the job is to make the learner commit to a
-     judgement before discovery moves it.
+     The gate. Not scored, and not skippable: the job is to make the learner
+     commit to a judgement before discovery moves it, and evidence read
+     without a position to hold it against is just a document in order.
+
+     `recall` is what that commitment is worth later. The judgement is quoted
+     back once the frame has genuinely changed, so the reveal lands as a
+     correction of a position the learner took rather than a story they
+     watched. Every one of the three asks them to look at something; none of
+     them says whether the answer was a good one, because all three are
+     defensible and scoring them would teach that there is a correct amount
+     of caution to display in front of a client.
      --------------------------------------------------------------------- */
 
   gate: {
@@ -27,20 +36,22 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     answers: {
       begin: {
         verdict: "Noted.",
-        body: "Hold on to that. You will be able to check it against the frame at the end."
+        body: "Hold on to that. You will be able to check it against the frame at the end.",
+        recall: "You could have begun. Read the frame now and name the row you would not have had."
       },
       clarify: {
         verdict: "Noted.",
-        body: "Which few? Keep your list. It is worth comparing with what discovery actually turns up."
+        body: "Which few? Keep your list. It is worth comparing with what discovery actually turns up.",
+        recall: "Which few? Compare your list with the rows the frame actually gained."
       },
       undefined: {
         verdict: "Noted.",
-        body: "Then the useful question is which missing piece matters most. That one is harder."
+        body: "Then the useful question is which missing piece matters most. That one is harder.",
+        recall: "It is better defined now. Name the single answer that did most of that work, and what it cost you to get it."
       }
     },
-    skipped: {
-      verdict: "Skipped.",
-      body: "The workspace is open."
+    recall: {
+      heading: "Before you started, you said"
     }
   },
 
@@ -171,7 +182,11 @@ window.APL_COPY["what-are-we-actually-solving"] = {
 
      `rows` are ordered as they should read. A row appears when `when` is
      satisfied, and can be rewritten by a later fact through `upgrades`.
-     `why` is what the "Why did this change?" disclosure says.
+
+     `why` is the explanation half of the "Why did this change?" disclosure.
+     The other half is derived at render time: the question that produced the
+     current wording, and what the row said before it. A row with no
+     transition behind it has no `why` and shows no disclosure.
      --------------------------------------------------------------------- */
 
   frame: {
@@ -267,12 +282,17 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         label: "Context",
         when: "f-users",
         text: "90,000 sessions a day, about 400,000 on the first day of the campaign.",
+        why: "Because the scale is now on the record. Worth knowing — and notice that it did not change what the problem is.",
         also: "f-hosting",
-        alsoText: "90,000 sessions a day, about 400,000 on the first day. Three virtual machines in a rented data centre, scaled up rather than out."
+        alsoText: "90,000 sessions a day, about 400,000 on the first day. Three virtual machines in a rented data centre, scaled up rather than out.",
+        alsoWhy: "Because where it runs today is now on the record too. Also worth knowing, and also not a change to the problem."
       }
     ],
 
-    whyLabel: "Why did this change?"
+    whyLabel: "Why did this change?",
+    whyAsked: "What you asked:",
+    whyBefore: "It previously read:",
+    whyBeforeLabel: "It was previously listed as:"
   },
 
   /* -----------------------------------------------------------------------
@@ -297,6 +317,17 @@ window.APL_COPY["what-are-we-actually-solving"] = {
   /* -----------------------------------------------------------------------
      Classification. Statements appear as the facts behind them land, so the
      learner is always sorting something they have just seen.
+
+     There is no answer key here, on purpose. Statements like these are
+     regularly two things at once — a date can be a constraint to one party
+     and a preference to another — and a page that marked a choice would be
+     teaching that the categories are cleaner than they are.
+
+     So a choice produces two things instead. `consequences` says what that
+     classification commits you to and hands back the question it obliges
+     you to ask. The `note` on the item is an observation about the
+     statement, the same whichever category was chosen. Putting the two
+     together is the exercise.
      --------------------------------------------------------------------- */
 
   classify: {
@@ -309,60 +340,66 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       { value: "solution", label: "Proposed solution" },
       { value: "unusable", label: "Not yet usable" }
     ],
+
+    /* Each names the category, so the response stands on its own in the live
+       region rather than depending on the control above it. */
+    consequences: {
+      requirement: "Call it a requirement and somebody has to be able to tell whether it has been met. By how much, and under what conditions?",
+      constraint: "Call it a constraint and nothing you design changes it. Who fixed it, and what would it take for them to unfix it?",
+      assumption: "Call it an assumption and it might not be true. What would you check, and what changes if the answer surprises you?",
+      solution: "Call it a proposed solution and it is an answer to something. What outcome was it chosen to deliver, and who else could deliver that?",
+      unusable: "Call it not yet usable and it has to become something you can design against. What is missing — a measure, a condition, an owner?"
+    },
+
     items: [
       {
         id: "c-scalable",
         when: "f-symptom",
         statement: "“The portal must be scalable.”",
-        answer: "unusable",
-        right: "Scalable to what, under what load, at what cost?",
-        wrong: "There is nothing to design against yet. Scalable is a direction, not a target."
+        note: "Nobody has said scalable to what, under what load, or at what cost."
       },
       {
         id: "c-november",
         when: "f-november",
         statement: "“Founders' Week begins on 7 November and cannot move.”",
-        answer: "constraint",
-        right: "Nothing you design changes that date.",
-        wrong: "It is not something you can trade away. The date is fixed outside the project."
+        note: "The date was set outside the project, by media buying that is already contracted."
       },
       {
         id: "c-p95",
         when: "f-numbers",
         statement: "“Checkout p95 must stay under 2 seconds during campaign traffic.”",
-        answer: "requirement",
-        right: "A measure, a condition, and something you can test.",
-        wrong: "It has a number and a condition attached. That is exactly what makes it usable."
+        note: "It carries a measure and a condition, so you could tell whether it had been met."
       },
       {
         id: "c-k8s",
         when: "f-origin",
         statement: "“The portal must run on Kubernetes.”",
-        answer: "solution",
-        right: "It names a technology, not an outcome.",
-        wrong: "It arrived dressed as a requirement. Ask what it is for and it becomes an answer to something else."
+        note: "It names a technology rather than an outcome, and it arrived written as a need."
       },
       {
         id: "c-recalc",
         when: "f-cache",
         statement: "“The promotions result has to be recalculated on every request.”",
-        answer: "assumption",
-        right: "And an expensive one, given how rarely the rules change.",
-        wrong: "Nobody established this. It is how the system happens to behave, not something anybody decided."
+        note: "Nobody decided this. It is how the system happens to behave, and everybody is treating it as settled."
       }
     ]
   },
 
   /* -----------------------------------------------------------------------
      Need a hand? — context-sensitive and deterministic. The same state
-     always produces the same step. No step clicks anything, classifies
-     anything, or says what will be found.
+     always produces the same step.
+
+     A step directs attention. It never names the question to ask, never says
+     which statement is a constraint or an assumption, and never states what
+     discovery will turn up. Each one describes where the learner has got to
+     and what is still missing from it; choosing the question is the work,
+     and handing that over would leave nothing to practise.
      --------------------------------------------------------------------- */
 
   guide: {
     start: [
       {
-        text: "Start with the symptom. “Struggling” is a feeling. Find out what it looks like.",
+        text: "Nothing here has been established yet. The brief says how the portal feels, not what it does.",
         target: "[data-hook=\"questions\"]"
       },
       {
@@ -372,25 +409,25 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     ],
     measured: [
       {
-        text: "You know what fails. Now make it a number — nothing here is designable until it is.",
+        text: "You know what fails. You do not yet know how badly, or how anybody would tell.",
         target: "[data-hook=\"questions\"]"
       }
     ],
     caused: [
       {
-        text: "You have a measurement. Next, follow it: which step, and then what that step calls.",
+        text: "You know how bad it is. You do not know why. Getting from one to the other usually takes more than one question.",
         target: "[data-hook=\"questions\"]"
       }
     ],
     separated: [
       {
-        text: "The problem is getting clearer. The proposal has not been touched yet — ask where it came from.",
+        text: "The complaint is getting clearer. Meanwhile the technology named in the brief has not been examined at all.",
         target: "[data-hook=\"questions\"]"
       }
     ],
     unknown: [
       {
-        text: "One of these questions has no answer at all. That is usually the one worth finding.",
+        text: "Some questions are worth asking for the answer. Some are worth asking because there is not one.",
         target: "[data-hook=\"questions\"]"
       }
     ],
@@ -494,6 +531,58 @@ window.APL_COPY["what-are-we-actually-solving"] = {
   },
 
   /* -----------------------------------------------------------------------
+     The debrief.
+
+     This is the only place in the activity that says what the case turned
+     out to mean, and it lives here rather than in activity.html so that it
+     is not sitting in the page for somebody to read before they have asked a
+     question. It is written into the document when the four checks are met
+     and taken out again when the case is reset. Longer than anything else
+     here, legitimately: the learner now has something to think with.
+     --------------------------------------------------------------------- */
+
+  debrief: {
+    sections: [
+      {
+        heading: "The brief contained four different kinds of statement",
+        body: "A symptom, a deadline, an organisational fact and a technology choice arrived in one sentence, in the same tone of voice, and architecture that treats them as one kind of information starts from the wrong place. Separating them is most of the work, and it costs one meeting."
+      },
+      {
+        heading: "The proposal was not foolish",
+        body: "Kubernetes came from somebody who had watched a release freeze eat six weeks before a campaign and wanted it to stop. That is a real concern, accurately felt and imperfectly encoded. Discovery does not discredit it — it recovers the outcome underneath it, so the outcome can be met by whatever meets it best. The answer may still turn out to be Kubernetes."
+      },
+      {
+        heading: "Two problems, not one",
+        body: "Peak checkout latency and a four-hour release outage are separate. They have different causes, different remedies and different urgencies, and only one of them is on the critical path to November. A single architecture programme aimed at both is how a deadline gets missed for a problem that was never the deadline's."
+      },
+      {
+        heading: "The most valuable question had no answer",
+        body: "Nobody could state a required availability. That absence changes what every option is worth: the cost of a multi-node platform, the acceptability of a cache, the case for doing anything at all before November. An unknown that changes what the options are worth is worth more than a fact that confirms what you already suspected."
+      }
+    ],
+
+    /* `lead` is set in bold and read as the claim; `body` qualifies it. */
+    limits: [
+      {
+        lead: "Discovery is not this tidy.",
+        body: "Here every question has an answer and the answers agree with each other. Real stakeholders contradict one another, and the most important person is often not in the room."
+      },
+      {
+        lead: "The client is not wrong.",
+        body: "Nothing here establishes that Marlow & Finch should not adopt Kubernetes. It establishes that the decision has not been made yet."
+      },
+      {
+        lead: "No architecture has been done.",
+        body: "This is the work before the work. A well-framed problem is not a design, and a framing note is not a discovery pack."
+      },
+      {
+        lead: "The numbers are invented.",
+        body: "They are internally consistent and they are not measurements of anything."
+      }
+    ]
+  },
+
+  /* -----------------------------------------------------------------------
      The artefact.
      --------------------------------------------------------------------- */
 
@@ -525,6 +614,8 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       return "Frame updated: " + labels.join("; ") + ".";
     },
     ownUnlocked: "Your own-work section is now open, below the case.",
+    unlocked: "The debrief and your own-work section are open below the case.",
+    debriefOpen: "The debrief is open below the case.",
     resetCase: "The case is back to the brief. Your own notes are untouched."
   }
 };

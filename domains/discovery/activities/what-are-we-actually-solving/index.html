@@ -7,7 +7,7 @@
   <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/discovery/activities/what-are-we-actually-solving. Rebuild with scripts/check-all.py --fix. -->
 
   <title>What are we actually solving? — Architecture Practice Lab</title>
-  <meta name="description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Both are reasonable. Neither is the problem. You have one meeting and thirteen possible questions, some of which only become worth asking once an earlier one has been answered. As evidence accumulates, the problem frame rewrites itself in front of you, and the proposal moves from apparent requirement to one possible response to a better-defined problem. You then do the same to a request from your own work and export it as a discovery note.">
+  <meta name="description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Say whether you would design from that, then spend your one meeting. Thirteen questions are available, some of which only become worth asking once an earlier one has been answered, and the problem statement on screen is rebuilt from whatever you establish rather than advanced in a fixed order. You then take the same interrogation to a request from your own working life and export it as a discovery and problem-framing note.">
   <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
 
@@ -16,12 +16,12 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Architecture Practice Lab">
   <meta property="og:title" content="What are we actually solving?">
-  <meta property="og:description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Both are reasonable. Neither is the problem. You have one meeting and thirteen possible questions, some of which only become worth asking once an earlier one has been answered. As evidence accumulates, the problem frame rewrites itself in front of you, and the proposal moves from apparent requirement to one possible response to a better-defined problem. You then do the same to a request from your own work and export it as a discovery note.">
+  <meta property="og:description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Say whether you would design from that, then spend your one meeting. Thirteen questions are available, some of which only become worth asking once an earlier one has been answered, and the problem statement on screen is rebuilt from whatever you establish rather than advanced in a fixed order. You then take the same interrogation to a request from your own working life and export it as a discovery and problem-framing note.">
   <meta property="og:url" content="https://utman5454.github.io/architecture-practice-lab/domains/discovery/activities/what-are-we-actually-solving/">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="What are we actually solving?">
-  <meta name="twitter:description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Both are reasonable. Neither is the problem. You have one meeting and thirteen possible questions, some of which only become worth asking once an earlier one has been answered. As evidence accumulates, the problem frame rewrites itself in front of you, and the proposal moves from apparent requirement to one possible response to a better-defined problem. You then do the same to a request from your own work and export it as a discovery note.">
+  <meta name="twitter:description" content="A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Say whether you would design from that, then spend your one meeting. Thirteen questions are available, some of which only become worth asking once an earlier one has been answered, and the problem statement on screen is rebuilt from whatever you establish rather than advanced in a fixed order. You then take the same interrogation to a request from your own working life and export it as a discovery and problem-framing note.">
 
   <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
@@ -120,9 +120,13 @@
           Discovery and Framing
         </p>
         <h1 id="page-heading">What are we actually solving?</h1>
+        <!-- The opening establishes the situation and the task and stops
+             there. What the interrogation turns out to be worth is the thing
+             the learner is here to find out, and a hook that reports it has
+             spent the activity before it starts. -->
         <p class="hero__lead">
-          A client arrives with a clear request and a named technology. Both
-          are reasonable. Neither is the problem.
+          A client has told you what they want built, and by when. Before you
+          design anything, you get one meeting.
         </p>
 
         <p>
@@ -136,8 +140,8 @@
           <div class="panel">
             <h2 class="panel__title">What you will do</h2>
             <p>
-              Interrogate a brief until the problem it describes stops being the
-              problem you were given.
+              Read the brief, say whether you would design from it, then ask
+              the client what you need to know.
             </p>
             <p class="text-muted">
               About 20 minutes. Nothing you type is saved or sent anywhere.
@@ -186,6 +190,12 @@
           </div>
         </noscript>
 
+        <!-- The gate. There is deliberately no way past it: the workspace
+             opens only when one of these has been chosen, because the whole
+             activity is the distance between what you answer here and what
+             the frame says later. A demonstrator answers it too — it costs
+             one click, and a room with a recorded position in front of it is
+             the point rather than an obstacle to getting started. -->
         <form class="panel prediction" data-hook="gate-form">
           <fieldset class="prediction__group">
             <legend class="prediction__legend">
@@ -210,9 +220,6 @@
           <div class="prediction__actions">
             <button class="button button--primary" type="submit">
               Record my answer and open the workspace
-            </button>
-            <button class="button button--secondary" type="button" data-hook="gate-skip">
-              Skip &mdash; I am demonstrating this
             </button>
           </div>
 
@@ -264,13 +271,17 @@
                  are what shows if that never runs. -->
             <script type="application/json" data-guide-steps>
             [
-              { "text": "Start with the symptom. “Struggling” is a feeling. Find out what it looks like.",
+              { "text": "Nothing here has been established yet. The brief says how the portal feels, not what it does.",
                 "target": "[data-hook=\"questions\"]" },
               { "text": "Watch the frame rather than the answer you just read. That is where the work shows.",
                 "target": "[data-hook=\"frame\"]" }
             ]
             </script>
 
+            <!-- Three terms, and each is here because the activity uses it
+                 and does not define it in place. Nothing that names what
+                 discovery will turn up: a glossary that reports the finding
+                 has taken the activity's work away from it. -->
             <details class="helper__terms">
               <summary class="helper__summary">Key terms</summary>
               <dl class="helper__glossary">
@@ -287,12 +298,11 @@
                   established.
                 </dd>
 
-                <dt>Solution-shaped requirement</dt>
+                <dt>p95</dt>
                 <dd>
-                  A request that names an answer rather than a need &mdash;
-                  &ldquo;must run on Kubernetes&rdquo; rather than &ldquo;must
-                  deploy without downtime&rdquo;. Usually it encodes a real
-                  concern imperfectly.
+                  The 95th percentile: the figure 95% of requests come in under.
+                  &ldquo;1.2 seconds at p95&rdquo; means one request in twenty
+                  took longer than that.
                 </dd>
 
               </dl>
@@ -350,7 +360,9 @@
         <section class="panel challenge" data-hook="sorter" aria-labelledby="sorter-heading" hidden>
           <h3 id="sorter-heading" class="panel__title">Sort what you have been told</h3>
           <p class="text-muted">
-            Statements appear here as discovery turns them up.
+            Statements appear here as discovery turns them up. Nothing you
+            choose is marked; sorting one tells you what that classification
+            would commit you to.
           </p>
           <div data-hook="sorter-items"></div>
         </section>
@@ -422,74 +434,32 @@
           <h2 id="debrief-heading">What just happened</h2>
         </div>
 
+        <!-- The other end of the opening judgement. Filled by activity.js
+             from what the learner actually chose, before any of the evidence
+             below was on screen. It asks them to look at the frame again; it
+             does not tell them whether they were right, because all three
+             answers were defensible at the time. -->
+        <div class="panel recall" data-hook="recall" hidden>
+          <h3 class="panel__title" data-hook="recall-heading"></h3>
+          <p class="recall__choice" data-hook="recall-choice"></p>
+          <p class="recall__note" data-hook="recall-note"></p>
+        </div>
+
+        <!-- Both panels are EMPTY in the markup, and that is the point. What
+             the case turns out to mean is the whole of what the learner is
+             here to arrive at, so it is not written into a page they can read
+             before they have asked anything — hidden or not. activity.js
+             fills these from copy.js at the moment the frame has changed
+             enough to have earned them, and empties them again on reset. -->
         <div class="split split--wide">
 
-          <div class="prose">
-            <h3>The brief contained four different kinds of statement</h3>
-            <p>
-              A symptom, a deadline, an organisational fact and a technology
-              choice arrived in one sentence, in the same tone of voice, and
-              architecture that treats them as one kind of information starts
-              from the wrong place. Separating them is most of the work, and it
-              costs one meeting.
-            </p>
-
-            <h3>The proposal was not foolish</h3>
-            <p>
-              Kubernetes came from somebody who had watched a release freeze eat
-              six weeks before a campaign and wanted it to stop. That is a real
-              concern, accurately felt and imperfectly encoded. Discovery does
-              not discredit it &mdash; it recovers the outcome underneath it, so
-              the outcome can be met by whatever meets it best. The answer may
-              still turn out to be Kubernetes.
-            </p>
-
-            <h3>Two problems, not one</h3>
-            <p>
-              Peak checkout latency and a four-hour release outage are separate.
-              They have different causes, different remedies and different
-              urgencies, and only one of them is on the critical path to
-              November. A single architecture programme aimed at both is how a
-              deadline gets missed for a problem that was never the deadline&rsquo;s.
-            </p>
-
-            <h3>The most valuable question had no answer</h3>
-            <p>
-              Nobody could state a required availability. That absence changes
-              what every option is worth: the cost of a multi-node platform, the
-              acceptability of a cache, the case for doing anything at all
-              before November. An unknown that changes what the options are
-              worth is worth more than a fact that confirms what you already
-              suspected.
-            </p>
-          </div>
+          <div class="prose" data-hook="debrief-sections"></div>
 
           <aside class="panel panel--caution" aria-labelledby="limits-heading">
             <h3 class="panel__title" id="limits-heading">
               What this does <em>not</em> show
             </h3>
-            <ul>
-              <li>
-                <strong>Discovery is not this tidy.</strong> Here every question
-                has an answer and the answers agree with each other. Real
-                stakeholders contradict one another, and the most important
-                person is often not in the room.
-              </li>
-              <li>
-                <strong>The client is not wrong.</strong> Nothing here
-                establishes that Marlow &amp; Finch should not adopt Kubernetes.
-                It establishes that the decision has not been made yet.
-              </li>
-              <li>
-                <strong>No architecture has been done.</strong> This is the work
-                before the work. A well-framed problem is not a design, and a
-                framing note is not a discovery pack.
-              </li>
-              <li>
-                <strong>The numbers are invented.</strong> They are internally
-                consistent and they are not measurements of anything.
-              </li>
-            </ul>
+            <ul data-hook="debrief-limits"></ul>
           </aside>
 
         </div>
