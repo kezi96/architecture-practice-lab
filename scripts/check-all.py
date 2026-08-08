@@ -29,6 +29,7 @@ import aplbuild as apl
 #: A step with no fixing form is a check rather than a builder.
 STEPS = [
     ("build-domains.py", ["--check"], [], "domain stylesheet"),
+    ("build-estates.py", ["--check"], [], "shared estates"),
     ("build-pages.py", ["--check"], [], "pages"),
     ("build-catalogue.py", ["--check"], [], "catalogue"),
     ("build-standalone.py", ["--all", "--check"], ["--all", "--quiet"], "exports"),

@@ -1489,6 +1489,63 @@
   border-width: 1px;
 }
 }
+.apl-activity.apl-activity.apl-activity .estate-diagram {
+  display: grid;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__canvas {
+  width: 100%;
+  height: auto;
+  max-width: 544px;
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__node {
+  fill: var(--colour-surface-raised);
+  stroke: var(--colour-accent);
+  stroke-width: 1.5;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__edge {
+  stroke: var(--colour-border-strong);
+  stroke-width: 2;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__label {
+  fill: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 9px;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__table caption {
+  text-align: left;
+  color: var(--colour-text-muted);
+  padding-bottom: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__table th,
+.apl-activity.apl-activity.apl-activity .estate-diagram__table td {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--colour-border);
+  vertical-align: top;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__scroll {
+  overflow-x: auto;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .estate-diagram__node {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__edge {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__label {
+  fill: CanvasText;
+}
+}
 
 /* examples/reference-activity/activity.css */
 .apl-activity.apl-activity.apl-activity [data-hook="bar"] .chart__track {

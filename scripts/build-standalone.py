@@ -128,6 +128,7 @@ SHARED_JS = [
 CONDITIONAL_JS = {
     "data-learner-help": REPO / "components" / "learner-help.js",
     "data-artefact-export": REPO / "components" / "artefact-export.js",
+    "data-estate-diagram": REPO / "components" / "estate-diagram.js",
 }
 
 # Rule blocks whose selectors are *entirely* site chrome. A block is dropped
@@ -652,7 +653,7 @@ def build(activity):
     for attribute, path in CONDITIONAL_JS.items():
         if attribute in body:
             scripts.append(path)
-    for extra in ("copy.js", "activity.js"):
+    for extra in ("estate.js", "copy.js", "activity.js"):
         candidate = activity.dir / extra
         if candidate.exists():
             scripts.append(candidate)

@@ -1080,3 +1080,73 @@ main:fullscreen > .section:first-child,
     border-width: 1px;
   }
 }
+
+/* -------------------------------------------------------------------------
+   Progressive estate diagram
+   -------------------------------------------------------------------------
+   A picture the learner builds, beside a table saying the same thing. The
+   table is never hidden: it is the representation, and the SVG is a second
+   view of it. See components/estate-diagram.js.
+   ------------------------------------------------------------------------- */
+
+.estate-diagram {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.estate-diagram__canvas {
+  width: 100%;
+  height: auto;
+  max-width: 34rem;
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+}
+
+.estate-diagram__node {
+  fill: var(--colour-surface-raised);
+  stroke: var(--colour-accent);
+  stroke-width: 1.5;
+}
+
+.estate-diagram__edge {
+  stroke: var(--colour-border-strong);
+  stroke-width: 2;
+}
+
+.estate-diagram__label {
+  fill: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 9px;
+}
+
+.estate-diagram__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.estate-diagram__table caption {
+  text-align: left;
+  color: var(--colour-text-muted);
+  padding-bottom: var(--space-2);
+}
+
+.estate-diagram__table th,
+.estate-diagram__table td {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--colour-border);
+  vertical-align: top;
+}
+
+/* The table is the representation, so it scrolls rather than disappearing. */
+.estate-diagram__scroll {
+  overflow-x: auto;
+}
+
+@media (forced-colors: active) {
+  .estate-diagram__node { stroke: CanvasText; }
+  .estate-diagram__edge { stroke: CanvasText; }
+  .estate-diagram__label { fill: CanvasText; }
+}
