@@ -59,9 +59,27 @@ var COPY = {
 
   title: "Follow one order",
 
+  /* Identity and context only. The orientation belongs to state one, which is
+     where the teaching starts; a lead that sets the scene as well leaves the
+     learner reading the same three sentences twice before doing anything. */
   lead:
-    "A customer places an order on a website. The website does not complete " +
-    "the order on its own. Four systems do the work together.",
+    "Follow one customer order through the four systems that complete it.",
+
+  /* Stated once, at the top, and never repeated in the states. A learner
+     should be able to see what they are being asked to be able to do before
+     they agree to spend ten minutes on it. Deliberately the four capabilities
+     the activity actually practises — not the formal objectives in
+     metadata.json, which are the record rather than the promise. */
+  objectives: {
+    title: "What you will learn",
+    lead: "By the end, you should be able to:",
+    items: [
+      "identify a system's responsibility in an estate;",
+      "recognise an interface between two systems;",
+      "explain when one system depends on another;",
+      "trace one transaction across several systems."
+    ]
+  },
 
   progress: function (step, total) {
     return "Step " + step + " of " + total + ".";
@@ -71,14 +89,20 @@ var COPY = {
 
   continueLabel: "Continue",
 
+  /* The empty trace list below already says nothing has been used yet, so
+     this says only what will happen, not that the diagram is empty. */
   diagramEmpty:
-    "The diagram is empty. It fills as you follow the order.",
+    "This fills as you follow the order.",
 
   traceTitle: "Current trace",
 
   traceEmpty: "No interface has been used yet.",
 
   /* --- the eight states ------------------------------------------------ */
+  /* `signal` names the concept the state introduces, and is rendered as
+     CONCEPT · <term>. It is a marker, not a sentence: the teaching copy does
+     the explaining. A state that introduces no new concept has no signal,
+     which is what keeps the marker worth reading. */
 
   states: [
 
@@ -86,94 +110,113 @@ var COPY = {
     {
       signal: null,
       title: "What happens between click and delivery?",
+      /* The four terms are named in the objectives box above, so this does
+         not list them again. */
       body: [
         "A customer places an order on a website. The website does not " +
-        "complete the order on its own. Four systems do the work together.",
-        "Follow one order through them. You will see what each system does.",
-        "You will learn four terms: system, responsibility, interface and " +
-        "dependency."
+        "complete it alone — four systems do the work between them.",
+        "Follow one order through them."
       ],
       action: "Start"
     },
 
     /* S2 SYSTEM AND RESPONSIBILITY ------------------------------------ */
     {
-      signal: "A system has a responsibility in this estate.",
+      signal: "Responsibility",
       title: "The customer website",
       body: [
-        "This is the customer website. It is a system.",
-        "In this estate, the website collects the order. The website does " +
-        "not take the payment. The website does not send the goods.",
-        "What a system does is its responsibility."
+        "This is the customer website.",
+        "In this estate, its responsibility is to collect the customer's " +
+        "order. Payment and fulfilment belong to other systems.",
+        "A system's responsibility is the work it performs in this estate."
       ],
       action: "Add the customer website"
     },
 
-    /* S3 WORKED INTERFACE --------------------------------------------- */
+    /* S3 WORKED INTERFACE ---------------------------------------------
+       Responsibility was established in state two, so it is not restated
+       here. The new information is the line between the two systems. */
     {
-      signal: "Two systems communicate through an interface.",
+      signal: "Interface",
       title: "The website sends the order",
       body: [
-        "The website collects the order. It cannot complete the order.",
-        "The website sends the order to the order service. The order " +
-        "service records the order and tracks its progress.",
-        "Watch what appears between the two systems."
+        "The website sends the order to the order service, which records it " +
+        "and tracks its progress.",
+        "Watch what appears between them."
       ],
       action: "Show me",
       after: [
-        "The line between the two systems is an interface. An interface is " +
-        "how one system sends data to another system."
+        "That line is an interface: a way for one system to send data to " +
+        "another."
       ]
     },
 
-    /* S4 GUIDED HOP ---------------------------------------------------- */
+    /* S4 GUIDED HOP ----------------------------------------------------
+       No signal: this state practises responsibility rather than introducing
+       a concept. The hint points back at the concept without naming the
+       system, because state two already gave the learner what they need. */
     {
-      signal: "Your turn.",
+      signal: null,
       title: "The order needs payment",
       body: [
-        "The order service must take the payment. It cannot take the " +
-        "payment itself.",
+        "The order now needs a payment.",
         "Which system should the order service use?"
       ],
-      hint:
-        "Read what each system is responsible for. Only one of them takes " +
-        "payments.",
+      hint: "Use each system's responsibility to decide.",
+      /* Every feedback leads with a cue saying WHAT HAPPENED, then says WHY.
+         A cue is a result, not a mark: the one for a system that fits names
+         the system, and the one for a system that does not says so plainly
+         and hands the choice back. Neither says right or wrong. */
       choices: [
         {
           id: "sys-pay",
           label: "Payment provider",
           correct: true,
-          feedback:
-            "The order service sends a payment request to the payment " +
-            "provider. The payment provider takes the payment. It is " +
-            "external: your organisation does not run it."
+          feedback: {
+            cue: "Payment provider",
+            body: [
+              "The order service sends a payment request to the payment " +
+              "provider.",
+              "The payment provider handles the payment in this estate. It " +
+              "is an external service: your organisation does not run it."
+            ]
+          }
         },
         {
           id: "sys-web",
           label: "Customer website",
-          feedback:
-            "In this estate, the customer website collects the order. It " +
-            "does not take payments. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "In this estate, the customer website collects the order. It " +
+              "does not take payments.",
+              "Try another system."
+            ]
+          }
         },
         {
           id: "sys-warehouse",
           label: "Warehouse management",
-          feedback:
-            "In this estate, the warehouse management system sends the " +
-            "goods. It does not take payments. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "In this estate, the warehouse management system handles " +
+              "fulfilment. It does not take payments.",
+              "Try another system."
+            ]
+          }
         }
       ]
     },
 
     /* S5 NAME THE DEPENDENCY ------------------------------------------ */
     {
-      signal: "A dependency is one system needing another.",
+      signal: "Dependency",
       title: "The order service depends on the payment provider",
       body: [
-        "The order service cannot take the payment on its own. It needs the " +
-        "payment provider.",
-        "The order service depends on the payment provider for this step. " +
-        "That is a dependency."
+        "The order service needs the payment provider to complete this " +
+        "step. That makes the payment provider a dependency.",
+        "A dependency is another system that this work relies on."
       ],
       action: "Continue"
     },
@@ -191,62 +234,101 @@ var COPY = {
           id: "sys-warehouse",
           label: "Warehouse management",
           correct: true,
-          feedback:
-            "The order service sends the order to the warehouse management " +
-            "system. The warehouse management system sends the goods. The " +
-            "order service now has a second dependency."
+          feedback: {
+            cue: "Warehouse management",
+            body: [
+              "The order service sends the order to the warehouse " +
+              "management system for fulfilment.",
+              "That is a second dependency."
+            ]
+          }
         },
         {
           id: "sys-pay",
           label: "Payment provider",
-          feedback:
-            "The payment provider took the payment. It does not send goods " +
-            "in this estate. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "The payment provider took the payment. It does not handle " +
+              "fulfilment in this estate.",
+              "Try another system."
+            ]
+          }
         },
         {
           id: "sys-web",
           label: "Customer website",
-          feedback:
-            "The customer website collected the order. It does not send " +
-            "goods in this estate. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "The customer website collected the order. It does not " +
+              "handle fulfilment in this estate.",
+              "Try another system."
+            ]
+          }
         }
       ]
     },
 
-    /* S7 ONE TECHNICAL CONSEQUENCE ------------------------------------ */
+    /* S7 ONE TECHNICAL CONSEQUENCE ------------------------------------
+       The closing principle is scoped to a step and hedged with "can". A
+       dependency does not tell you what stops in general; it tells you what
+       this step relies on. Resilience belongs to a later activity. */
     {
-      signal: "A dependency tells you what stops.",
-      title: "The payment provider is not available",
+      signal: "Dependency",
+      title: "The payment provider is unavailable",
       body: [
-        "The payment provider does not answer. The order service sends the " +
-        "payment request and gets no reply.",
+        "The payment provider does not answer.",
         "Which of these still happen? Choose all that apply."
       ],
+      /* `outcome` is shown against each option once the learner checks. It
+         reports what the trace does, not what they ticked — the same three
+         outcomes appear whatever was selected, because this is a consequence
+         to understand and not an answer to be scored. */
       options: [
-        { id: "record", label: "The order service records the order", holds: true },
-        { id: "payment", label: "The payment step completes", holds: false },
-        { id: "warehouse", label: "The order service reaches the warehouse management system", holds: false }
+        {
+          id: "record",
+          label: "The order service records the order",
+          holds: true,
+          outcome: "Still happens"
+        },
+        {
+          id: "payment",
+          label: "The payment step completes",
+          holds: false,
+          outcome: "Does not complete"
+        },
+        {
+          id: "warehouse",
+          label: "The order service reaches the warehouse management system",
+          holds: false,
+          outcome: "Not reached"
+        }
       ],
       action: "Check my answer",
+      resolutionCue: "What the trace does",
       resolution: [
         "The order service still records the order. That work needs no other " +
         "system.",
-        "The payment step does not complete. The order service waits for a " +
-        "reply that does not arrive, so the trace stops at the payment " +
-        "provider.",
-        "Because the trace stops there, the order service never uses the " +
-        "interface to the warehouse management system. An unavailable system " +
-        "stops the systems that depend on it, and every interface after them."
+        "The payment request cannot complete, so this trace stops at the " +
+        "payment provider. The order service never uses the interface to the " +
+        "warehouse management system.",
+        "If a system depends on another system for a step, that step can be " +
+        "interrupted when the dependency is unavailable."
       ]
     },
 
-    /* S8 RECAP -------------------------------------------------------- */
+    /* S8 RECAP ---------------------------------------------------------
+       The four terms are restated on purpose. This is retrieval, not the
+       accidental repetition the rest of this file works to avoid: the
+       learner meets each term again after using it, which is where it
+       consolidates. Do not thin it out to match the states above. */
     {
       signal: null,
       title: "What you traced",
       body: [
-        "You followed one order through four systems. Each system did one " +
-        "part of the work."
+        "You followed one order through four systems. Each did one part of " +
+        "the work."
       ],
       terms: [
         { term: "System", meaning: "A part of the estate with a responsibility." },
@@ -260,6 +342,17 @@ var COPY = {
       ]
     }
   ],
+
+  /* --- the mark on an answered choice -----------------------------------
+     The glyph is the visible signal and the label is its text equivalent,
+     announced but not shown, because the cue below the choices already says
+     the same thing in words. Between them, the border, the glyph and the cue
+     carry the state three ways, none of which is colour. */
+
+  marks: {
+    correct: { glyph: "✓", label: "Fits" },
+    rejected: { glyph: "✗", label: "Does not fit" }
+  },
 
   /* --- announcements ---------------------------------------------------- */
 
@@ -278,12 +371,23 @@ var COPY = {
       return from + " now sends data to " + to + ".";
     },
 
-    reconsider: "That system has a different responsibility. Choose again.",
+    /* The cue and the first line of the reason, so a screen-reader user gets
+       the same two things a sighted one sees: what happened, and why. */
+    answered: function (cue, reason) {
+      return cue + ". " + reason;
+    },
 
     finished: "Trace complete. Four terms, four systems."
   },
 
   /* --- the artefact ----------------------------------------------------- */
+
+  /* Two leads, because the block is present from the start but is not the
+     learner's business until the trace is finished. While the activity is
+     running it says only when it becomes useful; at the recap it describes
+     what it contains. See activity.css for the matching de-emphasis. */
+  artefactLeadPending:
+    "Ready when the trace is complete.",
 
   artefactLead:
     "A short note recording the trace you followed and the four terms it " +

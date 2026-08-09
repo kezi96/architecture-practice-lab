@@ -94,6 +94,30 @@ branching, no failure modes beyond the single unavailability, and no discussion
 of how the interfaces are actually implemented. It teaches four terms. Anything
 more belongs to a later activity.
 
+### What this activity deliberately does not teach: push versus pull
+
+An interface here is only *one system sending data to another*. How it sends it
+is out of scope, and that includes the direction of initiative. **Push and pull
+belong to the integration activity, "Pick the pipe", which owns them** along
+with APIs, polling, webhooks, events and queues:
+
+- **Push** — a source sends data when something happens.
+- **Pull** — a consumer requests or polls for data when it needs it.
+
+Neither word appears in the learner copy, and neither should be added to it.
+The temptation is real: state three shows the website *sending* the order,
+which invites "so that's a push, then?" from anyone who already knows the term.
+The honest answer from the front is that this estate does not say, that the
+distinction is real and worth having, and that it is the subject of a later
+activity. Answering it properly here means defining a mechanism the activity
+then never uses, on top of four terms the learner is still assembling.
+
+If a learner raises it, note it on the board and move on. It is a good question
+arriving one activity early.
+
+`scripts/test-follow-one-order.py` fails the build if either term appears in
+learner-facing copy, so this is enforced rather than merely intended.
+
 ## Accessibility notes
 
 The trace list under the diagram carries the same interfaces in the same order

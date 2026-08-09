@@ -64,11 +64,16 @@ per state, and the learner sets the pace — nothing advances on a timer.
 Make the current learning target visible on screen, in words, while the learner
 works on it:
 
-> **You are learning**
-> A dependency exists when one system needs another system to complete its work.
+> **CONCEPT** · Dependency
 
-Then let them experience that sentence. A signal is a label on the thing being
-done now, not a summary written afterwards.
+Keep it to the name of the concept. A signal is a label on the thing being done
+now, not a summary written afterwards — and a label that expands into a full
+sentence on every state becomes a formula the learner stops reading, which
+costs you the signal itself. Let the teaching copy do the explaining.
+
+Signal only the states that introduce something. A state that practises a
+concept already named, or that recaps, carries no signal: the marker is worth
+reading because it is not always there.
 
 ### Worked example, then guided practice, then independent attempt
 

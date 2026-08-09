@@ -89,6 +89,60 @@ check("the activity declares its flow as a hop graph",
 check("progress is shown to the learner", "progress:" in copy_code)
 
 
+print("\n=== Signals are markers, not sentences =============================")
+
+#: The `signal:` value of each state, in order. None where a state has none.
+SIGNALS = []
+for block in STATES:
+    match = re.search(r'signal:\s*(null|"((?:[^"\\]|\\.)*)")', block)
+    SIGNALS.append(None if not match or match.group(1) == "null" else match.group(2))
+
+named_concepts = [s for s in SIGNALS if s]
+check("some states name the concept they introduce", len(named_concepts) >= 3,
+      f"found {named_concepts}")
+for signal in named_concepts:
+    check(f"{signal!r} is a marker, not a sentence",
+          len(signal.split()) <= 3 and "." not in signal)
+
+# A label on every state is a formula, and a formula stops being read.
+check("states that introduce no concept carry no signal",
+      any(s is None for s in SIGNALS), f"found {SIGNALS}")
+check("the recap carries no signal", SIGNALS[-1] is None)
+
+
+print("\n=== The page lead does not restate the opening state ===============")
+
+def runs(text, size=5):
+    """Every `size`-word run in a piece of copy, lowercased."""
+    words = re.findall(r"[a-z']+", text.lower())
+    return {" ".join(words[i:i + size]) for i in range(len(words) - size + 1)}
+
+lead_match = re.search(r"lead:\s*\n?\s*((?:\s*\"(?:[^\"\\]|\\.)*\"\s*\+?)+)", copy_code)
+lead_text = learner_strings(lead_match.group(1)) if lead_match else ""
+opening = learner_strings(STATES[0])
+shared = runs(lead_text) & runs(opening)
+check("the lead is not the opening state written twice", not shared,
+      f"shared wording: {sorted(shared)[:3]}")
+check("the lead is short", 0 < len(lead_text.split()) <= 20,
+      f"{len(lead_text.split())} words")
+
+
+print("\n=== The export waits its turn ======================================")
+
+check("the artefact block declares a phase", 'data-phase="pending"' in
+      (ACTIVITY / "activity.html").read_text(encoding="utf-8"))
+check("the activity moves the artefact to its ready phase",
+      '"ready" : "pending"' in activity_code or "ready ? " in activity_code)
+check("the artefact has a quiet lead for the states before the recap",
+      "artefactLeadPending" in copy_code)
+check("the export is de-emphasised rather than removed",
+      'data-phase="pending"' in (ACTIVITY / "activity.css").read_text(encoding="utf-8"))
+# Hiding it would be the easy fix and the wrong one: artefact-export.js
+# answers an early press with a reason, and that reason is worth meeting.
+check("the export is never hidden from the learner",
+      "artefactNotReady" in activity_code)
+
+
 print("\n=== Worked example before practice ==================================")
 
 # State 3 is the first interface. It must demonstrate, not ask.
@@ -115,17 +169,101 @@ check("state 6 withdraws the hint", "hint:" not in independent,
 
 print("\n=== Feedback is technical, never a mark ============================")
 
-feedback_blocks = re.findall(r'feedback:(.*?)(?=\n\s*\}|\n\s*"?[a-z]+:)',
-                            copy_code, re.S)
+
+def blocks_for(key, source):
+    """The raw text of each `key: {…}`, brace-matched rather than guessed."""
+    found = []
+    for match in re.finditer(rf"\b{key}:\s*\{{", source):
+        depth, i = 0, match.end() - 1
+        while i < len(source):
+            if source[i] == "{":
+                depth += 1
+            elif source[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    found.append(source[match.end():i])
+                    break
+            i += 1
+    return found
+
+
+feedback_blocks = blocks_for("feedback", copy_code)
 feedbacks = [learner_strings(block) for block in feedback_blocks]
 joined = " ".join(feedbacks).lower()
-check("every choice carries feedback", len(feedbacks) >= 6, f"found {len(feedbacks)}")
+check("every choice carries feedback", len(feedback_blocks) >= 6,
+      f"found {len(feedback_blocks)}")
 for word in ("wrong", "incorrect", "well done", "try again"):
     check(f"feedback never says {word!r}", word not in joined)
 check("a rejected choice states a responsibility",
       joined.count("does not take payments") >= 2 or joined.count("in this estate") >= 2)
+# The wording changed from "Choose again" to "Try another system" in the
+# feedback rewrite. What is under test is that the question is handed back,
+# not which of the two sentences does it.
 check("a rejected choice invites another attempt",
-      joined.count("choose again") >= 4)
+      joined.count("try another system") + joined.count("choose again") >= 4,
+      f"found {joined.count('try another system')} + {joined.count('choose again')}")
+
+
+print("\n=== What happened, then why ========================================")
+
+# Every feedback leads with a cue, so the outcome is legible before the
+# reasoning. A feedback that is only an explanation is the state this pass
+# was fixing: technically correct and visually indistinguishable.
+check("every feedback leads with a cue",
+      all("cue:" in block for block in feedback_blocks),
+      f"{sum('cue:' not in b for b in feedback_blocks)} without one")
+check("every feedback explains itself",
+      all("body:" in block for block in feedback_blocks))
+
+cues = [re.search(r'cue:\s*"([^"]*)"', block) for block in feedback_blocks]
+cues = [match.group(1) for match in cues if match]
+check("a choice that does not fit says so in words",
+      cues.count("Not this system") >= 4, f"found {cues}")
+# "Payment provider", not "Correct" — the cue is meant to say what the estate
+# did, which is the thing worth remembering afterwards.
+check("a choice that fits reports a result rather than a verdict",
+      not any(cue in ("Correct", "Right", "Well done", "Yes") for cue in cues),
+      f"found {cues}")
+
+# The tone attribute has to be one the stylesheet actually defines, or the
+# feedback box silently renders identically whatever happened. That was the
+# defect: activity.js passed "affirm" and "neutral", which match no rule.
+kit = (REPO / "components" / "activity-kit.css").read_text(encoding="utf-8")
+defined_tones = set(re.findall(r'\.feedback\[data-tone="([a-z]+)"\]', kit))
+used_tones = set(re.findall(r'say\([^)]*?"([a-z]+)"\s*\)', activity_code))
+check("every feedback tone is one the stylesheet defines",
+      used_tones <= defined_tones,
+      f"used {sorted(used_tones)}, defined {sorted(defined_tones)}")
+
+check("a correct choice and a rejected one get different tones",
+      '"good"' in activity_code and '"warn"' in activity_code)
+
+
+print("\n=== The state is not carried by colour alone =======================")
+
+check("an answered choice is marked on the control itself",
+      'setAttribute("data-state"' in activity_code)
+check("the mark has a text equivalent",
+      "visually-hidden" in activity_code and "COPY.marks" in activity_code)
+check("both marks carry a glyph and a label",
+      all(key in copy_code for key in ("glyph:", "label:")))
+check("the correct state changes the border weight, not only its colour",
+      "box-shadow: inset 0 0 0 2px var(--tone-affirm)" in kit)
+check("the rejected state changes the border style, not only its colour",
+      re.search(r'button\[data-state="rejected"\]\s*\{[^}]*border-style:\s*dashed', kit)
+      is not None)
+check("the marks survive forced colours",
+      re.search(r'forced-colors[^}]*\}[^@]*?button\[data-state="correct"\]', kit, re.S)
+      is not None or 'button[data-state="correct"] {\n    border: 3px solid ButtonText'
+      in kit)
+
+# The consequence state gets the same treatment: each option is labelled with
+# what the trace does, without being compared to what the learner ticked.
+check("each consequence option declares its outcome", copy_code.count("outcome:") >= 3)
+check("the consequence marks each option when it resolves",
+      'setAttribute("data-outcome"' in activity_code)
+check("the consequence still does not score the learner",
+      "score" not in activity_code.lower() and "correctCount" not in activity_code)
 
 
 print("\n=== Diagram and trace change together ==============================")
@@ -196,6 +334,43 @@ if artefact:
     check("the artefact refuses before the trace is finished", "ready: false" in body)
 check("the artefact disclaims being a complete document",
       "not a complete architecture document" in lower)
+
+
+print("\n=== The learner is told what they will learn =======================")
+
+html = (ACTIVITY / "activity.html").read_text(encoding="utf-8")
+objectives = blocks_for("objectives", copy_code)
+check("the activity states its objectives", len(objectives) == 1)
+if objectives:
+    listed = re.search(r"items:\s*\[(.*?)\]", objectives[0], re.S)
+    bullets = re.findall(r'"((?:[^"\\]|\\.)*)"', listed.group(1)) if listed else []
+    check("there are four of them", len(bullets) == 4, f"found {len(bullets)}")
+    check("each is something the learner can do",
+          all(re.match(r"(identify|recognise|explain|trace|describe|name)\b", b)
+              for b in bullets), f"found {bullets}")
+    check("the box stays compact",
+          sum(len(b.split()) for b in bullets) <= 45,
+          f"{sum(len(b.split()) for b in bullets)} words")
+check("the objectives box is in the markup", 'data-hook="objectives"' in html)
+check("it is hidden until it is filled",
+      re.search(r'data-hook="objectives"[^>]*hidden', html, re.S) is not None)
+
+# Stated once. A state that lists the four terms again is the repetition this
+# box was added to replace, not a second helping of it.
+check("the opening state does not list the terms again",
+      "four terms" not in learner_strings(STATES[0]).lower(),
+      learner_strings(STATES[0]))
+
+
+print("\n=== Push and pull belong to the integration activity ===============")
+
+# Not in LATER below, because these two need the word-boundary check: "pull"
+# is a substring of nothing here, but "push" would match a stray "pushes".
+for term in ("push", "pull", "polling", "poll", "webhook"):
+    check(f"{term!r} is not taught here",
+          re.search(rf"\b{term}", learner_text, re.I) is None)
+check("the teaching notes record where push versus pull is taught",
+      "Pick the pipe" in (ACTIVITY / "teaching-notes.md").read_text(encoding="utf-8"))
 
 
 print("\n=== Scope: four terms, and none of the later concepts ==============")

@@ -42,6 +42,10 @@
     var diagram = EstateDiagram.control(shell.$("[data-estate-diagram]"));
 
     var lead = shell.$('[data-hook="lead"]');
+    var objectives = shell.$('[data-hook="objectives"]');
+    var objectivesTitle = shell.$('[data-hook="objectives-title"]');
+    var objectivesLead = shell.$('[data-hook="objectives-lead"]');
+    var objectivesList = shell.$('[data-hook="objectives-list"]');
     var signal = shell.$('[data-hook="signal"]');
     var signalText = shell.$('[data-hook="signal-text"]');
     var panelTitle = shell.$('[data-hook="panel-title"]');
@@ -54,6 +58,7 @@
     var advance = shell.$('[data-hook="advance"]');
     var progress = shell.$('[data-hook="progress"]');
     var artefactLead = shell.$('[data-hook="artefact-lead"]');
+    var artefactBlock = shell.$("[data-artefact-export]");
     var traceTitle = shell.$('[data-hook="trace-title"]');
     var diagramEmpty = shell.$("[data-estate-empty]");
     var traceEmpty = shell.$("[data-estate-trace-empty]");
@@ -62,12 +67,42 @@
     var settled = false;      // the current state's question has been answered
 
     lead.textContent = COPY.lead;
+    renderObjectives();
     traceTitle.textContent = COPY.traceTitle;
     diagramEmpty.textContent = COPY.diagramEmpty;
     traceEmpty.textContent = COPY.traceEmpty;
-    artefactLead.textContent = COPY.artefactLead;
+
+    /* Stated once, before the activity starts, and never again. It is built
+       from COPY rather than written into activity.html so that copy.js stays
+       the one place a reviewer has to read to see everything a learner is
+       shown. Hidden until it is filled, so it is not an empty box with
+       JavaScript off. */
+    function renderObjectives() {
+      objectivesTitle.textContent = COPY.objectives.title;
+      objectivesLead.textContent = COPY.objectives.lead;
+      clear(objectivesList);
+      COPY.objectives.items.forEach(function (item) {
+        var row = document.createElement("li");
+        row.textContent = item;
+        objectivesList.appendChild(row);
+      });
+      objectives.hidden = false;
+    }
 
     function state() { return COPY.states[index]; }
+
+    function finished() { return index >= COPY.states.length - 1; }
+
+    /* The export is not hidden — pressing it early is how a learner finds out
+       what it will contain, and artefact-export.js answers with a reason. It
+       is only quietened, so it stops competing with the panel until the recap
+       makes it the last thing left to do. */
+    function markArtefactPhase() {
+      var ready = finished();
+      artefactBlock.setAttribute("data-phase", ready ? "ready" : "pending");
+      artefactLead.textContent =
+        ready ? COPY.artefactLead : COPY.artefactLeadPending;
+    }
 
     function named(id) {
       var system = diagram.system(id);
@@ -87,15 +122,53 @@
       });
     }
 
-    function say(lines, tone) {
+    /* WHAT HAPPENED, then WHY. The cue is a heading in its own right rather
+       than the first sentence of the explanation, so the outcome is legible
+       before any of the reasoning is read.
+
+       The tone values are the ones activity-kit.css actually defines. An
+       earlier version passed "affirm" and "neutral", which match no rule, so
+       every feedback box — right or wrong — drew the same grey border and the
+       distinction the learner was meant to see did not exist. */
+    function say(cue, lines, tone) {
       clear(feedback);
-      feedback.setAttribute("data-tone", tone);
+      // No tone at all for a demonstration: it is neither a result nor a
+      // judgement, and a coloured rule would imply one.
+      if (tone) { feedback.setAttribute("data-tone", tone); }
+      else { feedback.removeAttribute("data-tone"); }
+
+      if (cue) {
+        var verdict = document.createElement("p");
+        verdict.className = "feedback__verdict";
+        verdict.textContent = cue;
+        feedback.appendChild(verdict);
+      }
+
       lines.forEach(function (line) {
         var paragraph = document.createElement("p");
         paragraph.textContent = line;
         feedback.appendChild(paragraph);
       });
       feedback.hidden = false;
+    }
+
+    /* The mark on the chosen button: a glyph anyone can see, plus its text
+       equivalent for anyone who cannot. */
+    function mark(button, kind) {
+      var detail = COPY.marks[kind];
+      button.setAttribute("data-state", kind);
+
+      var glyph = document.createElement("span");
+      glyph.className = "choice__mark";
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.textContent = detail.glyph;
+
+      var label = document.createElement("span");
+      label.className = "visually-hidden";
+      label.textContent = " " + detail.label;
+
+      button.appendChild(glyph);
+      button.appendChild(label);
     }
 
     /* --- rendering one state -------------------------------------------- */
@@ -149,6 +222,7 @@
       if (current.action) { advance.textContent = current.action; }
 
       progress.textContent = COPY.progress(index + 1, COPY.states.length);
+      markArtefactPhase();
 
       if (current.closing) {
         paragraphs(closing, current.closing);
@@ -173,16 +247,25 @@
       });
     }
 
-    /* A wrong choice is answered with the technical reason and left open, so
-       the learner corrects a model rather than collecting a mark. */
+    /* A choice that does not fit is answered with the technical reason and
+       the question is left open, so the learner corrects a model rather than
+       collecting a mark. The state on the button is diagnostic, not a score:
+       nothing is counted and nothing is held against them. */
     function answer(choice, button) {
       if (settled) { return; }
-      say([choice.feedback], choice.correct ? "affirm" : "neutral");
+
+      say(choice.feedback.cue, choice.feedback.body,
+          choice.correct ? "good" : "warn");
+      mark(button, choice.correct ? "correct" : "rejected");
+      shell.announce(
+        COPY.announce.answered(choice.feedback.cue, choice.feedback.body[0]),
+        { immediate: true });
+
       if (!choice.correct) {
         button.disabled = true;
-        shell.announce(COPY.announce.reconsider, { immediate: true });
         return;
       }
+
       settled = true;
       shell.$$("button", choices).forEach(function (each) {
         each.disabled = true;
@@ -206,13 +289,29 @@
     }
 
     /* State seven. The resolution is the same whatever was ticked: this is a
-       consequence to understand, not an answer to score. */
+       consequence to understand, not an answer to score. What the learner
+       selected is deliberately not compared against anything — each option is
+       simply labelled with what the trace actually does, which is the thing
+       worth taking away. */
     function resolve() {
       settled = true;
+      var current = state();
+
       shell.$$('input[type="checkbox"]', choices).forEach(function (box) {
         box.disabled = true;
       });
-      say(state().resolution, "neutral");
+
+      current.options.forEach(function (option, at) {
+        var label = shell.$$(".control--choice", choices)[at];
+        if (!label) { return; }
+        label.setAttribute("data-outcome", option.holds ? "holds" : "stops");
+        var tag = document.createElement("span");
+        tag.className = "control--choice__outcome";
+        tag.textContent = option.outcome;
+        label.appendChild(tag);
+      });
+
+      say(current.resolutionCue, current.resolution, "caution");
       offerNext();
     }
 
@@ -253,7 +352,7 @@
       if (current.after && !settled) {
         settled = true;
         applyAdd();
-        say(current.after, "neutral");
+        say(null, current.after, null);
         offerNext();
         return;
       }

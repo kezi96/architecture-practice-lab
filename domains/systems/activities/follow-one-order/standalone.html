@@ -1567,14 +1567,21 @@
   gap: var(--space-3);
 }
 .apl-activity.apl-activity.apl-activity .estate-panel__signal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4em;
   margin: 0;
   font-size: var(--text-sm);
 }
 .apl-activity.apl-activity.apl-activity .estate-panel__signal strong {
-  display: block;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  font-size: var(--text-xs);
   color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal-sep {
+  color: var(--colour-text-muted);
 }
 .apl-activity.apl-activity.apl-activity .estate-panel__title {
   margin: 0;
@@ -1587,6 +1594,65 @@
 .apl-activity.apl-activity.apl-activity .estate-panel__choices {
   display: grid;
   gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: 8.8px 14.4px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button:hover:not([data-state]):not(:disabled) {
+  border-color: var(--colour-accent);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button:disabled {
+  cursor: default;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="correct"] {
+  border-color: var(--tone-affirm);
+  box-shadow: inset 0 0 0 2px var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="rejected"] {
+  border-style: dashed;
+  border-color: var(--tone-warn);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state] {
+  cursor: default;
+  opacity: 1;
+}
+.apl-activity.apl-activity.apl-activity .choice__mark {
+  margin-left: auto;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1;
+}
+.apl-activity.apl-activity.apl-activity .control--choice__outcome {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="correct"] {
+  border: 3px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="rejected"] {
+  border: 1px dashed ButtonText;
+}
 }
 .apl-activity.apl-activity.apl-activity .estate-panel__progress {
   margin: 0;
@@ -1632,10 +1698,93 @@
   width: 100%;
   text-align: left;
 }
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .objectives {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .objectives__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .objectives__lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .objectives__list {
+  margin: var(--space-2) 0 0;
+  padding-left: 18.4px;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .objectives__list li + li {
+  margin-top: 3.2px;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .objectives {
+  border: 1px solid CanvasText;
+    border-left: 3px solid CanvasText;
+}
+}
 .apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .estate-panel__actions {
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .activity__actions--quiet {
+  padding-block: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .activity__actions--quiet button {
+  min-height: 36px;
+  padding: 4.8px 14.4px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .activity__actions--quiet button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  filter: none;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .artefact[data-phase="pending"] {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--colour-border);
+  border-left-color: var(--colour-border);
+  background-color: transparent;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .artefact[data-phase="pending"] .artefact__title,
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .artefact[data-phase="pending"] .artefact__lead {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .artefact[data-phase="pending"] .artefact__actions button {
+  min-height: 36px;
+  padding: 4.8px 14.4px;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .artefact[data-phase="pending"] .artefact__actions button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border-color: var(--colour-border-strong);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-activity="follow-one-order"] .artefact[data-phase="pending"] {
+  border-left-style: dotted;
+}
 }
 </style>
 
@@ -1664,6 +1813,18 @@
       </p>
       <h1 id="fo-heading">Follow one order</h1>
       <p class="hero__lead" data-hook="lead"></p>
+
+      <!-- Filled from COPY.objectives, and hidden until it is, so it never
+           renders as an empty box. Stated here once and nowhere else: the
+           states teach, they do not re-announce what the learner is
+           learning. -->
+      <aside class="objectives" data-hook="objectives"
+             aria-labelledby="fo-objectives-title" hidden>
+        <h2 class="objectives__title" id="fo-objectives-title"
+            data-hook="objectives-title"></h2>
+        <p class="objectives__lead" data-hook="objectives-lead"></p>
+        <ul class="objectives__list" data-hook="objectives-list"></ul>
+      </aside>
 
     </div>
   </section>
@@ -1708,8 +1869,12 @@
         <!-- ============ the teaching panel ============ -->
         <aside class="estate-panel" aria-labelledby="fo-panel-title">
 
+          <!-- A marker, not a sentence: CONCEPT · Interface. The separator
+               is decoration and is hidden from assistive technology, which
+               reads "Concept, Interface". -->
           <p class="estate-panel__signal" data-hook="signal" hidden>
-            <strong>You are learning</strong>
+            <strong>Concept</strong>
+            <span class="estate-panel__signal-sep" aria-hidden="true">·</span>
             <span data-hook="signal-text"></span>
           </p>
 
@@ -1738,16 +1903,26 @@
 
       </div>
 
-      <p class="activity__status" data-activity-status role="status"></p>
+      <!-- Announced, not shown. Every message this activity sends — a system
+           added, an interface used — is already visible in the trace list
+           under the diagram, so printing it again beside the diagram says
+           the same thing twice. The live region stays, because a screen
+           reader has no equivalent of glancing at the list. -->
+      <p class="activity__status visually-hidden" data-activity-status
+         role="status"></p>
 
-      <div class="activity__actions">
+      <div class="activity__actions activity__actions--quiet">
         <button type="button" data-variant="secondary" data-activity-reset>
           Start again
         </button>
       </div>
 
       <!-- ============ the artefact ============ -->
-      <div class="artefact" data-artefact-export>
+      <!-- data-phase is set by activity.js. The block is present throughout
+           so the learner can see where the activity is going, but it is
+           de-emphasised until the recap: nobody should be weighing up
+           Markdown while they are still learning what an interface is. -->
+      <div class="artefact" data-artefact-export data-phase="pending">
         <h3 class="artefact__title">Take this away</h3>
         <p class="artefact__lead" data-hook="artefact-lead"></p>
         <div class="artefact__actions">
@@ -3318,9 +3493,27 @@ var COPY = {
 
   title: "Follow one order",
 
+  /* Identity and context only. The orientation belongs to state one, which is
+     where the teaching starts; a lead that sets the scene as well leaves the
+     learner reading the same three sentences twice before doing anything. */
   lead:
-    "A customer places an order on a website. The website does not complete " +
-    "the order on its own. Four systems do the work together.",
+    "Follow one customer order through the four systems that complete it.",
+
+  /* Stated once, at the top, and never repeated in the states. A learner
+     should be able to see what they are being asked to be able to do before
+     they agree to spend ten minutes on it. Deliberately the four capabilities
+     the activity actually practises — not the formal objectives in
+     metadata.json, which are the record rather than the promise. */
+  objectives: {
+    title: "What you will learn",
+    lead: "By the end, you should be able to:",
+    items: [
+      "identify a system's responsibility in an estate;",
+      "recognise an interface between two systems;",
+      "explain when one system depends on another;",
+      "trace one transaction across several systems."
+    ]
+  },
 
   progress: function (step, total) {
     return "Step " + step + " of " + total + ".";
@@ -3330,14 +3523,20 @@ var COPY = {
 
   continueLabel: "Continue",
 
+  /* The empty trace list below already says nothing has been used yet, so
+     this says only what will happen, not that the diagram is empty. */
   diagramEmpty:
-    "The diagram is empty. It fills as you follow the order.",
+    "This fills as you follow the order.",
 
   traceTitle: "Current trace",
 
   traceEmpty: "No interface has been used yet.",
 
   /* --- the eight states ------------------------------------------------ */
+  /* `signal` names the concept the state introduces, and is rendered as
+     CONCEPT · <term>. It is a marker, not a sentence: the teaching copy does
+     the explaining. A state that introduces no new concept has no signal,
+     which is what keeps the marker worth reading. */
 
   states: [
 
@@ -3345,94 +3544,113 @@ var COPY = {
     {
       signal: null,
       title: "What happens between click and delivery?",
+      /* The four terms are named in the objectives box above, so this does
+         not list them again. */
       body: [
         "A customer places an order on a website. The website does not " +
-        "complete the order on its own. Four systems do the work together.",
-        "Follow one order through them. You will see what each system does.",
-        "You will learn four terms: system, responsibility, interface and " +
-        "dependency."
+        "complete it alone — four systems do the work between them.",
+        "Follow one order through them."
       ],
       action: "Start"
     },
 
     /* S2 SYSTEM AND RESPONSIBILITY ------------------------------------ */
     {
-      signal: "A system has a responsibility in this estate.",
+      signal: "Responsibility",
       title: "The customer website",
       body: [
-        "This is the customer website. It is a system.",
-        "In this estate, the website collects the order. The website does " +
-        "not take the payment. The website does not send the goods.",
-        "What a system does is its responsibility."
+        "This is the customer website.",
+        "In this estate, its responsibility is to collect the customer's " +
+        "order. Payment and fulfilment belong to other systems.",
+        "A system's responsibility is the work it performs in this estate."
       ],
       action: "Add the customer website"
     },
 
-    /* S3 WORKED INTERFACE --------------------------------------------- */
+    /* S3 WORKED INTERFACE ---------------------------------------------
+       Responsibility was established in state two, so it is not restated
+       here. The new information is the line between the two systems. */
     {
-      signal: "Two systems communicate through an interface.",
+      signal: "Interface",
       title: "The website sends the order",
       body: [
-        "The website collects the order. It cannot complete the order.",
-        "The website sends the order to the order service. The order " +
-        "service records the order and tracks its progress.",
-        "Watch what appears between the two systems."
+        "The website sends the order to the order service, which records it " +
+        "and tracks its progress.",
+        "Watch what appears between them."
       ],
       action: "Show me",
       after: [
-        "The line between the two systems is an interface. An interface is " +
-        "how one system sends data to another system."
+        "That line is an interface: a way for one system to send data to " +
+        "another."
       ]
     },
 
-    /* S4 GUIDED HOP ---------------------------------------------------- */
+    /* S4 GUIDED HOP ----------------------------------------------------
+       No signal: this state practises responsibility rather than introducing
+       a concept. The hint points back at the concept without naming the
+       system, because state two already gave the learner what they need. */
     {
-      signal: "Your turn.",
+      signal: null,
       title: "The order needs payment",
       body: [
-        "The order service must take the payment. It cannot take the " +
-        "payment itself.",
+        "The order now needs a payment.",
         "Which system should the order service use?"
       ],
-      hint:
-        "Read what each system is responsible for. Only one of them takes " +
-        "payments.",
+      hint: "Use each system's responsibility to decide.",
+      /* Every feedback leads with a cue saying WHAT HAPPENED, then says WHY.
+         A cue is a result, not a mark: the one for a system that fits names
+         the system, and the one for a system that does not says so plainly
+         and hands the choice back. Neither says right or wrong. */
       choices: [
         {
           id: "sys-pay",
           label: "Payment provider",
           correct: true,
-          feedback:
-            "The order service sends a payment request to the payment " +
-            "provider. The payment provider takes the payment. It is " +
-            "external: your organisation does not run it."
+          feedback: {
+            cue: "Payment provider",
+            body: [
+              "The order service sends a payment request to the payment " +
+              "provider.",
+              "The payment provider handles the payment in this estate. It " +
+              "is an external service: your organisation does not run it."
+            ]
+          }
         },
         {
           id: "sys-web",
           label: "Customer website",
-          feedback:
-            "In this estate, the customer website collects the order. It " +
-            "does not take payments. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "In this estate, the customer website collects the order. It " +
+              "does not take payments.",
+              "Try another system."
+            ]
+          }
         },
         {
           id: "sys-warehouse",
           label: "Warehouse management",
-          feedback:
-            "In this estate, the warehouse management system sends the " +
-            "goods. It does not take payments. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "In this estate, the warehouse management system handles " +
+              "fulfilment. It does not take payments.",
+              "Try another system."
+            ]
+          }
         }
       ]
     },
 
     /* S5 NAME THE DEPENDENCY ------------------------------------------ */
     {
-      signal: "A dependency is one system needing another.",
+      signal: "Dependency",
       title: "The order service depends on the payment provider",
       body: [
-        "The order service cannot take the payment on its own. It needs the " +
-        "payment provider.",
-        "The order service depends on the payment provider for this step. " +
-        "That is a dependency."
+        "The order service needs the payment provider to complete this " +
+        "step. That makes the payment provider a dependency.",
+        "A dependency is another system that this work relies on."
       ],
       action: "Continue"
     },
@@ -3450,62 +3668,101 @@ var COPY = {
           id: "sys-warehouse",
           label: "Warehouse management",
           correct: true,
-          feedback:
-            "The order service sends the order to the warehouse management " +
-            "system. The warehouse management system sends the goods. The " +
-            "order service now has a second dependency."
+          feedback: {
+            cue: "Warehouse management",
+            body: [
+              "The order service sends the order to the warehouse " +
+              "management system for fulfilment.",
+              "That is a second dependency."
+            ]
+          }
         },
         {
           id: "sys-pay",
           label: "Payment provider",
-          feedback:
-            "The payment provider took the payment. It does not send goods " +
-            "in this estate. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "The payment provider took the payment. It does not handle " +
+              "fulfilment in this estate.",
+              "Try another system."
+            ]
+          }
         },
         {
           id: "sys-web",
           label: "Customer website",
-          feedback:
-            "The customer website collected the order. It does not send " +
-            "goods in this estate. Choose again."
+          feedback: {
+            cue: "Not this system",
+            body: [
+              "The customer website collected the order. It does not " +
+              "handle fulfilment in this estate.",
+              "Try another system."
+            ]
+          }
         }
       ]
     },
 
-    /* S7 ONE TECHNICAL CONSEQUENCE ------------------------------------ */
+    /* S7 ONE TECHNICAL CONSEQUENCE ------------------------------------
+       The closing principle is scoped to a step and hedged with "can". A
+       dependency does not tell you what stops in general; it tells you what
+       this step relies on. Resilience belongs to a later activity. */
     {
-      signal: "A dependency tells you what stops.",
-      title: "The payment provider is not available",
+      signal: "Dependency",
+      title: "The payment provider is unavailable",
       body: [
-        "The payment provider does not answer. The order service sends the " +
-        "payment request and gets no reply.",
+        "The payment provider does not answer.",
         "Which of these still happen? Choose all that apply."
       ],
+      /* `outcome` is shown against each option once the learner checks. It
+         reports what the trace does, not what they ticked — the same three
+         outcomes appear whatever was selected, because this is a consequence
+         to understand and not an answer to be scored. */
       options: [
-        { id: "record", label: "The order service records the order", holds: true },
-        { id: "payment", label: "The payment step completes", holds: false },
-        { id: "warehouse", label: "The order service reaches the warehouse management system", holds: false }
+        {
+          id: "record",
+          label: "The order service records the order",
+          holds: true,
+          outcome: "Still happens"
+        },
+        {
+          id: "payment",
+          label: "The payment step completes",
+          holds: false,
+          outcome: "Does not complete"
+        },
+        {
+          id: "warehouse",
+          label: "The order service reaches the warehouse management system",
+          holds: false,
+          outcome: "Not reached"
+        }
       ],
       action: "Check my answer",
+      resolutionCue: "What the trace does",
       resolution: [
         "The order service still records the order. That work needs no other " +
         "system.",
-        "The payment step does not complete. The order service waits for a " +
-        "reply that does not arrive, so the trace stops at the payment " +
-        "provider.",
-        "Because the trace stops there, the order service never uses the " +
-        "interface to the warehouse management system. An unavailable system " +
-        "stops the systems that depend on it, and every interface after them."
+        "The payment request cannot complete, so this trace stops at the " +
+        "payment provider. The order service never uses the interface to the " +
+        "warehouse management system.",
+        "If a system depends on another system for a step, that step can be " +
+        "interrupted when the dependency is unavailable."
       ]
     },
 
-    /* S8 RECAP -------------------------------------------------------- */
+    /* S8 RECAP ---------------------------------------------------------
+       The four terms are restated on purpose. This is retrieval, not the
+       accidental repetition the rest of this file works to avoid: the
+       learner meets each term again after using it, which is where it
+       consolidates. Do not thin it out to match the states above. */
     {
       signal: null,
       title: "What you traced",
       body: [
-        "You followed one order through four systems. Each system did one " +
-        "part of the work."
+        "You followed one order through four systems. Each did one part of " +
+        "the work."
       ],
       terms: [
         { term: "System", meaning: "A part of the estate with a responsibility." },
@@ -3519,6 +3776,17 @@ var COPY = {
       ]
     }
   ],
+
+  /* --- the mark on an answered choice -----------------------------------
+     The glyph is the visible signal and the label is its text equivalent,
+     announced but not shown, because the cue below the choices already says
+     the same thing in words. Between them, the border, the glyph and the cue
+     carry the state three ways, none of which is colour. */
+
+  marks: {
+    correct: { glyph: "✓", label: "Fits" },
+    rejected: { glyph: "✗", label: "Does not fit" }
+  },
 
   /* --- announcements ---------------------------------------------------- */
 
@@ -3537,12 +3805,23 @@ var COPY = {
       return from + " now sends data to " + to + ".";
     },
 
-    reconsider: "That system has a different responsibility. Choose again.",
+    /* The cue and the first line of the reason, so a screen-reader user gets
+       the same two things a sighted one sees: what happened, and why. */
+    answered: function (cue, reason) {
+      return cue + ". " + reason;
+    },
 
     finished: "Trace complete. Four terms, four systems."
   },
 
   /* --- the artefact ----------------------------------------------------- */
+
+  /* Two leads, because the block is present from the start but is not the
+     learner's business until the trace is finished. While the activity is
+     running it says only when it becomes useful; at the recap it describes
+     what it contains. See activity.css for the matching de-emphasis. */
+  artefactLeadPending:
+    "Ready when the trace is complete.",
 
   artefactLead:
     "A short note recording the trace you followed and the four terms it " +
@@ -3608,6 +3887,10 @@ var COPY = {
     var diagram = EstateDiagram.control(shell.$("[data-estate-diagram]"));
 
     var lead = shell.$('[data-hook="lead"]');
+    var objectives = shell.$('[data-hook="objectives"]');
+    var objectivesTitle = shell.$('[data-hook="objectives-title"]');
+    var objectivesLead = shell.$('[data-hook="objectives-lead"]');
+    var objectivesList = shell.$('[data-hook="objectives-list"]');
     var signal = shell.$('[data-hook="signal"]');
     var signalText = shell.$('[data-hook="signal-text"]');
     var panelTitle = shell.$('[data-hook="panel-title"]');
@@ -3620,6 +3903,7 @@ var COPY = {
     var advance = shell.$('[data-hook="advance"]');
     var progress = shell.$('[data-hook="progress"]');
     var artefactLead = shell.$('[data-hook="artefact-lead"]');
+    var artefactBlock = shell.$("[data-artefact-export]");
     var traceTitle = shell.$('[data-hook="trace-title"]');
     var diagramEmpty = shell.$("[data-estate-empty]");
     var traceEmpty = shell.$("[data-estate-trace-empty]");
@@ -3628,12 +3912,42 @@ var COPY = {
     var settled = false;      // the current state's question has been answered
 
     lead.textContent = COPY.lead;
+    renderObjectives();
     traceTitle.textContent = COPY.traceTitle;
     diagramEmpty.textContent = COPY.diagramEmpty;
     traceEmpty.textContent = COPY.traceEmpty;
-    artefactLead.textContent = COPY.artefactLead;
+
+    /* Stated once, before the activity starts, and never again. It is built
+       from COPY rather than written into activity.html so that copy.js stays
+       the one place a reviewer has to read to see everything a learner is
+       shown. Hidden until it is filled, so it is not an empty box with
+       JavaScript off. */
+    function renderObjectives() {
+      objectivesTitle.textContent = COPY.objectives.title;
+      objectivesLead.textContent = COPY.objectives.lead;
+      clear(objectivesList);
+      COPY.objectives.items.forEach(function (item) {
+        var row = document.createElement("li");
+        row.textContent = item;
+        objectivesList.appendChild(row);
+      });
+      objectives.hidden = false;
+    }
 
     function state() { return COPY.states[index]; }
+
+    function finished() { return index >= COPY.states.length - 1; }
+
+    /* The export is not hidden — pressing it early is how a learner finds out
+       what it will contain, and artefact-export.js answers with a reason. It
+       is only quietened, so it stops competing with the panel until the recap
+       makes it the last thing left to do. */
+    function markArtefactPhase() {
+      var ready = finished();
+      artefactBlock.setAttribute("data-phase", ready ? "ready" : "pending");
+      artefactLead.textContent =
+        ready ? COPY.artefactLead : COPY.artefactLeadPending;
+    }
 
     function named(id) {
       var system = diagram.system(id);
@@ -3653,15 +3967,53 @@ var COPY = {
       });
     }
 
-    function say(lines, tone) {
+    /* WHAT HAPPENED, then WHY. The cue is a heading in its own right rather
+       than the first sentence of the explanation, so the outcome is legible
+       before any of the reasoning is read.
+
+       The tone values are the ones activity-kit.css actually defines. An
+       earlier version passed "affirm" and "neutral", which match no rule, so
+       every feedback box — right or wrong — drew the same grey border and the
+       distinction the learner was meant to see did not exist. */
+    function say(cue, lines, tone) {
       clear(feedback);
-      feedback.setAttribute("data-tone", tone);
+      // No tone at all for a demonstration: it is neither a result nor a
+      // judgement, and a coloured rule would imply one.
+      if (tone) { feedback.setAttribute("data-tone", tone); }
+      else { feedback.removeAttribute("data-tone"); }
+
+      if (cue) {
+        var verdict = document.createElement("p");
+        verdict.className = "feedback__verdict";
+        verdict.textContent = cue;
+        feedback.appendChild(verdict);
+      }
+
       lines.forEach(function (line) {
         var paragraph = document.createElement("p");
         paragraph.textContent = line;
         feedback.appendChild(paragraph);
       });
       feedback.hidden = false;
+    }
+
+    /* The mark on the chosen button: a glyph anyone can see, plus its text
+       equivalent for anyone who cannot. */
+    function mark(button, kind) {
+      var detail = COPY.marks[kind];
+      button.setAttribute("data-state", kind);
+
+      var glyph = document.createElement("span");
+      glyph.className = "choice__mark";
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.textContent = detail.glyph;
+
+      var label = document.createElement("span");
+      label.className = "visually-hidden";
+      label.textContent = " " + detail.label;
+
+      button.appendChild(glyph);
+      button.appendChild(label);
     }
 
     /* --- rendering one state -------------------------------------------- */
@@ -3715,6 +4067,7 @@ var COPY = {
       if (current.action) { advance.textContent = current.action; }
 
       progress.textContent = COPY.progress(index + 1, COPY.states.length);
+      markArtefactPhase();
 
       if (current.closing) {
         paragraphs(closing, current.closing);
@@ -3739,16 +4092,25 @@ var COPY = {
       });
     }
 
-    /* A wrong choice is answered with the technical reason and left open, so
-       the learner corrects a model rather than collecting a mark. */
+    /* A choice that does not fit is answered with the technical reason and
+       the question is left open, so the learner corrects a model rather than
+       collecting a mark. The state on the button is diagnostic, not a score:
+       nothing is counted and nothing is held against them. */
     function answer(choice, button) {
       if (settled) { return; }
-      say([choice.feedback], choice.correct ? "affirm" : "neutral");
+
+      say(choice.feedback.cue, choice.feedback.body,
+          choice.correct ? "good" : "warn");
+      mark(button, choice.correct ? "correct" : "rejected");
+      shell.announce(
+        COPY.announce.answered(choice.feedback.cue, choice.feedback.body[0]),
+        { immediate: true });
+
       if (!choice.correct) {
         button.disabled = true;
-        shell.announce(COPY.announce.reconsider, { immediate: true });
         return;
       }
+
       settled = true;
       shell.$$("button", choices).forEach(function (each) {
         each.disabled = true;
@@ -3772,13 +4134,29 @@ var COPY = {
     }
 
     /* State seven. The resolution is the same whatever was ticked: this is a
-       consequence to understand, not an answer to score. */
+       consequence to understand, not an answer to score. What the learner
+       selected is deliberately not compared against anything — each option is
+       simply labelled with what the trace actually does, which is the thing
+       worth taking away. */
     function resolve() {
       settled = true;
+      var current = state();
+
       shell.$$('input[type="checkbox"]', choices).forEach(function (box) {
         box.disabled = true;
       });
-      say(state().resolution, "neutral");
+
+      current.options.forEach(function (option, at) {
+        var label = shell.$$(".control--choice", choices)[at];
+        if (!label) { return; }
+        label.setAttribute("data-outcome", option.holds ? "holds" : "stops");
+        var tag = document.createElement("span");
+        tag.className = "control--choice__outcome";
+        tag.textContent = option.outcome;
+        label.appendChild(tag);
+      });
+
+      say(current.resolutionCue, current.resolution, "caution");
       offerNext();
     }
 
@@ -3819,7 +4197,7 @@ var COPY = {
       if (current.after && !settled) {
         settled = true;
         applyAdd();
-        say(current.after, "neutral");
+        say(null, current.after, null);
         offerNext();
         return;
       }

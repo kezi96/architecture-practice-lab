@@ -127,6 +127,18 @@
         <h1 id="fo-heading">Follow one order</h1>
         <p class="hero__lead" data-hook="lead"></p>
 
+        <!-- Filled from COPY.objectives, and hidden until it is, so it never
+             renders as an empty box. Stated here once and nowhere else: the
+             states teach, they do not re-announce what the learner is
+             learning. -->
+        <aside class="objectives" data-hook="objectives"
+               aria-labelledby="fo-objectives-title" hidden>
+          <h2 class="objectives__title" id="fo-objectives-title"
+              data-hook="objectives-title"></h2>
+          <p class="objectives__lead" data-hook="objectives-lead"></p>
+          <ul class="objectives__list" data-hook="objectives-list"></ul>
+        </aside>
+
       </div>
     </section>
 
@@ -170,8 +182,12 @@
           <!-- ============ the teaching panel ============ -->
           <aside class="estate-panel" aria-labelledby="fo-panel-title">
 
+            <!-- A marker, not a sentence: CONCEPT · Interface. The separator
+                 is decoration and is hidden from assistive technology, which
+                 reads "Concept, Interface". -->
             <p class="estate-panel__signal" data-hook="signal" hidden>
-              <strong>You are learning</strong>
+              <strong>Concept</strong>
+              <span class="estate-panel__signal-sep" aria-hidden="true">·</span>
               <span data-hook="signal-text"></span>
             </p>
 
@@ -200,16 +216,26 @@
 
         </div>
 
-        <p class="activity__status" data-activity-status role="status"></p>
+        <!-- Announced, not shown. Every message this activity sends — a system
+             added, an interface used — is already visible in the trace list
+             under the diagram, so printing it again beside the diagram says
+             the same thing twice. The live region stays, because a screen
+             reader has no equivalent of glancing at the list. -->
+        <p class="activity__status visually-hidden" data-activity-status
+           role="status"></p>
 
-        <div class="activity__actions">
+        <div class="activity__actions activity__actions--quiet">
           <button type="button" data-variant="secondary" data-activity-reset>
             Start again
           </button>
         </div>
 
         <!-- ============ the artefact ============ -->
-        <div class="artefact" data-artefact-export>
+        <!-- data-phase is set by activity.js. The block is present throughout
+             so the learner can see where the activity is going, but it is
+             de-emphasised until the recap: nobody should be weighing up
+             Markdown while they are still learning what an interface is. -->
+        <div class="artefact" data-artefact-export data-phase="pending">
           <h3 class="artefact__title">Take this away</h3>
           <p class="artefact__lead" data-hook="artefact-lead"></p>
           <div class="artefact__actions">
