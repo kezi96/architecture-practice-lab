@@ -216,6 +216,33 @@ a failure.
 - Do not offer a "skip the teaching" control on a foundational activity. It
   becomes the default route and the activity teaches nothing.
 
+### Affordance honesty
+
+If a control looks available, the learner must be able to use it.
+
+Staging an activity so that some things open later is right. Showing the
+later things as dead form controls in the meantime is not. A row of dropdowns
+is a promise; a learner who tries one and cannot move it does not conclude
+"I am early", they conclude "this is broken" — and they are not wrong to,
+because the interface said otherwise.
+
+Three honest options, in order of preference:
+
+1. **Hide it** until it becomes relevant.
+2. **Show the value, not the control.** If the learner needs to know what the
+   setting currently is, print it as text. A value makes no promise, so there
+   is nothing to disappoint.
+3. **Explain the lock in place**, if it must be visible and inert.
+
+A note next to a disabled control saying when it will open is option 3 done
+badly: it is read after the learner has already tried the control, which is
+one press too late.
+
+This applies to the primary action as well. A button whose label does not
+match what pressing it will do — *Send the request* on a state where the
+request is a demonstration the learner is watching — misdescribes the moment
+in the same way.
+
 ### Interaction variety
 
 The instructional rhythm is consistent across the project. The interaction

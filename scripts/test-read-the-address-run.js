@@ -341,10 +341,25 @@ check("no status code is anywhere in the document before a request is sent",
   (beforeText.match(/\b(200|401|404|500)\b/) || []).join(""));
 check("no stage evidence is on the page before a request is sent",
   !/resolved to|Connected to|certificate names/.test(beforeText));
-check("the settings are locked until the worked example has run",
-  page.hook("controls").disabled === true);
-check("and the page says why they are locked",
-  /available once you have sent/.test(page.hook("controls-note").textContent));
+/* These four used to assert that the settings fieldset was DISABLED here, and
+   that a note explained when it would open. The activity was built that way,
+   these tests agreed with it, the reviewer had no criterion against it, and
+   the first human to open the page thought it was broken: a row of dropdowns
+   that will not move reads as a fault, not as a stage of a lesson. What is
+   under test now is the property that was actually wanted — the learner is
+   never shown a control they cannot use. */
+check("no configuration control is offered before the worked example",
+  page.hook("controls").hidden === true);
+check("nothing on the page is a disabled form control",
+  page.root.querySelectorAll("select, fieldset")
+    .every((node) => node.disabled !== true));
+check("the scenario is shown as read-only values instead",
+  page.hook("scenario").hidden === false &&
+  page.hook("scenario-list").children.length > 0);
+check("and it says the values are fixed for now",
+  /fixed for the worked example/i.test(page.hook("scenario-note").textContent));
+check("the send control is not offered yet either",
+  page.root.querySelector('[data-hook="send"]').hidden === true);
 check("the parts of the URL are not labelled yet",
   page.hook("url-parts").hidden === true);
 check("the working address is on the page",
@@ -363,13 +378,17 @@ check("labelling them explains what they decide",
   /scheme decides how the connection is protected/
     .test(page.hook("feedback").textContent));
 page.advance();                                   // state 2 -> 3
-check("the send control opens at the worked example",
-  page.root.querySelector('[data-hook="send"]').disabled === false);
-check("the settings stay locked until the worked example has been sent",
-  page.hook("controls").disabled === true);
+check("the send control appears at the worked example",
+  page.root.querySelector('[data-hook="send"]').hidden === false);
+check("and says it is a demonstration, not an experiment",
+  /worked example/i
+    .test(page.root.querySelector('[data-hook="send"]').textContent),
+  page.root.querySelector('[data-hook="send"]').textContent);
+check("the settings are still not offered as controls",
+  page.hook("controls").hidden === true &&
+  page.hook("scenario").hidden === false);
 check("the first request the learner sends is the one that works",
-  /Send the request with the settings it has now/
-    .test(page.hook("panel-body").textContent));
+  /watch a request that works/i.test(page.hook("panel-body").textContent));
 check("there is no continue control until the request has been sent",
   page.hook("advance").hidden === true);
 
@@ -384,6 +403,44 @@ check("the worked example explains what each stage did",
     .test(page.hook("feedback").textContent));
 check("only then does a continue control appear",
   page.hook("advance").hidden === false);
+
+console.log("\n=== Then the learner gets the controls ==============================");
+
+/* The handover. This is the moment the activity got wrong: the demonstration
+   ends and the learner has to be given something they can actually operate,
+   with the page saying so. */
+
+page.advance();                                   // state 3 -> 4, the lab
+check("the settings become real controls",
+  page.hook("controls").hidden === false &&
+  page.hook("scenario").hidden === true);
+check("and they are operable, not merely visible",
+  page.hook("controls").disabled !== true &&
+  page.root.querySelectorAll("[data-control]").length > 0 &&
+  page.root.querySelectorAll("[data-control]")
+    .every((node) => node.disabled !== true));
+check("the send control now describes an experiment, not a demonstration",
+  !/worked example/i
+    .test(page.root.querySelector('[data-hook="send"]').textContent),
+  page.root.querySelector('[data-hook="send"]').textContent);
+check("the handover is stated in words",
+  /your turn/i.test(page.root.textContent));
+
+/* One condition changed, by the learner, must change where the trace stops.
+   Without this the controls could be live and inert at the same time. */
+const beforeChange = page.states().join(",");
+page.set("hostname", "unknown");
+page.send();
+const afterChange = page.states().join(",");
+check("changing one condition changes the trace", beforeChange !== afterChange,
+  beforeChange + "  ->  " + afterChange);
+check("and it changes it at the stage that condition decides",
+  afterChange.startsWith("failed"), afterChange);
+
+page.set("hostname", "known");
+page.send();
+check("changing it back restores the working trace",
+  page.states().join(",") === beforeChange, page.states().join(","));
 
 console.log("\n=== One failure per stage ===========================================");
 
@@ -639,6 +696,14 @@ console.log("\n=== Reset, twice ================================================
   one.send();
   one.reset();
   check("a second reset is identical to the first", snapshot(one) === first);
+
+  /* A whole-page snapshot would pass even if reset left the learner holding
+     live controls on the opening state, because the affordance is an
+     attribute and the snapshot is text. Assert it directly. */
+  check("reset restores the demonstration, not the lab",
+    one.hook("controls").hidden === true &&
+    one.hook("scenario").hidden === false &&
+    one.root.querySelector('[data-hook="send"]').hidden === true);
 }
 
 console.log("\n=== The staggered path ==============================================");

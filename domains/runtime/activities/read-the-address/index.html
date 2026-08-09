@@ -184,24 +184,40 @@
               <dl class="address__parts" data-hook="url-parts" hidden></dl>
             </div>
 
-            <!-- The settings are disabled until the worked example has been
-                 sent, and Send until the worked example is the step: a
-                 learner who breaks the request before seeing it work has been
-                 shown a failing trace first, which is the wrong order. The
-                 note says why rather than leaving a dead control.
+            <!-- Two views of the same six settings, and only ever one of them
+                 on screen.
 
-                 Send sits outside the fieldset so the two can open at
-                 different moments — a disabled fieldset takes every control
-                 inside it with it. -->
+                 BEFORE the worked example they are READ-ONLY VALUES in a
+                 description list. The learner still needs to know what the
+                 request is configured to do — that is what makes the worked
+                 example legible — but they are not offered anything to
+                 operate. An earlier version showed the real <select>s
+                 disabled, with a note saying when they would open. The note
+                 was true and it did not work: a row of dropdowns reads as a
+                 promise that you can change something, so a learner who could
+                 not concluded the page was broken rather than that they were
+                 early. See "Affordance honesty" in the standard.
+
+                 AFTER it, the fieldset replaces them and every control is
+                 live. Nothing on this page is ever a disabled form control.
+
+                 Send sits outside the fieldset because it opens one state
+                 earlier than the settings do. -->
+            <div class="scenario" data-hook="scenario" hidden>
+              <h4 class="scenario__title" data-hook="scenario-title"></h4>
+              <p class="scenario__note" data-hook="scenario-note"></p>
+              <dl class="scenario__list" data-hook="scenario-list"></dl>
+            </div>
+
             <form class="request-form" data-activity-controls>
-              <fieldset class="request-form__group" data-hook="controls" disabled>
+              <fieldset class="request-form__group" data-hook="controls" hidden>
                 <legend class="request-form__legend" data-hook="controls-legend"></legend>
                 <p class="request-form__note" data-hook="controls-note"></p>
                 <div class="request-form__grid" data-hook="control-list"></div>
               </fieldset>
               <div class="request-form__actions">
                 <button class="button button--primary" type="button"
-                        data-hook="send" disabled></button>
+                        data-hook="send" hidden></button>
               </div>
             </form>
 

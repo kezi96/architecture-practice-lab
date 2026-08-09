@@ -99,6 +99,35 @@ loop then makes **one** local commit. It never pushes.
 PASS does not mean the activity has been used by a human. Open it, click it,
 and read it before you believe it.
 
+### Automated PASS is not human acceptance
+
+This is a rule, not a caution, and it was learned the hard way.
+
+*Read the address* passed a full build and review with zero findings and
+opened with a row of dropdowns the learner could not move. The pedagogy was
+right — a worked example before diagnosis — but the interface said "configure
+me" and then refused. The first human to open it thought it was broken.
+
+Neither the builder nor the reviewer could have caught it. Both read source,
+and in the source it looks correct and even considerate: the controls carry a
+note explaining when they open. It is only wrong when you are the person
+sitting in front of it, and no criterion said so, because nobody had thought
+to write one until a human met it.
+
+So, until further notice:
+
+**Every NEW interaction pattern gets a real-browser spot check before we
+build on it.** Not every activity — a fifth activity reusing a mechanic that
+has already been walked does not need it again. But the first time a pattern
+appears, somebody opens it in a browser and uses it.
+
+The loop is still worth running. It removes most of the work and it catches
+things a human reading quickly will not. It cannot tell you how a page feels
+to arrive at, and it will keep passing anything the criteria did not think to
+forbid. When a spot check does find something, the fix goes in twice: into the
+activity, and into the criteria or the standard, so the next build cannot
+repeat it.
+
 ## When it stops for you
 
 Any state other than PASS leaves the working tree exactly as it is, commits

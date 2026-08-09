@@ -1832,9 +1832,49 @@
   border: 1px solid var(--colour-border-strong);
   border-radius: var(--radius-sm);
 }
-.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__group:disabled .control__select,
-.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__group:disabled .control__label {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] [hidden] {
+  display: none;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .scenario {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .scenario__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .scenario__note {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .scenario__list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5.6px var(--space-3);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .scenario__list dt {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .scenario__list dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .scenario {
+  border: 1px solid CanvasText;
+    border-left: 3px solid CanvasText;
+}
 }
 .apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__actions {
   display: flex;
@@ -2185,24 +2225,40 @@
             <dl class="address__parts" data-hook="url-parts" hidden></dl>
           </div>
 
-          <!-- The settings are disabled until the worked example has been
-               sent, and Send until the worked example is the step: a
-               learner who breaks the request before seeing it work has been
-               shown a failing trace first, which is the wrong order. The
-               note says why rather than leaving a dead control.
+          <!-- Two views of the same six settings, and only ever one of them
+               on screen.
 
-               Send sits outside the fieldset so the two can open at
-               different moments — a disabled fieldset takes every control
-               inside it with it. -->
+               BEFORE the worked example they are READ-ONLY VALUES in a
+               description list. The learner still needs to know what the
+               request is configured to do — that is what makes the worked
+               example legible — but they are not offered anything to
+               operate. An earlier version showed the real <select>s
+               disabled, with a note saying when they would open. The note
+               was true and it did not work: a row of dropdowns reads as a
+               promise that you can change something, so a learner who could
+               not concluded the page was broken rather than that they were
+               early. See "Affordance honesty" in the standard.
+
+               AFTER it, the fieldset replaces them and every control is
+               live. Nothing on this page is ever a disabled form control.
+
+               Send sits outside the fieldset because it opens one state
+               earlier than the settings do. -->
+          <div class="scenario" data-hook="scenario" hidden>
+            <h4 class="scenario__title" data-hook="scenario-title"></h4>
+            <p class="scenario__note" data-hook="scenario-note"></p>
+            <dl class="scenario__list" data-hook="scenario-list"></dl>
+          </div>
+
           <form class="request-form" data-activity-controls>
-            <fieldset class="request-form__group" data-hook="controls" disabled>
+            <fieldset class="request-form__group" data-hook="controls" hidden>
               <legend class="request-form__legend" data-hook="controls-legend"></legend>
               <p class="request-form__note" data-hook="controls-note"></p>
               <div class="request-form__grid" data-hook="control-list"></div>
             </fieldset>
             <div class="request-form__actions">
               <button class="button button--primary" type="button"
-                      data-hook="send" disabled></button>
+                      data-hook="send" hidden></button>
             </div>
           </form>
 
@@ -3460,14 +3516,30 @@ var COPY = {
     }
   ],
 
-  controlsLegend: "Change the request",
+  /* --- the scenario, and then the controls ------------------------------
+     Before the worked example the settings are shown as READ-ONLY VALUES,
+     not as disabled form controls.
 
-  /* Why the controls are not available yet. A control that is simply dead
-     teaches nothing about why. */
-  controlsLocked:
-    "These become available once you have sent the request that works.",
+     They used to be a disabled <fieldset> of <select>s with a note saying
+     when they would open. That note was true and it did not work: a row of
+     dropdowns is a promise that you can change something, and a learner who
+     tries and cannot concludes the page is broken rather than that they are
+     early. A value that is not a control makes no promise, so there is
+     nothing to break. See "Affordance honesty" in the standard. */
 
-  controlsReady: "Change one thing at a time, then send it again.",
+  scenarioTitle: "The scenario",
+
+  scenarioNote:
+    "Fixed for the worked example. You choose these yourself afterwards.",
+
+  controlsLegend: "Your turn",
+
+  controlsReady: "Change one condition, then send the request again.",
+
+  /* Two labels for one button, because it does two different things. The
+     first press is a demonstration the learner watches; every press after it
+     is an experiment they designed. */
+  workedSendLabel: "Run worked example",
 
   sendLabel: "Send the request",
 
@@ -3712,9 +3784,9 @@ var COPY = {
       signal: "The five stages",
       title: "One request that works",
       body: [
-        "Send the request with the settings it has now. The five stages run " +
-        "in order.",
-        "Each stage shows what it produced. Open one to read what it does."
+        "First, watch a request that works. Every condition is set so that " +
+        "all five stages succeed.",
+        "Run it, then open a stage to read what it did."
       ],
       expect: { stopsAt: null },
       onExpect: {
@@ -3724,8 +3796,8 @@ var COPY = {
           "protected the connection and checked the certificate. HTTP " +
           "carried the request and brought back a status code. Then the " +
           "application did the work.",
-          "Every stage had to succeed. Break one at a time and watch where " +
-          "the trace stops."
+          "Your turn. The conditions are yours to change now — break one at " +
+          "a time and watch where the trace stops."
         ]
       }
     },
@@ -4094,6 +4166,10 @@ var COPY = {
     var urlParts = shell.$('[data-hook="url-parts"]');
     var controls = shell.$('[data-hook="controls"]');
     var controlsLegend = shell.$('[data-hook="controls-legend"]');
+    var scenario = shell.$('[data-hook="scenario"]');
+    var scenarioTitle = shell.$('[data-hook="scenario-title"]');
+    var scenarioNote = shell.$('[data-hook="scenario-note"]');
+    var scenarioList = shell.$('[data-hook="scenario-list"]');
     var controlsNote = shell.$('[data-hook="controls-note"]');
     var controlList = shell.$('[data-hook="control-list"]');
     var send = shell.$('[data-hook="send"]');
@@ -4377,6 +4453,27 @@ var COPY = {
       });
     }
 
+    /* The same six settings as read-only values, for the states before the
+       learner owns them. A definition list, not a form: there is nothing here
+       to press, so nothing here can disappoint. */
+    function renderScenario() {
+      scenarioTitle.textContent = COPY.scenarioTitle;
+      scenarioNote.textContent = COPY.scenarioNote;
+      clear(scenarioList);
+      CONTROLS.forEach(function (control) {
+        var term = document.createElement("dt");
+        var value = document.createElement("dd");
+        term.textContent = control.label;
+        control.options.forEach(function (option) {
+          if (option.value === settings[control.id]) {
+            value.textContent = option.text;
+          }
+        });
+        scenarioList.appendChild(term);
+        scenarioList.appendChild(value);
+      });
+    }
+
     function syncControls() {
       shell.$$("[data-control]", controlList).forEach(function (select) {
         select.value = settings[select.getAttribute("data-control")];
@@ -4488,7 +4585,7 @@ var COPY = {
     }
 
     function sendRequest() {
-      if (running || send.disabled) { return; }
+      if (running || send.hidden) { return; }
 
       var results = traceNow();
       var delay = shell.prefersReducedMotion() ? 0 : STEP_DELAY;
@@ -4684,11 +4781,22 @@ var COPY = {
 
       /* Send opens at the worked example; the settings open after it. A
          learner who breaks the request before seeing it work has been shown a
-         failing trace first, which is the wrong order to meet them in. */
-      send.disabled = index < 2;
-      controls.disabled = index < 3;
-      controlsNote.textContent =
-        controls.disabled ? COPY.controlsLocked : COPY.controlsReady;
+         failing trace first, which is the wrong order to meet them in.
+
+         "Before" is shown as read-only values and "after" as live controls,
+         and the two swap rather than one being greyed out. Nothing here is
+         ever a disabled form control: a control the learner cannot use is a
+         question they have to answer by pressing it. */
+      var demonstrating = index < 3;
+
+      scenario.hidden = !demonstrating;
+      controls.hidden = demonstrating;
+      if (demonstrating) { renderScenario(); }
+      controlsNote.textContent = COPY.controlsReady;
+
+      // Hidden, not disabled, until there is a request worth sending.
+      send.hidden = index < 2;
+      send.textContent = index === 2 ? COPY.workedSendLabel : COPY.sendLabel;
 
       if (current.choices) { renderChoices(current.choices); }
 

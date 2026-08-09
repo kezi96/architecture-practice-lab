@@ -259,14 +259,30 @@ var COPY = {
     }
   ],
 
-  controlsLegend: "Change the request",
+  /* --- the scenario, and then the controls ------------------------------
+     Before the worked example the settings are shown as READ-ONLY VALUES,
+     not as disabled form controls.
 
-  /* Why the controls are not available yet. A control that is simply dead
-     teaches nothing about why. */
-  controlsLocked:
-    "These become available once you have sent the request that works.",
+     They used to be a disabled <fieldset> of <select>s with a note saying
+     when they would open. That note was true and it did not work: a row of
+     dropdowns is a promise that you can change something, and a learner who
+     tries and cannot concludes the page is broken rather than that they are
+     early. A value that is not a control makes no promise, so there is
+     nothing to break. See "Affordance honesty" in the standard. */
 
-  controlsReady: "Change one thing at a time, then send it again.",
+  scenarioTitle: "The scenario",
+
+  scenarioNote:
+    "Fixed for the worked example. You choose these yourself afterwards.",
+
+  controlsLegend: "Your turn",
+
+  controlsReady: "Change one condition, then send the request again.",
+
+  /* Two labels for one button, because it does two different things. The
+     first press is a demonstration the learner watches; every press after it
+     is an experiment they designed. */
+  workedSendLabel: "Run worked example",
 
   sendLabel: "Send the request",
 
@@ -511,9 +527,9 @@ var COPY = {
       signal: "The five stages",
       title: "One request that works",
       body: [
-        "Send the request with the settings it has now. The five stages run " +
-        "in order.",
-        "Each stage shows what it produced. Open one to read what it does."
+        "First, watch a request that works. Every condition is set so that " +
+        "all five stages succeed.",
+        "Run it, then open a stage to read what it did."
       ],
       expect: { stopsAt: null },
       onExpect: {
@@ -523,8 +539,8 @@ var COPY = {
           "protected the connection and checked the certificate. HTTP " +
           "carried the request and brought back a status code. Then the " +
           "application did the work.",
-          "Every stage had to succeed. Break one at a time and watch where " +
-          "the trace stops."
+          "Your turn. The conditions are yours to change now — break one at " +
+          "a time and watch where the trace stops."
         ]
       }
     },

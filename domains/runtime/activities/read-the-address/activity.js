@@ -63,6 +63,10 @@
     var urlParts = shell.$('[data-hook="url-parts"]');
     var controls = shell.$('[data-hook="controls"]');
     var controlsLegend = shell.$('[data-hook="controls-legend"]');
+    var scenario = shell.$('[data-hook="scenario"]');
+    var scenarioTitle = shell.$('[data-hook="scenario-title"]');
+    var scenarioNote = shell.$('[data-hook="scenario-note"]');
+    var scenarioList = shell.$('[data-hook="scenario-list"]');
     var controlsNote = shell.$('[data-hook="controls-note"]');
     var controlList = shell.$('[data-hook="control-list"]');
     var send = shell.$('[data-hook="send"]');
@@ -346,6 +350,27 @@
       });
     }
 
+    /* The same six settings as read-only values, for the states before the
+       learner owns them. A definition list, not a form: there is nothing here
+       to press, so nothing here can disappoint. */
+    function renderScenario() {
+      scenarioTitle.textContent = COPY.scenarioTitle;
+      scenarioNote.textContent = COPY.scenarioNote;
+      clear(scenarioList);
+      CONTROLS.forEach(function (control) {
+        var term = document.createElement("dt");
+        var value = document.createElement("dd");
+        term.textContent = control.label;
+        control.options.forEach(function (option) {
+          if (option.value === settings[control.id]) {
+            value.textContent = option.text;
+          }
+        });
+        scenarioList.appendChild(term);
+        scenarioList.appendChild(value);
+      });
+    }
+
     function syncControls() {
       shell.$$("[data-control]", controlList).forEach(function (select) {
         select.value = settings[select.getAttribute("data-control")];
@@ -457,7 +482,7 @@
     }
 
     function sendRequest() {
-      if (running || send.disabled) { return; }
+      if (running || send.hidden) { return; }
 
       var results = traceNow();
       var delay = shell.prefersReducedMotion() ? 0 : STEP_DELAY;
@@ -653,11 +678,22 @@
 
       /* Send opens at the worked example; the settings open after it. A
          learner who breaks the request before seeing it work has been shown a
-         failing trace first, which is the wrong order to meet them in. */
-      send.disabled = index < 2;
-      controls.disabled = index < 3;
-      controlsNote.textContent =
-        controls.disabled ? COPY.controlsLocked : COPY.controlsReady;
+         failing trace first, which is the wrong order to meet them in.
+
+         "Before" is shown as read-only values and "after" as live controls,
+         and the two swap rather than one being greyed out. Nothing here is
+         ever a disabled form control: a control the learner cannot use is a
+         question they have to answer by pressing it. */
+      var demonstrating = index < 3;
+
+      scenario.hidden = !demonstrating;
+      controls.hidden = demonstrating;
+      if (demonstrating) { renderScenario(); }
+      controlsNote.textContent = COPY.controlsReady;
+
+      // Hidden, not disabled, until there is a request worth sending.
+      send.hidden = index < 2;
+      send.textContent = index === 2 ? COPY.workedSendLabel : COPY.sendLabel;
 
       if (current.choices) { renderChoices(current.choices); }
 

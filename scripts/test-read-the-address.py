@@ -128,9 +128,37 @@ check("no state before it expects a failing request",
       all('stopsAt: "stage-' not in STATES[at] for at in (0, 1, 2)))
 check("the first failure the learner produces comes after it",
       'stopsAt: "stage-dns"' in STATES[3])
-check("the settings are locked until the worked example",
-      'disabled' in html.split("request-form__group", 1)[1][:60] and
-      "controlsLocked" in copy_code)
+# This assertion used to require the opposite: that the settings fieldset
+# carried `disabled` before the worked example. That is how the defect got
+# through — the activity was built that way, the test agreed with it, and the
+# reviewer had no criterion that said a dead control is a defect. A human
+# opened it and thought the page was broken. See "Affordance honesty" in
+# docs/interactive-learning-standard.md.
+check("the settings are hidden before the worked example, not disabled",
+      "hidden" in html.split("request-form__group", 1)[1][:60] and
+      "disabled" not in html.split("request-form__group", 1)[1][:60])
+check("nothing on the page is a disabled form control",
+      not re.search(r"<(select|fieldset|input)[^>]*\sdisabled", html),
+      "a disabled control is a question the learner answers by pressing it")
+check("the send control is hidden rather than disabled before it opens",
+      re.search(r'data-hook="send"[^>]*hidden', html, re.S) is not None)
+# `[hidden]` is a user-agent rule and any author `display` beats it. The send
+# control carries `.button`, which sets `display: inline-flex`, so hiding it by
+# attribute alone left it on screen. Measured in a real engine, not assumed.
+check("hiding by attribute is not defeated by an author display rule",
+      re.search(r'\[hidden\]\s*\{[^}]*display:\s*none', css) is not None,
+      "site.css sets .button { display: inline-flex }, which wins over [hidden]")
+check("a read-only scenario stands in for the controls",
+      'data-hook="scenario"' in html and "scenarioTitle" in copy_code)
+check("the scenario says the values are fixed for now",
+      "scenarioNote" in copy_code)
+check("the worked example has its own label",
+      "workedSendLabel" in copy_code and "COPY.workedSendLabel" in activity_code)
+check("the label says it is a demonstration",
+      re.search(r'workedSendLabel:\s*"[^"]*[Ww]orked example"', copy_code)
+      is not None)
+check("handing over control is announced in words",
+      "your turn" in lower)
 
 
 print("\n=== Support reduces =================================================")
