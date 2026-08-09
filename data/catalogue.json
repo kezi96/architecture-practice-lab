@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 4,
+    "activities": 5,
     "published": 1
   },
   "domains": [
@@ -106,7 +106,59 @@
       "accent": "#397977",
       "status": "in-preparation",
       "publishedCount": 0,
-      "activities": []
+      "activities": [
+        {
+          "id": "pick-the-pipe",
+          "title": "Pick the pipe",
+          "domain": "integration",
+          "slug": "pick-the-pipe",
+          "summary": "Six ways for two systems to exchange the same information, run one at a time on a board with a clock. Watch who starts, watch what the starter can do while it waits, then choose a mechanism for six requirements this estate actually has — and find out that no single one of them wins.",
+          "learningObjectives": [
+            "Say which system starts an exchange: a push begins with the system holding the information, a pull with the system that wants it.",
+            "Say whether the starter has to wait, and state accurately that asynchronous means it does not need the receiving work finished in the same interaction.",
+            "Keep those two questions apart, and recognise the mechanisms that do not fall into one cell of a grid.",
+            "Recognise what a REST API, a SOAP web service, a webhook, polling, a message queue and a scheduled file transfer are each architecturally for.",
+            "Explain what happens to each of those when the far side of the interface stops answering, without promising delivery the scenario has not established.",
+            "Choose a mechanism from a property of the requirement rather than from product preference."
+          ],
+          "topics": [
+            "synchronous and asynchronous",
+            "push and pull",
+            "REST and HTTP",
+            "SOAP",
+            "webhooks",
+            "polling",
+            "message queues",
+            "batch and file transfer",
+            "temporal coupling"
+          ],
+          "interactionTypes": [
+            "worked example",
+            "message-flow simulation with a time axis",
+            "learner-run mechanism comparison",
+            "a failure condition the learner switches on",
+            "requirement-to-mechanism choice with technical feedback",
+            "artefact export"
+          ],
+          "estimatedMinutes": 20,
+          "difficulty": "Foundational",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-09",
+          "artefact": {
+            "name": "How this interface was chosen",
+            "description": "Markdown: the two questions to ask about any interface — which system starts, and whether the starter has to wait — stated separately and with the cases that do not line up into a grid; the six mechanisms and what each is architecturally for; the mechanism the learner settled on for each of the six requirements together with the property of the requirement that decided it; and what each mechanism does when the far side stops answering, in conditional language. It records only requirements the learner actually settled, reads no control, and states on its face that the requirements come from one fictional estate and that this is a record of six decisions rather than an integration standard.",
+            "format": "markdown"
+          },
+          "accessibilityNotes": "The workspace is ordinary markup rather than a drawing, so it needs no separate text equivalent. Each lane is a name and a role as text; each tick of a run carries its clock, the system that acted, the direction of the message as an arrow with a visually-hidden 'to' or 'back to' beside it, the system it went to, what the message was, and — where there is one — the word Waiting or the words Carrying on for the system that started the exchange. Underneath, the reading states both axes in full sentences, so the outcome of a run is never only a shape or a movement. A tick where something changed at the source says 'Something changed' in words and is additionally drawn with a dashed rule, so it is distinguishable without colour; the same is true of every lane, which is named in the row rather than identified by its rule. A forced-colours block redraws the lanes, the ticks and the panels with system colour keywords. The ticks are staggered so the order of an exchange is visible, and collapse to a single instant update when the reader has asked for reduced motion; the run reads identically either way, because it is the sequence and not the motion that carries the difference between mechanisms. Nothing in the activity is ever a disabled control: the far-side switch does not exist until the step that hands it over, and until then the same setting is shown as a read-only value; a mechanism the learner has already tried keeps its mark and stays pressable, so running the others afterwards is always possible. The far-side switch is a real fieldset with a legend and two real radios, whose ids and group name carry the instance namespace so two copies on one page stay independent. Focus moves to the panel heading on each state change and to the continue control when a step is complete. A polite live region carries one message per run: the mechanism, what the run did, and both axis readings. The layout is a single column until 62rem, the lanes become columns only at 34rem and a tick becomes a four-column row only at 46rem, so nothing scrolls horizontally at 320px or at 400% zoom.",
+          "modelNotes": "A run shows what a mechanism would do between the two systems the step is about, whether or not the far system offers that mechanism. That is deliberate — comparing six mechanisms means running all six — and it is stated on the page under the board, with 'and this system does not offer it' left to the feedback beside it, where it is a property of the requirement rather than of the mechanism. Nothing here is measured and nothing is a benchmark. No message is sent, no system is contacted, no volume is counted and no latency is modelled: a run is a fixed consequence of three things — the mechanism, the pair of systems the step is about, and whether the far side is set to answering — which is why the same choices always produce the same run. The clock down the left of a run is part of the scenario so that order and gaps are visible; it is not a timing figure and must never be quoted as one. The same applies to the row counts and to the four polling checks: they are chosen to make repeated checking visible, not to describe any real interval. Request and response is modelled with two variants, chosen by whether the case's initiator is the system that holds the information or the system that wants it, because treating request-response as inherently a pull is one of the errors the activity exists to remove. The three-lane form used by the queue and the file transfer is a simplification: it shows that something sits between the two systems and that the sender's wait ends there, and it deliberately models nothing about how that something behaves — no durability, no ordering, no capacity — which is why every outcome involving it is stated conditionally. What happens when the far side stops answering is likewise the immediate integration consequence and no more; reliability behaviour is a later activity, and the activity says in place that whether a sender offers a notification again, or how long a message is held, is a property of a system this scenario has not described.",
+          "scenario": {
+            "type": "pattern-fit"
+          },
+          "path": "domains/integration/activities/pick-the-pipe/index.html",
+          "standalone": "domains/integration/activities/pick-the-pipe/standalone.html"
+        }
+      ]
     },
     {
       "slug": "identity",

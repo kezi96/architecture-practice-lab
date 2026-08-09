@@ -1,0 +1,633 @@
+/* =========================================================================
+   Pick the pipe — activity-specific styling only.
+
+   The teaching panel, the feedback block, the choices and the artefact are
+   styled by components/activity-kit.css, because they are shared. What is
+   specific here is the exchange board: the lanes, the ticks of a run, and the
+   reading underneath it.
+
+   NOTHING IN THE BOARD IS CARRIED BY COLOUR. Every tick names the system that
+   acted and, where a message crossed, the system it went to; the arrow has a
+   text equivalent beside it; the waiting column is the word Waiting or the
+   words Carrying on; and a tick where something changed at the source says
+   "Something changed" and is additionally drawn with a dashed rule. Remove
+   the colour and every one of those is still readable.
+
+   The tone tokens are used as RULES, never as text. They are documented in
+   assets/css/tokens.css as clearing 3.5:1, which is enough for a rule and is
+   not enough for a line of small type.
+   ========================================================================= */
+
+/* The board needs width for a clock, two system names and a line of event on
+   one row, so this activity is allowed more than a prose page. */
+[data-activity="pick-the-pipe"] .container {
+  max-width: 76rem;
+}
+
+/* -------------------------------------------------------------------------
+   Layout: workspace beside the panel, stacked when there is no room
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .pipe-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="pick-the-pipe"] .pipe-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="pick-the-pipe"] .pipe-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The situation, or the requirement
+   -------------------------------------------------------------------------
+   Kept in the learner's own view rather than in the teaching panel, because
+   it stays true for every run they make in this step while the panel's
+   feedback changes under them.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .need {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="pick-the-pipe"] .need__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .need__body p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+}
+
+[data-activity="pick-the-pipe"] .need__body p:last-child {
+  margin-bottom: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The far side of the interface
+   -------------------------------------------------------------------------
+   Two shapes for one setting, and only ever one of them on screen. The value
+   is a description list with nothing pressable in it, because before the
+   outage step there is nothing here to press. The control is a real fieldset
+   with two real radios. Nothing on this page is ever a disabled form control.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .far-side__value,
+[data-activity="pick-the-pipe"] .far-side__group {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="pick-the-pipe"] .far-side__title,
+[data-activity="pick-the-pipe"] .far-side__legend {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .far-side__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .far-side__group .far-side__note {
+  margin: var(--space-2) 0 var(--space-2);
+}
+
+[data-activity="pick-the-pipe"] .far-side__list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem var(--space-3);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+[data-activity="pick-the-pipe"] .far-side__list dt {
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .far-side__list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-activity="pick-the-pipe"] .far-side__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+[data-activity="pick-the-pipe"] .far-side__options .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--target);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-activity="pick-the-pipe"] .far-side__options input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  accent-color: var(--colour-accent);
+}
+
+/* -------------------------------------------------------------------------
+   The exchange board
+   -------------------------------------------------------------------------
+   Lanes across the top: the system that HOLDS the information on the left,
+   the system that NEEDS it on the right, and a middle lane only for the two
+   mechanisms that put something between them. That order is fixed for every
+   mechanism and every case, which is what lets the direction of the first
+   arrow BE the push/pull axis rather than a caption about it.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .exchange {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="pick-the-pipe"] .exchange__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .lanes {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 34rem) {
+  [data-activity="pick-the-pipe"] .lanes {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+  }
+}
+
+[data-activity="pick-the-pipe"] .lane {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  min-width: 0;
+}
+
+[data-activity="pick-the-pipe"] .lane__name {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="pick-the-pipe"] .lane__role {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .exchange__previous,
+[data-activity="pick-the-pipe"] .exchange__empty,
+[data-activity="pick-the-pipe"] .exchange__note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .exchange__note {
+  margin: var(--space-3) 0 0;
+}
+
+[data-activity="pick-the-pipe"] .exchange__previous {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--colour-border);
+  background-color: var(--colour-surface);
+  border-radius: var(--radius-sm);
+}
+
+/* --- the ticks ------------------------------------------------------------
+   One row per tick: when, who acted and which way the message went, what it
+   was, and what the system that STARTED the exchange can do at that moment.
+   The last of those is a column of its own because it is the second axis and
+   has to be readable on its own.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .run {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-activity="pick-the-pipe"] .run__tick {
+  display: grid;
+  gap: 0.15rem var(--space-3);
+  grid-template-columns: 1fr;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+@media (min-width: 46rem) {
+  [data-activity="pick-the-pipe"] .run__tick {
+    grid-template-columns: 4.25rem minmax(0, 15rem) minmax(0, 1fr) 7rem;
+    align-items: baseline;
+  }
+}
+
+[data-activity="pick-the-pipe"] .run__clock {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-activity="pick-the-pipe"] .run__actor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  min-width: 0;
+}
+
+[data-activity="pick-the-pipe"] .run__arrow {
+  font-weight: 700;
+}
+
+[data-activity="pick-the-pipe"] .run__to {
+  font-weight: 500;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .run__event {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* The waiting column. The word is the signal; the weight beside it agrees
+   with the word and is not needed to read it. */
+[data-activity="pick-the-pipe"] .run__wait {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+@media (min-width: 46rem) {
+  [data-activity="pick-the-pipe"] .run__wait {
+    text-align: right;
+  }
+}
+
+[data-activity="pick-the-pipe"] .run__wait[data-wait="waiting"] {
+  color: var(--colour-text);
+}
+
+[data-activity="pick-the-pipe"] .run__wait[data-wait="carrying"] {
+  color: var(--colour-text-muted);
+  font-weight: 500;
+}
+
+/* Which lane acted, drawn as an indent and a rule. Both agree with the
+   system name printed in the row, which is what actually carries it. */
+[data-activity="pick-the-pipe"] .run__tick[data-by="source"] {
+  border-left-color: var(--colour-border-strong);
+}
+
+[data-activity="pick-the-pipe"] .run__tick[data-by="middle"] {
+  border-left-color: var(--chart-series-b);
+}
+
+[data-activity="pick-the-pipe"] .run__tick[data-by="target"] {
+  border-left-color: var(--colour-accent);
+}
+
+[data-activity="pick-the-pipe"] .run__tick[data-by="none"] {
+  border-style: dashed;
+  background-color: transparent;
+}
+
+/* A tick where something changed at the source and no message crossed. It
+   says "Something changed" in the row; the dashed rule only agrees. */
+[data-activity="pick-the-pipe"] .run__tick[data-mark="change"] {
+  border-style: dashed;
+  border-left-width: 3px;
+  background-color: var(--colour-accent-soft);
+}
+
+/* --- the reading ----------------------------------------------------------
+   Two axes as two readings of THIS run, and a third line for whatever this
+   run does not fit neatly. Deliberately a description list rather than a
+   grid: a grid would invite the two-by-two that three of these six
+   mechanisms do not belong in.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .reading {
+  display: grid;
+  gap: 0.2rem var(--space-4);
+  grid-template-columns: 1fr;
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 40rem) {
+  [data-activity="pick-the-pipe"] .reading {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+}
+
+[data-activity="pick-the-pipe"] .reading dt {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .reading dd {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+@media (min-width: 40rem) {
+  [data-activity="pick-the-pipe"] .reading dd {
+    margin-bottom: var(--space-2);
+  }
+}
+
+@media (forced-colors: active) {
+  [data-activity="pick-the-pipe"] .lane,
+  [data-activity="pick-the-pipe"] .need,
+  [data-activity="pick-the-pipe"] .exchange,
+  [data-activity="pick-the-pipe"] .far-side__value,
+  [data-activity="pick-the-pipe"] .far-side__group {
+    border: 1px solid CanvasText;
+  }
+
+  [data-activity="pick-the-pipe"] .run__tick {
+    border: 1px solid CanvasText;
+    border-left: 3px solid CanvasText;
+  }
+
+  [data-activity="pick-the-pipe"] .run__tick[data-by="target"] {
+    border-left: 3px solid Highlight;
+  }
+
+  [data-activity="pick-the-pipe"] .run__tick[data-mark="change"],
+  [data-activity="pick-the-pipe"] .run__tick[data-by="none"] {
+    border: 1px dashed CanvasText;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   The choices
+   -------------------------------------------------------------------------
+   A choice carries the mechanism's NAME and one line saying what it IS, so
+   the learner is choosing between categories rather than guessing at labels.
+   What each one DOES is only ever shown by pressing it.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .estate-panel__choices button {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  text-align: left;
+  align-items: start;
+  padding: 0.6rem 0.9rem;
+}
+
+[data-activity="pick-the-pipe"] .choice__name {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+[data-activity="pick-the-pipe"] .choice__what {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+}
+
+/* The mark on a choice that has been run. It sits on its own line rather than
+   pushed to the end of a row, because these controls are two lines tall. */
+[data-activity="pick-the-pipe"] .choice__mark {
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* A tried choice stays fully pressable, and says so: running the others after
+   settling on one is how a learner checks the answer they were given. */
+[data-activity="pick-the-pipe"] .estate-panel__choices button[data-state="tried"] {
+  border-style: dashed;
+}
+
+/* -------------------------------------------------------------------------
+   The principle
+   -------------------------------------------------------------------------
+   Deliberately not styled as feedback. Feedback answers "why that run did
+   that"; this answers "what is true in general", and a learner should be able
+   to see at a glance that they are two different kinds of statement.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .principle {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+[data-activity="pick-the-pipe"] .principle p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+[data-activity="pick-the-pipe"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="pick-the-pipe"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------------------
+   Hierarchy: one primary action at a time
+   -------------------------------------------------------------------------
+   The same rule as the three activities before this one. The mechanisms, the
+   feedback and Continue are the activity; Start again and the export are not,
+   until the recap.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .estate-panel__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+[data-activity="pick-the-pipe"] .activity__actions--quiet {
+  padding-block: var(--space-2);
+}
+
+[data-activity="pick-the-pipe"] .activity__actions--quiet button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+
+[data-activity="pick-the-pipe"] .activity__actions--quiet button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  filter: none;
+}
+
+[data-activity="pick-the-pipe"] .artefact[data-phase="pending"] {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--colour-border);
+  border-left-color: var(--colour-border);
+  background-color: transparent;
+}
+
+[data-activity="pick-the-pipe"] .artefact[data-phase="pending"] .artefact__title,
+[data-activity="pick-the-pipe"] .artefact[data-phase="pending"] .artefact__lead {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .artefact[data-phase="pending"] .artefact__actions button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+
+[data-activity="pick-the-pipe"] .artefact[data-phase="pending"] .artefact__actions button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border-color: var(--colour-border-strong);
+}
+
+/* -------------------------------------------------------------------------
+   What you will learn
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .objectives {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="pick-the-pipe"] .objectives__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-accent);
+}
+
+[data-activity="pick-the-pipe"] .objectives__lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+[data-activity="pick-the-pipe"] .objectives__list {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.15rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="pick-the-pipe"] .objectives__list li + li {
+  margin-top: 0.2rem;
+}
+
+@media (forced-colors: active) {
+  [data-activity="pick-the-pipe"] .objectives {
+    border: 1px solid CanvasText;
+    border-left: 3px solid CanvasText;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Hiding, last and doubled
+   -------------------------------------------------------------------------
+   `[hidden]` is a user-agent rule and ANY author `display` beats it. Several
+   things here are hidden by attribute and some of them set a display mode of
+   their own — `.reading` is a grid, the signal in the shared kit is a flex
+   row — so the attribute alone is not enough.
+
+   The selector is deliberately doubled. Scoping it to the activity gives it
+   the same specificity as every other rule in this file, which makes it a
+   question of source order; `[hidden][hidden]` puts it above them all, so a
+   rule added later cannot quietly bring a hidden element back.
+
+   Measured in a real engine rather than assumed: `.reading` was on screen
+   before any run, with every string and DOM assertion passing. See
+   scripts/browser-smoke.py and docs/automated-loop.md.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] [hidden][hidden] {
+  display: none;
+}

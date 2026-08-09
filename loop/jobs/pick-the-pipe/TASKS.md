@@ -133,3 +133,36 @@ Which criteria you addressed and how; the representation you chose and why;
 what you verified and by what means; what remains outstanding.
 
 Do not report a criterion as addressed because you thought about it.
+
+---
+
+## Status — complete
+
+| Task | State | Where |
+| --- | --- | --- |
+| 1. Read before building | done | GOAL, CRITERIA, the standard, the copy standard, `docs/authoring-an-activity.md`, `data/estates/retail-reference.json`, and all three finished activities |
+| 2. Decide the representation first | done | the reasoning is at the top of `activity.js` and repeated in the markup header |
+| 3. Build the folder | done | `domains/integration/activities/pick-the-pipe/` — six authored files, two generated |
+| 4. Get the technical content right | done | the six easy-and-wrong statements are listed in the header of `copy.js` and each has a test |
+| 5. Write the copy in `copy.js` | done | every learner-facing sentence, with a header recording the deliberate decisions |
+| 6. Build and check | done | `scripts/test-pick-the-pipe.py` (249 assertions) and `scripts/test-pick-the-pipe-run.js` (139), registered in `check-all.py`; browser smoke included; five mutations confirmed the guards fire |
+| 7. Test what the checks cannot | done | driven in a real browser: every state, every mechanism, the outage, reset twice, the export early and late, two copies on one page, and 320px. Keyboard and screen reader remain outstanding |
+| 8. Report | done | in the builder's reply |
+
+### The representation
+
+An **exchange board with a time axis**. The system that holds the information
+is always the left lane and the system that wants it is always the right, so
+the direction of the first arrow *is* the push/pull axis. A separate column
+reports what the system that started can do at the end of each tick — Waiting,
+or Carrying on — so sync/async is a second, independent thing to watch. The
+middle lane appears only for the two mechanisms that put something between the
+systems, and the file-transfer run pushes into it and pulls out of it, which
+refutes a tidy grid without any prose.
+
+### Outstanding
+
+- Keyboard-only operation and a screen-reader pass. The browser walkthrough
+  was script-driven, so it exercised the DOM and the cascade but not the
+  focus order as a person experiences it, and not any assistive technology.
+- A second browser engine. Only Chromium (Edge) is installed here.
