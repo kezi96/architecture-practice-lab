@@ -1,0 +1,27 @@
+# Paths the reviewer must look at, whatever the diff happens to contain.
+# Lines beginning with # are ignored. APL_SCOPE adds to this; it does not
+# replace it.
+#
+# A refinement run may change very little, and an empty diff would otherwise
+# leave the reviewer with no scope at all.
+
+# The activity itself.
+domains/systems/activities/follow-one-order
+
+# The progressive diagram. This activity is its only consumer, its routing and
+# arrowhead geometry are the subject of APL-INT-03 and APL-INT-04, and a
+# regression here would be invisible from the activity folder alone.
+components/estate-diagram.js
+
+# The panel, the choices, the feedback tones and the signal marker are styled
+# here, which is where APL-INT-05 and APL-INT-06 are decided.
+components/activity-kit.css
+
+# The shared estate. Every system name and responsibility the activity states
+# resolves against this file, so APL-TEC-01 depends on it.
+data/estates/retail-reference.json
+
+# The focused suites. They encode the teaching decisions this job protects, so
+# a change that weakens one is a change to the standard, not to a test.
+scripts/test-follow-one-order.py
+scripts/test-estate-geometry.js

@@ -216,6 +216,49 @@ a failure.
 - Do not offer a "skip the teaching" control on a foundational activity. It
   becomes the default route and the activity teaches nothing.
 
+### Interaction variety
+
+The instructional rhythm is consistent across the project. The interaction
+mechanic is not, and must not become so.
+
+Choose the representation that makes the technical concept **visible**. The
+first two activities settled the rhythm, not the mechanic: *Follow one order*
+needed a progressive diagram because a trace is a shape; *Who owns this record?*
+needed a comparison table and a lineage view because duplicated values are a
+grid and a stale copy is a path. Neither is a house style. Reproducing either
+by default — or the eight-state progression, or a third round of
+multiple-choice — is how a curriculum becomes one activity printed sixteen
+times.
+
+Representations worth reaching for, where the subject genuinely has that shape:
+
+progressive architecture diagrams; data-lineage views; sequence and interaction
+traces; network reachability maps; request and response timelines; latency
+waterfalls; token and authentication flows; dependency and failure propagation;
+topology rewiring; deployment placement; configuration experiments; comparison
+matrices; interactive tables; state-transition diagrams; queue and message-flow
+simulations; before-and-after architecture views; and small quantitative charts
+where the concept is genuinely quantitative.
+
+The list is a prompt, not a menu to work through. The test for any of them is
+one question:
+
+> **Does manipulating this representation make the technical concept easier to
+> see?**
+
+If the answer is no, it is decoration, and decoration costs the learner
+attention that the concept needed. A well-chosen table beats a badly motivated
+diagram every time. Equally, a concept with a shape deserves that shape: three
+systems and a stale value drawn as three paragraphs of prose is a failure of
+nerve, not restraint.
+
+Two practical rules:
+
+- Do not add a visualisation for novelty, and do not avoid one for consistency.
+  Both are the same mistake made in opposite directions.
+- A mechanic reused because it genuinely fits is not repetition. A mechanic
+  reused because it already exists is.
+
 ### Clear language is not the same thing as basic content
 
 This is a curriculum rule, and it is the one most likely to be misread from the

@@ -1,0 +1,30 @@
+# Paths the reviewer must look at, whatever the diff happens to contain.
+# Lines beginning with # are ignored. APL_SCOPE adds to this; it does not
+# replace it.
+#
+# A refinement run may change very little, and an empty diff would otherwise
+# leave the reviewer with no scope at all.
+
+# The activity itself. Both workspaces live here rather than in a shared
+# component: the comparison table and the lineage view have one consumer, and
+# neither was made shared before there was a second.
+domains/data/activities/who-owns-this-record
+
+# The panel, the choices, the feedback tones and the objectives box are styled
+# here, which is where APL-ACC-03 is decided.
+components/activity-kit.css
+
+# The canonical estate. Every claim the activity makes about what a system is
+# responsible for resolves against a system's `owns` entry here, so APL-TEC-01
+# and APL-TEC-05 cannot be judged without it.
+data/estates/retail-reference.json
+
+# The structural guard for this activity's facts: no system authoritative for
+# something it does not hold, every id resolving, authority genuinely moving.
+scripts/check-scenario.py
+scripts/test-checks.py
+
+# The focused suite. It encodes the teaching decisions this job protects,
+# including the majority-voting refutation in APL-TEC-03, so a change that
+# weakens it is a change to the standard rather than to a test.
+scripts/test-who-owns-this-record.py

@@ -137,6 +137,46 @@ EOF
 
 criteria_hash() { python3 "$TOOLS" hash "$CRITERIA"; }
 
+# The activity a job is about, found rather than declared: a job named for a
+# slug that has no activity is a job that will review nothing.
+activity_dir() {
+  local found
+  found="$(find "$REPO/domains" -mindepth 3 -maxdepth 3 -type d \
+             -path "*/activities/$JOB" -printf '%P\n' 2>/dev/null | head -1)"
+  [ -n "$found" ] && printf 'domains/%s\n' "$found"
+}
+
+# What APL_DRY_RUN=1 is for: everything the run would resolve, printed, with
+# nothing started. Anything wrong here is wrong before a pane exists.
+dry_run_report() {
+  local dir count
+  dir="$(activity_dir)"
+  count="$(python3 "$TOOLS" criteria-ids "$CRITERIA" | wc -l | tr -d ' ')"
+
+  say "goal         $(rel_path "$GOAL")"
+  say "tasks        $(rel_path "$TASKS")"
+  say "criteria     $(rel_path "$CRITERIA")  ($count criteria)"
+  say "criteria sha $(criteria_hash)"
+
+  if [ -n "$dir" ]; then
+    say "activity     $dir"
+  else
+    say "activity     NOT FOUND — no domains/*/activities/$JOB"
+  fi
+
+  if [ -f "$JOB_DIR/scope.txt" ]; then
+    say "scope        $(rel_path "$JOB_DIR/scope.txt")"
+    grep -v '^[[:space:]]*#' "$JOB_DIR/scope.txt" | sed '/^$/d' | while read -r line; do
+      if [ -e "$REPO/$line" ]; then say "               $line"
+      else say "               $line   MISSING"; fi
+    done
+  else
+    say "scope        none declared"
+  fi
+}
+
+rel_path() { printf '%s\n' "${1#"$REPO"/}"; }
+
 check_criteria_unchanged() {
   local current
   current="$(criteria_hash)"
@@ -179,6 +219,39 @@ preflight() {
       echo "job $JOB is missing $(basename "$required") — a job needs GOAL.md, TASKS.md and CRITERIA.md" >&2
       exit 2; }
   done
+
+  # ---- environment gates ----------------------------------------------
+  # Everything above this line is about the JOB and is enforced always.
+  # Everything below is about the MACHINE, and in a dry run it is reported
+  # rather than enforced.
+  #
+  # A preflight exists to answer "is this job well formed?", and the moment
+  # you want to ask that is while writing the job, at an ordinary shell,
+  # before opening Herdr at all. Refusing to answer it until you are already
+  # inside a Herdr pane made the one flag whose entire purpose is "check
+  # without starting anything" the one flag you could not use for that.
+  # A real run still refuses to start without every one of them.
+  if [ "$DRY_RUN" = "1" ]; then
+    local missing=()
+    [ "${HERDR_ENV:-}" = "1" ] || missing+=("not inside a Herdr pane")
+    herdr workspace list >/dev/null 2>&1 || missing+=("herdr server not reachable")
+    command -v claude >/dev/null || missing+=("claude not on PATH")
+    command -v codex  >/dev/null || missing+=("codex not on PATH")
+    codex login status >/dev/null 2>&1 || missing+=("codex not logged in")
+    git -C "$REPO" config --get user.email >/dev/null 2>&1 \
+      && git -C "$REPO" config --get user.name >/dev/null 2>&1 \
+      || missing+=("git has no author identity here")
+
+    if [ ${#missing[@]} -gt 0 ]; then
+      say "environment  NOT ready for a real run:"
+      for problem in "${missing[@]}"; do say "               - $problem"; done
+    else
+      say "environment  ready"
+    fi
+
+    dry_run_report
+    return 0
+  fi
 
   if [ "${HERDR_ENV:-}" != "1" ]; then
     cat >&2 <<'EOF'
