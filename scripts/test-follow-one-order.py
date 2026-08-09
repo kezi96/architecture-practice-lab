@@ -311,6 +311,28 @@ if reset_body:
     check("reset empties the diagram", "diagram.reset()" in body)
 
 
+print("\n=== A rejected choice keeps the learner's place ====================")
+
+# A disabled element cannot hold focus, so disabling the button the learner
+# has just pressed blurs it and browsers drop focus to <body>. On a question
+# that stays open that is the worst possible place to put a keyboard learner:
+# the systems they have not tried yet are a full page of tabbing behind them.
+# aria-disabled says the same thing to assistive technology and leaves the
+# focus ring on the control they pressed.
+answer_body = re.search(r"function answer\(choice, button\) \{(.*?)\n    \}",
+                        activity_code, re.S)
+check("the activity answers a choice", answer_body is not None)
+if answer_body:
+    body = answer_body.group(1)
+    rejected = body.split("if (!choice.correct)")[-1].split("return;")[0]
+    check("a rejected choice does not blur itself",
+          "button.disabled" not in rejected, rejected.strip())
+    check("a rejected choice is taken out of play for assistive technology",
+          'aria-disabled", "true"' in rejected, rejected.strip())
+    check("a second press of a rejected choice is ignored",
+          'aria-disabled") === "true"' in body)
+
+
 print("\n=== Labels are never truncated =====================================")
 
 # Narrowed from "no slice(0, anywhere" to what the check has always been

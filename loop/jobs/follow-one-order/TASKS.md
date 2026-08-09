@@ -114,3 +114,51 @@ verified and how; anything you could not reproduce; and anything you left
 alone deliberately.
 
 Do not report a criterion as addressed because you looked at it.
+
+---
+
+## Status — this run
+
+1. **Inspect** — done. GOAL, CRITERIA, `copy.js`, `activity.js`, `activity.html`,
+   `activity.css`, `metadata.json`, `estate-diagram.js`, `activity-kit.css`,
+   `artefact-export.js`, `docs/interactive-learning-standard.md`.
+2. **Deterministic QA first** — done, green before any change:
+   `check-all.py` 12/12, `test-follow-one-order.py` 130/130,
+   `test-estate-geometry.js` 244/244.
+3. **Preserve what was approved** — no state added, removed or reordered; no
+   copy rewritten; no `metadata.json` field touched; the interaction mechanic,
+   the diagram, the feedback convention and the artefact are unchanged.
+4. **Repair only verified failures** — one failure found and fixed.
+
+   *APL-ACC-02 / APL-ACC-01.* `activity.js` set `button.disabled = true` on a
+   rejected choice. A disabled element cannot hold focus, so the browser
+   blurred the button the learner had just pressed and moved focus to `<body>`
+   — the criterion's stated failure. On a question that deliberately stays
+   open, that left a keyboard learner a page of tabbing away from the systems
+   they had not tried. Now `aria-disabled="true"`, with a guard against a
+   second press. Focus stays on the control they pressed and the next system
+   is one Tab away. Existing CSS needed no change: the visual state is keyed on
+   `[data-state]`, not `:disabled`.
+
+   Added three regression checks under *A rejected choice keeps the learner's
+   place* in `scripts/test-follow-one-order.py`, so the property cannot revert
+   silently.
+
+   Considered and deliberately not changed — recorded so the next run does not
+   re-open them: APL-INT-01 against states one and five (both read-only by
+   approved design; satisfying it literally would mean adding an interaction,
+   which GOAL forbids); APL-INT-02 against `EstateDiagram.active()` and the
+   resize handler, which redraw without re-tabulating but cannot make the two
+   disagree, because the list is derived from `steps` and neither call touches
+   `steps`; APL-PED-06 against the lead versus state one, which Layer A already
+   asserts.
+5. **Rebuild, then re-check** — done. `check-all.py --fix` regenerated
+   `standalone.html` only; `index.html` links `activity.js` rather than
+   inlining it, so it was already fresh. No other activity's generated output
+   moved. `check-all.py` exits 0.
+6. **Test what the deterministic checks cannot** — **not run.** This
+   environment has no browser and no headless driver (no `chromium`, no
+   `firefox`, no `playwright`, no `jsdom`), and installing one is outside the
+   operating constraints. The behaviours were verified by reading the code
+   paths instead; see the report. A human still needs to walk it in a browser
+   before this loses `draft`.

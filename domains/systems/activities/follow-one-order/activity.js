@@ -250,9 +250,23 @@
     /* A choice that does not fit is answered with the technical reason and
        the question is left open, so the learner corrects a model rather than
        collecting a mark. The state on the button is diagnostic, not a score:
-       nothing is counted and nothing is held against them. */
+       nothing is counted and nothing is held against them.
+
+       A rejected choice is taken out of play with aria-disabled rather than
+       the disabled property. A disabled element cannot hold focus, so setting
+       it on the button the learner has just pressed blurs that button and
+       drops focus to <body>: a keyboard learner is thrown to the top of the
+       document and has to tab back through the whole page to reach the
+       systems they have not tried yet. aria-disabled tells assistive
+       technology the same thing and leaves the focus ring where the learner
+       put it, so the next system is one Tab away. The question stays open
+       either way, which is the part that was approved.
+
+       The correct choice still uses the disabled property, because the
+       question is finished at that point and focus moves to the advance
+       control in offerNext(). */
     function answer(choice, button) {
-      if (settled) { return; }
+      if (settled || button.getAttribute("aria-disabled") === "true") { return; }
 
       say(choice.feedback.cue, choice.feedback.body,
           choice.correct ? "good" : "warn");
@@ -262,7 +276,7 @@
         { immediate: true });
 
       if (!choice.correct) {
-        button.disabled = true;
+        button.setAttribute("aria-disabled", "true");
         return;
       }
 
