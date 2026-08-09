@@ -21,6 +21,8 @@ is the point: it runs on every build in a repository with no browser.
 import json
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -297,8 +299,13 @@ if reset_body:
 
 print("\n=== Labels are never truncated =====================================")
 
+# Narrowed from "no slice(0, anywhere" to what the check has always been
+# about: a system NAME must never be shortened to fit a box. The geometry
+# router slices a path, which is not a label and never was in scope.
 check("the component contains no label truncation",
-      "slice(0," not in component_code and "…" not in component_code)
+      "…" not in component_code and
+      re.search(r"(name|label|category|text)\w*\s*\.\s*slice\(", component_code)
+      is None)
 
 used = re.findall(r'\{ id: "(sys-[a-z-]+)" \}', copy_code)
 by_id = {s["id"]: s for s in estate["systems"]}
@@ -410,6 +417,27 @@ print("\n=== Estate claims stay scoped to this estate =======================")
 check("ownership claims are scoped", lower.count("in this estate") >= 3,
       f"found {lower.count('in this estate')}")
 check("the recap denies a universal rule", "can divide the same work" in lower)
+
+
+print("\n=== Connector geometry =============================================")
+
+# The routing and the arrowhead are geometry, and geometry is worth checking
+# by evaluating rather than by reading. scripts/test-estate-geometry.js loads
+# the real component and asserts the properties that a straight-line connector
+# violated. It needs node, which the Python checks deliberately do not depend
+# on, so a machine without it is told what was skipped rather than passed.
+GEOMETRY = REPO / "scripts" / "test-estate-geometry.js"
+node = shutil.which("node") or shutil.which("nodejs")
+if not node:
+    print("  SKIP  connector geometry (node not found — run it to check the "
+          "arrowheads)")
+else:
+    finished = subprocess.run([node, str(GEOMETRY)], capture_output=True, text=True)
+    tail = [line for line in finished.stdout.splitlines() if "passed," in line]
+    check("the connector geometry tests pass", finished.returncode == 0,
+          finished.stdout[-800:] + finished.stderr[-400:])
+    if tail:
+        print(f"        {tail[-1].strip()}")
 
 
 print("\n" + "=" * 68)

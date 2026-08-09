@@ -1135,9 +1135,15 @@ main:fullscreen > .section:first-child,
   stroke-width: 3;
 }
 
+/* A polyline, because a routed connector has corners. `fill: none` is not
+   optional: an unfilled polyline paints a solid black triangle between its
+   ends by default. Butt caps so the stroke meets the arrowhead's base flush. */
 .estate-diagram__edge {
+  fill: none;
   stroke: var(--colour-text-muted);
   stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: butt;
 }
 
 .estate-diagram__arrow {

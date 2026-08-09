@@ -13,17 +13,39 @@
 
    GEOMETRY, DELIBERATELY DULL
      Nodes are laid out in a serpentine: left to right along a row, then down
-     and back along the next. Consecutive nodes are therefore always either
-     side by side in one row or stacked in one column, which means every
-     connector is a single straight line running through an empty gutter,
-     perimeter to perimeter. A connector can never cross a node or its label,
-     because it never enters the band a node occupies. There is no routing, no
-     physics and no dragging.
+     and back along the next.
 
      An earlier version drew each connector between two node CENTRES. A line
      between two rectangle centres passes through both rectangles and through
-     both labels. That was a geometry error, not a spacing preference, and it
-     is why the rule above is stated so plainly.
+     both labels. That was a geometry error, not a spacing preference, which
+     is why connectors now run perimeter to perimeter through empty bands.
+
+     The version after that assumed the serpentine made every connector a
+     single straight line, on the grounds that consecutive nodes are always
+     adjacent. Consecutive nodes are — but a trace is a TREE, not a path, and
+     an edge does not have to join consecutive nodes. A system that hands work
+     to two others has a second edge that skips a cell, and the assumption
+     fails in two ways at once: the line comes out diagonal, and where the two
+     nodes share a column it passes straight through whatever sits between
+     them. Neither is a rare case. Follow one order hits both, because the
+     order service reaches the payment provider AND the warehouse.
+
+     So connectors are ROUTED, orthogonally, through bands that provably hold
+     no node:
+
+       * the gutter between two rows, clear across the full width;
+       * the channels down each side of the grid, and the gutters between
+         columns, clear down the full height.
+
+     A path is therefore some of: leave through the perimeter, run along a row
+     gutter, drop down a channel, run along another row gutter, arrive through
+     the perimeter. Every segment is axis-aligned and every one lies in an
+     empty band, so no connector can cross a node or its label at any column
+     count. There is still no physics and no dragging.
+
+     The arrowhead is derived from the FINAL segment of the path — see
+     arrowPoints(). Deciding its direction from anything else is what made it
+     look detached from the line it belongs to.
 
    COLUMN COUNT is chosen from the available width — two on a wide screen, one
    below the breakpoint, so a narrow viewport gets a readable vertical trace
@@ -75,10 +97,156 @@
   var GUTTER_X = 56;
   var GUTTER_Y = 46;
   var PAD = 10;
-  var ARROW = 7;
+  /* Reserved down each side of the grid. A connector that has to pass a row it
+     does not stop at travels one of these, because at one column they are the
+     only vertical corridors guaranteed clear of nodes at every row. */
+  var CHANNEL = 26;
+  var ARROW = 9;
 
   /** Below this, one column: a vertical trace reads better than a miniature. */
   var TWO_COLUMN_MIN_PX = 620;
+
+  /* -----------------------------------------------------------------------
+     Pure geometry
+     -----------------------------------------------------------------------
+     Everything below this comment is a function of numbers only — no DOM, no
+     closure over an instance — so scripts/test-estate-geometry.js can load
+     this file and check the real routing rather than a copy of it. It is
+     exposed on EstateDiagram.geometry for that purpose.
+     -------------------------------------------------------------------- */
+
+  function metrics(cols, count) {
+    var rows = Math.max(1, Math.ceil(count / cols));
+    return {
+      rows: rows,
+      width: CHANNEL * 2 + cols * NODE_W + (cols - 1) * GUTTER_X,
+      height: PAD * 2 + rows * NODE_H + (rows - 1) * GUTTER_Y
+    };
+  }
+
+  function position(index, cols) {
+    var row = Math.floor(index / cols);
+    var column = index % cols;
+    if (row % 2 === 1) { column = cols - 1 - column; }   // serpentine
+    var x = CHANNEL + column * (NODE_W + GUTTER_X);
+    var y = PAD + row * (NODE_H + GUTTER_Y);
+    return {
+      x: x, y: y, row: row, column: column,
+      cx: x + NODE_W / 2, cy: y + NODE_H / 2,
+      left: x, right: x + NODE_W, top: y, bottom: y + NODE_H
+    };
+  }
+
+  /** Midline of the empty band between `row` and the row below it. */
+  function rowGutter(row) {
+    return PAD + row * (NODE_H + GUTTER_Y) + NODE_H + GUTTER_Y / 2;
+  }
+
+  /** Vertical corridors that contain no node at any row. */
+  function channels(cols, width) {
+    var list = [CHANNEL / 2, width - CHANNEL / 2];
+    for (var c = 0; c < cols - 1; c += 1) {
+      list.push(CHANNEL + c * (NODE_W + GUTTER_X) + NODE_W + GUTTER_X / 2);
+    }
+    return list;
+  }
+
+  function nearestChannel(cols, width, fromX, toX) {
+    var best = null;
+    var bestCost = Infinity;
+    channels(cols, width).forEach(function (x) {
+      var cost = Math.abs(x - fromX) + Math.abs(x - toX);
+      if (cost < bestCost) { bestCost = cost; best = x; }
+    });
+    return best;
+  }
+
+  /**
+   * An orthogonal path from one node's perimeter to another's, as [x, y]
+   * points. Straight where a straight line is safe; routed where it is not.
+   * @returns {Array.<Array.<number>>} at least two points.
+   */
+  function route(from, to, cols, width) {
+    // Same row: adjacent columns by construction, so the gutter between them
+    // is empty and a straight line through it cannot meet anything.
+    if (from.row === to.row) {
+      var rightwards = to.x > from.x;
+      return [
+        [rightwards ? from.right : from.left, from.cy],
+        [rightwards ? to.left : to.right, to.cy]
+      ];
+    }
+
+    var down = to.row > from.row;
+    var start = [from.cx, down ? from.bottom : from.top];
+    var end = [to.cx, down ? to.top : to.bottom];
+    var span = Math.abs(to.row - from.row);
+
+    // Directly above or below, one row apart: nothing can be in the way.
+    if (span === 1 && from.column === to.column) {
+      return [start, end];
+    }
+
+    var leaving = rowGutter(down ? from.row : from.row - 1);
+
+    // One row apart but offset: down into the gutter, along it, and in.
+    if (span === 1) {
+      return [start, [from.cx, leaving], [to.cx, leaving], end];
+    }
+
+    // Two or more rows apart: the same, by way of a side channel, so the
+    // rows in between are passed outside the band their nodes occupy.
+    var arriving = rowGutter(down ? to.row - 1 : to.row);
+    var channel = nearestChannel(cols, width, from.cx, to.cx);
+    return [
+      start,
+      [from.cx, leaving],
+      [channel, leaving],
+      [channel, arriving],
+      [to.cx, arriving],
+      end
+    ];
+  }
+
+  /**
+   * The arrowhead for a path, taken from its FINAL segment.
+   *
+   * The previous version picked between a vertical and a horizontal triangle
+   * using the connector's overall orientation. On any path whose last segment
+   * disagreed with that — every diagonal one — the triangle pointed one way
+   * while the line arrived from another, which is what read as a detached
+   * arrowhead floating beside the box. Reading the direction from the path
+   * itself is what makes that state unrepresentable.
+   *
+   * @returns {{tip: Array.<number>, base: Array.<number>, points: Array.<number>}}
+   */
+  function arrowPoints(path) {
+    var tip = path[path.length - 1];
+    var prior = path[path.length - 2];
+    var dx = tip[0] - prior[0];
+    var dy = tip[1] - prior[1];
+    var length = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / length;
+    var uy = dy / length;
+    var size = Math.min(ARROW, length);        // never longer than its segment
+    var baseX = tip[0] - ux * size;
+    var baseY = tip[1] - uy * size;
+    var half = size / 2.2;
+    return {
+      tip: tip,
+      base: [baseX, baseY],
+      points: [
+        tip[0], tip[1],
+        baseX - uy * half, baseY + ux * half,
+        baseX + uy * half, baseY - ux * half
+      ]
+    };
+  }
+
+  /** The path with its last point pulled back to where the triangle starts. */
+  function strokePath(path, head) {
+    return path.slice(0, path.length - 1).concat([head.base]);
+  }
 
   function systemsById() {
     var estate = global.APL_ESTATE;
@@ -116,60 +284,6 @@
       return width >= TWO_COLUMN_MIN_PX ? 2 : 1;
     }
 
-    function position(index, cols) {
-      var row = Math.floor(index / cols);
-      var column = index % cols;
-      if (row % 2 === 1) { column = cols - 1 - column; }   // serpentine
-      return {
-        x: PAD + column * (NODE_W + GUTTER_X),
-        y: PAD + row * (NODE_H + GUTTER_Y),
-        row: row
-      };
-    }
-
-    /** Perimeter to perimeter, always through a gutter. */
-    function connector(from, to) {
-      if (from.row === to.row) {
-        var rightwards = to.x > from.x;
-        return {
-          x1: rightwards ? from.x + NODE_W : from.x,
-          y1: from.y + NODE_H / 2,
-          x2: rightwards ? to.x : to.x + NODE_W,
-          y2: to.y + NODE_H / 2,
-          horizontal: true,
-          rightwards: rightwards
-        };
-      }
-      return {
-        x1: from.x + NODE_W / 2, y1: from.y + NODE_H,
-        x2: to.x + NODE_W / 2, y2: to.y,
-        horizontal: false,
-        rightwards: false
-      };
-    }
-
-    function arrowhead(line) {
-      var points;
-      if (line.horizontal) {
-        var direction = line.rightwards ? -1 : 1;
-        points = [
-          line.x2, line.y2,
-          line.x2 + direction * ARROW, line.y2 - ARROW / 1.4,
-          line.x2 + direction * ARROW, line.y2 + ARROW / 1.4
-        ];
-      } else {
-        points = [
-          line.x2, line.y2,
-          line.x2 - ARROW / 1.4, line.y2 - ARROW,
-          line.x2 + ARROW / 1.4, line.y2 - ARROW
-        ];
-      }
-      return element("polygon", {
-        "class": "estate-diagram__arrow",
-        points: points.join(" ")
-      });
-    }
-
     function label(system, index, cols) {
       var at = position(index, cols);
       var group = element("g", { "class": "estate-diagram__group" });
@@ -203,26 +317,38 @@
 
       var lookup = systemsById();
       var cols = columns();
-      var rows = Math.max(1, Math.ceil(steps.length / cols));
-      var width = PAD * 2 + cols * NODE_W + (cols - 1) * GUTTER_X;
-      var height = PAD * 2 + rows * NODE_H + (rows - 1) * GUTTER_Y;
-      canvas.setAttribute("viewBox", "0 0 " + width + " " + height);
+      var size = metrics(cols, steps.length);
+      canvas.setAttribute("viewBox",
+        "0 0 " + size.width + " " + size.height);
 
       /* Connectors first, so a node always paints over the line that reaches
-         it rather than the other way round. */
+         it rather than the other way round. Line and arrowhead go into one
+         group, from one path, so they cannot be given different directions. */
       steps.forEach(function (step, index) {
         if (!step.from) { return; }
         var fromIndex = -1;
-        steps.forEach(function (candidate, position_) {
-          if (candidate.id === step.from) { fromIndex = position_; }
+        steps.forEach(function (candidate, at) {
+          if (candidate.id === step.from) { fromIndex = at; }
         });
         if (fromIndex === -1) { return; }
-        var line = connector(position(fromIndex, cols), position(index, cols));
-        canvas.appendChild(element("line", {
+
+        var path = route(position(fromIndex, cols), position(index, cols),
+                         cols, size.width);
+        var head = arrowPoints(path);
+        var group = element("g", { "class": "estate-diagram__connector" });
+
+        group.appendChild(element("polyline", {
           "class": "estate-diagram__edge",
-          x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2
+          points: strokePath(path, head).map(function (point) {
+            return point[0] + "," + point[1];
+          }).join(" ")
         }));
-        canvas.appendChild(arrowhead(line));
+        group.appendChild(element("polygon", {
+          "class": "estate-diagram__arrow",
+          points: head.points.join(" ")
+        }));
+
+        canvas.appendChild(group);
       });
 
       steps.forEach(function (step, index) {
@@ -318,5 +444,24 @@
     initAll();
   }
 
-  global.EstateDiagram = { control: control, init: initAll };
+  global.EstateDiagram = {
+    control: control,
+    init: initAll,
+    /* Pure, DOM-free, and exposed so the geometry can be tested as the real
+       thing rather than as a second implementation of it in the test. */
+    geometry: {
+      metrics: metrics,
+      position: position,
+      channels: channels,
+      route: route,
+      arrowPoints: arrowPoints,
+      strokePath: strokePath,
+      constants: {
+        NODE_W: NODE_W, NODE_H: NODE_H,
+        GUTTER_X: GUTTER_X, GUTTER_Y: GUTTER_Y,
+        PAD: PAD, CHANNEL: CHANNEL, ARROW: ARROW,
+        TWO_COLUMN_MIN_PX: TWO_COLUMN_MIN_PX
+      }
+    }
+  };
 })(window);
