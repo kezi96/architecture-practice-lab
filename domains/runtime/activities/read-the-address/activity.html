@@ -1,0 +1,179 @@
+    <!-- =====================================================================
+         Read the address — the contents of <main> and nothing else.
+
+         scripts/build-pages.py wraps this in the shared chrome to make
+         index.html; scripts/build-standalone.py builds the embeddable copy
+         from the same file. Neither generated file is edited by hand.
+
+         THE WORKSPACE IS A REQUEST TRACE: an address, the settings that
+         decide what happens to it, and five ordered stages that fill in as
+         the request runs. Follow one order draws an estate because a trace
+         across systems is a shape; Who owns this record? uses a table because
+         a value-by-system comparison is a grid. A request that passes through
+         five stages in a fixed order, and stops at the first one that fails,
+         is a LIST — so it is an ordered list, with a state word and a line of
+         evidence in each row.
+
+         That choice is what makes "not reached" visible. A picture of a
+         network would have to show the later stages as something; a list can
+         say Not reached, in the row, in words, which is a different statement
+         from Failed and is the distinction this activity exists to teach.
+
+         The trace is ordinary markup rather than a drawing, so it needs no
+         separate text equivalent: every stage name, state and piece of
+         evidence is text, in reading order, and the detail behind each
+         inspect control is text too.
+         ===================================================================== -->
+
+    <div data-activity="read-the-address"
+         data-reset-message="Cleared. The request goes back to its working settings.">
+
+    <section class="section" aria-labelledby="rt-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--colour-accent)">
+          Runtime and Infrastructure
+        </p>
+        <h1 id="rt-heading">Read the address</h1>
+        <p class="hero__lead" data-hook="lead"></p>
+
+        <!-- Filled from COPY.objectives, and hidden until it is. Stated here
+             once, before anything is interactive; the states teach rather
+             than re-announce. -->
+        <aside class="objectives" data-hook="objectives"
+               aria-labelledby="rt-objectives-title" hidden>
+          <h2 class="objectives__title" id="rt-objectives-title"
+              data-hook="objectives-title"></h2>
+          <p class="objectives__lead" data-hook="objectives-lead"></p>
+          <ul class="objectives__list" data-hook="objectives-list"></ul>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="rt-workspace-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="rt-workspace-heading" class="visually-hidden">The request</h2>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The trace is built in your browser, so it cannot run with
+              JavaScript switched off.
+            </p>
+          </div>
+        </noscript>
+
+        <div class="request-layout">
+
+          <!-- ============ the workspace ============ -->
+          <div class="request-workspace">
+
+            <!-- The address, in segments, so the parts can be labelled where
+                 they are rather than described somewhere else. The port
+                 appears only when it is not the one HTTPS uses, which is what
+                 makes the default worth explaining. -->
+            <div class="address">
+              <h3 class="address__title" data-hook="address-title"></h3>
+              <p class="address__url" data-hook="url"></p>
+              <dl class="address__parts" data-hook="url-parts" hidden></dl>
+            </div>
+
+            <!-- The settings are disabled until the worked example has been
+                 sent, and Send until the worked example is the step: a
+                 learner who breaks the request before seeing it work has been
+                 shown a failing trace first, which is the wrong order. The
+                 note says why rather than leaving a dead control.
+
+                 Send sits outside the fieldset so the two can open at
+                 different moments — a disabled fieldset takes every control
+                 inside it with it. -->
+            <form class="request-form" data-activity-controls>
+              <fieldset class="request-form__group" data-hook="controls" disabled>
+                <legend class="request-form__legend" data-hook="controls-legend"></legend>
+                <p class="request-form__note" data-hook="controls-note"></p>
+                <div class="request-form__grid" data-hook="control-list"></div>
+              </fieldset>
+              <div class="request-form__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="send" disabled></button>
+              </div>
+            </form>
+
+            <h3 class="trace__title" id="rt-trace-title" data-hook="trace-title"></h3>
+            <ol class="trace" data-hook="trace" aria-labelledby="rt-trace-title"></ol>
+
+          </div>
+
+          <!-- ============ the teaching panel ============ -->
+          <aside class="estate-panel" aria-labelledby="rt-panel-title">
+
+            <p class="estate-panel__signal" data-hook="signal" hidden>
+              <strong>Concept</strong>
+              <span class="estate-panel__signal-sep" aria-hidden="true">·</span>
+              <span data-hook="signal-text"></span>
+            </p>
+
+            <h3 class="estate-panel__title" id="rt-panel-title"
+                data-hook="panel-title" tabindex="-1"></h3>
+
+            <div class="estate-panel__body prose" data-hook="panel-body"></div>
+
+            <p class="prose" data-hook="hint" hidden></p>
+
+            <div class="estate-panel__choices" data-hook="choices"></div>
+
+            <div class="feedback" data-hook="feedback" hidden></div>
+
+            <!-- The general statement, kept separate from the reason for one
+                 result so the two are not read as the same kind of claim. -->
+            <div class="principle" data-hook="principle" hidden></div>
+
+            <dl class="estate-terms" data-hook="terms" hidden></dl>
+
+            <div class="prose" data-hook="closing" hidden></div>
+
+            <div class="estate-panel__actions">
+              <button class="button button--primary" type="button" data-hook="advance"></button>
+            </div>
+
+            <p class="estate-panel__progress" data-hook="progress"></p>
+
+          </aside>
+
+        </div>
+
+        <!-- Announced, not shown: everything it says is already in the trace
+             beside it. -->
+        <p class="activity__status visually-hidden" data-activity-status
+           role="status"></p>
+
+        <div class="activity__actions activity__actions--quiet">
+          <button type="button" data-variant="secondary" data-activity-reset>
+            Start again
+          </button>
+        </div>
+
+        <!-- ============ the artefact ============ -->
+        <div class="artefact" data-artefact-export data-phase="pending">
+          <h3 class="artefact__title">Take this away</h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note>
+            Markdown, so it pastes into a repository, a wiki or a ticket.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    </div>

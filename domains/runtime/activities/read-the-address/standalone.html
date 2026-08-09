@@ -1,0 +1,4905 @@
+<!-- Read the address
+     From Architecture Practice Lab - https://github.com/utman5454/architecture-practice-lab
+     Self-contained: no stylesheets, scripts, fonts, images or network requests.
+     Styles are scoped to .apl-activity and do not affect the page around them.
+     Nothing is saved, sent or tracked. MIT licensed; please keep this notice.
+     Paste anywhere that accepts HTML, or save as a .html file and open it. -->
+<div class="apl-activity">
+<style>
+/* Defensive baseline. See scripts/build-standalone.py for why this
+   is `revert` rather than an enumerated reset, and how the specificity ladder
+   keeps the activity's own styling on top of it. */
+.apl-activity *:not(svg *) {
+  all: revert;
+}
+.apl-activity, .apl-activity *, .apl-activity *::before, .apl-activity *::after {
+  box-sizing: border-box;
+}
+.apl-activity {
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  text-transform: none;
+  text-indent: 0;
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  white-space: normal;
+  visibility: visible;
+  float: none;
+  max-width: none;
+}
+.apl-activity svg { max-width: 100%; }
+.apl-activity img { max-width: 100%; height: auto; }
+.apl-activity [hidden] { display: none !important; }
+
+/* Host resistance: the colours the stylesheets leave to
+   inheritance, stated explicitly. See scripts/build-standalone.py. */
+.apl-activity.apl-activity.apl-activity :where(
+  table, thead, tbody, tfoot, tr, th, td, caption, colgroup, col,
+  p, ul, ol, li, dl, dt, dd, blockquote, figure, figcaption,
+  h1, h2, h3, h4, h5, h6, span, strong, b, em, i, small, sub, sup,
+  div, section, article, aside, header, footer, main, form, fieldset,
+  legend, label, output, details, summary, abbr, cite, q, time, mark
+) {
+  color: inherit;
+}
+.apl-activity.apl-activity.apl-activity :where(
+  table, thead, tbody, tfoot, tr, th, td, caption,
+  p, ul, ol, li, dl, dt, dd, figure, figcaption, legend, label, output,
+  h1, h2, h3, h4, h5, h6, div, section, article, aside, header, footer, main
+) {
+  background-color: transparent;
+}
+/* Form controls are coloured by class rules throughout this product, which
+   outrank this; the fallback matters only for a control no rule reaches. */
+.apl-activity.apl-activity.apl-activity :where(button, input, select, textarea) {
+  color: inherit;
+}
+
+/* assets/css/tokens.css */
+.apl-activity.apl-activity.apl-activity {
+  color-scheme: light dark;
+  --colour-page: #F7F3EC;
+  --colour-surface: #F1EBE1;
+  --colour-surface-raised: #FFFDFC;
+  --colour-text: #292522;
+  --colour-text-muted: #574E45;
+  --colour-accent: #AF562C;
+  --colour-accent-hover: #8E4523;
+  --colour-accent-soft: #F6E7DE;
+  --colour-accent-warm: #C9683A;
+  --colour-on-accent: #FFFFFF;
+  --colour-amber: #E3A15F;
+  --colour-on-amber: #292522;
+  --colour-border: #DDD3C8;
+  --colour-border-strong: #998B7A;
+  --colour-focus: #1D5C7A;
+  --tone-affirm: #558F47;
+  --tone-caution: #9C7D3D;
+  --tone-warn: #BE686E;
+  --tone-neutral: #8B8071;
+  --chart-series-a: #AF562C;
+  --chart-series-b: #4A7397;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-base: 17px;
+  --text-lg: 19px;
+  --text-xl: 23px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 2px rgb(41 37 34 / 0.05);
+  --shadow-md: 0 2px 10px rgb(41 37 34 / 0.07);
+  --measure: 68ch;
+  --container: 1184px;
+  --target: 44px;
+}
+@media (prefers-color-scheme: dark) {
+.apl-activity.apl-activity.apl-activity {
+  --colour-page: #17130E;
+  --colour-surface: #1D1811;
+  --colour-surface-raised: #221C15;
+  --colour-text: #F2ECE3;
+  --colour-text-muted: #B3A695;
+  --colour-accent: #D28763;
+  --colour-accent-hover: #E0A183;
+  --colour-accent-soft: #2E211A;
+  --colour-accent-warm: #D28763;
+  --colour-on-accent: #17130E;
+  --colour-amber: #E3A15F;
+  --colour-border: #382F25;
+  --colour-border-strong: #776D62;
+  --colour-focus: #559BBE;
+  --tone-affirm: #47783B;
+  --tone-caution: #826833;
+  --tone-warn: #B04C52;
+  --tone-neutral: #746B5F;
+  --chart-series-a: #D28763;
+  --chart-series-b: #719EC5;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+}
+
+/* assets/css/domains.css */
+.apl-activity.apl-activity.apl-activity {
+  --domain-systems: #4A7397;
+  --domain-integration: #397977;
+  --domain-identity: #AB5561;
+  --domain-data: #527A3F;
+  --domain-runtime: #905C9D;
+  --domain-platforms: #7B6118;
+  --domain-reliability: #9C4F73;
+  --domain-decisions: #AF562C;
+  --domain-discovery: #7166AC;
+}
+@media (prefers-color-scheme: dark) {
+.apl-activity.apl-activity.apl-activity {
+  --domain-systems: #719EC5;
+  --domain-integration: #48A8A5;
+  --domain-identity: #CF858F;
+  --domain-data: #6DA94F;
+  --domain-runtime: #B988C5;
+  --domain-platforms: #BE9F45;
+  --domain-reliability: #C98BA6;
+  --domain-decisions: #CD8A69;
+  --domain-discovery: #9C93C5;
+}
+}
+.apl-activity.apl-activity.apl-activity .domain--systems {
+  --card-accent: var(--domain-systems);
+}
+.apl-activity.apl-activity.apl-activity .domain--integration {
+  --card-accent: var(--domain-integration);
+}
+.apl-activity.apl-activity.apl-activity .domain--identity {
+  --card-accent: var(--domain-identity);
+}
+.apl-activity.apl-activity.apl-activity .domain--data {
+  --card-accent: var(--domain-data);
+}
+.apl-activity.apl-activity.apl-activity .domain--runtime {
+  --card-accent: var(--domain-runtime);
+}
+.apl-activity.apl-activity.apl-activity .domain--platforms {
+  --card-accent: var(--domain-platforms);
+}
+.apl-activity.apl-activity.apl-activity .domain--reliability {
+  --card-accent: var(--domain-reliability);
+}
+.apl-activity.apl-activity.apl-activity .domain--decisions {
+  --card-accent: var(--domain-decisions);
+}
+.apl-activity.apl-activity.apl-activity .domain--discovery {
+  --card-accent: var(--domain-discovery);
+}
+
+/* assets/css/site.css */
+.apl-activity.apl-activity.apl-activity, .apl-activity.apl-activity.apl-activity *,
+.apl-activity.apl-activity.apl-activity *::before,
+.apl-activity.apl-activity.apl-activity *::after {
+  box-sizing: border-box;
+}
+.apl-activity.apl-activity.apl-activity {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--colour-text);
+  background-color: var(--colour-page);
+}
+.apl-activity.apl-activity.apl-activity main {
+  flex: 1 0 auto;
+}
+.apl-activity.apl-activity.apl-activity h1,
+.apl-activity.apl-activity.apl-activity h2,
+.apl-activity.apl-activity.apl-activity h3,
+.apl-activity.apl-activity.apl-activity h4,
+.apl-activity.apl-activity.apl-activity h5,
+.apl-activity.apl-activity.apl-activity h6 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.apl-activity.apl-activity.apl-activity h1 {
+  font-size: var(--text-3xl); letter-spacing: -0.015em;
+}
+.apl-activity.apl-activity.apl-activity h2 {
+  font-size: var(--text-2xl); letter-spacing: -0.01em;
+}
+.apl-activity.apl-activity.apl-activity h3 {
+  font-size: var(--text-xl);
+}
+.apl-activity.apl-activity.apl-activity h4 {
+  font-size: var(--text-lg);
+}
+.apl-activity.apl-activity.apl-activity p,
+.apl-activity.apl-activity.apl-activity ul,
+.apl-activity.apl-activity.apl-activity ol,
+.apl-activity.apl-activity.apl-activity dl {
+  margin: 0 0 var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity a {
+  color: var(--colour-accent);
+  text-underline-offset: 0.15em;
+}
+.apl-activity.apl-activity.apl-activity a:hover {
+  color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity code,
+.apl-activity.apl-activity.apl-activity kbd,
+.apl-activity.apl-activity.apl-activity samp,
+.apl-activity.apl-activity.apl-activity pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.apl-activity.apl-activity.apl-activity code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity img,
+.apl-activity.apl-activity.apl-activity svg {
+  max-width: 100%;
+}
+.apl-activity.apl-activity.apl-activity hr {
+  height: 0;
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity :focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .section {
+  padding-block: var(--space-7);
+}
+.apl-activity.apl-activity.apl-activity .section--tinted {
+  background-color: var(--colour-surface);
+  border-block: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .section__header {
+  max-width: var(--measure);
+  margin-bottom: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .prose {
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity .text-muted {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .split {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 56em) {
+.apl-activity.apl-activity.apl-activity .split {
+  grid-template-columns: 3fr 2fr;
+}
+.apl-activity.apl-activity.apl-activity .split--wide {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .panel {
+  padding: var(--space-5);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .panel__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .panel > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3.2px 9.6px;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: 999px;
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--colour-accent-warm);
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding: 6.4px 20px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .button--primary {
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .button--primary:hover {
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent-hover);
+  border-color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity .button--secondary {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .button--secondary:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .hero__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.apl-activity.apl-activity.apl-activity .hero__lead {
+  max-width: var(--measure);
+  font-size: var(--text-lg);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .placeholder {
+  padding: var(--space-6);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface);
+  text-align: left;
+}
+.apl-activity.apl-activity.apl-activity .placeholder__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity, .apl-activity.apl-activity.apl-activity *,
+.apl-activity.apl-activity.apl-activity *::before,
+.apl-activity.apl-activity.apl-activity *::after {
+  animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .panel,
+.apl-activity.apl-activity.apl-activity .card,
+.apl-activity.apl-activity.apl-activity .placeholder,
+.apl-activity.apl-activity.apl-activity .badge {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .button--primary,
+.apl-activity.apl-activity.apl-activity .nav-toggle {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .button--secondary {
+  border: 1px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .button:disabled {
+  opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+}
+.apl-activity.apl-activity.apl-activity :focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: 2px;
+}
+}
+
+/* components/activity-shell.css */
+.apl-activity.apl-activity.apl-activity .activity {
+  --shell-page: var(--colour-page, #F7F3EC);
+  --shell-surface: var(--colour-surface, #F1EBE1);
+  --shell-raised: var(--colour-surface-raised, #FFFDFC);
+  --shell-border: var(--colour-border, #DDD3C8);
+  --shell-border-strong: var(--colour-border-strong, #998B7A);
+  --shell-text: var(--colour-text, #292522);
+  --shell-muted: var(--colour-text-muted, #574E45);
+  --shell-accent: var(--colour-accent, #AF562C);
+  --shell-accent-soft: var(--colour-accent-soft, #F6E7DE);
+  
+  --shell-on-accent: var(--colour-on-accent, #FFFFFF);
+  
+  --shell-focus: var(--colour-focus, #1D5C7A);
+  --shell-radius: var(--radius-lg, 10px);
+  --shell-gap: var(--space-5, 24px);
+
+  display: block;
+  background-color: var(--shell-raised);
+  color: var(--shell-text);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--shell-radius);
+  
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.apl-activity.apl-activity.apl-activity .activity__header {
+  padding: var(--shell-gap);
+  border-bottom: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.apl-activity.apl-activity.apl-activity .activity__brief {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--shell-muted);
+  font-size: 15px;
+}
+.apl-activity.apl-activity.apl-activity .activity__body {
+  display: grid;
+  gap: var(--shell-gap);
+  padding: var(--shell-gap);
+}
+@media (min-width: 52em) {
+.apl-activity.apl-activity.apl-activity .activity__body {
+  grid-template-columns: minmax(240px, 320px) 1fr;
+    align-items: start;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity__controls {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__controls fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shell-muted);
+}
+.apl-activity.apl-activity.apl-activity .control {
+  display: grid;
+  gap: 5.6px;
+}
+.apl-activity.apl-activity.apl-activity .control + .control {
+  margin-top: 16px;
+}
+.apl-activity.apl-activity.apl-activity .control__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.apl-activity.apl-activity.apl-activity .control__label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .control__value {
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--shell-accent);
+}
+.apl-activity.apl-activity.apl-activity .control__hint {
+  font-size: 13px;
+  color: var(--shell-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--shell-accent);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls select,
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="number"],
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 5.6px 9.6px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--shell-text);
+  background-color: var(--shell-raised);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: var(--radius-sm, 4px);
+}
+.apl-activity.apl-activity.apl-activity .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  min-height: 44px;
+}
+.apl-activity.apl-activity.apl-activity .control--choice input {
+  width: 18.4px;
+  height: 18.4px;
+  accent-color: var(--shell-accent);
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage {
+  min-height: 256px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-page);
+}
+@media (min-width: 52em) {
+.apl-activity.apl-activity.apl-activity .activity__body--pinned {
+  align-items: stretch;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage > .stage__primary {
+  position: sticky;
+    top: 0;
+    z-index: 2;
+    
+    margin: -16px -16px 0;
+    padding: 16px 16px 12px;
+    background-color: var(--shell-page);
+    border-bottom: 1px solid var(--shell-border);
+}
+}
+@media (min-width: 52em) and (max-height: 30em) {
+.apl-activity.apl-activity.apl-activity .activity__stage > .stage__primary {
+  position: static;
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity__stage > * {
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity :where(.activity__stage) svg,
+.apl-activity.apl-activity.apl-activity :where(.activity__stage) canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout div {
+  padding: 9.6px 12px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__readout dt {
+  font-size: 13px;
+  color: var(--shell-muted);
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout dd {
+  margin: 2.4px 0 0;
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .activity__status {
+  margin: 0;
+  padding: 12px var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+  font-size: 15px;
+  color: var(--shell-muted);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button {
+  min-height: 44px;
+  padding: 6.4px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--shell-on-accent);
+  background-color: var(--shell-accent);
+  border: 1px solid var(--shell-accent);
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button[data-variant="secondary"] {
+  color: var(--shell-text);
+  background-color: transparent;
+  border-color: var(--shell-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:hover {
+  filter: brightness(1.08);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes {
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary {
+  padding: 13.6px var(--shell-gap);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary:focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: -3px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > div {
+  padding: 0 var(--shell-gap) var(--shell-gap);
+  max-width: 68ch;
+  font-size: 15px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > div > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity :focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity .activity *,
+.apl-activity.apl-activity.apl-activity .activity *::before,
+.apl-activity.apl-activity.apl-activity .activity *::after {
+  animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+}
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .activity,
+.apl-activity.apl-activity.apl-activity .activity__controls,
+.apl-activity.apl-activity.apl-activity .activity__stage,
+.apl-activity.apl-activity.apl-activity .activity__readout div {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__header {
+  border-bottom: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__status,
+.apl-activity.apl-activity.apl-activity .activity__actions,
+.apl-activity.apl-activity.apl-activity .activity__notes {
+  border-top: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button[data-variant="secondary"] {
+  border-width: 1px;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:disabled {
+  opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls select,
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="number"],
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="text"] {
+  border: 1px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .activity :focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: 2px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary:focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: -3px;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage svg {
+  forced-color-adjust: auto;
+}
+}
+
+/* components/activity-kit.css */
+@media (min-width: 56em) {
+.apl-activity.apl-activity.apl-activity .split--wide {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .how-to {
+  padding-left: 19.2px;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .how-to > li {
+  margin-top: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .table-scroll {
+  overflow-x: auto;
+  
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .prediction {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 832px;
+}
+.apl-activity.apl-activity.apl-activity .prediction > *,
+.apl-activity.apl-activity.apl-activity .challenge > * {
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity .prediction__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .prediction__legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 650;
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .prediction .control--choice,
+.apl-activity.apl-activity.apl-activity .challenge .control--choice,
+.apl-activity.apl-activity.apl-activity .evidence .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .prediction .control--choice input,
+.apl-activity.apl-activity.apl-activity .challenge .control--choice input,
+.apl-activity.apl-activity.apl-activity .evidence .control--choice input {
+  width: 18.4px;
+  height: 18.4px;
+  flex: none;
+  accent-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .prediction__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .prediction__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-status-border);
+  border-left: 4px solid var(--colour-status-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-status-bg);
+  color: var(--colour-status-text);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .prediction__readback {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .feedback {
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .feedback > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="warn"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .feedback__verdict {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .verdict {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .verdict__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .verdict__body {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .verdict__body + .verdict__body {
+  margin-top: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .verdict__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="warn"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .goal__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .goal__text {
+  flex: 1 1 256px;
+}
+.apl-activity.apl-activity.apl-activity .goal strong {
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: 2.4px;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li {
+  margin-top: 0;
+  padding-left: 22.4px;
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 9.6px;
+  height: 9.6px;
+  border: 2px solid var(--colour-border-strong);
+  border-radius: 2px;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li[data-met="yes"]::before {
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .stage-track {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li {
+  margin-top: 0;
+  flex: 1 1 160px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-bottom: 3px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li > span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[data-state="done"] {
+  border-bottom-color: var(--colour-border-strong);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[aria-current="step"] {
+  border-bottom-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  color: var(--colour-text);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .stage__heading {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .data-table,
+.apl-activity.apl-activity.apl-activity .chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .data-table th,
+.apl-activity.apl-activity.apl-activity .data-table td,
+.apl-activity.apl-activity.apl-activity .chart__table th,
+.apl-activity.apl-activity.apl-activity .chart__table td {
+  padding: 6.4px 9.6px;
+  border: 1px solid var(--colour-border);
+  text-align: left;
+  vertical-align: top;
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .data-table thead th,
+.apl-activity.apl-activity.apl-activity .chart__table thead th {
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .data-table td,
+.apl-activity.apl-activity.apl-activity .chart__table td {
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .chart__table tbody th,
+.apl-activity.apl-activity.apl-activity .data-table tbody th {
+  font-weight: 550;
+}
+.apl-activity.apl-activity.apl-activity .data-table__total > th,
+.apl-activity.apl-activity.apl-activity .data-table__total > td {
+  border-top: 2px solid var(--colour-border-strong);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .chart__caption {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart__svg {
+  max-width: 100%;
+  height: auto;
+}
+.apl-activity.apl-activity.apl-activity .chart__label,
+.apl-activity.apl-activity.apl-activity .chart__count,
+.apl-activity.apl-activity.apl-activity .chart__inline,
+.apl-activity.apl-activity.apl-activity .chart__axis {
+  font-family: var(--font-body);
+  fill: var(--colour-text);
+  font-size: 13px;
+}
+.apl-activity.apl-activity.apl-activity .chart__count,
+.apl-activity.apl-activity.apl-activity .chart__axis {
+  fill: var(--colour-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .chart__inline {
+  fill: var(--colour-on-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart__track {
+  fill: var(--colour-surface);
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--one {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--two {
+  fill: var(--chart-series-b);
+}
+.apl-activity.apl-activity.apl-activity .chart__baseline,
+.apl-activity.apl-activity.apl-activity .chart__grid {
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+.apl-activity.apl-activity.apl-activity .chart__line {
+  fill: none;
+  stroke: var(--colour-accent);
+  stroke-width: 2.5;
+}
+.apl-activity.apl-activity.apl-activity .chart__line--two {
+  stroke: var(--chart-series-b);
+  stroke-dasharray: 6 4;
+}
+.apl-activity.apl-activity.apl-activity .chart__point {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .reveal > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .reveal__lead {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .reveal__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.apl-activity.apl-activity.apl-activity .reveal__figures > li {
+  margin-top: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .reveal__figure-label {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .reveal__figure-value {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .challenge {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.apl-activity.apl-activity.apl-activity .challenge__locked {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .panel--caution {
+  background-color: var(--colour-status-bg);
+  border-color: var(--colour-status-border);
+}
+.apl-activity.apl-activity.apl-activity .panel--caution li + li {
+  margin-top: var(--space-3);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .goal,
+.apl-activity.apl-activity.apl-activity .verdict,
+.apl-activity.apl-activity.apl-activity .feedback,
+.apl-activity.apl-activity.apl-activity .prediction__error,
+.apl-activity.apl-activity.apl-activity .prediction__readback,
+.apl-activity.apl-activity.apl-activity .stage-track > li,
+.apl-activity.apl-activity.apl-activity .reveal__figures > li {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[aria-current="step"] {
+  border: 2px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar,
+.apl-activity.apl-activity.apl-activity .chart__bar--one {
+  fill: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--two {
+  fill: Highlight;
+}
+.apl-activity.apl-activity.apl-activity .chart__inline {
+  fill: Canvas;
+}
+.apl-activity.apl-activity.apl-activity .chart__line {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .chart__line--two {
+  stroke: Highlight;
+}
+}
+.apl-activity.apl-activity.apl-activity .stage__more {
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .stage__more > summary {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.apl-activity.apl-activity.apl-activity .stage__more[open] > summary {
+  border-bottom: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .stage__more > *:not(summary) {
+  margin: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--colour-border);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button {
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong, var(--colour-border));
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button:hover {
+  background-color: var(--colour-page);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-busy="true"] {
+  cursor: progress;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[data-copy-state="ok"] {
+  border-color: var(--tone-affirm);
+  box-shadow: inset 0 0 0 1px var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-pressed="true"] {
+  border-color: var(--colour-accent);
+  box-shadow: inset 0 0 0 1px var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__trainer {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3) var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text);
+  text-decoration: none;
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong, var(--colour-border));
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download:hover,
+.apl-activity.apl-activity.apl-activity .activity-utilities__download:focus-visible {
+  background-color: var(--colour-page);
+  text-decoration: underline;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__note {
+  flex: 1 1 256px;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .activity-utilities button {
+  border: 1px solid ButtonBorder;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-pressed="true"] {
+  border: 2px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download {
+  color: LinkText;
+    border: 1px solid LinkText;
+}
+}
+.apl-activity:fullscreen,
+.apl-activity.apl-activity.apl-activity main:fullscreen,
+.apl-activity.apl-activity.apl-activity .activity:fullscreen {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--colour-page);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity main:fullscreen > .section:first-child,
+.apl-activity:fullscreen > .section:first-child {
+  padding-top: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .helper {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  color: var(--colour-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__summary:hover {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .helper[open] > .helper__summary {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .helper__body {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--colour-border-strong);
+  background-color: var(--colour-surface);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__offer {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .helper__start,
+.apl-activity.apl-activity.apl-activity .helper__actions button {
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border: 1px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .helper__actions button[data-variant="secondary"] {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .helper__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .helper__progress {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__step {
+  margin: 0 0 var(--space-3);
+  max-width: 672px;
+  min-height: 3.4em;
+}
+@media (max-width: 40em) {
+.apl-activity.apl-activity.apl-activity .helper__step {
+  min-height: 6.8em;
+}
+}
+.apl-activity.apl-activity.apl-activity .helper__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .helper__aside {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__terms {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary {
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .helper__body > .helper__glossary {
+  margin-top: 0;
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dt {
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dd {
+  margin: 0 0 var(--space-2);
+  max-width: 672px;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dd:last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-guide-target] {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-guide-target] {
+  outline: 3px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .helper__body {
+  border-left: 3px solid CanvasText;
+}
+}
+.apl-activity.apl-activity.apl-activity .artefact {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .artefact__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .artefact__lead {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button {
+  min-height: var(--target);
+  padding: 6.4px 18.4px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border: 1px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"] {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button:hover {
+  background-color: var(--colour-accent-hover);
+  border-color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"]:hover {
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .artefact__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="ok"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="pending"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="error"] {
+  border-left-color: var(--tone-warn);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .artefact {
+  border: 1px solid CanvasText;
+    border-left: 4px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"] {
+  border-width: 1px;
+}
+}
+.apl-activity.apl-activity.apl-activity .estate-layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (min-width: 62rem) {
+.apl-activity.apl-activity.apl-activity .estate-layout {
+  grid-template-columns: minmax(0, 62fr) minmax(288px, 38fr);
+}
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__node {
+  fill: var(--colour-surface-raised);
+  stroke: var(--colour-border-strong);
+  stroke-width: 1.5;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__node--active {
+  stroke: var(--colour-accent);
+  stroke-width: 3;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__edge {
+  fill: none;
+  stroke: var(--colour-text-muted);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: butt;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__arrow {
+  fill: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__name {
+  fill: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__category {
+  fill: var(--colour-text-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+}
+.apl-activity.apl-activity.apl-activity .estate-trace {
+  border-top: 1px solid var(--colour-border);
+  padding-top: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__title {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+  margin: 0 0 var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__list {
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__list li + li {
+  margin-top: 0.25em;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel {
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal strong {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal-sep {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__body p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices {
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: 8.8px 14.4px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button:hover:not([data-state]):not(:disabled) {
+  border-color: var(--colour-accent);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button:disabled {
+  cursor: default;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="correct"] {
+  border-color: var(--tone-affirm);
+  box-shadow: inset 0 0 0 2px var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="rejected"] {
+  border-style: dashed;
+  border-color: var(--tone-warn);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state] {
+  cursor: default;
+  opacity: 1;
+}
+.apl-activity.apl-activity.apl-activity .choice__mark {
+  margin-left: auto;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1;
+}
+.apl-activity.apl-activity.apl-activity .control--choice__outcome {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="correct"] {
+  border: 3px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="rejected"] {
+  border: 1px dashed ButtonText;
+}
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__progress {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-terms {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .estate-terms dt {
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .estate-terms dd {
+  margin: 0 0 var(--space-2);
+  color: var(--colour-text-muted);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .estate-diagram__node {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__node--active {
+  stroke: Highlight; stroke-width: 3;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__edge {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__arrow {
+  fill: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__name,
+.apl-activity.apl-activity.apl-activity .estate-diagram__category {
+  fill: CanvasText;
+}
+}
+
+/* domains/runtime/activities/read-the-address/activity.css */
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .container {
+  max-width: 1216px;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+@media (min-width: 62rem) {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-layout {
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+}
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__url {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 0.8px;
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__part {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__text {
+  overflow-wrap: anywhere;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__tag {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__part[data-part="hostname"] .address__text,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__part[data-part="port"] .address__text {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__parts {
+  display: grid;
+  gap: 2.4px var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+  font-size: var(--text-sm);
+}
+@media (min-width: 40rem) {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__parts {
+  grid-template-columns: 128px minmax(0, 1fr);
+}
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__parts dt {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__parts dd {
+  margin: 0 0 var(--space-2);
+  color: var(--colour-text-muted);
+}
+@media (min-width: 40rem) {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .address__parts dd {
+  margin-bottom: 0;
+}
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__group {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__legend {
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 34rem) {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__grid .control {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .control__select {
+  width: 100%;
+  min-height: var(--target);
+  padding: 5.6px 9.6px;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__group:disabled .control__select,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__group:disabled .control__label {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .request-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] [data-hook="send"][aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5.6px var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__step {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__name {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__mark {
+  margin-left: auto;
+  font-weight: 700;
+  line-height: 1;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__establishes {
+  margin: 2.4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__evidence {
+  margin: 5.6px 0 0;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__evidence:empty {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="succeeded"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="failed"] {
+  border-left-color: var(--tone-warn);
+  border-left-width: 6px;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="succeeded"] .trace__state,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="failed"] .trace__state,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="succeeded"] .trace__mark,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="failed"] .trace__mark {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notReached"] {
+  border-style: dashed;
+  border-left-style: dashed;
+  background-color: transparent;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__name,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__state,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__evidence,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__mark {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notSent"],
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="waiting"] {
+  background-color: transparent;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notSent"] .trace__state,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="waiting"] .trace__state,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notSent"] .trace__mark,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="waiting"] .trace__mark {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__inspect {
+  min-height: 36px;
+  margin-top: var(--space-2);
+  padding: 4px 11.2px;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__inspect:hover {
+  color: var(--colour-text);
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__inspect[aria-expanded="true"] {
+  color: var(--colour-text);
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__detail {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  background-color: var(--colour-surface);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__detail p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__detail p:last-child {
+  margin-bottom: 0;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage {
+  border: 1px solid CanvasText;
+    border-left: 4px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="failed"] {
+  border-left: 6px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__stage[data-state="notReached"] {
+  border: 1px dashed CanvasText;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .trace__detail {
+  border-left: 3px solid CanvasText;
+}
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .principle {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .principle p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .principle > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .estate-panel__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .estate-panel__choices button {
+  width: 100%;
+  text-align: left;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .activity__actions--quiet {
+  padding-block: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .activity__actions--quiet button {
+  min-height: 36px;
+  padding: 4.8px 14.4px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .activity__actions--quiet button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  filter: none;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .artefact[data-phase="pending"] {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--colour-border);
+  border-left-color: var(--colour-border);
+  background-color: transparent;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__title,
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__lead {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__actions button {
+  min-height: 36px;
+  padding: 4.8px 14.4px;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__actions button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .objectives {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .objectives__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .objectives__lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .objectives__list {
+  margin: var(--space-2) 0 0;
+  padding-left: 18.4px;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .objectives__list li + li {
+  margin-top: 3.2px;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-activity="read-the-address"] .objectives {
+  border: 1px solid CanvasText;
+    border-left: 3px solid CanvasText;
+}
+}
+</style>
+
+  <!-- =====================================================================
+       Read the address — the contents of <main> and nothing else.
+
+       scripts/build-pages.py wraps this in the shared chrome to make
+       index.html; scripts/build-standalone.py builds the embeddable copy
+       from the same file. Neither generated file is edited by hand.
+
+       THE WORKSPACE IS A REQUEST TRACE: an address, the settings that
+       decide what happens to it, and five ordered stages that fill in as
+       the request runs. Follow one order draws an estate because a trace
+       across systems is a shape; Who owns this record? uses a table because
+       a value-by-system comparison is a grid. A request that passes through
+       five stages in a fixed order, and stops at the first one that fails,
+       is a LIST — so it is an ordered list, with a state word and a line of
+       evidence in each row.
+
+       That choice is what makes "not reached" visible. A picture of a
+       network would have to show the later stages as something; a list can
+       say Not reached, in the row, in words, which is a different statement
+       from Failed and is the distinction this activity exists to teach.
+
+       The trace is ordinary markup rather than a drawing, so it needs no
+       separate text equivalent: every stage name, state and piece of
+       evidence is text, in reading order, and the detail behind each
+       inspect control is text too.
+       ===================================================================== -->
+
+  <div data-activity="read-the-address"
+       data-reset-message="Cleared. The request goes back to its working settings.">
+
+  <section class="section" aria-labelledby="rt-heading">
+    <div class="container">
+
+      <p class="hero__eyebrow" style="color: var(--colour-accent)">
+        Runtime and Infrastructure
+      </p>
+      <h1 id="rt-heading">Read the address</h1>
+      <p class="hero__lead" data-hook="lead"></p>
+
+      <!-- Filled from COPY.objectives, and hidden until it is. Stated here
+           once, before anything is interactive; the states teach rather
+           than re-announce. -->
+      <aside class="objectives" data-hook="objectives"
+             aria-labelledby="rt-objectives-title" hidden>
+        <h2 class="objectives__title" id="rt-objectives-title"
+            data-hook="objectives-title"></h2>
+        <p class="objectives__lead" data-hook="objectives-lead"></p>
+        <ul class="objectives__list" data-hook="objectives-list"></ul>
+      </aside>
+
+    </div>
+  </section>
+
+  <section class="section section--tinted" aria-labelledby="rt-workspace-heading">
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="rt-workspace-heading" class="visually-hidden">The request</h2>
+      </div>
+
+      <noscript>
+        <div class="placeholder">
+          <h3 class="placeholder__title">This activity needs JavaScript</h3>
+          <p class="prose">
+            The trace is built in your browser, so it cannot run with
+            JavaScript switched off.
+          </p>
+        </div>
+      </noscript>
+
+      <div class="request-layout">
+
+        <!-- ============ the workspace ============ -->
+        <div class="request-workspace">
+
+          <!-- The address, in segments, so the parts can be labelled where
+               they are rather than described somewhere else. The port
+               appears only when it is not the one HTTPS uses, which is what
+               makes the default worth explaining. -->
+          <div class="address">
+            <h3 class="address__title" data-hook="address-title"></h3>
+            <p class="address__url" data-hook="url"></p>
+            <dl class="address__parts" data-hook="url-parts" hidden></dl>
+          </div>
+
+          <!-- The settings are disabled until the worked example has been
+               sent, and Send until the worked example is the step: a
+               learner who breaks the request before seeing it work has been
+               shown a failing trace first, which is the wrong order. The
+               note says why rather than leaving a dead control.
+
+               Send sits outside the fieldset so the two can open at
+               different moments — a disabled fieldset takes every control
+               inside it with it. -->
+          <form class="request-form" data-activity-controls>
+            <fieldset class="request-form__group" data-hook="controls" disabled>
+              <legend class="request-form__legend" data-hook="controls-legend"></legend>
+              <p class="request-form__note" data-hook="controls-note"></p>
+              <div class="request-form__grid" data-hook="control-list"></div>
+            </fieldset>
+            <div class="request-form__actions">
+              <button class="button button--primary" type="button"
+                      data-hook="send" disabled></button>
+            </div>
+          </form>
+
+          <h3 class="trace__title" id="rt-trace-title" data-hook="trace-title"></h3>
+          <ol class="trace" data-hook="trace" aria-labelledby="rt-trace-title"></ol>
+
+        </div>
+
+        <!-- ============ the teaching panel ============ -->
+        <aside class="estate-panel" aria-labelledby="rt-panel-title">
+
+          <p class="estate-panel__signal" data-hook="signal" hidden>
+            <strong>Concept</strong>
+            <span class="estate-panel__signal-sep" aria-hidden="true">·</span>
+            <span data-hook="signal-text"></span>
+          </p>
+
+          <h3 class="estate-panel__title" id="rt-panel-title"
+              data-hook="panel-title" tabindex="-1"></h3>
+
+          <div class="estate-panel__body prose" data-hook="panel-body"></div>
+
+          <p class="prose" data-hook="hint" hidden></p>
+
+          <div class="estate-panel__choices" data-hook="choices"></div>
+
+          <div class="feedback" data-hook="feedback" hidden></div>
+
+          <!-- The general statement, kept separate from the reason for one
+               result so the two are not read as the same kind of claim. -->
+          <div class="principle" data-hook="principle" hidden></div>
+
+          <dl class="estate-terms" data-hook="terms" hidden></dl>
+
+          <div class="prose" data-hook="closing" hidden></div>
+
+          <div class="estate-panel__actions">
+            <button class="button button--primary" type="button" data-hook="advance"></button>
+          </div>
+
+          <p class="estate-panel__progress" data-hook="progress"></p>
+
+        </aside>
+
+      </div>
+
+      <!-- Announced, not shown: everything it says is already in the trace
+           beside it. -->
+      <p class="activity__status visually-hidden" data-activity-status
+         role="status"></p>
+
+      <div class="activity__actions activity__actions--quiet">
+        <button type="button" data-variant="secondary" data-activity-reset>
+          Start again
+        </button>
+      </div>
+
+      <!-- ============ the artefact ============ -->
+      <div class="artefact" data-artefact-export data-phase="pending">
+        <h3 class="artefact__title">Take this away</h3>
+        <p class="artefact__lead" data-hook="artefact-lead"></p>
+        <div class="artefact__actions">
+          <button type="button" data-artefact-copy>Copy as Markdown</button>
+          <button type="button" data-variant="secondary" data-artefact-download>
+            Download .md
+          </button>
+        </div>
+        <p class="artefact__note" data-artefact-note>
+          Markdown, so it pastes into a repository, a wiki or a ticket.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  </div>
+
+  <div class="activity-utilities">
+    <div class="activity-utilities__viewing" data-activity-fullscreen>
+  <button type="button" data-fullscreen-toggle aria-pressed="false">
+    Full screen
+  </button>
+    </div>
+  </div>
+
+<script>
+/* ---- components/activity-shell.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — activity shell
+   -------------------------------------------------------------------------
+   Ported from Open Psychology Interactives (components/interactive-shell.js,
+   MIT) and extended. The original's job was the repetitive, easy-to-get-wrong
+   accessibility plumbing, and that part is kept almost unchanged because it
+   was right:
+
+     * announcing changes through a polite live region;
+     * keeping a range slider and its <output> in step;
+     * wiring the standard Reset button;
+     * reporting the reader's reduced-motion preference.
+
+   Three things are new here.
+
+   1. ID NAMESPACING.
+      The reference project documented a hard limit: "one copy per page.
+      Activities use element IDs internally, and two copies on the same page
+      would collide." An exported activity is meant to be pasted into
+      somebody else's page, and a trainer who wants the same activity twice —
+      two teams, two scenarios, side by side — should not be told no.
+
+      On attach, the shell rewrites every `id` inside the activity, and every
+      attribute that references one, with a per-instance prefix. Labels,
+      aria-labelledby, aria-controls, <output for>, internal #anchors and so
+      on all follow. Nothing else in the product has to know this happened.
+
+      The cost is two rules, both enforced by scripts/check-copy.py rather
+      than left to memory:
+
+        * activity code must never look an element up by id. Use the data-*
+          hooks and the scoped helpers below.
+        * an id CREATED AT RUNTIME must carry `shell.namespace` itself. Only
+          the ids present when attach() ran were rewritten; an element built
+          afterwards was not there to be renamed, so two copies would mint
+          the same id and the second copy's <label for> would bind to the
+          first copy's control.
+
+   2. attachAll().
+      Namespacing is pointless if the boot code can only ever find the first
+      instance. attachAll() is the supported entry point.
+
+   3. SCOPED QUERIES.
+      shell.$ and shell.$$ search inside the activity only, which is what
+      makes two instances independent.
+
+   Usage:
+
+       <script src="../../../components/activity-shell.js" defer><\/script>
+       <script src="activity.js" defer><\/script>
+
+       // in activity.js
+       ActivityShell.attachAll('[data-activity="seam-finder"]', function (shell) {
+         shell.onReset(function () { ...restore defaults...; draw(shell); });
+         shell.bindRange('[data-hook="teams"]', { format: function (n) { return n + ' teams'; } });
+         shell.announce('Six teams. Two boundaries cross an ownership line.');
+       });
+
+   Exposed as a global rather than an ES module, and written in ES5. Both are
+   deliberate: an activity folder opened straight from disk over file:// is
+   blocked from loading modules by CORS, and the product promises those
+   folders keep working. That constraint is the whole reason for the older
+   syntax here.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  /* Instance counter, kept on `window` rather than in this closure.
+     -----------------------------------------------------------------------
+     This looks like an odd place for it, and the reason is the export.
+
+     Every standalone.html inlines its own copy of this file. Two exported
+     copies of the same activity on one page therefore run this IIFE twice,
+     and a counter declared here would be a separate variable each time —
+     so both copies would allocate the token "apl1", both would namespace
+     their ids identically, and the second copy's <label for> would resolve
+     to the FIRST copy's control. Which is precisely the bug the namespacing
+     exists to prevent, reintroduced by the mechanism meant to fix it.
+
+     A document-level counter is shared by every copy of this script in the
+     page, so tokens stay unique however many times it has been inlined.
+
+     Found by pasting standalone.html into a page twice and reading the ids
+     back, which is why that test is in the QA checklist rather than being
+     left to reasoning. */
+  function nextToken() {
+    global.__aplActivityInstances =
+      (global.__aplActivityInstances || 0) + 1;
+    return "apl" + global.__aplActivityInstances;
+  }
+
+  /* Attributes whose value is one or more space-separated IDREFs. `for`,
+     `form`, `list` and the single-value aria-* attributes hold exactly one
+     token; splitting a single token on whitespace yields that token, so they
+     can safely share the token-list path rather than needing a second one. */
+  var IDREF_ATTRIBUTES = [
+    "for", "form", "list", "headers",
+    "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns",
+    "aria-flowto", "aria-details", "aria-errormessage", "aria-activedescendant"
+  ];
+
+  /* -----------------------------------------------------------------------
+     Internal helpers
+     --------------------------------------------------------------------- */
+
+  function resolve(target, scope) {
+    if (!target) { return null; }
+    if (typeof target === "string") {
+      return (scope || doc).querySelector(target);
+    }
+    return target;
+  }
+
+  function all(selector, scope) {
+    return Array.prototype.slice.call((scope || doc).querySelectorAll(selector));
+  }
+
+  /**
+   * True when the reader has asked the operating system to reduce motion.
+   * Activities should check this before animating — for example by drawing a
+   * settled queue rather than animating it filling.
+   * @returns {boolean}
+   */
+  function prefersReducedMotion() {
+    return (
+      typeof global.matchMedia === "function" &&
+      global.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  /* -----------------------------------------------------------------------
+     ID namespacing
+     -----------------------------------------------------------------------
+     Runs once, before any activity code has had a chance to look at the DOM,
+     because attach() is what calls it and the shell script is loaded first.
+
+     Only ids INSIDE the activity are touched. An id on the page around it is
+     none of our business, and rewriting one would break the host.
+     --------------------------------------------------------------------- */
+
+  /**
+   * @param {Element} root
+   * @param {string} token  Prefix applied to every id in the subtree.
+   * @returns {Object} map of original id -> namespaced id
+   */
+  function namespaceIds(root, token) {
+    var map = {};
+    var owned = [root].concat(all("[id]", root));
+
+    owned.forEach(function (node) {
+      var original = node.getAttribute("id");
+      if (!original || map[original] !== undefined) { return; }
+      var namespaced = token + "-" + original;
+      map[original] = namespaced;
+      node.setAttribute("id", namespaced);
+    });
+
+    if (!Object.keys(map).length) { return map; }
+
+    // Re-point every reference. The node set is recomputed rather than reused
+    // because an attribute may sit on the root itself.
+    IDREF_ATTRIBUTES.forEach(function (attribute) {
+      var holders = all("[" + attribute + "]", root);
+      if (root.hasAttribute(attribute)) { holders.unshift(root); }
+      holders.forEach(function (node) {
+        var tokens = node.getAttribute(attribute).split(/\s+/).filter(Boolean);
+        var rewritten = tokens.map(function (one) {
+          return map[one] !== undefined ? map[one] : one;
+        });
+        node.setAttribute(attribute, rewritten.join(" "));
+      });
+    });
+
+    // Internal anchors. An href to an id we did not rename is left alone, so
+    // a link out of the activity still works.
+    all('a[href^="#"]', root).forEach(function (link) {
+      var target = link.getAttribute("href").slice(1);
+      if (map[target] !== undefined) { link.setAttribute("href", "#" + map[target]); }
+    });
+
+    return map;
+  }
+
+  /* -----------------------------------------------------------------------
+     Shell controller
+     --------------------------------------------------------------------- */
+
+  /**
+   * Attach the shell behaviour to one activity root.
+   *
+   * @param {string|Element} target  Selector or element for the activity root.
+   * @returns {object|null}  Controller, or null if the root was not found.
+   */
+  function attach(target) {
+    var root = resolve(target);
+
+    if (!root) {
+      if (global.console && console.warn) {
+        console.warn("ActivityShell: activity root not found.", target);
+      }
+      return null;
+    }
+
+    /* Already live. Not an error, and deliberately quiet: when two exported
+       copies sit on one page, each carries its own inlined activity.js, and
+       the first one to run attaches BOTH roots because attachAll searches the
+       document. The second copy's boot call then finds everything already
+       attached and has nothing to do. Warning here would mean a console
+       warning on every correctly working two-copy page. */
+    if (root.hasAttribute("data-activity-attached")) {
+      return null;
+    }
+    root.setAttribute("data-activity-attached", "");
+
+    var token = nextToken();
+    var idMap = namespaceIds(root, token);
+
+    /* Scoped queries. `within` narrows the search to a element already found
+       inside this activity — handy for "the radios in this form" — and
+       defaults to the activity root. Neither ever touches `document`, which
+       is what keeps two instances independent. */
+    function $(selector, within) {
+      return (within || root).querySelector(selector);
+    }
+    function $$(selector, within) {
+      return all(selector, within || root);
+    }
+
+    var controls = $("[data-activity-controls]");
+    var stage = $("[data-activity-stage]");
+    var status = $("[data-activity-status]");
+    var resetButton = $("[data-activity-reset]");
+    var resetHandlers = [];
+    /* Every range bound with bindRange() registers its sync function here so
+       reset() can refresh the visible values after the activity's own reset
+       handlers have restored the inputs. See reset() for why. */
+    var rangeSyncs = [];
+
+    /* --- Live region ----------------------------------------------------
+       The status element is role="status" (implicitly aria-live="polite").
+       Two details matter:
+
+         1. Assistive technology announces only *changes* to a live region,
+            so writing the same string twice is silently dropped. A trailing
+            zero-width space is added to a repeat so that re-running the same
+            action is still announced.
+         2. Announcements are debounced. A slider dragged across its range
+            fires dozens of input events; without a delay a screen reader
+            queues every intermediate value and falls far behind.
+       ------------------------------------------------------------------ */
+
+    var announceTimer = null;
+    var lastMessage = "";
+
+    /**
+     * Announce a short sentence describing what just changed.
+     * @param {string} message
+     * @param {object} [options]
+     * @param {boolean} [options.immediate]  Skip the debounce. Use for
+     *   discrete actions (a button press); leave off for continuous input.
+     */
+    function announce(message, options) {
+      if (!status) { return; }
+
+      var text = String(message == null ? "" : message);
+      var immediate = Boolean(options && options.immediate);
+
+      if (announceTimer !== null) {
+        global.clearTimeout(announceTimer);
+        announceTimer = null;
+      }
+
+      function write() {
+        status.textContent = text === lastMessage ? text + "​" : text;
+        lastMessage = text;
+      }
+
+      if (immediate) { write(); } else {
+        announceTimer = global.setTimeout(write, 350);
+      }
+    }
+
+    /* --- Reset ----------------------------------------------------------
+       Reset must restore the ENTIRE initial state, including anything the
+       activity revealed, unlocked or disabled along the way. Partial resets
+       are the most common defect in this kind of activity, which is why the
+       QA checklist tests reset twice rather than once.
+       ------------------------------------------------------------------ */
+
+    function onReset(handler) {
+      if (typeof handler === "function") { resetHandlers.push(handler); }
+    }
+
+    /**
+     * Run the reset handlers, then re-sync every bound range.
+     *
+     * The re-sync is not optional. A reset handler restores an input by
+     * assigning to `input.value`, and assigning to a value in script does not
+     * fire an `input` event — so without this the slider would jump back to
+     * its default while its <output> went on showing the old number. Doing it
+     * here, after the handlers, also means the sync sees restored values
+     * whatever order things were registered in.
+     *
+     * @param {object} [options]
+     * @param {boolean} [options.silent]  Suppress the status announcement.
+     */
+    function reset(options) {
+      resetHandlers.forEach(function (handler) { handler(); });
+      rangeSyncs.forEach(function (sync) { sync(); });
+      if (!options || !options.silent) {
+        announce(
+          root.getAttribute("data-reset-message") || "Reset to the starting state.",
+          { immediate: true }
+        );
+      }
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener("click", function (event) {
+        // Reset buttons commonly sit inside the controls <form>; stop the
+        // browser's own form reset from fighting with ours.
+        event.preventDefault();
+        reset();
+      });
+    }
+
+    /* --- Range binding --------------------------------------------------
+       Keeps a slider's <output> in step with its value. The <output> must
+       carry `for="<input id>"`, which is what associates the two for
+       assistive technology; this only handles the visible text. Namespacing
+       has already rewritten both sides, so the pairing survives.
+       ------------------------------------------------------------------ */
+
+    /**
+     * @param {string|Element} inputTarget  The range (or number) input.
+     * @param {object} [options]
+     * @param {Function} [options.format]  value -> string shown in <output>.
+     * @param {Function} [options.describe]  value -> string for
+     *   aria-valuetext. Defaults to options.format. This is how a screen
+     *   reader says "120 requests per second" instead of a bare "120".
+     * @param {Function} [options.onInput]  value -> void, after the display
+     *   has updated. Redraw here.
+     * @returns {HTMLInputElement|null}
+     */
+    function bindRange(inputTarget, options) {
+      var input = resolve(inputTarget, root);
+      if (!input) { return null; }
+
+      var settings = options || {};
+      var format = typeof settings.format === "function"
+        ? settings.format
+        : function (value) { return String(value); };
+      var describe = typeof settings.describe === "function"
+        ? settings.describe : format;
+
+      var output = input.id
+        ? $('output[for~="' + input.id + '"]')
+        : null;
+
+      function sync() {
+        var value = Number(input.value);
+        if (output) { output.textContent = format(value); }
+        input.setAttribute("aria-valuetext", describe(value));
+        if (typeof settings.onInput === "function") { settings.onInput(value); }
+      }
+
+      input.addEventListener("input", sync);
+      rangeSyncs.push(sync);
+      sync();
+
+      return input;
+    }
+
+    /* --- Public surface -------------------------------------------------- */
+
+    return {
+      /** The activity root element. */
+      root: root,
+      /** This instance's id prefix. */
+      namespace: token,
+      /** Scoped querySelector. Use this instead of document.*. */
+      $: $,
+      /** Scoped querySelectorAll, returning a real array. */
+      $$: $$,
+      /** The namespaced form of an id written in this activity's markup. */
+      id: function (original) {
+        return idMap[original] !== undefined ? idMap[original] : original;
+      },
+      /** The controls panel, or null. */
+      controls: controls,
+      /** The stage element where the visualisation is drawn, or null. */
+      stage: stage,
+      /** The live-region element, or null. */
+      status: status,
+      announce: announce,
+      onReset: onReset,
+      reset: reset,
+      bindRange: bindRange,
+      prefersReducedMotion: prefersReducedMotion
+    };
+  }
+
+  /**
+   * Attach every matching activity in the document and hand each shell to
+   * `init`. This is the supported entry point: it is what allows the same
+   * activity to appear more than once on a host page.
+   *
+   * @param {string} selector
+   * @param {Function} init  Called once per instance with its shell.
+   * @returns {Array} the shells that attached
+   */
+  function attachAll(selector, init) {
+    var nodes = all(selector);
+    /* Nothing in the document matches: a genuine mistake, usually a typo in
+       the slug. An empty RESULT is not, because the roots may already have
+       been attached by another inlined copy of this script. */
+    if (!nodes.length && global.console && console.warn) {
+      console.warn("ActivityShell: nothing matched.", selector);
+    }
+    var shells = [];
+    nodes.forEach(function (node) {
+      var shell = attach(node);
+      if (!shell) { return; }
+      shells.push(shell);
+      if (typeof init === "function") { init(shell); }
+    });
+    return shells;
+  }
+
+  global.ActivityShell = {
+    attach: attach,
+    attachAll: attachAll,
+    prefersReducedMotion: prefersReducedMotion
+  };
+})(window);
+
+/* ---- components/activity-fullscreen.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — full-screen control for one activity
+   -------------------------------------------------------------------------
+   Puts a single activity full screen, which matters most when it has been
+   embedded in a teaching page: the surrounding page furniture goes away and
+   the interactive gets the whole display.
+
+   Unlike the "Copy activity HTML" control, this one *is* part of the copied
+   payload. A trainer who pastes an activity into their own page should still
+   be able to expand it, so scripts/build-standalone.py keeps this block and
+   inlines this script.
+
+   Markup contract:
+
+       <div class="activity-utilities" data-activity-fullscreen>
+         <button type="button" data-fullscreen-toggle
+                 aria-pressed="false">Full screen</button>
+       </div>
+
+   The element that goes full screen is the closest `.apl-activity` wrapper if
+   there is one — which is the case in an exported copy — and otherwise the
+   nearest `.activity` or the page's <main>. That is what keeps the site
+   version from putting the whole page, header and footer included, full
+   screen.
+
+   Exposed as a global rather than an ES module, for the same reason as the
+   rest of the collection: a tool folder opened straight from disk over file://
+   cannot load modules.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  var LABEL_ENTER = "Full screen";
+  var LABEL_EXIT = "Exit full screen";
+
+  /* -----------------------------------------------------------------------
+     Feature detection
+     -----------------------------------------------------------------------
+     Two separate questions, and they have different answers:
+
+       * does this browser have the API at all?
+       * is this document *permitted* to use it?
+
+     An <iframe> without `allow="fullscreen"` has the methods but every call
+     rejects. `document.fullscreenEnabled` is the check for permission, and it
+     is the one that matters in a VLE, where the activity may well be inside a
+     sandboxed frame. When it says no, the control is removed rather than left
+     to fail on click.
+     --------------------------------------------------------------------- */
+
+  function apiFor(element) {
+    if (element.requestFullscreen) {
+      return {
+        request: "requestFullscreen",
+        exit: "exitFullscreen",
+        element: "fullscreenElement",
+        enabled: "fullscreenEnabled",
+        event: "fullscreenchange",
+        error: "fullscreenerror"
+      };
+    }
+    if (element.webkitRequestFullscreen) {
+      return {
+        request: "webkitRequestFullscreen",
+        exit: "webkitExitFullscreen",
+        element: "webkitFullscreenElement",
+        enabled: "webkitFullscreenEnabled",
+        event: "webkitfullscreenchange",
+        error: "webkitfullscreenerror"
+      };
+    }
+    return null;
+  }
+
+  /* -----------------------------------------------------------------------
+     Wiring
+     --------------------------------------------------------------------- */
+
+  /**
+   * The element that should fill the screen: the exported wrapper when there
+   * is one, else the interactive, else <main>. Never <body>, because on the
+   * site that would take the header and footer with it.
+   * @param {Element} button
+   * @returns {Element|null}
+   */
+  function targetFor(button) {
+    return (
+      button.closest(".apl-activity") ||
+      doc.querySelector(".apl-activity") ||
+      button.closest("main") ||
+      doc.querySelector(".activity") ||
+      doc.querySelector("main")
+    );
+  }
+
+  function initButton(button) {
+    var target = targetFor(button);
+    if (!target) {
+      return;
+    }
+
+    var api = apiFor(target);
+    var container = button.closest("[data-activity-fullscreen]") || button.parentNode;
+
+    // No API, or the frame is not allowed to use it: remove the control
+    // rather than leave something that looks pressable and is not.
+    if (!api || doc[api.enabled] === false) {
+      if (container && container.hasAttribute("data-activity-fullscreen")) {
+        container.hidden = true;
+      } else {
+        button.hidden = true;
+      }
+      return;
+    }
+
+    /* A polite live region, because the label change on a button the reader
+       has just pressed is announced inconsistently, and entering full screen
+       is a large change of context. */
+    var live = doc.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    container.appendChild(live);
+
+    function isActive() {
+      return doc[api.element] === target;
+    }
+
+    function render() {
+      var active = isActive();
+      button.textContent = active ? LABEL_EXIT : LABEL_ENTER;
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      target.setAttribute("data-fullscreen", active ? "on" : "off");
+    }
+
+    button.addEventListener("click", function () {
+      if (isActive()) {
+        if (doc[api.exit]) { doc[api.exit](); }
+        return;
+      }
+      var result;
+      try {
+        result = target[api.request]();
+      } catch (error) {
+        result = null;
+      }
+      // Blocked by permissions policy, or refused because the click was not
+      // treated as a user gesture. Say so once and leave the control alone.
+      if (result && typeof result.catch === "function") {
+        result.catch(function () {
+          live.textContent =
+            "This page is not allowed to use full screen. Open the activity " +
+            "in its own tab instead.";
+        });
+      }
+    });
+
+    /* Driven by the event, not by the click, so that leaving full screen with
+       Escape — which fires no click — updates the label too. */
+    doc.addEventListener(api.event, function () {
+      render();
+      if (doc[api.element] === target) {
+        live.textContent = "Full screen. Press Escape to leave it.";
+        // Keep the keyboard where it was. The button travels into full
+        // screen with the activity, so it can hold focus.
+        if (doc.activeElement === doc.body) { button.focus(); }
+      } else if (button.getAttribute("aria-pressed") === "false") {
+        live.textContent = "";
+      }
+    });
+
+    doc.addEventListener(api.error, function () {
+      live.textContent = "Full screen could not be started.";
+      render();
+    });
+
+    render();
+  }
+
+  function init() {
+    var buttons = doc.querySelectorAll("[data-fullscreen-toggle]");
+    Array.prototype.forEach.call(buttons, initButton);
+  }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  global.ActivityFullscreen = { init: init };
+})(window);
+
+/* ---- components/artefact-export.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — artefact export
+   -------------------------------------------------------------------------
+   Hands the learner the thing they just made: a decision record, a capacity
+   estimate with its assumptions, a blast-radius map, a seam analysis. As
+   Markdown, so it pastes into a repository, a wiki, a ticket or a pull
+   request without being reformatted first.
+
+   This is the "EXPORT SOMETHING USEFUL" half of the product, and it is NOT
+   the same thing as components/copy-activity.js. The two are opposites and
+   must never share a code path:
+
+     copy-activity.js   the ACTIVITY, with no learner state. Fetches a
+                        committed artefact so a copy can never carry whatever
+                        somebody happened to have clicked. For a trainer.
+                        Stripped out of an exported copy.
+
+     artefact-export.js the LEARNER'S WORK, with no activity. Built in the
+                        browser at press time, because capturing that state
+                        is the entire point. For the learner. TRAVELS INTO an
+                        exported copy, because a learner meeting this
+                        activity embedded in a course page needs it just as
+                        much as one meeting it here.
+
+   Markup contract:
+
+       <div class="artefact" data-artefact-export>
+         <button type="button" data-artefact-copy>Copy as Markdown</button>
+         <button type="button" data-artefact-download>Download .md</button>
+         <p class="artefact__note" data-artefact-note>…</p>
+       </div>
+
+   The activity supplies the content:
+
+       ArtefactExport.register(shell.root, function () {
+         if (!enoughDone()) {
+           return { ready: false, reason: 'Record a decision on all four options first.' };
+         }
+         return {
+           ready: true,
+           filename: 'adr-cache-invalidation',
+           markdown: '# Decision record\n\n…'
+         };
+       });
+
+   The builder is called at PRESS time, never cached, so it always reflects
+   the current state. Returning `ready: false` with a reason is the supported
+   way to say "not yet" — the control stays visible and explains itself
+   rather than being hidden, because a control that appears only once you
+   have done the right thing cannot teach you what the right thing was.
+
+   Nothing is uploaded. The Markdown is assembled in the tab and goes to the
+   clipboard or to a local file. There is no network request in this file.
+
+   ES5 and a global, for the same reason as the rest of the components: an
+   activity folder opened over file:// cannot load modules.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  /** How long a confirmation stays before the label reverts. */
+  var FEEDBACK_MS = 2600;
+
+  /* Root element -> builder function. A WeakMap would be tidier; a plain
+     array of pairs is used so this file keeps working in older browsers that
+     an offline classroom machine may still be running. */
+  var registrations = [];
+
+  /**
+   * Register the builder for one activity instance.
+   * @param {Element} root     The activity root (shell.root).
+   * @param {Function} builder Returns {ready, reason} or {ready, filename, markdown}.
+   */
+  function register(root, builder) {
+    if (!root || typeof builder !== "function") { return; }
+    for (var i = 0; i < registrations.length; i += 1) {
+      if (registrations[i].root === root) {
+        registrations[i].builder = builder;
+        return;
+      }
+    }
+    registrations.push({ root: root, builder: builder });
+    initWithin(root);
+  }
+
+  function builderFor(node) {
+    for (var i = 0; i < registrations.length; i += 1) {
+      if (registrations[i].root.contains(node)) { return registrations[i].builder; }
+    }
+    return null;
+  }
+
+  /* -----------------------------------------------------------------------
+     Clipboard
+     -----------------------------------------------------------------------
+     Two routes, because the modern one is not always available:
+
+       * navigator.clipboard needs a secure context. https and localhost
+         qualify; plain http from a LAN address does not, and neither does
+         file:// — which is exactly how a downloaded activity folder is
+         opened.
+       * document.execCommand("copy") is deprecated but works everywhere
+         current and has no secure-context requirement. It needs the text
+         inside a selected, focused element, hence the temporary textarea.
+
+     The textarea is positioned off-screen rather than hidden, because a
+     display:none element cannot hold a selection.
+     --------------------------------------------------------------------- */
+
+  function writeToClipboard(text) {
+    if (global.navigator && global.navigator.clipboard &&
+        global.isSecureContext !== false) {
+      return global.navigator.clipboard.writeText(text)
+        .catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var area = doc.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.setAttribute("aria-hidden", "true");
+      area.setAttribute("tabindex", "-1");
+      area.style.cssText =
+        "position:fixed;top:0;left:-9999px;width:1px;height:1px;opacity:0;";
+      doc.body.appendChild(area);
+
+      var previous = doc.activeElement;
+      var ok = false;
+      try {
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = doc.execCommand("copy");
+      } catch (error) { ok = false; }
+      area.remove();
+      if (previous && typeof previous.focus === "function") { previous.focus(); }
+      if (ok) { resolve(); } else { reject(new Error("Clipboard unavailable")); }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     Download
+     -----------------------------------------------------------------------
+     A Blob and an object URL. Unlike the activity download — which is a
+     plain <a href> to a committed file and needs no script at all — this one
+     has to be built, because it does not exist until the learner makes it.
+     --------------------------------------------------------------------- */
+
+  function download(filename, text) {
+    var blob = new global.Blob([text], { type: "text/markdown;charset=utf-8" });
+    var url = global.URL.createObjectURL(blob);
+    var link = doc.createElement("a");
+    link.href = url;
+    link.download = filename + ".md";
+    link.style.display = "none";
+    doc.body.appendChild(link);
+    link.click();
+    // Revoking immediately can cancel the download in some browsers.
+    global.setTimeout(function () {
+      link.remove();
+      global.URL.revokeObjectURL(url);
+    }, 4000);
+  }
+
+  /* -----------------------------------------------------------------------
+     Wiring
+     --------------------------------------------------------------------- */
+
+  function initBlock(block) {
+    if (block.hasAttribute("data-artefact-ready")) { return; }
+    block.setAttribute("data-artefact-ready", "");
+
+    var copyButton = block.querySelector("[data-artefact-copy]");
+    var downloadButton = block.querySelector("[data-artefact-download]");
+    var note = block.querySelector("[data-artefact-note]");
+    var defaultNote = note ? note.textContent : "";
+    var revertTimer = null;
+
+    /* A polite live region of its own. The label on a button the reader has
+       just pressed is announced inconsistently across screen readers, and
+       both of these are discrete actions that deserve a reliable one. */
+    var live = doc.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    block.appendChild(live);
+
+    function say(message, tone) {
+      if (note) { note.textContent = message; }
+      live.textContent = message;
+      if (tone) { block.setAttribute("data-artefact-state", tone); }
+      else { block.removeAttribute("data-artefact-state"); }
+      if (revertTimer !== null) { global.clearTimeout(revertTimer); }
+      revertTimer = global.setTimeout(function () {
+        if (note) { note.textContent = defaultNote; }
+        live.textContent = "";
+        block.removeAttribute("data-artefact-state");
+      }, FEEDBACK_MS);
+    }
+
+    /**
+     * Ask the activity for the current artefact.
+     * @returns {object|null} null when there is no builder or it is not ready
+     */
+    function build(button) {
+      var builder = builderFor(button);
+      if (!builder) {
+        say("This activity has not been wired up to produce an artefact yet.", "error");
+        return null;
+      }
+      var result;
+      try {
+        result = builder();
+      } catch (error) {
+        if (global.console && console.error) { console.error(error); }
+        say("Something went wrong assembling the artefact.", "error");
+        return null;
+      }
+      if (!result || result.ready === false) {
+        say((result && result.reason) ||
+          "There is nothing to export yet. Work through the activity first.", "pending");
+        return null;
+      }
+      return result;
+    }
+
+    if (copyButton) {
+      copyButton.addEventListener("click", function () {
+        var artefact = build(copyButton);
+        if (!artefact) { return; }
+        writeToClipboard(artefact.markdown).then(function () {
+          say("Copied as Markdown. Paste it into a repository, a wiki or a ticket.", "ok");
+        }).catch(function () {
+          say("This browser would not let the page copy for you. Use Download instead.", "error");
+        });
+      });
+    }
+
+    if (downloadButton) {
+      downloadButton.addEventListener("click", function () {
+        var artefact = build(downloadButton);
+        if (!artefact) { return; }
+        try {
+          download(artefact.filename || "artefact", artefact.markdown);
+          say("Saved as " + (artefact.filename || "artefact") + ".md.", "ok");
+        } catch (error) {
+          say("This browser would not save the file. Use Copy as Markdown instead.", "error");
+        }
+      });
+    }
+  }
+
+  function initWithin(root) {
+    var blocks = (root || doc).querySelectorAll("[data-artefact-export]");
+    Array.prototype.forEach.call(blocks, initBlock);
+  }
+
+  function init() { initWithin(doc); }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  global.ArtefactExport = { register: register, init: init };
+})(window);
+
+/* ---- domains/runtime/activities/read-the-address/copy.js ---- */
+/* =========================================================================
+   Read the address — learner copy and trace data
+   -------------------------------------------------------------------------
+   Every learner-facing sentence in this activity is in COPY. Read it top to
+   bottom and you have read everything a learner is ever shown.
+
+   THE TEACHING MODEL is Guided Technical Apprenticeship, defined in
+   docs/interactive-learning-standard.md: orient, pre-teach only what the next
+   step needs, show one worked example, let the learner do one, show the
+   consequence, name the principle after it has been felt, repeat with less
+   support, recap. Ten states, learner-paced.
+
+   TEN, AND WHY. Follow one order needs eight and Who owns this record? needs
+   seven, because each teaches three or four terms. This one carries eleven
+   technical terms and five failure stages, and each stage needs its own
+   manipulation: a learner who is told that a port failure differs from a name
+   failure has been told, and a learner who breaks one and then the other has
+   seen it. The state count follows the subject, not the previous activity.
+   See "Clear language is not the same thing as basic content" in the standard.
+
+   ELEVEN TERMS, NONE SOFTENED: URL, hostname, DNS, IP address, port, HTTPS,
+   TLS, certificate, HTTP request, HTTP response, status code. Each is defined
+   plainly once, at the moment it is first needed, and then used normally.
+
+   THE FIVE STATEMENTS THAT ARE EASY TO WRITE AND WRONG:
+
+     "DNS connects you to the server."   It resolves a name to an address. It
+                                         contacts nothing. A DNS failure says
+                                         nothing about whether a server runs.
+     "TLS encrypts the traffic."         It protects the connection AND checks
+                                         the certificate identifies the server
+                                         the URL named.
+     A status code on a stage before HTTP. There is none. A status exists only
+                                         once the server has answered.
+     "This is how networks behave."      It is a diagnostic model. The recap
+                                         says so, and says where it breaks.
+     "The port did not resolve."         Resolving is DNS. Reaching a service
+                                         on a port is the stage after it.
+
+   THE MOST VALUABLE THING HERE is the inference, stated as the principle in
+   state seven: a status code is evidence that DNS resolved, a connection was
+   made, TLS completed and the server understood the request. A 404 is not a
+   network problem, and neither is a 500.
+
+   WHAT THIS ACTIVITY MUST NOT TEACH: subnetting, routing tables, NAT,
+   load-balancer algorithms, proxies, private endpoints, firewall-rule design,
+   OAuth, OIDC, certificate authorities in depth, mTLS, TCP internals, IPv4
+   against IPv6, and Kubernetes networking. Every one is a later activity.
+   Naming something in passing is not teaching it; explaining how it works is.
+
+   THE APPLICATION STAGE FAILS UNDER A 200, deliberately. An application
+   failure that arrived as a 500 would be indistinguishable from an HTTP-layer
+   failure for a beginner, and would teach that a bad status is the only
+   symptom worth reading. A response that arrives, with a status of 200 and no
+   price in it, is the sharper lesson: the protocol worked and the work did
+   not.
+
+   ADDRESSES ARE FROM THE DOCUMENTATION RANGES (RFC 5737) and the example
+   domain, so nothing here resolves to anybody's real host.
+   ========================================================================= */
+
+/* The five stages, in the order a request passes through them. Each is a
+   place a failure can be put, and each carries the symptom that puts it
+   there — which is what the recap and the exported note are built from.
+
+   The one-line labels are here; the sentence that explains a stage is in
+   COPY.stagePurpose, because it is prose and prose belongs where it can be
+   read as writing. See scripts/check-copy.py.
+
+   scripts/check-scenario.py reads this as scenario type `request-trace` and
+   proves that every stage can actually be made to fail, that every state
+   expects a stage that exists, and that the conditions below are declared in
+   stage order, because the evaluation uses their order as its precedence. */
+var STAGES = [
+  {
+    id: "stage-dns",
+    name: "DNS",
+    establishes: "Resolves the hostname to an IP address",
+    symptom: "the hostname cannot be resolved, and nothing is contacted"
+  },
+  {
+    id: "stage-connect",
+    name: "Connection",
+    establishes: "Opens a connection to that address, on the port",
+    symptom: "the address is known and nothing accepts a connection on the port"
+  },
+  {
+    id: "stage-tls",
+    name: "TLS",
+    establishes: "Protects the connection and checks the certificate",
+    symptom: "the connection opens and the protected session cannot be established"
+  },
+  {
+    id: "stage-http",
+    name: "HTTP",
+    establishes: "Carries the HTTP request and returns a status code",
+    symptom: "a status code such as 404, 401 or 500 comes back"
+  },
+  {
+    id: "stage-application",
+    name: "Application",
+    establishes: "Does the work and returns the answer",
+    symptom: "the response arrives and the work is not done"
+  }
+];
+
+/* The controls. Six settings, each with two values, one of which breaks
+   something. The learner changes them and sends the request again.
+
+   The hostname, the port and the path appear in the URL; the other three do
+   not, which is itself worth seeing — a request can be broken by something
+   the address does not mention. */
+var CONTROLS = [
+  {
+    id: "hostname",
+    label: "Hostname",
+    options: [
+      { value: "known", text: "orders.shop.example" },
+      { value: "unknown", text: "orderz.shop.example" }
+    ]
+  },
+  {
+    id: "record",
+    label: "The DNS record points at",
+    options: [
+      { value: "production", text: "The production server" },
+      { value: "staging", text: "The staging server" }
+    ]
+  },
+  {
+    id: "port",
+    label: "Port",
+    options: [
+      { value: "443", text: "443" },
+      { value: "8443", text: "8443" }
+    ]
+  },
+  {
+    id: "path",
+    label: "Path",
+    options: [
+      { value: "order", text: "/api/orders/4471" },
+      { value: "missing", text: "/api/orders/9999" }
+    ]
+  },
+  {
+    id: "key",
+    label: "API key",
+    options: [
+      { value: "sent", text: "Sent with the request" },
+      { value: "absent", text: "Not sent" }
+    ]
+  },
+  {
+    id: "pricing",
+    label: "The pricing service is",
+    options: [
+      { value: "up", text: "Answering" },
+      { value: "down", text: "Not answering" }
+    ]
+  }
+];
+
+/* What breaks where. DECLARED IN STAGE ORDER, and checked to be: activity.js
+   takes the first condition whose control is set to its breaking value, so
+   this order IS the precedence. Two conditions stop at HTTP and the API key
+   is checked first, because a server refuses an unauthenticated request
+   before it looks for what was asked for. */
+var CONDITIONS = [
+  { id: "cond-unknown-name", control: "hostname", value: "unknown", fails: "stage-dns" },
+  { id: "cond-closed-port", control: "port", value: "8443", fails: "stage-connect" },
+  { id: "cond-other-server", control: "record", value: "staging", fails: "stage-tls" },
+  { id: "cond-no-key", control: "key", value: "absent", fails: "stage-http", status: "401 Unauthorized" },
+  { id: "cond-missing-path", control: "path", value: "missing", fails: "stage-http", status: "404 Not Found" },
+  { id: "cond-pricing-down", control: "pricing", value: "down", fails: "stage-application" }
+];
+
+/* The fictional estate this request is sent into. Documentation addresses
+   only, so nothing here points at a real host. */
+var REQUEST = {
+  scheme: "https",
+  hostnames: { known: "orders.shop.example", unknown: "orderz.shop.example" },
+  addresses: { production: "203.0.113.24", staging: "198.51.100.9" },
+  certificates: { production: "orders.shop.example", staging: "shop-staging.example" },
+  paths: { order: "/api/orders/4471", missing: "/api/orders/9999" },
+  defaultPort: "443",
+  order: "4471"
+};
+
+var COPY = {
+
+  /* --- page furniture -------------------------------------------------- */
+
+  title: "Read the address",
+
+  /* The interesting problem, before anything else. State one says what the
+     learner will do with it; this says why it is worth doing. */
+  lead:
+    "One API call stopped working. Nothing was deployed and the URL has not " +
+    "changed. Between that URL and the application there are five stages, " +
+    "and any one of them could be the reason it stopped.",
+
+  /* Shorter than the opening it sits beside, deliberately. Three things the
+     learner will be able to DO, not an inventory of what the activity
+     contains. */
+  objectives: {
+    title: "What you will learn",
+    lead: "By the end, you should be able to:",
+    items: [
+      "read the parts of an HTTPS URL;",
+      "say what DNS, a port, TLS and a status code establish;",
+      "place a failure from its symptom."
+    ]
+  },
+
+  progress: function (step, total) {
+    return "Step " + step + " of " + total + ".";
+  },
+
+  resetMessage: "Cleared. The request goes back to its working settings.",
+
+  continueLabel: "Continue",
+
+  /* The control that leads into the recap. "Continue" there implies another
+     state is coming; this one says the teaching is done. */
+  finishLabel: "Finish",
+
+  /* --- the workspace --------------------------------------------------- */
+
+  addressTitle: "The address",
+
+  /* Revealed at state two, one line each. The workspace teaches the parts;
+     the panel beside it only points at what they decide. */
+  addressParts: [
+    {
+      key: "scheme",
+      part: "Scheme",
+      meaning:
+        "https. Send this as HTTP, and protect the connection with TLS first."
+    },
+    {
+      key: "hostname",
+      part: "Hostname",
+      meaning:
+        "The name of the server. A name is not an address, so it has to be " +
+        "resolved to one."
+    },
+    {
+      key: "port",
+      part: "Port",
+      meaning:
+        "443. HTTPS uses it unless the URL says otherwise, which is why it " +
+        "is not written above. A service has to be listening on it."
+    },
+    {
+      key: "path",
+      part: "Path",
+      meaning: "Which thing on that server is being asked for."
+    }
+  ],
+
+  controlsLegend: "Change the request",
+
+  /* Why the controls are not available yet. A control that is simply dead
+     teaches nothing about why. */
+  controlsLocked:
+    "These become available once you have sent the request that works.",
+
+  controlsReady: "Change one thing at a time, then send it again.",
+
+  sendLabel: "Send the request",
+
+  traceTitle: "What happened, stage by stage",
+
+  stepLabel: function (number) {
+    return "Stage " + number;
+  },
+
+  /* The three states a stage can be in after a request — succeeded, failed,
+     not reached — plus the one it is in before any request and the one it
+     holds while the request is still running. Words, in the row, every time:
+     the marks and the rules beside them are second copies of these.
+
+     Not reached is not a softer way of saying failed. A stage that was never
+     run has told you nothing, and telling those two apart is most of what
+     this activity teaches. */
+  stageStates: {
+    succeeded: "Succeeded",
+    failed: "Failed",
+    notReached: "Not reached",
+    notSent: "Not sent yet",
+    waiting: "Waiting"
+  },
+
+  marks: {
+    succeeded: "✓",
+    failed: "✗",
+    notReached: "–",
+    notSent: "·",
+    waiting: "…"
+  },
+
+  inspectLabel: "What happened here",
+
+  /* The mark on an answered choice in the challenge. The glyph is decoration;
+     the label beside it is what a screen reader reads, and the feedback below
+     says the same thing again in a sentence. */
+  choiceMarks: {
+    correct: { glyph: "✓", label: "Where the evidence points" },
+    rejected: { glyph: "✗", label: "Ruled out by the evidence" }
+  },
+
+  /* --- what a stage produced ------------------------------------------- */
+  /* One short line in the row. The fuller explanation is behind the inspect
+     control, so the trace stays readable at a glance. */
+
+  evidence: {
+    notSent: "Not sent yet.",
+
+    dnsOk: function (hostname, address) {
+      return hostname + " resolved to " + address;
+    },
+    dnsFailed: function (hostname) {
+      return "No address is published for " + hostname;
+    },
+
+    connectOk: function (address, port) {
+      return "Connected to " + address + " on port " + port;
+    },
+    connectFailed: function (address, port) {
+      return "Nothing accepted a connection to " + address + " on port " + port;
+    },
+
+    tlsOk: function (certificate) {
+      return "The certificate names " + certificate + ". The connection is protected.";
+    },
+    tlsFailed: function (certificate, hostname) {
+      return "The certificate names " + certificate + ". The request asked for " +
+        hostname + ".";
+    },
+
+    httpOk: function (path) {
+      return "GET " + path + " returned 200 OK";
+    },
+    httpFailed: function (path, status) {
+      return "GET " + path + " returned " + status;
+    },
+
+    applicationOk: function (order) {
+      return "Order " + order + " returned, with a price";
+    },
+    applicationFailed: function (order) {
+      return "The response carries no price for order " + order;
+    },
+
+    notReached: "This stage did not run."
+  },
+
+  /* --- what each stage is for ------------------------------------------
+     The first paragraph behind every inspect control, and the definition of
+     each term at the moment it is first needed. Present before any request
+     has been sent: a stage a learner cannot read about is a stage they can
+     only guess at. */
+
+  stagePurpose: {
+    "stage-dns":
+      "DNS resolves a hostname to address information. It finds where to " +
+      "send the request. It contacts nothing.",
+    "stage-connect":
+      "A service listens on one numbered port at an address. This stage " +
+      "opens a connection to that port. HTTPS uses port 443 unless the URL " +
+      "says otherwise.",
+    "stage-tls":
+      "TLS establishes a protected connection, and checks the certificate " +
+      "the server presents. The certificate is how a server shows it is the " +
+      "one the URL named.",
+    "stage-http":
+      "The HTTP request is sent: a method, a path and headers. The server " +
+      "returns an HTTP response, and that response carries a status code.",
+    "stage-application":
+      "The application reads the request and does the work. This stage is " +
+      "about the work, not about the protocol."
+  },
+
+  /* --- the inspect panel ------------------------------------------------ */
+
+  detail: {
+    notSent: "Nothing has been sent yet.",
+
+    /* While a request is in flight. An open stage must not still be showing
+       what it did last time under a row that now says Waiting. */
+    waiting: "This stage has not reported yet.",
+
+    notReached: function (blocker) {
+      return blocker + " did not succeed, so this stage never ran. That is " +
+        "not the same as failing here.";
+    },
+
+    results: {
+      "stage-dns": {
+        ok:
+          "The hostname has an address published for it, and that address " +
+          "came back. Nothing has been contacted yet.",
+        failed:
+          "No address is published for this hostname, so there is nowhere " +
+          "to send the request. Nothing was contacted, so this says nothing " +
+          "about whether a server is running."
+      },
+      "stage-connect": {
+        ok:
+          "A connection is open to that address on that port. Something is " +
+          "listening there and accepted it.",
+        failed:
+          "The address was known and nothing accepted the connection. A " +
+          "service listens on one port; nothing was listening on this one."
+      },
+      "stage-tls": {
+        ok:
+          "The connection is protected, and the certificate names the " +
+          "hostname the request asked for.",
+        failed:
+          "The server presented a certificate for a different hostname, so " +
+          "the client could not accept that this is the server the URL " +
+          "named. The connection was open. The identity did not hold."
+      },
+      "stage-http": {
+        ok:
+          "The HTTP request was sent and the server returned an HTTP " +
+          "response. The status code says how it went.",
+        failed: function (status) {
+          return "The server answered with " + status + ". It received the " +
+            "request and would not serve it as asked.";
+        }
+      },
+      "stage-application": {
+        ok: "The application did the work and returned the answer.",
+        failed:
+          "The application received the request and could not complete the " +
+          "work. The status was 200, so HTTP was not the problem."
+      }
+    }
+  },
+
+  /* --- sending something the current step is not about ------------------ */
+
+  offTarget: {
+    cue: "Not the request this step is about",
+    stopped: function (stage) {
+      return "That request stopped at " + stage + ".";
+    },
+    stoppedWith: function (stage, status) {
+      return "That request stopped at " + stage + ", with " + status + ".";
+    },
+    completed: "That request completed all five stages.",
+    looking: function (stage) {
+      return "This step is about a request that stops at " + stage + ".";
+    },
+    lookingWith: function (stage, status) {
+      return "This step is about a request that stops at " + stage + ", with " +
+        status + ".";
+    },
+    lookingForSuccess: "This step is about a request that completes."
+  },
+
+  /* --- the ten states ---------------------------------------------------- */
+  /* `signal` names the concept a state introduces, rendered as CONCEPT · x.
+     Seven of the ten carry one; the practice, the challenge and the recap do
+     not, which is what keeps the marker worth reading. */
+
+  states: [
+
+    /* S1 ORIENT ------------------------------------------------------- */
+    {
+      signal: null,
+      title: "Where does it stop?",
+      body: [
+        "Below is the request, the settings that decide what happens to it, " +
+        "and the five stages it passes through.",
+        "You will send it, break it in one place at a time, and watch how " +
+        "far it gets."
+      ],
+      action: "Start"
+    },
+
+    /* S2 PRE-TEACH: THE ADDRESS ---------------------------------------
+       Demonstrated, not asked. The parts are labelled in the workspace; the
+       panel says only what they decide. */
+    {
+      signal: "URL",
+      title: "Read the address",
+      body: [
+        "This is the URL the request is sent to. Four parts of it decide " +
+        "what happens next."
+      ],
+      action: "Label the parts",
+      parts: true,
+      after: {
+        cue: "Four parts",
+        body: [
+          "The scheme decides how the connection is protected. The hostname " +
+          "names a server. The port decides which service on it answers.",
+          "A hostname is not an address. The first stage turns it into one."
+        ]
+      }
+    },
+
+    /* S3 WORKED EXAMPLE ------------------------------------------------
+       The first trace the learner sees succeeds. Every stage reveals what it
+       produced as it runs, before anything is asked of them. */
+    {
+      signal: "The five stages",
+      title: "One request that works",
+      body: [
+        "Send the request with the settings it has now. The five stages run " +
+        "in order.",
+        "Each stage shows what it produced. Open one to read what it does."
+      ],
+      expect: { stopsAt: null },
+      onExpect: {
+        cue: "All five succeeded",
+        body: [
+          "DNS found an address. The connection reached it on port 443. TLS " +
+          "protected the connection and checked the certificate. HTTP " +
+          "carried the request and brought back a status code. Then the " +
+          "application did the work.",
+          "Every stage had to succeed. Break one at a time and watch where " +
+          "the trace stops."
+        ]
+      }
+    },
+
+    /* S4 GUIDED: DNS --------------------------------------------------- */
+    {
+      signal: "DNS",
+      title: "The name does not resolve",
+      body: [
+        "Set the hostname to orderz.shop.example and send it again."
+      ],
+      hint: "Read what the four stages below the first one say. Not reached " +
+            "is not the same as failed.",
+      expect: { stopsAt: "stage-dns" },
+      onExpect: {
+        cue: "Stopped at DNS",
+        body: [
+          "DNS resolves a hostname to address information. Nothing " +
+          "publishes an address for orderz.shop.example, so there was " +
+          "nowhere to send anything.",
+          "Nothing was contacted. The four later stages were not reached, " +
+          "so this trace says nothing about whether a server is running."
+        ]
+      }
+    },
+
+    /* S5 GUIDED: THE PORT ----------------------------------------------
+       The contrast with state four is the point of this state. */
+    {
+      signal: "Port",
+      title: "Nothing answers on that port",
+      body: [
+        "Put the hostname back. Set the port to 8443 and send it again."
+      ],
+      hint: "One stage gets further this time. Which one, and what did it " +
+            "produce?",
+      expect: { stopsAt: "stage-connect" },
+      onExpect: {
+        cue: "Stopped at the connection",
+        body: [
+          "The hostname resolved this time. DNS produced an address, and " +
+          "the request had somewhere to go.",
+          "A service listens on one numbered port at that address. Nothing " +
+          "was listening on 8443, so no connection was made. The name " +
+          "resolved perfectly well; what failed was reaching a service."
+        ]
+      }
+    },
+
+    /* S6 SUPPORT WITHDRAWN: TLS ---------------------------------------- */
+    {
+      signal: "TLS",
+      title: "The certificate names another server",
+      body: [
+        "Put the port back to 443. Point the DNS record at the staging " +
+        "server and send it again."
+      ],
+      expect: { stopsAt: "stage-tls" },
+      onExpect: {
+        cue: "Stopped at TLS",
+        body: [
+          "TLS does two things. It establishes a protected connection, and " +
+          "it checks the certificate the server presents.",
+          "The certificate is how a server shows it is the one the URL " +
+          "named. The staging server presented a certificate for " +
+          "shop-staging.example, and the request asked for " +
+          "orders.shop.example, so the client stopped.",
+          "DNS resolved and the connection was made. The address was " +
+          "reachable. It was the wrong server."
+        ]
+      }
+    },
+
+    /* S7 THE SERVER ANSWERS, AND THE PRINCIPLE -------------------------
+       The principle is stated here rather than in a state of its own,
+       because this is the first moment the learner has seen a status code
+       come back after three stages that could not produce one. */
+    {
+      signal: "HTTP",
+      title: "The server answers",
+      body: [
+        "Point the DNS record back at the production server. Ask for order " +
+        "9999 and send it again."
+      ],
+      expect: { stopsAt: "stage-http", status: "404 Not Found" },
+      onExpect: {
+        cue: "404 Not Found",
+        body: [
+          "The request reached the server as HTTP, and the server answered. " +
+          "404 means there is nothing at that path on this server."
+        ]
+      },
+      principle: {
+        cue: "A status code is evidence",
+        body: [
+          "A status code came back. That means the hostname resolved, a " +
+          "connection was made, TLS completed, and the server understood " +
+          "enough HTTP to answer.",
+          "So a 404 is not a network problem, and neither is a 500. Start " +
+          "at the first stage that did not succeed."
+        ]
+      }
+    },
+
+    /* S8 THE ANSWER ARRIVES AND THE WORK DOES NOT ----------------------
+       A 200 above a failed application, deliberately. See the header. */
+    {
+      signal: "Application",
+      title: "The answer arrives and the work does not",
+      body: [
+        "Ask for order 4471 again. Then stop the pricing service the " +
+        "application depends on, and send it."
+      ],
+      expect: { stopsAt: "stage-application" },
+      onExpect: {
+        cue: "200 OK, and no price",
+        body: [
+          "HTTP worked. The status code is 200 and the response arrived. " +
+          "The application received the request and could not finish the " +
+          "work, because the pricing service it depends on did not answer.",
+          "A status of 200 says the protocol worked. It does not say the " +
+          "work happened."
+        ]
+      }
+    },
+
+    /* S9 INDEPENDENT DIAGNOSIS -----------------------------------------
+       A symptom the activity has not shown, and no trace to read. The
+       learner places it from the evidence alone, then produces it. Ending on
+       the manipulation rather than on the answer is deliberate. */
+    {
+      signal: null,
+      title: "Place the failure",
+      body: [
+        "A colleague says the API is down. What they actually have is a " +
+        "response: 401 Unauthorized.",
+        "Which stage would you look at first?"
+      ],
+      choices: [
+        {
+          id: "stage-dns",
+          feedback: {
+            cue: "The evidence rules this out",
+            body: [
+              "A status code came back, so the hostname had already been " +
+              "resolved to an address. Read the evidence again and try " +
+              "another stage."
+            ]
+          }
+        },
+        {
+          id: "stage-connect",
+          feedback: {
+            cue: "The evidence rules this out",
+            body: [
+              "A status code came back, so a connection had already been " +
+              "made and the server answered over it. Read the evidence " +
+              "again and try another stage."
+            ]
+          }
+        },
+        {
+          id: "stage-tls",
+          feedback: {
+            cue: "The evidence rules this out",
+            body: [
+              "The status code arrived over the protected connection, so " +
+              "TLS had already completed. Read the evidence again and try " +
+              "another stage."
+            ]
+          }
+        },
+        {
+          id: "stage-http",
+          correct: true,
+          feedback: {
+            cue: "The server answered",
+            body: [
+              "401 is the server refusing the request it received. " +
+              "Everything before HTTP worked, so start at the request " +
+              "itself: what it carried, and what the server required.",
+              "Produce it yourself. Turn the API key off and send the " +
+              "request."
+            ]
+          }
+        },
+        {
+          id: "stage-application",
+          feedback: {
+            cue: "Not from this evidence",
+            body: [
+              "401 says the request was refused, not that the work failed. " +
+              "An application failure looks different: a response that " +
+              "arrives and does not carry what was asked for. Try another " +
+              "stage."
+            ]
+          }
+        }
+      ],
+      expect: { stopsAt: "stage-http", status: "401 Unauthorized" },
+      onExpect: {
+        cue: "401 Unauthorized",
+        body: [
+          "The request reached the server and the server refused it, " +
+          "because it carried no API key. The three stages before HTTP all " +
+          "succeeded, which is exactly what the status code told you before " +
+          "you sent it."
+        ]
+      }
+    },
+
+    /* S10 RECAP --------------------------------------------------------
+       Each stage, what it establishes, and the symptom that places a failure
+       there. Then the rule, then what the rule does not claim. */
+    {
+      signal: null,
+      title: "Where to start",
+      body: [
+        "Five stages, in order. Each one has to succeed before the next runs."
+      ],
+      recapStages: true,
+      closing: [
+        "Start at the first stage that did not succeed. Everything above it " +
+        "already worked, and everything below it never ran.",
+        "This is a model for deciding where to look first, not a " +
+        "description of how every network behaves. Real failures do not " +
+        "always fall cleanly into one stage: one change can break two " +
+        "stages at once, and a stage that is slow rather than broken can " +
+        "look like the stage after it. Placing a failure is where diagnosis " +
+        "starts, not where it ends."
+      ]
+    }
+  ],
+
+  /* --- announcements ---------------------------------------------------- */
+
+  announce: {
+    ready: "Ready. The request has not been sent.",
+
+    address: function (url) {
+      return "The request is now addressed to " + url;
+    },
+
+    sending: "Sending.",
+
+    completed: "All five stages succeeded. The response arrived.",
+
+    stopped: function (stage, notReached) {
+      return "Stopped at " + stage + ". " + notReached + " not reached.";
+    },
+
+    stoppedLast: function (stage) {
+      return "Stopped at " + stage + ". Every earlier stage succeeded.";
+    },
+
+    answered: function (cue, reason) {
+      return cue + ". " + reason;
+    },
+
+    finished: "Complete. Start at the first stage that did not succeed."
+  },
+
+  /* --- the artefact ----------------------------------------------------- */
+
+  artefactLeadPending:
+    "Ready when you have worked through the five stages.",
+
+  artefactLead:
+    "A short note recording the five stages, the symptom that places a " +
+    "failure at each, and the rule. There is nothing to fill in.",
+
+  artefactNotReady:
+    "Work through the five stages first. The note records what each one " +
+    "establishes.",
+
+  artefactHeading: "Where to start when a request fails",
+
+  artefactIntro:
+    "The stages a request to an HTTPS URL passes through, in order, and " +
+    "what each one establishes.",
+
+  artefactStagesHeading: "The five stages",
+
+  artefactRuleHeading: "The rule",
+
+  artefactRule: [
+    "A status code is evidence. If a status code came back, the hostname " +
+    "resolved, a connection was made, TLS completed, and the server " +
+    "understood enough HTTP to answer. A 404 or a 500 is not a network " +
+    "problem.",
+    "Start at the first stage that did not succeed."
+  ],
+
+  artefactNote:
+    "This is a simplified diagnostic model, not a description of how every " +
+    "network behaves. Real failures do not always fall cleanly into one " +
+    "stage. The trace it came from is a simulation: no name was resolved " +
+    "and no connection was made.",
+
+  artefactSymptomLabel: "Symptom"
+};
+
+/* ---- domains/runtime/activities/read-the-address/activity.js ---- */
+/* =========================================================================
+   Read the address — behaviour
+   -------------------------------------------------------------------------
+   A ten-state Guided Technical Apprenticeship. Every learner-facing string is
+   in COPY (copy.js); this file decides only what happens when.
+
+   WHY A TRACE AND NOT A PICTURE
+   A request to an HTTPS URL passes through five stages in a fixed order and
+   stops at the first one that does not succeed. That is a list, so the
+   workspace is an ordered list: five rows, each with a state word and a line
+   of evidence, filling in as the request runs.
+
+   The representation was chosen for one property. A stage after a failure has
+   to read as NOT REACHED, which is a different statement from FAILED — a
+   stage that never ran has told you nothing, and confusing the two is the
+   mistake this activity exists to remove. A row can say "Not reached" in
+   words. A diagram would have to say it in a shade.
+
+   THE SHAPE, and why each state is the kind it is:
+
+     1  orient          read only     a request that stopped working
+     2  the URL         WORKED        the parts are labelled, never asked for
+     3  a working trace WORKED        all five stages succeed, before anything
+                                      is asked
+     4  DNS             guided, hint  the learner breaks the hostname
+     5  the port        guided, hint  and then the port; the contrast is the
+                                      point of the state
+     6  TLS             guided        the hint is withdrawn
+     7  HTTP            guided        then the principle: a status is evidence
+     8  application     guided        a 200 above work that did not happen
+     9  place it        INDEPENDENT   a symptom, no trace, no hint; then the
+                                      learner produces it
+    10  recap           read only     five stages, the rule, and its limits
+
+   PRECEDENCE COMES FROM THE DATA. breakingCondition() takes the first entry
+   in CONDITIONS whose control is set to its breaking value, and CONDITIONS is
+   declared in stage order — so the earliest stage always wins, and breaking
+   two things at once shows the later one as Not reached without any special
+   case here. scripts/check-scenario.py proves that ordering.
+
+   NOTHING IS SIMULATED BEYOND THAT. No name is resolved, no connection is
+   made and no timing is modelled. The trace is a fixed consequence of six
+   settings, which is what makes it reproducible and what the recap says.
+
+   Ids are never used to find anything. The shell renames every id at attach
+   time so the activity can appear twice on one page; lookups go through
+   shell.$ and data-hook, and the one id this file creates carries
+   shell.namespace itself.
+   ========================================================================= */
+
+(function () {
+  "use strict";
+
+  ActivityShell.attachAll('[data-activity="read-the-address"]', function (shell) {
+
+    var lead = shell.$('[data-hook="lead"]');
+    var objectives = shell.$('[data-hook="objectives"]');
+    var objectivesTitle = shell.$('[data-hook="objectives-title"]');
+    var objectivesLead = shell.$('[data-hook="objectives-lead"]');
+    var objectivesList = shell.$('[data-hook="objectives-list"]');
+    var addressTitle = shell.$('[data-hook="address-title"]');
+    var url = shell.$('[data-hook="url"]');
+    var urlParts = shell.$('[data-hook="url-parts"]');
+    var controls = shell.$('[data-hook="controls"]');
+    var controlsLegend = shell.$('[data-hook="controls-legend"]');
+    var controlsNote = shell.$('[data-hook="controls-note"]');
+    var controlList = shell.$('[data-hook="control-list"]');
+    var send = shell.$('[data-hook="send"]');
+    var traceTitle = shell.$('[data-hook="trace-title"]');
+    var trace = shell.$('[data-hook="trace"]');
+    var signal = shell.$('[data-hook="signal"]');
+    var signalText = shell.$('[data-hook="signal-text"]');
+    var panelTitle = shell.$('[data-hook="panel-title"]');
+    var panelBody = shell.$('[data-hook="panel-body"]');
+    var hint = shell.$('[data-hook="hint"]');
+    var choices = shell.$('[data-hook="choices"]');
+    var feedback = shell.$('[data-hook="feedback"]');
+    var principle = shell.$('[data-hook="principle"]');
+    var terms = shell.$('[data-hook="terms"]');
+    var closing = shell.$('[data-hook="closing"]');
+    var advance = shell.$('[data-hook="advance"]');
+    var progress = shell.$('[data-hook="progress"]');
+    var artefactLead = shell.$('[data-hook="artefact-lead"]');
+    var artefactBlock = shell.$("[data-artefact-export]");
+
+    /** The state the request starts in, and the state Start again returns to. */
+    var DEFAULTS = {
+      hostname: "known",
+      record: "production",
+      port: "443",
+      path: "order",
+      key: "sent",
+      pricing: "up"
+    };
+
+    /** Milliseconds between stages, so the order is visible. Zero when the
+        reader has asked for reduced motion. */
+    var STEP_DELAY = 380;
+
+    var settings = {};
+    var rows = {};            // stage id -> the elements of its row
+    var index = 0;
+    var settled = false;      // this state's question has been answered
+    var demonstrated = false; // this state's demonstration has already run
+    var matched = false;      // this state's expected request has been sent
+    var labelled = false;     // the parts of the URL have been labelled
+    var running = false;      // a trace is filling in
+    var answered = [];        // the controls of the current question
+    var timer = null;
+
+    /* --- the model --------------------------------------------------------
+       Six settings in, five stage results out. No randomness, no timing, no
+       network: the same settings always produce the same trace. */
+
+    function stage(id) {
+      var found = null;
+      STAGES.forEach(function (each) {
+        if (each.id === id) { found = each; }
+      });
+      return found;
+    }
+
+    function stageName(id) {
+      var found = stage(id);
+      return found ? found.name : id;
+    }
+
+    function stagePosition(id) {
+      var position = -1;
+      STAGES.forEach(function (each, at) {
+        if (each.id === id) { position = at; }
+      });
+      return position;
+    }
+
+    /* The first setting that breaks something, in stage order. CONDITIONS is
+       declared in that order, which is what makes the earliest stage win. */
+    function breakingCondition() {
+      var found = null;
+      CONDITIONS.forEach(function (condition) {
+        if (found) { return; }
+        if (settings[condition.control] === condition.value) {
+          found = condition;
+        }
+      });
+      return found;
+    }
+
+    function hostname() { return REQUEST.hostnames[settings.hostname]; }
+    function address() { return REQUEST.addresses[settings.record]; }
+    function certificate() { return REQUEST.certificates[settings.record]; }
+    function path() { return REQUEST.paths[settings.path]; }
+
+    /** [{ stage, state, evidence }] for the current settings. */
+    function traceNow() {
+      var stop = breakingCondition();
+      var failedAt = stop ? stagePosition(stop.fails) : -1;
+      return STAGES.map(function (each, at) {
+        var state = failedAt === -1 || at < failedAt ? "succeeded"
+          : at === failedAt ? "failed" : "notReached";
+        return {
+          stage: each,
+          state: state,
+          status: stop ? stop.status : null,
+          evidence: evidenceFor(each, state, stop)
+        };
+      });
+    }
+
+    function evidenceFor(each, state, stop) {
+      var words = COPY.evidence;
+      if (state === "notReached") { return words.notReached; }
+      var failed = state === "failed";
+
+      if (each.id === "stage-dns") {
+        return failed ? words.dnsFailed(hostname())
+          : words.dnsOk(hostname(), address());
+      }
+      if (each.id === "stage-connect") {
+        return failed ? words.connectFailed(address(), settings.port)
+          : words.connectOk(address(), settings.port);
+      }
+      if (each.id === "stage-tls") {
+        return failed ? words.tlsFailed(certificate(), hostname())
+          : words.tlsOk(certificate());
+      }
+      if (each.id === "stage-http") {
+        return failed ? words.httpFailed(path(), stop.status)
+          : words.httpOk(path());
+      }
+      return failed ? words.applicationFailed(REQUEST.order)
+        : words.applicationOk(REQUEST.order);
+    }
+
+    /* What the inspect panel says: what this stage is for, and then what it
+       did this time. The purpose is there before any request has been sent,
+       because a stage the learner cannot read about is a stage they can only
+       guess at. */
+    function detailFor(entry) {
+      var words = COPY.detail;
+      if (!entry) { return [words.notSent]; }
+      if (entry.state === "notReached") {
+        return [words.notReached(stageName(entry.blocker))];
+      }
+      var result = words.results[entry.stage.id];
+      if (entry.state === "failed") {
+        return [typeof result.failed === "function"
+          ? result.failed(entry.status) : result.failed];
+      }
+      return [result.ok];
+    }
+
+    /* --- small DOM helpers ------------------------------------------------ */
+
+    function clear(node) {
+      while (node.firstChild) { node.removeChild(node.firstChild); }
+    }
+
+    function paragraphs(node, lines) {
+      clear(node);
+      lines.forEach(function (line) {
+        var paragraph = document.createElement("p");
+        paragraph.textContent = line;
+        node.appendChild(paragraph);
+      });
+    }
+
+    function block(node, content, tone) {
+      clear(node);
+      if (tone) { node.setAttribute("data-tone", tone); }
+      else { node.removeAttribute("data-tone"); }
+
+      if (content.cue) {
+        var verdict = document.createElement("p");
+        verdict.className = "feedback__verdict";
+        verdict.textContent = content.cue;
+        node.appendChild(verdict);
+      }
+      content.body.forEach(function (line) {
+        var paragraph = document.createElement("p");
+        paragraph.textContent = line;
+        node.appendChild(paragraph);
+      });
+      node.hidden = false;
+    }
+
+    function tag(parent, className, text) {
+      var node = document.createElement("span");
+      node.className = className;
+      node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+
+    /* --- the address ------------------------------------------------------
+       Four segments, each able to carry its own label. The port is in the URL
+       only when it is not the one HTTPS uses, which is the whole reason the
+       default is worth explaining. */
+
+    function partName(key) {
+      var found = "";
+      COPY.addressParts.forEach(function (entry) {
+        if (entry.key === key) { found = entry.part; }
+      });
+      return found;
+    }
+
+    function segment(key, text) {
+      var part = document.createElement("span");
+      part.className = "address__part";
+      part.setAttribute("data-part", key);
+      if (labelled) { tag(part, "address__tag", partName(key)); }
+      tag(part, "address__text", text);
+      url.appendChild(part);
+    }
+
+    /** The address as one string, for the live region. */
+    function urlString() {
+      var port = settings.port === REQUEST.defaultPort ? "" : ":" + settings.port;
+      return REQUEST.scheme + "://" + hostname() + port + path();
+    }
+
+    function drawUrl() {
+      clear(url);
+      segment("scheme", REQUEST.scheme + "://");
+      segment("hostname", hostname());
+      if (settings.port !== REQUEST.defaultPort) {
+        segment("port", ":" + settings.port);
+      }
+      segment("path", path());
+    }
+
+    function drawParts() {
+      clear(urlParts);
+      COPY.addressParts.forEach(function (entry) {
+        var term = document.createElement("dt");
+        var meaning = document.createElement("dd");
+        term.textContent = entry.part;
+        meaning.textContent = entry.meaning;
+        urlParts.appendChild(term);
+        urlParts.appendChild(meaning);
+      });
+      urlParts.hidden = false;
+    }
+
+    /* --- the controls -----------------------------------------------------
+       One select per setting, with a real label. Built from CONTROLS so the
+       settings the model reads and the controls the learner sees cannot drift
+       apart. */
+
+    function buildControls() {
+      clear(controlList);
+      CONTROLS.forEach(function (control) {
+        var wrapper = document.createElement("div");
+        wrapper.className = "control";
+
+        var label = document.createElement("label");
+        label.className = "control__label";
+        label.textContent = control.label;
+
+        var select = document.createElement("select");
+        select.className = "control__select";
+        select.setAttribute("data-control", control.id);
+        /* The shell renames the ids that were in the markup when it attached.
+           This one is created afterwards, so it carries the namespace itself
+           or two copies on a page would share it. */
+        select.id = shell.namespace + "-control-" + control.id;
+        label.setAttribute("for", select.id);
+
+        control.options.forEach(function (option) {
+          var node = document.createElement("option");
+          node.value = option.value;
+          node.textContent = option.text;
+          select.appendChild(node);
+        });
+
+        select.addEventListener("change", function () {
+          settings[control.id] = select.value;
+          drawUrl();
+          shell.announce(COPY.announce.address(urlString()));
+        });
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(select);
+        controlList.appendChild(wrapper);
+      });
+    }
+
+    function syncControls() {
+      shell.$$("[data-control]", controlList).forEach(function (select) {
+        select.value = settings[select.getAttribute("data-control")];
+      });
+    }
+
+    /* --- the trace --------------------------------------------------------
+       Built once and updated in place, so a stage a learner has opened stays
+       open across requests and the focus ring is never dropped. */
+
+    function buildTrace() {
+      clear(trace);
+      rows = {};
+
+      STAGES.forEach(function (each, at) {
+        var row = document.createElement("li");
+        row.className = "trace__stage";
+        row.setAttribute("data-stage", each.id);
+        row.setAttribute("data-state", "notSent");
+
+        var head = document.createElement("div");
+        head.className = "trace__head";
+        tag(head, "trace__step", COPY.stepLabel(at + 1));
+        tag(head, "trace__name", each.name);
+        var glyph = tag(head, "trace__mark", COPY.marks.notSent);
+        glyph.setAttribute("aria-hidden", "true");
+        var state = tag(head, "trace__state", COPY.stageStates.notSent);
+        row.appendChild(head);
+
+        var establishes = document.createElement("p");
+        establishes.className = "trace__establishes";
+        establishes.textContent = each.establishes;
+        row.appendChild(establishes);
+
+        var evidence = document.createElement("p");
+        evidence.className = "trace__evidence";
+        evidence.textContent = COPY.evidence.notSent;
+        row.appendChild(evidence);
+
+        var detail = document.createElement("div");
+        detail.className = "trace__detail";
+        detail.hidden = true;
+        detail.id = shell.namespace + "-detail-" + each.id;
+
+        var inspect = document.createElement("button");
+        inspect.type = "button";
+        inspect.className = "trace__inspect";
+        inspect.textContent = COPY.inspectLabel;
+        inspect.setAttribute("aria-expanded", "false");
+        inspect.setAttribute("aria-controls", detail.id);
+        inspect.addEventListener("click", function () {
+          var open = inspect.getAttribute("aria-expanded") === "true";
+          inspect.setAttribute("aria-expanded", open ? "false" : "true");
+          detail.hidden = open;
+        });
+
+        row.appendChild(inspect);
+        row.appendChild(detail);
+        trace.appendChild(row);
+
+        rows[each.id] = {
+          row: row, mark: glyph, state: state, evidence: evidence,
+          detail: detail, purpose: COPY.stagePurpose[each.id]
+        };
+      });
+
+      drawDetails(null);
+    }
+
+    /** Paint one row. `entry` is null while the request is still running. */
+    function paint(stageId, state, entry) {
+      var row = rows[stageId];
+      row.row.setAttribute("data-state", state);
+      row.mark.textContent = COPY.marks[state];
+      row.state.textContent = COPY.stageStates[state];
+      if (entry) {
+        row.evidence.textContent = entry.evidence;
+        drawDetail(stageId, entry);
+      } else {
+        /* In flight, or never sent. Either way this stage has nothing to
+           report, and an open detail must not still be showing what it did
+           on the last request. */
+        var waiting = state === "waiting";
+        row.evidence.textContent = waiting ? "" : COPY.evidence.notSent;
+        paragraphs(row.detail, [row.purpose,
+          waiting ? COPY.detail.waiting : COPY.detail.notSent]);
+      }
+    }
+
+    function drawDetail(stageId, entry) {
+      var row = rows[stageId];
+      var lines = [row.purpose].concat(detailFor(entry));
+      paragraphs(row.detail, lines);
+    }
+
+    function drawDetails(results) {
+      STAGES.forEach(function (each, at) {
+        drawDetail(each.id, results ? results[at] : null);
+      });
+    }
+
+    /* --- sending ---------------------------------------------------------- */
+
+    function stopClock() {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    function sendRequest() {
+      if (running || send.disabled) { return; }
+
+      var results = traceNow();
+      var delay = shell.prefersReducedMotion() ? 0 : STEP_DELAY;
+
+      /* Every stage that has not resolved yet says so. "Waiting" is honest
+         while the request is in flight; it becomes Succeeded, Failed or Not
+         reached as the trace reaches it. */
+      STAGES.forEach(function (each) { paint(each.id, "waiting", null); });
+
+      if (!delay) {
+        settle(results, 0);
+        return;
+      }
+
+      running = true;
+      send.setAttribute("aria-disabled", "true");
+      shell.announce(COPY.announce.sending, { immediate: true });
+      settle(results, 0, true);
+    }
+
+    /** Resolve the trace from stage `from` onwards, stopping at a failure. */
+    function settle(results, from, staggered) {
+      var at = from;
+      while (at < results.length) {
+        var entry = results[at];
+        paint(entry.stage.id, entry.state, entry);
+        if (entry.state === "failed") {
+          markUnreached(results, at + 1);
+          finishRun(results);
+          return;
+        }
+        at += 1;
+        if (staggered && at < results.length) {
+          timer = window.setTimeout(nextStage(results, at), STEP_DELAY);
+          return;
+        }
+      }
+      finishRun(results);
+    }
+
+    /** A closure per scheduled stage, so the loop variable cannot move under
+        the timer. ES5 has no block scope. */
+    function nextStage(results, at) {
+      return function () { settle(results, at, true); };
+    }
+
+    function markUnreached(results, from) {
+      var blocker = results[from - 1].stage.id;
+      for (var at = from; at < results.length; at += 1) {
+        results[at].blocker = blocker;
+        paint(results[at].stage.id, "notReached", results[at]);
+      }
+    }
+
+    function finishRun(results) {
+      running = false;
+      timer = null;
+      send.removeAttribute("aria-disabled");
+      judge(results);
+    }
+
+    /* --- what the request means for this state ---------------------------- */
+
+    function failedEntry(results) {
+      var found = null;
+      results.forEach(function (entry) {
+        if (!found && entry.state === "failed") { found = entry; }
+      });
+      return found;
+    }
+
+    function outcomeSentence(results) {
+      var failure = failedEntry(results);
+      if (!failure) { return COPY.announce.completed; }
+      var later = [];
+      results.forEach(function (entry) {
+        if (entry.state === "notReached") { later.push(entry.stage.name); }
+      });
+      return later.length
+        ? COPY.announce.stopped(failure.stage.name, later.join(", "))
+        : COPY.announce.stoppedLast(failure.stage.name);
+    }
+
+    function matches(expect, results) {
+      var failure = failedEntry(results);
+      if (!expect.stopsAt) { return !failure; }
+      if (!failure || failure.stage.id !== expect.stopsAt) { return false; }
+      return !expect.status || failure.status === expect.status;
+    }
+
+    /* Said when the learner sends something other than the request this step
+       is about. It reports what they actually produced — which the trace has
+       already shown — and what the step is waiting for. Nothing is blocked
+       and nothing is counted: a request that is not the one asked for is
+       still a true trace. */
+    function offTargetCopy(expect, results) {
+      var words = COPY.offTarget;
+      var failure = failedEntry(results);
+      var got = !failure ? words.completed
+        : failure.status
+          ? words.stoppedWith(failure.stage.name, failure.status)
+          : words.stopped(failure.stage.name);
+      var want = !expect.stopsAt ? words.lookingForSuccess
+        : expect.status
+          ? words.lookingWith(stageName(expect.stopsAt), expect.status)
+          : words.looking(stageName(expect.stopsAt));
+      return { cue: words.cue, body: [got, want] };
+    }
+
+    function judge(results) {
+      var current = state();
+      var message = outcomeSentence(results);
+
+      /* A state with a question does not watch the trace until the question
+         has been answered: the learner is being asked to place a failure from
+         a symptom, and a trace they sent first would answer it for them. */
+      var watching = current.expect && !(current.choices && !settled);
+
+      if (watching && !matched) {
+        if (matches(current.expect, results)) {
+          matched = true;
+          block(feedback, current.onExpect, "good");
+          if (current.principle) { block(principle, current.principle, null); }
+          message += " " + current.onExpect.cue + ".";
+          offerNext();
+        } else {
+          var off = offTargetCopy(current.expect, results);
+          block(feedback, off, "caution");
+          message += " " + off.body[1];
+        }
+      }
+
+      shell.announce(message, { immediate: true });
+    }
+
+    /* --- the objectives, stated once -------------------------------------- */
+
+    function renderObjectives() {
+      objectivesTitle.textContent = COPY.objectives.title;
+      objectivesLead.textContent = COPY.objectives.lead;
+      clear(objectivesList);
+      COPY.objectives.items.forEach(function (item) {
+        var row = document.createElement("li");
+        row.textContent = item;
+        objectivesList.appendChild(row);
+      });
+      objectives.hidden = false;
+    }
+
+    /* --- rendering one state ---------------------------------------------- */
+
+    function state() { return COPY.states[index]; }
+
+    function finished() { return index >= COPY.states.length - 1; }
+
+    /* Present throughout so the learner can see where this is going, quiet
+       until the recap makes taking the note away the remaining step. */
+    function markArtefactPhase() {
+      var ready = finished();
+      artefactBlock.setAttribute("data-phase", ready ? "ready" : "pending");
+      artefactLead.textContent =
+        ready ? COPY.artefactLead : COPY.artefactLeadPending;
+    }
+
+    function render(options) {
+      var current = state();
+      var focusPanel = !(options && options.silent);
+
+      if (current.signal) {
+        signalText.textContent = current.signal;
+        signal.hidden = false;
+      } else {
+        signal.hidden = true;
+      }
+
+      panelTitle.textContent = current.title;
+      paragraphs(panelBody, current.body);
+
+      if (current.hint) {
+        hint.textContent = current.hint;
+        hint.hidden = false;
+      } else {
+        hint.hidden = true;
+      }
+
+      feedback.hidden = true;
+      principle.hidden = true;
+      clear(choices);
+      terms.hidden = true;
+      clear(terms);
+      closing.hidden = true;
+      answered = [];
+
+      /* Send opens at the worked example; the settings open after it. A
+         learner who breaks the request before seeing it work has been shown a
+         failing trace first, which is the wrong order to meet them in. */
+      send.disabled = index < 2;
+      controls.disabled = index < 3;
+      controlsNote.textContent =
+        controls.disabled ? COPY.controlsLocked : COPY.controlsReady;
+
+      if (current.choices) { renderChoices(current.choices); }
+
+      if (current.recapStages) {
+        STAGES.forEach(function (each) {
+          var term = document.createElement("dt");
+          var meaning = document.createElement("dd");
+          term.textContent = each.name;
+          meaning.textContent = each.establishes + ". " +
+            COPY.artefactSymptomLabel + ": " + each.symptom + ".";
+          terms.appendChild(term);
+          terms.appendChild(meaning);
+        });
+        terms.hidden = false;
+      }
+
+      // A state with something still to do has no advance control until it is
+      // done. Only a state with its own action shows one straight away.
+      advance.hidden = !current.action;
+      if (current.action) { advance.textContent = current.action; }
+
+      if (current.closing) {
+        paragraphs(closing, current.closing);
+        closing.hidden = false;
+      }
+
+      progress.textContent = COPY.progress(index + 1, COPY.states.length);
+      markArtefactPhase();
+
+      if (focusPanel) { panelTitle.focus(); }
+    }
+
+    function renderChoices(list) {
+      answered = [];
+      list.forEach(function (choice) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = stageName(choice.id);
+        button.setAttribute("data-choice", choice.id);
+        button.addEventListener("click", function () {
+          answer(choice, button);
+        });
+        choices.appendChild(button);
+        answered.push({ id: choice.id, button: button });
+      });
+    }
+
+    /* The mark on the chosen control: a glyph anyone can see, plus its text
+       equivalent for anyone who cannot. */
+    function mark(button, kind) {
+      var detail = COPY.choiceMarks[kind];
+      button.setAttribute("data-state", kind);
+
+      var glyph = document.createElement("span");
+      glyph.className = "choice__mark";
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.textContent = detail.glyph;
+
+      var label = document.createElement("span");
+      label.className = "visually-hidden";
+      label.textContent = " " + detail.label;
+
+      button.appendChild(glyph);
+      button.appendChild(label);
+    }
+
+    /* A choice that the evidence rules out is answered with the reason and
+       the question is left open, so the learner corrects a model rather than
+       collecting a mark. Nothing is counted.
+
+       A rejected choice is taken out of play with aria-disabled rather than
+       the disabled property. A disabled element cannot hold focus, so setting
+       it on the button the learner has just pressed blurs that button and
+       drops focus to <body>: a keyboard learner is thrown to the top of the
+       document. aria-disabled tells assistive technology the same thing and
+       leaves the focus ring where the learner put it. */
+    function answer(choice, button) {
+      if (settled || button.getAttribute("aria-disabled") === "true") { return; }
+
+      block(feedback, choice.feedback, choice.correct ? "good" : "warn");
+      mark(button, choice.correct ? "correct" : "rejected");
+      shell.announce(
+        COPY.announce.answered(choice.feedback.cue, choice.feedback.body[0]),
+        { immediate: true });
+
+      if (!choice.correct) {
+        button.setAttribute("aria-disabled", "true");
+        return;
+      }
+
+      settled = true;
+      answered.forEach(function (each) { each.button.disabled = true; });
+
+      /* The learner has placed the failure; now they produce it. If the
+         request they are asked for is already on screen, this state is
+         finished and the trace has to be sent again to say so. */
+      if (!state().expect) { offerNext(); }
+    }
+
+    /* "Continue" on the last teaching state implies another one is coming.
+       The control that leads into the recap says Finish instead. */
+    function offerNext() {
+      if (finished()) { return; }
+      advance.hidden = false;
+      advance.textContent = index === COPY.states.length - 2
+        ? COPY.finishLabel : COPY.continueLabel;
+      advance.focus();
+    }
+
+    /* --- advancing --------------------------------------------------------- */
+
+    advance.addEventListener("click", function () {
+      var current = state();
+
+      /* A state with `after` performs its own demonstration first. State two
+         labels the parts of the URL and then explains what they decide. */
+      if (current.after && !demonstrated) {
+        demonstrated = true;
+        if (current.parts) {
+          labelled = true;
+          drawUrl();
+          drawParts();
+        }
+        block(feedback, current.after, null);
+        offerNext();
+        return;
+      }
+
+      if (finished()) { return; }
+
+      index += 1;
+      settled = false;
+      demonstrated = false;
+      matched = false;
+      render();
+
+      if (finished()) {
+        shell.announce(COPY.announce.finished, { immediate: true });
+      }
+    });
+
+    send.addEventListener("click", sendRequest);
+
+    /* --- the artefact ------------------------------------------------------
+       The five stages, what each establishes, the symptom that places a
+       failure there, and the rule. Built from STAGES and COPY: it reads no
+       control and reports no value the learner did not see. */
+
+    ArtefactExport.register(shell.root, function () {
+      if (!finished()) {
+        return { ready: false, reason: COPY.artefactNotReady };
+      }
+
+      var stages = STAGES.map(function (each, at) {
+        return (at + 1) + ". **" + each.name + "** — " + each.establishes +
+          ". " + COPY.artefactSymptomLabel + ": " + each.symptom + ".";
+      });
+
+      return {
+        ready: true,
+        filename: "read-the-address",
+        markdown:
+          "# " + COPY.artefactHeading + "\n\n" +
+          COPY.artefactIntro + "\n\n" +
+          "## " + COPY.artefactStagesHeading + "\n\n" +
+          stages.join("\n") + "\n\n" +
+          "## " + COPY.artefactRuleHeading + "\n\n" +
+          COPY.artefactRule.join("\n\n") + "\n\n" +
+          "---\n\n" +
+          COPY.artefactNote + "\n"
+      };
+    });
+
+    /* --- reset -------------------------------------------------------------
+       Everything: the settings, the trace, the labels on the URL, the opened
+       stages and the state pointer. A reset that leaves one stage still
+       reading Succeeded is the commonest defect in this kind of activity. */
+
+    shell.onReset(function () {
+      stopClock();
+      running = false;
+      send.removeAttribute("aria-disabled");
+      settings = {};
+      Object.keys(DEFAULTS).forEach(function (key) {
+        settings[key] = DEFAULTS[key];
+      });
+      index = 0;
+      settled = false;
+      demonstrated = false;
+      matched = false;
+      labelled = false;
+      answered = [];
+      urlParts.hidden = true;
+      syncControls();
+      drawUrl();
+      buildTrace();
+      render({ silent: true });
+    });
+
+    lead.textContent = COPY.lead;
+    renderObjectives();
+    addressTitle.textContent = COPY.addressTitle;
+    controlsLegend.textContent = COPY.controlsLegend;
+    traceTitle.textContent = COPY.traceTitle;
+    send.textContent = COPY.sendLabel;
+    buildControls();
+
+    shell.reset({ silent: true });
+    shell.announce(COPY.announce.ready, { immediate: true });
+  });
+})();
+
+</script>
+</div>

@@ -61,9 +61,10 @@ REQUIRED_METADATA = (
 #:   question-evidence   questions gated on facts they reveal
 #:   hop-graph           a transaction traced between systems
 #:   attribute-authority one entity's facts, and which system owns each
+#:   request-trace       ordered stages, and what stops a request at each
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
-                  "none")
+                  "request-trace", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")

@@ -21,6 +21,7 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
       question-evidence   questions gated on facts they reveal
       hop-graph           a transaction traced between systems
       attribute-authority one entity's facts, and which system owns each
+      request-trace       ordered stages, and what stops a request at each
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -312,6 +313,134 @@ def check_attribute_authority(text, where, problems):
             sorted(systems))
 
 
+# --- request-trace ---------------------------------------------------------
+
+#: A stage DEFINITION carries the name the learner reads; anything else that
+#: says id: "stage-…" is a reference to one — a choice in the challenge, most
+#: often — and has to resolve to a definition or it renders as a raw id.
+STAGE_DEF_RE = re.compile(r'\bid\s*:\s*"(stage-[^"]+)"\s*,\s*name\s*:')
+STAGE_ID_RE = re.compile(r'\bid\s*:\s*"(stage-[^"]+)"')
+CONDITION_ID_RE = re.compile(r'\bid\s*:\s*"(cond-[^"]+)"')
+FAILS_RE = re.compile(r'\bfails\s*:\s*"([^"]+)"')
+STOPS_AT_RE = re.compile(r'\bstopsAt\s*:\s*(null|"([^"]*)")')
+CONTROL_RE = re.compile(r'\bcontrol\s*:\s*"([^"]+)"')
+
+
+def condition_blocks(text):
+    """(condition id, the control it sets, the stage it stops at) in order."""
+    marks = [(m.start(), m.group(1)) for m in CONDITION_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, cid) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        chunk = text[start:end]
+        fails = FAILS_RE.search(chunk)
+        control = CONTROL_RE.search(chunk)
+        blocks.append((cid, control.group(1) if control else None,
+                       fails.group(1) if fails else None))
+    return blocks
+
+
+def check_request_trace(text, where, problems):
+    """Ordered stages, and the settings that stop a request at each.
+
+    The silent failures here are particular to this shape.
+
+    A mistyped `stopsAt` gives a state whose expected request can never be
+    produced. Nothing errors: the learner sends request after request, the
+    trace is correct every time, and the Continue control never appears. That
+    is the worst kind of defect this repository can ship, because it looks
+    like working software to everyone except the person stuck in it.
+
+    A stage no condition can break is a stage the activity claims to teach and
+    can only ever show succeeding. A stage no state expects is one the learner
+    is never asked to produce.
+
+    And the ORDER of the conditions is load-bearing rather than cosmetic: the
+    activity takes the first condition whose control is set to its breaking
+    value, so a condition list that is not in stage order silently reports the
+    wrong stage as the failure when two things are broken at once.
+    """
+    stages = STAGE_DEF_RE.findall(text)
+    if not stages:
+        problems.append(
+            f"{where}: declares scenario type 'request-trace' but defines no "
+            f"stage- ids — the declaration or the content is wrong")
+        return None
+
+    for stage in sorted({s for s in stages if stages.count(s) > 1}):
+        problems.append(f"{where}: stage {stage!r} is defined more than once")
+
+    order = {stage: position for position, stage in enumerate(stages)}
+
+    # Anything else naming a stage — a diagnostic choice, most often — has to
+    # name one that exists, or the learner is offered a control labelled with
+    # a raw identifier and no checker would otherwise notice.
+    for reference in sorted(set(STAGE_ID_RE.findall(text)) - set(stages)):
+        problems.append(
+            f"{where}: something refers to stage {reference!r}, which is not "
+            f"defined — a choice keyed on it would render as its own id")
+
+    conditions = condition_blocks(text)
+    if not conditions:
+        problems.append(
+            f"{where}: defines stages but nothing that can stop a request at "
+            f"one — a trace whose stages cannot fail teaches no diagnosis")
+        return None
+
+    breaks = {}
+    previous = -1
+    for cid, control, fails in conditions:
+        if control is None:
+            problems.append(
+                f"{where}: condition {cid!r} does not say which control sets it")
+        if fails is None:
+            problems.append(
+                f"{where}: condition {cid!r} does not say which stage it stops at")
+            continue
+        if fails not in order:
+            problems.append(
+                f"{where}: condition {cid!r} stops at {fails!r}, which is not "
+                f"a stage")
+            continue
+        breaks.setdefault(fails, []).append(cid)
+        if order[fails] < previous:
+            problems.append(
+                f"{where}: condition {cid!r} stops at {fails!r}, which is "
+                f"earlier than the stage before it in the list — conditions "
+                f"are declared in stage order, because that order is the "
+                f"precedence the activity applies")
+        previous = max(previous, order[fails])
+
+    for stage in stages:
+        if stage not in breaks:
+            problems.append(
+                f"{where}: nothing can stop a request at {stage!r} — a stage "
+                f"that can only ever succeed cannot teach a failure")
+
+    expected = []
+    for match in STOPS_AT_RE.finditer(text):
+        expected.append(match.group(2) if match.group(1) != "null" else None)
+    if not expected:
+        problems.append(
+            f"{where}: no state expects a particular outcome — nothing gates "
+            f"on the trace, so the manipulation teaches nothing")
+
+    for stage in sorted({s for s in expected if s is not None}):
+        if stage not in order:
+            problems.append(
+                f"{where}: a state expects a request that stops at {stage!r}, "
+                f"which is not a stage — that state can never be completed")
+    for stage in stages:
+        if stage not in expected:
+            problems.append(
+                f"{where}: no state asks for a request that stops at "
+                f"{stage!r} — the stage is defined and never demonstrated")
+
+    return ("request-trace",
+            [(stage, "stage", breaks.get(stage, [])) for stage in stages],
+            sorted({c for c, _, _ in conditions}))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -326,6 +455,10 @@ def check_none(text, where, problems):
         problems.append(
             f"{where}: declares scenario type 'none' but defines attr- ids — "
             f"declare 'attribute-authority' so the facts are actually checked")
+    if STAGE_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines stage- ids — "
+            f"declare 'request-trace' so the stages are actually checked")
     return None
 
 
@@ -333,6 +466,7 @@ CHECKERS = {
     "question-evidence": check_question_evidence,
     "hop-graph": check_hop_graph,
     "attribute-authority": check_attribute_authority,
+    "request-trace": check_request_trace,
     "none": check_none,
 }
 

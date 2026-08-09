@@ -1,0 +1,562 @@
+/* =========================================================================
+   Read the address — activity-specific styling only.
+
+   The teaching panel, the feedback block, the choices and the artefact are
+   styled by components/activity-kit.css, because they are shared. What is
+   specific here is the address, the six settings and the trace, which are
+   this activity's workspace in the way the diagram is Follow one order's.
+
+   NOTHING IN THE TRACE IS CARRIED BY COLOUR. Every stage state is a word in
+   the row — Succeeded, Failed, Not reached, Not sent yet, Waiting — and each
+   also has a mark and a different left rule. Remove the colour and the three
+   states are still distinguishable by their words, their marks and the style
+   of their rules.
+   ========================================================================= */
+
+/* The trace needs width for a stage name, a state and a line of evidence on
+   one row, so this activity is allowed more than a prose page. */
+[data-activity="read-the-address"] .container {
+  max-width: 76rem;
+}
+
+/* -------------------------------------------------------------------------
+   Layout: workspace beside the panel, stacked when there is no room
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .request-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="read-the-address"] .request-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="read-the-address"] .request-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The address
+   -------------------------------------------------------------------------
+   Four segments on one line, each able to carry its own label once state two
+   has labelled them. The URL wraps rather than scrolling: it is a string, and
+   a broken line of one is still readable.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .address {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-address"] .address__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .address__url {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 0.05rem;
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-address"] .address__part {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+[data-activity="read-the-address"] .address__text {
+  overflow-wrap: anywhere;
+}
+
+/* The label appears when the learner asks for it, and stays. It is above the
+   segment it names, so nothing has to be matched by colour. */
+[data-activity="read-the-address"] .address__tag {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--colour-accent);
+}
+
+[data-activity="read-the-address"] .address__part[data-part="hostname"] .address__text,
+[data-activity="read-the-address"] .address__part[data-part="port"] .address__text {
+  font-weight: 700;
+}
+
+[data-activity="read-the-address"] .address__parts {
+  display: grid;
+  gap: 0.15rem var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 40rem) {
+  [data-activity="read-the-address"] .address__parts {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+}
+
+[data-activity="read-the-address"] .address__parts dt {
+  font-weight: 700;
+}
+
+[data-activity="read-the-address"] .address__parts dd {
+  margin: 0 0 var(--space-2);
+  color: var(--colour-text-muted);
+}
+
+@media (min-width: 40rem) {
+  [data-activity="read-the-address"] .address__parts dd {
+    margin-bottom: 0;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   The settings
+   -------------------------------------------------------------------------
+   Six selects with real labels. Disabled until the worked example has run,
+   with a note saying why: a control that is simply dead teaches nothing.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .request-form__group {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-address"] .request-form__legend {
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .request-form__note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .request-form__grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 34rem) {
+  [data-activity="read-the-address"] .request-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-activity="read-the-address"] .request-form__grid .control {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+[data-activity="read-the-address"] .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-address"] .control__select {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+[data-activity="read-the-address"] .request-form__group:disabled .control__select,
+[data-activity="read-the-address"] .request-form__group:disabled .control__label {
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .request-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* A send that is under way is not disabled: a disabled button cannot hold
+   focus, and taking focus off the control the learner has just pressed
+   throws a keyboard reader to the top of the document. */
+[data-activity="read-the-address"] [data-hook="send"][aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+/* -------------------------------------------------------------------------
+   The trace
+   -------------------------------------------------------------------------
+   Five rows in a fixed order, each with a stage number, a name, a mark, a
+   state word, what the stage establishes, what it produced this time, and a
+   control that opens the fuller account.
+
+   This is the whole reason the workspace is a list. A stage after a failure
+   says "Not reached", in words, in the row — which is a different statement
+   from "Failed", and telling those two apart is what the activity teaches.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .trace__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .trace {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+[data-activity="read-the-address"] .trace__stage {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-address"] .trace__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem var(--space-3);
+}
+
+[data-activity="read-the-address"] .trace__step {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .trace__name {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+[data-activity="read-the-address"] .trace__mark {
+  margin-left: auto;
+  font-weight: 700;
+  line-height: 1;
+}
+
+[data-activity="read-the-address"] .trace__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+[data-activity="read-the-address"] .trace__establishes {
+  margin: 0.15rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .trace__evidence {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-address"] .trace__evidence:empty {
+  margin: 0;
+}
+
+/* --- the three states, plus the two that are not results ------------------
+   The word in the row is the signal. The mark and the rule agree with it,
+   and neither is needed to read it.
+
+   THE TONE TOKENS ARE USED AS RULES, NEVER AS TEXT. They are documented in
+   assets/css/tokens.css as clearing 3.5:1, which is enough for a 4px rule
+   and is not enough for a line of small type. So the state word and its mark
+   stay at full text contrast and the rule beside them carries the colour.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .trace__stage[data-state="succeeded"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-address"] .trace__stage[data-state="failed"] {
+  border-left-color: var(--tone-warn);
+  border-left-width: 6px;
+}
+
+[data-activity="read-the-address"] .trace__stage[data-state="succeeded"] .trace__state,
+[data-activity="read-the-address"] .trace__stage[data-state="failed"] .trace__state,
+[data-activity="read-the-address"] .trace__stage[data-state="succeeded"] .trace__mark,
+[data-activity="read-the-address"] .trace__stage[data-state="failed"] .trace__mark {
+  color: var(--colour-text);
+}
+
+/* Not reached is not a weaker failure. It is a stage that never ran, so the
+   row is drawn as an outline: dashed rule, no fill, muted text. */
+[data-activity="read-the-address"] .trace__stage[data-state="notReached"] {
+  border-style: dashed;
+  border-left-style: dashed;
+  background-color: transparent;
+}
+
+[data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__name,
+[data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__state,
+[data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__evidence,
+[data-activity="read-the-address"] .trace__stage[data-state="notReached"] .trace__mark {
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .trace__stage[data-state="notSent"],
+[data-activity="read-the-address"] .trace__stage[data-state="waiting"] {
+  background-color: transparent;
+}
+
+[data-activity="read-the-address"] .trace__stage[data-state="notSent"] .trace__state,
+[data-activity="read-the-address"] .trace__stage[data-state="waiting"] .trace__state,
+[data-activity="read-the-address"] .trace__stage[data-state="notSent"] .trace__mark,
+[data-activity="read-the-address"] .trace__stage[data-state="waiting"] .trace__mark {
+  color: var(--colour-text-muted);
+}
+
+/* --- the inspect control -------------------------------------------------- */
+
+[data-activity="read-the-address"] .trace__inspect {
+  min-height: 2.25rem;
+  margin-top: var(--space-2);
+  padding: 0.25rem 0.7rem;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+[data-activity="read-the-address"] .trace__inspect:hover {
+  color: var(--colour-text);
+  border-color: var(--colour-border-strong);
+}
+
+[data-activity="read-the-address"] .trace__inspect[aria-expanded="true"] {
+  color: var(--colour-text);
+  border-color: var(--colour-border-strong);
+}
+
+[data-activity="read-the-address"] .trace__detail {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  background-color: var(--colour-surface);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-address"] .trace__detail p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+[data-activity="read-the-address"] .trace__detail p:last-child {
+  margin-bottom: 0;
+}
+
+@media (forced-colors: active) {
+  [data-activity="read-the-address"] .trace__stage {
+    border: 1px solid CanvasText;
+    border-left: 4px solid CanvasText;
+  }
+
+  [data-activity="read-the-address"] .trace__stage[data-state="failed"] {
+    border-left: 6px solid Highlight;
+  }
+
+  [data-activity="read-the-address"] .trace__stage[data-state="notReached"] {
+    border: 1px dashed CanvasText;
+  }
+
+  [data-activity="read-the-address"] .trace__detail {
+    border-left: 3px solid CanvasText;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   The principle
+   -------------------------------------------------------------------------
+   Deliberately not styled as feedback. Feedback answers "why that request
+   did that"; this answers "what is true in general", and a learner should be
+   able to see at a glance that they are two different kinds of statement.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .principle {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-address"] .principle p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+[data-activity="read-the-address"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Hierarchy: one primary action at a time
+   -------------------------------------------------------------------------
+   The same rule as the other two activities. Send, Continue and the choices
+   are the activity; Start again and the export are not, until the recap.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .estate-panel__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+[data-activity="read-the-address"] .estate-panel__choices button {
+  width: 100%;
+  text-align: left;
+}
+
+[data-activity="read-the-address"] .activity__actions--quiet {
+  padding-block: var(--space-2);
+}
+
+[data-activity="read-the-address"] .activity__actions--quiet button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+
+[data-activity="read-the-address"] .activity__actions--quiet button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  filter: none;
+}
+
+[data-activity="read-the-address"] .artefact[data-phase="pending"] {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--colour-border);
+  border-left-color: var(--colour-border);
+  background-color: transparent;
+}
+
+[data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__title,
+[data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__lead {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__actions button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+
+[data-activity="read-the-address"] .artefact[data-phase="pending"] .artefact__actions button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border-color: var(--colour-border-strong);
+}
+
+/* -------------------------------------------------------------------------
+   What you will learn
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-address"] .objectives {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-address"] .objectives__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-accent);
+}
+
+[data-activity="read-the-address"] .objectives__lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-address"] .objectives__list {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.15rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-address"] .objectives__list li + li {
+  margin-top: 0.2rem;
+}
+
+@media (forced-colors: active) {
+  [data-activity="read-the-address"] .objectives {
+    border: 1px solid CanvasText;
+    border-left: 3px solid CanvasText;
+  }
+}

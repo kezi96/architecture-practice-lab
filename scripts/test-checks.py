@@ -105,6 +105,26 @@ GOOD_ATTRIBUTES = '''
   ]
 '''
 
+GOOD_TRACE = '''
+  stages: [
+    { id: "stage-dns", name: "DNS" },
+    { id: "stage-tls", name: "TLS" }
+  ],
+  choices: [
+    { id: "stage-dns" },
+    { id: "stage-tls" }
+  ],
+  conditions: [
+    { id: "cond-dns", control: "hostname", value: "unknown", fails: "stage-dns" },
+    { id: "cond-tls", control: "record", value: "staging", fails: "stage-tls" },
+  ],
+  states: [
+    { expect: { stopsAt: null } },
+    { expect: { stopsAt: "stage-dns" } },
+    { expect: { stopsAt: "stage-tls" } },
+  ]
+'''
+
 
 # ------------------------------------------------------------------- tests
 
@@ -235,6 +255,78 @@ check("declaring attribute-authority with no attributes is an error",
 check("hiding an attribute set behind 'none' is an error",
       any("declare 'attribute-authority'" in p
           for p in problems_from("none", GOOD_ATTRIBUTES)))
+
+
+print("\n=== request-trace ===================================================")
+
+check("a sound request trace passes",
+      problems_from("request-trace", GOOD_TRACE) == [],
+      problems_from("request-trace", GOOD_TRACE))
+
+# The one that matters most. A mistyped stopsAt produces a state whose
+# expected request can never be sent: nothing errors, every trace is correct,
+# and the Continue control simply never appears.
+check("a state expecting a stage nobody defined is caught",
+      any("can never be completed" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace('stopsAt: "stage-tls"', 'stopsAt: "stage-tsl"'))))
+
+check("a condition stopping at a stage nobody defined is caught",
+      any("not\na stage" in p or "not a stage" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace('fails: "stage-tls"', 'fails: "stage-ltd"'))))
+
+check("a stage nothing can break is caught",
+      any("can only ever succeed" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace(
+              '{ id: "cond-tls", control: "record", value: "staging", fails: "stage-tls" },',
+              ''))))
+
+check("a stage no state asks for is caught",
+      any("never demonstrated" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace('{ expect: { stopsAt: "stage-tls" } },', ''))))
+
+# The condition order IS the precedence the activity applies, so a list out of
+# stage order silently reports the wrong stage when two things are broken.
+check("conditions out of stage order are caught",
+      any("precedence" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace(
+              '{ id: "cond-dns", control: "hostname", value: "unknown", fails: "stage-dns" },\n'
+              '    { id: "cond-tls", control: "record", value: "staging", fails: "stage-tls" },',
+              '{ id: "cond-tls", control: "record", value: "staging", fails: "stage-tls" },\n'
+              '    { id: "cond-dns", control: "hostname", value: "unknown", fails: "stage-dns" },'))))
+
+check("a duplicated stage id is caught",
+      any("more than once" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace('{ id: "stage-tls", name: "TLS" }',
+                             '{ id: "stage-dns", name: "DNS" }'))))
+
+# A choice keyed on a stage that does not exist renders as its own identifier.
+check("a choice naming a stage nobody defined is caught",
+      any("would render as its own id" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace('choices: [\n    { id: "stage-dns" }',
+                             'choices: [\n    { id: "stage-dsn" }'))))
+
+check("a condition with no stage is caught",
+      any("does not say which stage" in p for p in problems_from(
+          "request-trace",
+          GOOD_TRACE.replace(', fails: "stage-tls" }', ' }'))))
+
+check("declaring request-trace with no stages is an error",
+      any("defines no stage- ids" in p for p in problems_from(
+          "request-trace", "var COPY = { intro: 'hello' };")))
+
+check("stages that cannot fail at all are an error",
+      any("cannot fail" in p for p in problems_from(
+          "request-trace", GOOD_TRACE.split("conditions:")[0])))
+
+check("hiding a request trace behind 'none' is an error",
+      any("declare 'request-trace'" in p for p in problems_from("none", GOOD_TRACE)))
 
 
 print("\n=== declaration is enforced =========================================")

@@ -1,0 +1,31 @@
+# Paths the reviewer must look at, whatever the diff happens to contain.
+# Lines beginning with # are ignored. APL_SCOPE adds to this; it does not
+# replace it.
+#
+# THIS IS A BUILD JOB. The activity directory below does not exist when the run
+# starts, and a dry run will mark it MISSING. That is correct: it is where the
+# work goes, and after the build it is the first thing the reviewer must read.
+
+# The activity, once built.
+domains/runtime/activities/read-the-address
+
+# The panel, the choices, the feedback tones and the objectives box are shared,
+# and this activity will use them. A change here reaches the two calibrated
+# activities as well, so a regression would surface outside this folder.
+components/activity-kit.css
+
+# Scenario declaration and checking. APL-OUT-04 requires the activity's
+# structure to be verified rather than opted out of, which most likely means a
+# new type and a new checker, and both of these files then change.
+scripts/check-scenario.py
+scripts/aplbuild.py
+scripts/test-checks.py
+
+# The build itself, which gains a step if a focused suite is registered.
+scripts/check-all.py
+
+# The two calibrated activities. Not under review, and not to be modified — but
+# the reviewer should read them to judge APL-INT-05, which is about whether
+# this activity's mechanic was chosen or inherited.
+domains/systems/activities/follow-one-order
+domains/data/activities/who-owns-this-record

@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 3,
+    "activities": 4,
     "published": 1
   },
   "domains": [
@@ -194,7 +194,56 @@
       "accent": "#905C9D",
       "status": "in-preparation",
       "publishedCount": 0,
-      "activities": []
+      "activities": [
+        {
+          "id": "read-the-address",
+          "title": "Read the address",
+          "domain": "runtime",
+          "slug": "read-the-address",
+          "summary": "One request to one API, and five stages it has to pass through before any answer comes back. Break each of them in turn, and learn to read a symptom well enough to say which stage to investigate first.",
+          "learningObjectives": [
+            "Read the parts of a normal HTTPS URL: the scheme, the hostname, the port and the path.",
+            "Explain what DNS does, and that resolving a hostname to an IP address is not the same as reaching a server.",
+            "Say why a service listens on a port, and distinguish a connection failure from a name that will not resolve.",
+            "Explain that TLS establishes a protected connection and authenticates the server by means of a certificate.",
+            "Recognise that an HTTP status code is evidence that DNS, the connection, TLS and HTTP all succeeded.",
+            "Use a symptom to place a failure at the stage most likely to explain it, before diagnosing the detailed cause."
+          ],
+          "topics": [
+            "URL",
+            "DNS",
+            "ports",
+            "TLS and certificates",
+            "HTTP status codes",
+            "failure diagnosis"
+          ],
+          "interactionTypes": [
+            "worked example",
+            "request trace with per-stage evidence",
+            "learner-altered request settings with a live consequence",
+            "inspectable stages",
+            "symptom-to-stage diagnosis with technical feedback",
+            "artefact export"
+          ],
+          "estimatedMinutes": 15,
+          "difficulty": "Foundational",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-09",
+          "artefact": {
+            "name": "Where to start when a request fails",
+            "description": "Markdown: the five stages a request to an HTTPS URL passes through, what each one establishes, the symptom that places a failure at each, and the rule that a status code is evidence everything before HTTP succeeded. There is no own-work form, because this is a foundational activity whose job is to establish the layering rather than to collect professional input. It states on its face that it is a simplified diagnostic model, that real failures do not always fall cleanly into one stage, and that the trace it came from is a simulation.",
+            "format": "markdown"
+          },
+          "accessibilityNotes": "The workspace is ordinary markup rather than a drawing, so it needs no separate text equivalent: the address is text in segments, the six settings are labelled selects, and the trace is an ordered list in which every stage carries its number, its name, its state, what it establishes and what it produced, all as text in reading order. Each stage has an inspect control — a real button with aria-expanded and aria-controls — that opens a fuller account of what that stage is for and what it did on the last request, so a stage's evidence is available while the trace is still running rather than only at the end. Every stage state is a word in the row — Succeeded, Failed, Not reached, Not sent yet, Waiting — and the mark, the tint and the rule beside it only reinforce that word; Not reached is additionally drawn as an unfilled row with a dashed rule, so it is distinguishable from Failed without colour. A forced-colours block redraws every state with system colour keywords. The stage progression is staggered so the order is visible, and collapses to a single instant update when the reader has asked for reduced motion; the request control is never disabled mid-flight, because a disabled element cannot hold focus and taking focus off the button just pressed would throw a keyboard reader to the top of the document. It is marked aria-disabled and ignores further presses instead. The settings are disabled until the worked example has run, with a note saying why rather than leaving a dead control. A choice ruled out by the evidence is taken out of play with aria-disabled for the same focus reason, and the question stays open. Focus moves to the panel heading on each state change and to the continue control when a step is complete. A polite live region carries one message per action: the outcome of a request, naming the stage it stopped at and the stages that were not reached, and the reason for an answered choice. The layout is a single column until 62rem and the settings become two columns only at 34rem, so nothing scrolls horizontally at 320px or at 400% zoom.",
+          "modelNotes": "Nothing here is measured and nothing is a benchmark. No name is resolved, no connection is made, no certificate is validated and no timing is modelled: the trace is a fixed consequence of six settings, computed by taking the first declared condition whose control is set to its breaking value, which is why the same settings always produce the same trace. The delay between stages exists to make the order visible and is not a latency figure. The hostnames use the reserved example domain and the addresses are from the RFC 5737 documentation ranges, so nothing points at a real host. The five-stage split is a diagnostic model rather than a description of how every network behaves; the activity says so in its recap and in the exported note, and shows the model's own edge — breaking two stages at once leaves the later fault invisible, because that stage is never reached. The application stage fails underneath a 200 rather than a 500, deliberately: an application failure carrying a 500 would be indistinguishable from an HTTP-layer failure for a beginner and would teach that a bad status is the only symptom worth reading. A 500 is discussed in state seven, where it is named as evidence that everything before HTTP worked.",
+          "scenario": {
+            "type": "request-trace"
+          },
+          "path": "domains/runtime/activities/read-the-address/index.html",
+          "standalone": "domains/runtime/activities/read-the-address/standalone.html"
+        }
+      ]
     },
     {
       "slug": "platforms",
