@@ -160,6 +160,17 @@
       "consumes": ["extracts from most other systems"],
       "interfaces": ["scheduled extracts", "change data capture from the operational database"],
       "note": "Every figure here is a copy of a fact owned somewhere else, and is as old as its last extract."
+    },
+    {
+      "id": "sys-notify",
+      "name": "Notification service",
+      "category": "Bespoke application",
+      "sourcing": "bespoke",
+      "vendorExample": null,
+      "owns": ["nothing at all"],
+      "consumes": ["customer contact details", "order status"],
+      "interfaces": ["email and SMS delivery", "reads the details it sends from another system"],
+      "note": "Sends messages to customers and stores none of what it sends. Whatever it puts in a message is only as current as the source it read it from."
     }
   ]
 }

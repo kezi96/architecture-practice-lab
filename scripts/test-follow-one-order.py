@@ -129,6 +129,20 @@ check("the lead is short", 0 < len(lead_text.split()) <= 20,
       f"{len(lead_text.split())} words")
 
 
+print("\n=== The sequence ends, and says so =================================")
+
+finish = re.search(r'finishLabel:\s*"([^"]*)"', copy_code)
+carry_on = re.search(r'continueLabel:\s*"([^"]*)"', copy_code)
+check("a finish label is defined", finish is not None)
+check("it differs from the continue label",
+      finish and carry_on and finish.group(1) != carry_on.group(1),
+      f"both say {finish.group(1)!r}" if finish and carry_on else "")
+check("it is used for the control that leads into the recap",
+      "COPY.finishLabel" in activity_code and
+      "COPY.states.length - 2" in activity_code)
+check("the recap offers no further teaching control", "action:" not in STATES[-1])
+
+
 print("\n=== The export waits its turn ======================================")
 
 check("the artefact block declares a phase", 'data-phase="pending"' in

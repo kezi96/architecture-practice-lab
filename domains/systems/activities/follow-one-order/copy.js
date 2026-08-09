@@ -89,6 +89,10 @@ var COPY = {
 
   continueLabel: "Continue",
 
+  /* The control that leads into the recap. "Continue" there implies another
+     state is coming; this one says the teaching is done. */
+  finishLabel: "Finish",
+
   /* The empty trace list below already says nothing has been used yet, so
      this says only what will happen, not that the diagram is empty. */
   diagramEmpty:

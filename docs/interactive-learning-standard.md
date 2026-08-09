@@ -216,6 +216,58 @@ a failure.
 - Do not offer a "skip the teaching" control on a foundational activity. It
   becomes the default route and the activity teaches nothing.
 
+### Clear language is not the same thing as basic content
+
+This is a curriculum rule, and it is the one most likely to be misread from the
+foundational activities alone.
+
+The first activities deliberately hold the conceptual load down. *Follow one
+order* teaches four words. *Who owns this record?* teaches three and qualifies
+a fourth. That is not the register of the product; it is the register of week
+one, and it exists so that a learner has somewhere to put everything that comes
+afterwards.
+
+Everything after it must increase **technical depth substantially** while
+keeping the same plain sentences, the same worked-example-first scaffolding and
+the same refusal to hide behind jargon. The style is fixed. The difficulty is
+not.
+
+Concretely, the planned progression runs into:
+
+- HTTP, DNS, TLS, ports, and locating a failure between them;
+- REST, SOAP, webhooks, polling, queues and file transfer;
+- push versus pull, and synchronous versus asynchronous;
+- authentication versus authorisation; SSO, OIDC, OAuth, SAML, service
+  identity;
+- network reachability: subnets, firewalls, load balancers, private endpoints;
+- delivery semantics and idempotency;
+- integration topology: brokers, iPaaS, API gateways;
+- replication, change data capture and eventual consistency;
+- latency, timeout, retry and cascading failure;
+- on-premises, VM, PaaS, SaaS, containers, Kubernetes, serverless;
+- COTS and SaaS extension models, and upgrade constraints;
+- RTO and RPO, failover, observability;
+- architecture views and decision records.
+
+None of those may be simplified away, renamed into something friendlier, or
+reduced to an analogy that a practitioner would not recognise. A learner who
+finishes this curriculum should be able to hold an argument with an
+infrastructure engineer, not describe one.
+
+The target is a **simple explanation of increasingly sophisticated technical
+architecture**. It is not beginner content forever, and an activity that stays
+at week-one depth because week-one depth was comfortable to write has failed
+this standard as surely as one that is unreadable.
+
+Two practical consequences:
+
+- A later activity may assume every term an earlier one established. Re-teaching
+  "interface" in the queues activity wastes the budget that activity needs for
+  delivery semantics.
+- The scaffolding stays even when the subject is hard. Worked example first,
+  one manipulation, a visible consequence, a named principle afterwards. The
+  harder the topic, the more that shape earns its place.
+
 ---
 
 ## Failure modes

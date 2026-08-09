@@ -329,10 +329,13 @@
       }
     }
 
+    /* "Continue" on the last teaching state implies another one is coming.
+       The control that leads into the recap says Finish instead. */
     function offerNext() {
       if (index >= COPY.states.length - 1) { return; }
       advance.hidden = false;
-      advance.textContent = COPY.continueLabel;
+      advance.textContent = index === COPY.states.length - 2
+        ? COPY.finishLabel : COPY.continueLabel;
       advance.focus();
     }
 

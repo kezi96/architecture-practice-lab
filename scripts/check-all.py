@@ -41,6 +41,7 @@ STEPS = [
     # invisible: everything passes. These test the checkers themselves.
     ("test-checks.py", [], None, "check self-tests"),
     ("test-follow-one-order.py", [], None, "teaching shape"),
+    ("test-who-owns-this-record.py", [], None, "teaching shape"),
 ]
 
 

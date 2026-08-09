@@ -20,6 +20,7 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
 
       question-evidence   questions gated on facts they reveal
       hop-graph           a transaction traced between systems
+      attribute-authority one entity's facts, and which system owns each
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -217,6 +218,100 @@ def check_hop_graph(text, where, problems):
     return ("hop-graph", blocks, sorted(systems))
 
 
+# --- attribute-authority ---------------------------------------------------
+
+ATTRIBUTE_ID_RE = re.compile(r'\bid\s*:\s*"(attr-[^"]+)"')
+AUTHORITATIVE_RE = re.compile(r'\bauthoritative\s*:\s*"([^"]+)"')
+VALUE_SYSTEM_RE = re.compile(r'\bsystem\s*:\s*"(sys-[^"]+)"\s*,\s*value\s*:\s*'
+                             r'(null|"([^"]*)")')
+STATE_ATTRIBUTE_RE = re.compile(r'\battribute\s*:\s*"(attr-[^"]+)"')
+
+
+def attribute_blocks(text):
+    """(attribute id, authoritative system, {system: holds a value}) in order."""
+    marks = [(m.start(), m.group(1)) for m in ATTRIBUTE_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, aid) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        chunk = text[start:end]
+        owner = AUTHORITATIVE_RE.search(chunk)
+        held = {}
+        for match in VALUE_SYSTEM_RE.finditer(chunk):
+            held[match.group(1)] = match.group(2) != "null"
+        blocks.append((aid, owner.group(1) if owner else None, held))
+    return blocks
+
+
+def check_attribute_authority(text, where, problems):
+    """One entity's facts, and which system is authoritative for each.
+
+    The silent failures here are different from a graph's. A mistyped system
+    id in `authoritative` produces an attribute nothing can ever be right
+    about; an attribute declared authoritative in a system that does not hold
+    the value is incoherent rather than merely unreachable; and an activity
+    where one system turns out to be authoritative for every attribute builds
+    perfectly while teaching the exact opposite of attribute-level authority.
+    """
+    blocks = attribute_blocks(text)
+    if not blocks:
+        problems.append(
+            f"{where}: declares scenario type 'attribute-authority' but "
+            f"defines no attr- ids — the declaration or the content is wrong")
+        return None
+
+    systems = set(SYSTEM_ID_RE.findall(text))
+    owners = set()
+
+    for aid, owner, held in blocks:
+        if owner is None:
+            problems.append(
+                f"{where}: attribute {aid!r} declares no authoritative source")
+            continue
+        owners.add(owner)
+        if owner not in systems:
+            problems.append(
+                f"{where}: attribute {aid!r} is authoritative in {owner!r}, "
+                f"which is not one of the systems this activity compares")
+        if owner not in held:
+            problems.append(
+                f"{where}: attribute {aid!r} is authoritative in {owner!r}, "
+                f"which holds no value for it")
+        elif not held[owner]:
+            problems.append(
+                f"{where}: attribute {aid!r} is authoritative in {owner!r}, "
+                f"which stores it as null — a system cannot be authoritative "
+                f"for a fact it does not hold")
+        for system in held:
+            if system not in systems:
+                problems.append(
+                    f"{where}: attribute {aid!r} holds a value in {system!r}, "
+                    f"which is not one of the systems this activity compares")
+
+    # The point of the activity, enforced. One authoritative system for every
+    # attribute is the "CRM owns the customer" model this teaches against.
+    if len(owners) < 2:
+        problems.append(
+            f"{where}: every attribute is authoritative in the same system "
+            f"({', '.join(sorted(owners))}) — an activity about attribute-level "
+            f"authority has to show authority actually moving")
+
+    # Every attribute is examined by a state, and every state examines one
+    # that exists. Same failure as an unreachable question.
+    declared = {aid for aid, _, _ in blocks}
+    examined = set(STATE_ATTRIBUTE_RE.findall(text))
+    for aid in sorted(examined - declared):
+        problems.append(
+            f"{where}: a state examines attribute {aid!r}, which is not defined")
+    for aid in sorted(declared - examined):
+        problems.append(
+            f"{where}: attribute {aid!r} is defined but no state examines it — "
+            f"it would appear in the artefact and never on screen")
+
+    return ("attribute-authority",
+            [(aid, owner, sorted(held)) for aid, owner, held in blocks],
+            sorted(systems))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -227,12 +322,17 @@ def check_none(text, where, problems):
         problems.append(
             f"{where}: declares scenario type 'none' but defines hop- ids — "
             f"declare 'hop-graph' so the graph is actually checked")
+    if ATTRIBUTE_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines attr- ids — "
+            f"declare 'attribute-authority' so the facts are actually checked")
     return None
 
 
 CHECKERS = {
     "question-evidence": check_question_evidence,
     "hop-graph": check_hop_graph,
+    "attribute-authority": check_attribute_authority,
     "none": check_none,
 }
 

@@ -1,0 +1,537 @@
+/* =========================================================================
+   Who owns this record? — activity-specific styling only.
+
+   The teaching panel, the feedback block, the choices, the objectives box and
+   the artefact are styled by components/activity-kit.css, because they are
+   shared. What is specific here is the comparison table, which is this
+   activity's workspace in the way the diagram is Follow one order's.
+   ========================================================================= */
+
+/* The table needs width, so this activity is allowed more than a prose page. */
+[data-activity="who-owns-this-record"] .container {
+  max-width: 76rem;
+}
+
+/* -------------------------------------------------------------------------
+   Layout: workspace beside the panel, stacked when there is no room
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .record-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="who-owns-this-record"] .record-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   The comparison table
+   -------------------------------------------------------------------------
+   Sideways scrolling rather than restructuring. WCAG 2.2 reflow exempts
+   content that needs two dimensions for its meaning, and this is a
+   value-by-system comparison: stacking it into label/value pairs would remove
+   the comparison the activity teaches. The scroll container is focusable and
+   labelled so it can be reached and read by keyboard.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .record-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="who-owns-this-record"] .record-table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-owns-this-record"] .record-table__caption {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  border-bottom: 1px solid var(--colour-border);
+}
+
+[data-activity="who-owns-this-record"] .record-table th,
+[data-activity="who-owns-this-record"] .record-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--colour-border);
+}
+
+[data-activity="who-owns-this-record"] .record-table tbody tr:last-child th,
+[data-activity="who-owns-this-record"] .record-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+[data-activity="who-owns-this-record"] .record-table thead th {
+  border-bottom: 2px solid var(--colour-border-strong);
+  font-size: var(--text-xs);
+}
+
+[data-activity="who-owns-this-record"] .record-table__system {
+  display: block;
+  font-weight: 700;
+}
+
+[data-activity="who-owns-this-record"] .record-table__category {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 400;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-owns-this-record"] .record-table tbody th {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+[data-activity="who-owns-this-record"] .record-cell__value {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+/* --- cell state ----------------------------------------------------------
+   The badge is the signal and it is a word. The tint and the rule beside it
+   only reinforce a distinction the text has already made, so the table is
+   readable with no colour at all.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .record-cell__badge {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-activity="who-owns-this-record"] td[data-cell="authoritative"] {
+  box-shadow: inset 3px 0 0 0 var(--tone-affirm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-owns-this-record"] td[data-cell="copy"] .record-cell__badge,
+[data-activity="who-owns-this-record"] td[data-cell="absent"] {
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-owns-this-record"] .record-empty {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+@media (forced-colors: active) {
+  [data-activity="who-owns-this-record"] td[data-cell="authoritative"] {
+    box-shadow: none;
+    border-left: 3px solid Highlight;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   The lineage view
+   -------------------------------------------------------------------------
+   Three sources on the left, one consumer on the right, one arrow that
+   matters. Built from ordinary elements rather than SVG: a source, an arrow
+   and a consumer are a list and a box, and drawing them as shapes would mean
+   owing a text equivalent for something the text already carries.
+
+   Every state is a word on a card — Authoritative, Copy, Updated, Unchanged,
+   Current value, Stale value. The tints and the arrow are second copies of
+   those words, so the whole view survives with no colour at all.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .lineage {
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  padding: var(--space-4);
+}
+
+[data-activity="who-owns-this-record"] .lineage__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-owns-this-record"] .lineage__grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+@media (min-width: 46rem) {
+  [data-activity="who-owns-this-record"] .lineage__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.8fr);
+    gap: var(--space-4);
+  }
+}
+
+[data-activity="who-owns-this-record"] .lineage__sources {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="who-owns-this-record"] .lineage__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem;
+  align-items: center;
+}
+
+[data-activity="who-owns-this-record"] .lineage__card {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-owns-this-record"] .lineage__name {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-owns-this-record"] .lineage__value {
+  margin: 0.2rem 0 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="who-owns-this-record"] .lineage__role,
+[data-activity="who-owns-this-record"] .lineage__change,
+[data-activity="who-owns-this-record"] .lineage__verdict {
+  display: inline-block;
+  margin-top: 0.3rem;
+  margin-right: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-activity="who-owns-this-record"] .lineage__role {
+  color: var(--colour-text-muted);
+}
+
+/* The cause, made visible. "Updated" carries it; the colour agrees. */
+[data-activity="who-owns-this-record"] .lineage__change[data-change="updated"] {
+  color: var(--tone-affirm);
+}
+
+[data-activity="who-owns-this-record"] .lineage__change[data-change="unchanged"] {
+  color: var(--colour-text-muted);
+}
+
+/* --- the connector -------------------------------------------------------
+   Decorative and aria-hidden: the consumer card states in words which source
+   it reads. A line with a triangle on the end, turned to point downwards when
+   the consumer sits below rather than beside.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .lineage__arrow {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin-left: 0.35rem;
+  background-color: var(--colour-border-strong);
+}
+
+[data-activity="who-owns-this-record"] .lineage__arrow::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--colour-border-strong);
+}
+
+[data-activity="who-owns-this-record"] .lineage__arrow[data-live="true"] {
+  height: 3px;
+  background-color: var(--colour-accent);
+}
+
+[data-activity="who-owns-this-record"] .lineage__arrow[data-live="true"]::after {
+  border-left-color: var(--colour-accent);
+  top: -4.5px;
+}
+
+@media (max-width: 45.99rem) {
+  [data-activity="who-owns-this-record"] .lineage__row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  [data-activity="who-owns-this-record"] .lineage__card {
+    width: 100%;
+  }
+
+  [data-activity="who-owns-this-record"] .lineage__arrow {
+    width: 2rem;
+    margin: var(--space-2) 0 0;
+    transform: rotate(90deg);
+  }
+}
+
+/* --- the consumer -------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .lineage__consumer {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-owns-this-record"] .lineage__role-text,
+[data-activity="who-owns-this-record"] .lineage__reads,
+[data-activity="who-owns-this-record"] .lineage__sends {
+  margin: 0.3rem 0 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="who-owns-this-record"] .lineage__role-text {
+  color: var(--colour-text-muted);
+  font-size: var(--text-xs);
+}
+
+[data-activity="who-owns-this-record"] .lineage__sends {
+  font-weight: 700;
+}
+
+/* The consequence. The verdict word is the signal; the rule agrees with it. */
+[data-activity="who-owns-this-record"] .lineage__consumer[data-value="current"] {
+  border-left: 4px solid var(--tone-affirm);
+}
+
+[data-activity="who-owns-this-record"] .lineage__consumer[data-value="stale"] {
+  border-left: 4px solid var(--tone-warn);
+}
+
+[data-activity="who-owns-this-record"] .lineage__consumer[data-value="current"] .lineage__verdict {
+  color: var(--tone-affirm);
+}
+
+[data-activity="who-owns-this-record"] .lineage__consumer[data-value="stale"] .lineage__verdict {
+  color: var(--tone-warn);
+}
+
+/* --- choosing a source --------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .lineage__select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--target);
+  margin-top: var(--space-2);
+  padding: 0.4rem 0.75rem;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+[data-activity="who-owns-this-record"] .lineage__select:hover:not([data-state]):not(:disabled) {
+  border-color: var(--colour-accent);
+}
+
+[data-activity="who-owns-this-record"] .lineage__select[data-state] {
+  cursor: default;
+  opacity: 1;
+}
+
+[data-activity="who-owns-this-record"] .lineage__select[data-state="correct"] {
+  border-color: var(--tone-affirm);
+  box-shadow: inset 0 0 0 2px var(--tone-affirm);
+}
+
+[data-activity="who-owns-this-record"] .lineage__select[data-state="rejected"] {
+  border-style: dashed;
+  border-color: var(--tone-warn);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-owns-this-record"] .lineage__card:has(.lineage__select[data-state="correct"]) {
+  border-left-color: var(--tone-affirm);
+}
+
+@media (forced-colors: active) {
+  [data-activity="who-owns-this-record"] .lineage__arrow,
+  [data-activity="who-owns-this-record"] .lineage__arrow[data-live="true"] {
+    background-color: CanvasText;
+  }
+
+  [data-activity="who-owns-this-record"] .lineage__arrow::after {
+    border-left-color: CanvasText;
+  }
+
+  [data-activity="who-owns-this-record"] .lineage__consumer[data-value] {
+    border-left: 4px solid Highlight;
+  }
+
+  [data-activity="who-owns-this-record"] .lineage__select[data-state="correct"] {
+    border: 3px solid ButtonText;
+  }
+
+  [data-activity="who-owns-this-record"] .lineage__select[data-state="rejected"] {
+    border: 1px dashed ButtonText;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   The principle
+   -------------------------------------------------------------------------
+   Deliberately not styled as feedback. Feedback answers "why that choice";
+   this answers "what is true in general", and a learner should be able to see
+   at a glance that they are two different kinds of statement.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .principle {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-owns-this-record"] .principle p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+
+[data-activity="who-owns-this-record"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Hierarchy: one primary action at a time
+   -------------------------------------------------------------------------
+   The same rule as Follow one order. Continue and the choices are the
+   activity; Start again and the export are not, until the recap.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .estate-panel__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+[data-activity="who-owns-this-record"] .estate-panel__choices button {
+  width: 100%;
+  text-align: left;
+}
+
+[data-activity="who-owns-this-record"] .activity__actions--quiet {
+  padding-block: var(--space-2);
+}
+
+[data-activity="who-owns-this-record"] .activity__actions--quiet button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+
+[data-activity="who-owns-this-record"] .activity__actions--quiet button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  filter: none;
+}
+
+[data-activity="who-owns-this-record"] .artefact[data-phase="pending"] {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--colour-border);
+  border-left-color: var(--colour-border);
+  background-color: transparent;
+}
+
+[data-activity="who-owns-this-record"] .artefact[data-phase="pending"] .artefact__title,
+[data-activity="who-owns-this-record"] .artefact[data-phase="pending"] .artefact__lead {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-owns-this-record"] .artefact[data-phase="pending"] .artefact__actions button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  background-color: transparent;
+  border-color: var(--colour-border);
+}
+
+[data-activity="who-owns-this-record"] .artefact[data-phase="pending"] .artefact__actions button:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border-color: var(--colour-border-strong);
+}
+
+/* -------------------------------------------------------------------------
+   What you will learn
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-owns-this-record"] .objectives {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="who-owns-this-record"] .objectives__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-accent);
+}
+
+[data-activity="who-owns-this-record"] .objectives__lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-owns-this-record"] .objectives__list {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.15rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-owns-this-record"] .objectives__list li + li {
+  margin-top: 0.2rem;
+}
+
+@media (forced-colors: active) {
+  [data-activity="who-owns-this-record"] .objectives {
+    border: 1px solid CanvasText;
+    border-left: 3px solid CanvasText;
+  }
+}

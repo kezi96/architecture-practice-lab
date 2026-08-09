@@ -75,6 +75,36 @@ GOOD_HOPS = '''
   }
 '''
 
+GOOD_ATTRIBUTES = '''
+  systems: [
+    { id: "sys-crm" }, { id: "sys-orders" }, { id: "sys-bi" }
+  ],
+  attributes: [
+    {
+      id: "attr-email",
+      authoritative: "sys-crm",
+      values: [
+        { system: "sys-crm", value: "new@example.com" },
+        { system: "sys-orders", value: "old@example.com" },
+        { system: "sys-bi", value: "old@example.com" }
+      ]
+    },
+    {
+      id: "attr-status",
+      authoritative: "sys-orders",
+      values: [
+        { system: "sys-crm", value: "Packing" },
+        { system: "sys-orders", value: "Dispatched" },
+        { system: "sys-bi", value: null }
+      ]
+    }
+  ],
+  states: [
+    { attribute: "attr-email" },
+    { attribute: "attr-status" }
+  ]
+'''
+
 
 # ------------------------------------------------------------------- tests
 
@@ -161,13 +191,70 @@ check("hiding a question graph behind 'none' is an error",
 check("hiding a hop graph behind 'none' is an error",
       any("declare 'hop-graph'" in p for p in problems_from("none", GOOD_HOPS)))
 
+print("\n=== attribute-authority =============================================")
+
+check("a sound attribute set passes",
+      problems_from("attribute-authority", GOOD_ATTRIBUTES) == [],
+      problems_from("attribute-authority", GOOD_ATTRIBUTES))
+
+check("an authoritative system nobody compares is caught",
+      any("not one of the systems" in p for p in problems_from(
+          "attribute-authority",
+          GOOD_ATTRIBUTES.replace('authoritative: "sys-orders"',
+                                  'authoritative: "sys-order"'))))
+
+check("being authoritative for a fact you do not hold is caught",
+      any("stores it as null" in p for p in problems_from(
+          "attribute-authority",
+          GOOD_ATTRIBUTES.replace('authoritative: "sys-orders"',
+                                  'authoritative: "sys-bi"'))))
+
+# The one that matters: an activity teaching attribute-level authority while
+# quietly showing one system authoritative for everything.
+check("authority that never moves is caught",
+      any("has to show authority actually moving" in p for p in problems_from(
+          "attribute-authority",
+          GOOD_ATTRIBUTES.replace('authoritative: "sys-orders"',
+                                  'authoritative: "sys-crm"'))))
+
+check("a state examining an attribute nobody defined is caught",
+      any("which is not defined" in p for p in problems_from(
+          "attribute-authority",
+          GOOD_ATTRIBUTES.replace('{ attribute: "attr-status" }',
+                                  '{ attribute: "attr-staus" }'))))
+
+check("an attribute no state examines is caught",
+      any("no state examines it" in p for p in problems_from(
+          "attribute-authority",
+          GOOD_ATTRIBUTES.replace('{ attribute: "attr-status" }', ''))))
+
+check("declaring attribute-authority with no attributes is an error",
+      any("defines no attr- ids" in p for p in problems_from(
+          "attribute-authority", "var COPY = { intro: 'hello' };")))
+
+check("hiding an attribute set behind 'none' is an error",
+      any("declare 'attribute-authority'" in p
+          for p in problems_from("none", GOOD_ATTRIBUTES)))
+
+
 print("\n=== declaration is enforced =========================================")
 
 import aplbuild as apl  # noqa: E402  (after sys.path is set)
 
 check("scenario is a required metadata field", "scenario" in apl.REQUIRED_METADATA)
-check("the three types are the declared set",
-      apl.SCENARIO_TYPES == ("question-evidence", "hop-graph", "none"))
+# Was an equality against the literal tuple, which made adding a legitimate
+# type a test failure while checking nothing about the type. What matters is
+# that the two lists cannot drift: a type metadata may declare and no checker
+# handles would crash on a real activity, and a checker nothing may declare is
+# dead code that will rot.
+check("every declared scenario type has a checker",
+      set(apl.SCENARIO_TYPES) <= set(scenario.CHECKERS),
+      f"undispatched: {sorted(set(apl.SCENARIO_TYPES) - set(scenario.CHECKERS))}")
+check("every checker is a declarable scenario type",
+      set(scenario.CHECKERS) <= set(apl.SCENARIO_TYPES),
+      f"undeclarable: {sorted(set(scenario.CHECKERS) - set(apl.SCENARIO_TYPES))}")
+check("'none' remains available as an explicit opt-out",
+      "none" in apl.SCENARIO_TYPES)
 check("every activity in the repository declares one",
       all("scenario" in a.meta for a in apl.activities()))
 

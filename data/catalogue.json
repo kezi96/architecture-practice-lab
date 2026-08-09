@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 2,
+    "activities": 3,
     "published": 1
   },
   "domains": [
@@ -134,7 +134,53 @@
       "accent": "#527A3F",
       "status": "in-preparation",
       "publishedCount": 0,
-      "activities": []
+      "activities": [
+        {
+          "id": "who-owns-this-record",
+          "title": "Who owns this record?",
+          "domain": "data",
+          "slug": "who-owns-this-record",
+          "summary": "One customer appears in three systems and the copies disagree. Work out which system should be trusted for each fact, and find out why the answer changes from one attribute to the next.",
+          "learningObjectives": [
+            "Recognise that the same fact is often stored in more than one system, and that the copies can disagree.",
+            "Identify the authoritative source for a given fact in a particular estate, and say what makes it authoritative.",
+            "Explain that authority is held attribute by attribute, so one system is not necessarily authoritative for everything about an entity.",
+            "Describe what goes wrong technically when an integration reads a fact from a system that only holds a copy of it."
+          ],
+          "topics": [
+            "duplicated data",
+            "authoritative source",
+            "system of record",
+            "attribute-level authority"
+          ],
+          "interactionTypes": [
+            "worked example",
+            "record comparison table",
+            "guided choice with technical feedback",
+            "learner-triggered state change with a visible downstream consequence",
+            "data lineage view",
+            "artefact export"
+          ],
+          "estimatedMinutes": 10,
+          "difficulty": "Foundational",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-09",
+          "estate": "retail-reference",
+          "artefact": {
+            "name": "A short note on authoritative sources",
+            "description": "Markdown: the three facts examined, the system that is authoritative for each in this estate and why, and the three terms the activity taught. Deliberately tiny. There is no own-work form, because this is a foundational activity whose job is to establish that authority is per attribute rather than to collect professional input. It states on its face that it describes one fictional estate and is not a system-of-record rule for any real organisation.",
+            "format": "markdown"
+          },
+          "accessibilityNotes": "Both workspaces are ordinary markup rather than drawings, so neither needs a separate text equivalent. The comparison table is a real table with a caption, column headers and row headers; the lineage view is a labelled list of source cards and a consumer block. Every state is a word — Authoritative, Copy, Not stored, Updated, Unchanged, Current value, Stale value — and the tints, rules and connector only reinforce it, so nothing rests on colour. The connectors are the only decorative element and are hidden from assistive technology, because the consumer card states in words which source it reads and what it sends. The table scrolls horizontally inside a focusable, labelled region rather than being restructured at narrow widths: WCAG 2.2 reflow exempts content that needs two dimensions for its meaning, and flattening a value-by-system comparison into stacked pairs would remove the comparison being taught; the lineage view does stack, because it is a list. Every control is a real button, operable from the keyboard; focus moves to the panel heading on each state change and to the continue button when a question is answered. A polite live region announces each row revealed, each authoritative source established, the value change when the learner triggers it, and what the notification service received. The general principle is rendered in a visually distinct block from the per-answer feedback, so the two are not read as one statement.",
+          "modelNotes": "Nothing is simulated and no figures are produced. The estate is fictional. Every statement about what a system is authoritative for is a fact about this estate, taken from the `owns` list of that system in data/estates/retail-reference.json, and never a property of the product category — the activity says so in its recap, its principle and its exported note. Two of the three systems deliberately hold the same stale email in the worked example, so that a learner cannot leave believing the value most systems agree on is the authoritative one. In state six the learner changes the authoritative value and the copies do not move. That is asserted, not modelled: no refresh mechanism, schedule or lag is shown or implied, because how a copy is kept in step is the integration activity's subject and naming a mechanism here would teach it badly in passing. 'Holds what it last received' is the entire model, and it is sufficient to make the consequence visible.",
+          "scenario": {
+            "type": "attribute-authority"
+          },
+          "path": "domains/data/activities/who-owns-this-record/index.html",
+          "standalone": "domains/data/activities/who-owns-this-record/standalone.html"
+        }
+      ]
     },
     {
       "slug": "runtime",

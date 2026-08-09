@@ -3575,6 +3575,25 @@ var APL_ESTATE = {
         "change data capture from the operational database"
       ],
       "note": "Every figure here is a copy of a fact owned somewhere else, and is as old as its last extract."
+    },
+    {
+      "id": "sys-notify",
+      "name": "Notification service",
+      "category": "Bespoke application",
+      "sourcing": "bespoke",
+      "vendorExample": null,
+      "owns": [
+        "nothing at all"
+      ],
+      "consumes": [
+        "customer contact details",
+        "order status"
+      ],
+      "interfaces": [
+        "email and SMS delivery",
+        "reads the details it sends from another system"
+      ],
+      "note": "Sends messages to customers and stores none of what it sends. Whatever it puts in a message is only as current as the source it read it from."
     }
   ]
 };
@@ -3670,6 +3689,10 @@ var COPY = {
   resetMessage: "Cleared. The trace starts again from the beginning.",
 
   continueLabel: "Continue",
+
+  /* The control that leads into the recap. "Continue" there implies another
+     state is coming; this one says the teaching is done. */
+  finishLabel: "Finish",
 
   /* The empty trace list below already says nothing has been used yet, so
      this says only what will happen, not that the diagram is empty. */
@@ -4322,10 +4345,13 @@ var COPY = {
       }
     }
 
+    /* "Continue" on the last teaching state implies another one is coming.
+       The control that leads into the recap says Finish instead. */
     function offerNext() {
       if (index >= COPY.states.length - 1) { return; }
       advance.hidden = false;
-      advance.textContent = COPY.continueLabel;
+      advance.textContent = index === COPY.states.length - 2
+        ? COPY.finishLabel : COPY.continueLabel;
       advance.focus();
     }
 

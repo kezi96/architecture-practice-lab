@@ -58,10 +58,12 @@ REQUIRED_METADATA = (
 #: silently pass the one whose graph it does not recognise, which is the
 #: failure mode this field exists to remove.
 #:
-#:   question-evidence  questions gated on facts they reveal
-#:   hop-graph          a transaction traced between systems
-#:   none               no traversable graph; 'reason' must say why
-SCENARIO_TYPES = ("question-evidence", "hop-graph", "none")
+#:   question-evidence   questions gated on facts they reveal
+#:   hop-graph           a transaction traced between systems
+#:   attribute-authority one entity's facts, and which system owns each
+#:   none                no traversable graph; 'reason' must say why
+SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
+                  "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")
