@@ -468,6 +468,35 @@ else:
         print(f"        {tail[-1].strip()}")
 
 
+print("\n=== What only an engine can tell us =================================")
+
+# The affordance defect that a human found and every test here missed was a
+# cascade problem: `hidden` on a control that `.button` gives
+# `display: inline-flex`. No string or DOM-shaped assertion can see that, so
+# this one loads the generated page in a real browser and reads computed
+# style. It skips when no browser is installed — see scripts/browser-smoke.py.
+SMOKE = REPO / "scripts" / "browser-smoke.py"
+finished = subprocess.run(
+    [sys.executable, str(SMOKE), str(ACTIVITY / "index.html"),
+     "--visible", '[data-hook="scenario"]',
+     "--visible", '[data-hook="url"]',
+     "--hidden", '[data-hook="send"]',
+     "--hidden", '[data-hook="controls"]',
+     "--forbid", "select[disabled]",
+     "--forbid", "fieldset[disabled]",
+     "--forbid", "input[disabled]",
+     "--present", '[data-hook="trace"] > *', "--count", "5"],
+    capture_output=True, text=True)
+if "SKIP" in finished.stdout:
+    print("  SKIP  browser smoke test (no browser found — the cascade is "
+          "unchecked here)")
+else:
+    check("the opening state renders as intended in a real browser",
+          finished.returncode == 0, finished.stdout.strip())
+    for line in finished.stdout.strip().splitlines():
+        print("      " + line.strip())
+
+
 print("\n" + "=" * 68)
 print(f"  {PASSES} passed, {FAILURES} failed\n")
 sys.exit(1 if FAILURES else 0)

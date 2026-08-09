@@ -99,6 +99,43 @@ loop then makes **one** local commit. It never pushes.
 PASS does not mean the activity has been used by a human. Open it, click it,
 and read it before you believe it.
 
+### The browser smoke layer
+
+`scripts/browser-smoke.py` loads a generated `index.html` in a browser that is
+**already installed** — under WSL, the Windows Edge or Chrome you use anyway —
+and reports what actually rendered:
+
+```sh
+python3 scripts/browser-smoke.py domains/<d>/activities/<slug>/index.html \
+    --visible '[data-hook="scenario"]' \
+    --hidden  '[data-hook="send"]' \
+    --forbid  'select[disabled]'
+```
+
+Nothing is installed to make this work. No Playwright, no Chromium download,
+no Selenium. It skips with a `SKIP` line when no browser is present, so the
+deterministic build never gains a dependency it cannot satisfy.
+
+It exists because string and DOM-shaped tests cannot see the cascade. *Read
+the address* hid a control with the `hidden` attribute while `.button` gave it
+`display: inline-flex`; any author `display` beats the user-agent `[hidden]`
+rule, so the control was still on screen and every test passed. The four
+things worth asserting with it:
+
+- something hidden by attribute is actually not rendered;
+- something expected to be absent is absent;
+- the page's JavaScript ran at all — if it did not, every assertion fails
+  together, which is the signature;
+- no learner-facing control is offered inert.
+
+**Where an activity gates controls by stage, its focused suite should include
+this check.** *Read the address* does; it is three seconds and it catches a
+class of defect nothing else here can.
+
+**It does not replace anything.** One load, a wait, and a read — there are no
+clicks. Behaviour still belongs in the activity's headless JavaScript suite,
+and judgement still belongs to a person.
+
 ### Automated PASS is not human acceptance
 
 This is a rule, not a caution, and it was learned the hard way.
@@ -121,12 +158,53 @@ build on it.** Not every activity — a fifth activity reusing a mechanic that
 has already been walked does not need it again. But the first time a pattern
 appears, somebody opens it in a browser and uses it.
 
+An **established** pattern can lean on automated review heavily — a fifth
+activity reusing a mechanic that has already been walked does not need walking
+again. A **new** pattern gets a person in front of it once, before we build on
+it. That is the whole rule; it is not a mandatory manual QA cycle for every
+activity.
+
 The loop is still worth running. It removes most of the work and it catches
 things a human reading quickly will not. It cannot tell you how a page feels
 to arrive at, and it will keep passing anything the criteria did not think to
 forbid. When a spot check does find something, the fix goes in twice: into the
 activity, and into the criteria or the standard, so the next build cannot
 repeat it.
+
+## What a run costs, and what we are not doing about it yet
+
+Coarse stage timings, from `loop/.run/audit.jsonl`:
+
+| Run | Total | Initial builder | Repairs | Review | Cycles |
+| --- | --- | --- | --- | --- | --- |
+| follow-one-order (regression) | 9.3 min | 7.4 | 0 | 1.1 | 1 |
+| who-owns-this-record (regression) | 18.9 min | 8.8 | 8.3 | 2.1 | 2 |
+| read-the-address (**greenfield**) | 41.8 min | **39.6** | 0 | 1.3 | 1 |
+
+The greenfield builder is 95% of its run. Everything else is noise:
+orchestration was under a minute in total, deterministic QA was seconds, and
+the independent review of **25 criteria took 80 seconds**.
+
+Two conclusions follow, and one does not.
+
+**Criteria count is not a cost.** At 80 seconds a criterion is close to free,
+and the affordance defect got through because no criterion covered it, not
+because there were too many. Do not trim a criteria list to make a run faster.
+Keep mechanically checkable requirements in deterministic tests where they
+belong, and judgement in `CRITERIA.md`, but do not chase a number.
+
+**Splitting the builder into two jobs is an open question, not a decision.**
+The obvious candidate is separating the activity from its test suite — the two
+test files were 1,152 of 4,394 hand-written lines, written last, when context
+is largest. It might halve the longest phase. It might also just move the
+time. **One greenfield run is one data point, and we are not restructuring the
+loop on it.**
+
+So: collect the same coarse timings for **the next two greenfield builds**.
+They are already recorded — `stage=builder-start` to `stage=builder cycle=0`
+is the initial build, `duration_s` on each `review` record is the review, and
+the gap between consecutive `builder` records is a repair. With three runs we
+can see whether 40 minutes is what greenfield costs or what this one cost.
 
 ## When it stops for you
 

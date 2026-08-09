@@ -162,6 +162,17 @@ section of `docs/interactive-learning-standard.md` for the range worth reaching
 for. Reuse that genuinely fits is not a failure; reuse because it already
 exists is.
 
+**Affordance honesty.** A control that looks available is usable. Where an
+action is not available at this stage, the activity either does not render the
+control, shows the value as read-only information, or explains the lock in
+place.
+*Fails if:* a learner-facing control is rendered inert — a disabled input,
+select or fieldset — so that the only way to discover it is unavailable is to
+press it. Staging an activity is right; presenting the later stages as dead
+controls is not. This includes the worked example: the settings a
+demonstration runs with must not be dressed as the learner's own controls, and
+the action that runs it should say it is a demonstration.
+
 **Nothing carried by colour alone.** Every state that means something is also
 carried by text, shape or position.
 *Fails if:* removing colour makes any state ambiguous — a selection, an

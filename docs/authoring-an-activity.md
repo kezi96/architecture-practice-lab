@@ -33,6 +33,32 @@ writing any prose; it is the standard, not a suggestion.
 
 ---
 
+## Before you start: what else does this activity need?
+
+Five minutes, before any code, and especially before handing the work to the
+loop. Ask whether this activity needs a **new**:
+
+- **scenario type** — does `metadata.json` have an honest `scenario.type`, or
+  is its interaction a shape none of the existing checkers understands?
+- **deterministic checker** — if the type is new, it needs one, plus an entry
+  in `SCENARIO_TYPES` and self-tests in `scripts/test-checks.py`.
+- **shared component** — or does an existing one carry this?
+- **canonical data structure** — a new estate, or a new field in one.
+
+If the answer to any of them is yes, decide **now** whether that infrastructure
+gets built first, as its own piece of work, or inside the activity build.
+
+Either answer can be right. What is not right is discovering it halfway
+through: *Read the address* needed a `request-trace` scenario type, its
+checker and eleven self-tests, none of which was budgeted, and what was
+commissioned as an activity became an activity plus a checker framework plus a
+large test suite in one sitting.
+
+This is a two-line note in the job's GOAL, not a design phase. The point is
+only that nobody is surprised.
+
+---
+
 ## The folder
 
 ```
