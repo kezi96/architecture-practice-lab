@@ -126,6 +126,32 @@ GOOD_TRACE = '''
 '''
 
 
+GOOD_PATTERNS = '''
+  patterns: [
+    { id: "pat-request", name: "Request and response" },
+    { id: "pat-queue",   name: "Message on a queue" },
+    { id: "pat-batch",   name: "Scheduled file" }
+  ],
+  requirements: [
+    {
+      id: "req-eligibility",
+      choices: ["pat-request", "pat-queue", "pat-batch"],
+      fits: "pat-request"
+    },
+    {
+      id: "req-outage",
+      choices: ["pat-request", "pat-queue"],
+      fits: ["pat-queue"]
+    },
+    {
+      id: "req-overnight",
+      choices: ["pat-request", "pat-batch"],
+      fits: "pat-batch"
+    }
+  ]
+'''
+
+
 # ------------------------------------------------------------------- tests
 
 print("\n=== question-evidence ===============================================")
@@ -327,6 +353,98 @@ check("stages that cannot fail at all are an error",
 
 check("hiding a request trace behind 'none' is an error",
       any("declare 'request-trace'" in p for p in problems_from("none", GOOD_TRACE)))
+
+
+print("\n=== pattern-fit =====================================================")
+
+check("a sound pattern set passes",
+      problems_from("pattern-fit", GOOD_PATTERNS) == [],
+      problems_from("pattern-fit", GOOD_PATTERNS))
+
+check("a fitting pattern nobody defined is caught",
+      any("not a defined pattern" in p for p in problems_from(
+          "pattern-fit", GOOD_PATTERNS.replace('fits: "pat-batch"',
+                                               'fits: "pat-btach"'))))
+
+check("an offered choice nobody defined is caught",
+      any("offers 'pat-file'" in p for p in problems_from(
+          "pattern-fit", GOOD_PATTERNS.replace('"pat-request", "pat-batch"',
+                                               '"pat-request", "pat-file"'))))
+
+# The one that looks reasonable in the source and leaves the learner stuck:
+# both ids exist, only their relationship is wrong.
+check("a fitting pattern missing from the choices is caught",
+      any("cannot pick it" in p for p in problems_from(
+          "pattern-fit",
+          GOOD_PATTERNS.replace('choices: ["pat-request", "pat-queue"],',
+                                'choices: ["pat-request", "pat-batch"],'))))
+
+check("a duplicated pattern id is caught",
+      any("defined more than once" in p for p in problems_from(
+          "pattern-fit",
+          GOOD_PATTERNS.replace('{ id: "pat-batch",   name: "Scheduled file" }',
+                                '{ id: "pat-queue", name: "Again" }'))))
+
+check("a duplicated requirement id is caught",
+      any("requirement 'req-outage' is defined more than once" in p
+          for p in problems_from(
+              "pattern-fit",
+              GOOD_PATTERNS.replace('id: "req-overnight"', 'id: "req-outage"'))))
+
+check("a requirement offering nothing is caught",
+      any("offers no choices" in p for p in problems_from(
+          "pattern-fit",
+          GOOD_PATTERNS.replace('choices: ["pat-request", "pat-batch"],', ''))))
+
+check("a requirement nothing can satisfy is caught",
+      any("declares no fitting pattern" in p for p in problems_from(
+          "pattern-fit", GOOD_PATTERNS.replace('fits: "pat-batch"', ''))))
+
+check("declaring pattern-fit with no patterns is an error",
+      any("defines no pat- ids" in p for p in problems_from(
+          "pattern-fit", "var COPY = { intro: 'hello' };")))
+
+check("declaring pattern-fit with no requirements is an error",
+      any("no req- ids" in p for p in problems_from(
+          "pattern-fit", GOOD_PATTERNS.split("requirements:")[0])))
+
+check("hiding a pattern set behind 'none' is an error",
+      any("declare 'pattern-fit'" in p
+          for p in problems_from("none", GOOD_PATTERNS)))
+
+# --- the opt-in constraints ---------------------------------------------
+# Absent means not wanted, not forgotten. An activity may legitimately teach
+# that one pattern fits every case it shows, so neither of these is imposed.
+
+check("diversity is not required unless the activity asks for it",
+      problems_from("pattern-fit",
+                    GOOD_PATTERNS.replace('fits: ["pat-queue"]', 'fits: "pat-request"')
+                    .replace('fits: "pat-batch"', 'fits: "pat-request"')) == [])
+
+check("but a declared minimum is enforced",
+      any("minDistinctFits" in p for p in problems_from(
+          "pattern-fit",
+          ("  minDistinctFits: 3,\n" + GOOD_PATTERNS)
+          .replace('fits: ["pat-queue"]', 'fits: "pat-request"')
+          .replace('fits: "pat-batch"', 'fits: "pat-request"'))))
+
+check("a satisfied minimum passes",
+      problems_from("pattern-fit", "  minDistinctFits: 3,\n" + GOOD_PATTERNS) == [])
+
+check("an unexercised pattern is allowed unless the activity asks",
+      problems_from(
+          "pattern-fit",
+          GOOD_PATTERNS.replace('{ id: "pat-batch",   name: "Scheduled file" }',
+                                '{ id: "pat-batch", name: "Scheduled file" },'
+                                '{ id: "pat-spare", name: "Never offered" }')) == [])
+
+check("but exerciseAllPatterns catches one nothing offers",
+      any("taught and never practised" in p for p in problems_from(
+          "pattern-fit",
+          ("  exerciseAllPatterns: true,\n" + GOOD_PATTERNS)
+          .replace('{ id: "pat-batch",   name: "Scheduled file" }',
+                   '{ id: "pat-batch", name: "Scheduled file" },'
+                   '{ id: "pat-spare", name: "Never offered" }'))))
 
 
 print("\n=== declaration is enforced =========================================")

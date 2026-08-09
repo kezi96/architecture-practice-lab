@@ -62,9 +62,10 @@ REQUIRED_METADATA = (
 #:   hop-graph           a transaction traced between systems
 #:   attribute-authority one entity's facts, and which system owns each
 #:   request-trace       ordered stages, and what stops a request at each
+#:   pattern-fit         cases, the patterns offered for each, and which fit
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
-                  "request-trace", "none")
+                  "request-trace", "pattern-fit", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")

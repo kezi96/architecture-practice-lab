@@ -441,6 +441,157 @@ def check_request_trace(text, where, problems):
             sorted({c for c, _, _ in conditions}))
 
 
+# --- pattern-fit -----------------------------------------------------------
+
+PATTERN_DEF_RE = re.compile(r'\bid\s*:\s*"(pat-[^"]+)"\s*,\s*name\s*:')
+PATTERN_ID_RE = re.compile(r'\bid\s*:\s*"(pat-[^"]+)"')
+REQUIREMENT_ID_RE = re.compile(r'\bid\s*:\s*"(req-[^"]+)"')
+CHOICES_RE = re.compile(r'\bchoices\s*:\s*\[([^\]]*)\]')
+FITS_RE = re.compile(r'\bfits\s*:\s*(?:\[([^\]]*)\]|"([^"]+)")')
+#: Optional, declared per activity — see the note in check_pattern_fit.
+MIN_DISTINCT_RE = re.compile(r'\bminDistinctFits\s*:\s*(\d+)')
+EXERCISE_ALL_RE = re.compile(r'\bexerciseAllPatterns\s*:\s*(true|false)')
+
+
+def requirement_blocks(text):
+    """(requirement id, the choices offered, the patterns that fit) in order."""
+    marks = [(m.start(), m.group(1)) for m in REQUIREMENT_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, rid) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        chunk = text[start:end]
+
+        offered = []
+        for listed in CHOICES_RE.findall(chunk):
+            offered.extend(STRING_IN_LIST_RE.findall(listed))
+
+        fits = []
+        for match in FITS_RE.finditer(chunk):
+            if match.group(1) is not None:
+                fits.extend(STRING_IN_LIST_RE.findall(match.group(1)))
+            elif match.group(2):
+                fits.append(match.group(2))
+
+        blocks.append((rid, offered, fits))
+    return blocks
+
+
+def check_pattern_fit(text, where, problems):
+    """Requirements, the patterns offered for each, and which of them fit.
+
+    For an activity that teaches choosing a mechanism from a need — an
+    integration style, a hosting model, a storage choice. The shape is a set
+    of named patterns and a set of cases, each offering some of the patterns
+    and declaring which of them the case is satisfied by.
+
+    The silent failures are the ones that make a case unanswerable.
+
+    A mistyped id in `fits` gives a requirement nothing can satisfy. Nothing
+    errors: the learner tries every option, each is rejected, and the state
+    never completes. A fitting pattern that is not among the choices does the
+    same thing while looking more reasonable in the source, because both ids
+    exist and only their relationship is wrong. Those two are the reason this
+    checker exists.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE. Whether the activity exercises
+    every pattern it defines, or reaches more than one fitting pattern across
+    its cases, is a TEACHING requirement and not a structural truth. An
+    activity may legitimately teach that one mechanism fits every case it
+    shows. So those are opt-in: an activity that wants them declares
+    `minDistinctFits` or `exerciseAllPatterns`, and this checker then holds it
+    to what it declared. Pick the pipe will declare both, because "there is
+    rarely one best pipe" is its whole argument — but that belongs to Pick the
+    pipe, not to every future activity of this shape.
+    """
+    patterns = PATTERN_DEF_RE.findall(text)
+    if not patterns:
+        problems.append(
+            f"{where}: declares scenario type 'pattern-fit' but defines no "
+            f"pat- ids — the declaration or the content is wrong")
+        return None
+
+    for pattern in sorted({p for p in patterns if patterns.count(p) > 1}):
+        problems.append(f"{where}: pattern {pattern!r} is defined more than once")
+
+    known = set(patterns)
+
+    # Anything naming a pattern has to name one that exists, or the learner is
+    # offered a control labelled with a raw identifier.
+    for reference in sorted(set(PATTERN_ID_RE.findall(text)) - known):
+        problems.append(
+            f"{where}: something refers to pattern {reference!r}, which is not "
+            f"defined — a choice keyed on it would render as its own id")
+
+    requirements = requirement_blocks(text)
+    if not requirements:
+        problems.append(
+            f"{where}: defines patterns but no req- ids — an activity that "
+            f"never asks the learner to choose one teaches no choosing")
+        return None
+
+    seen = [rid for rid, _, _ in requirements]
+    for rid in sorted({r for r in seen if seen.count(r) > 1}):
+        problems.append(f"{where}: requirement {rid!r} is defined more than once")
+
+    fitting = set()
+    offered_anywhere = set()
+
+    for rid, offered, fits in requirements:
+        offered_anywhere.update(offered)
+        fitting.update(fits)
+
+        if not offered:
+            problems.append(
+                f"{where}: requirement {rid!r} offers no choices — the learner "
+                f"is asked to choose from nothing")
+        if not fits:
+            problems.append(
+                f"{where}: requirement {rid!r} declares no fitting pattern, so "
+                f"nothing the learner picks can ever satisfy it")
+            continue
+
+        for pattern in fits:
+            if pattern not in known:
+                problems.append(
+                    f"{where}: requirement {rid!r} is satisfied by {pattern!r}, "
+                    f"which is not a defined pattern")
+            elif offered and pattern not in offered:
+                problems.append(
+                    f"{where}: requirement {rid!r} is satisfied by {pattern!r}, "
+                    f"which is not among the choices it offers — the learner "
+                    f"cannot pick it and the state can never be completed")
+
+        for pattern in offered:
+            if pattern not in known:
+                problems.append(
+                    f"{where}: requirement {rid!r} offers {pattern!r}, which is "
+                    f"not a defined pattern")
+
+    # --- opt-in teaching constraints -------------------------------------
+    # Declared by the activity, checked here. Absent means not wanted, not
+    # forgotten: see the note in this function's docstring.
+    minimum = MIN_DISTINCT_RE.search(text)
+    if minimum:
+        wanted = int(minimum.group(1))
+        if len(fitting) < wanted:
+            problems.append(
+                f"{where}: declares minDistinctFits: {wanted} but its "
+                f"requirements are satisfied by {len(fitting)} distinct "
+                f"pattern(s) ({', '.join(sorted(fitting)) or 'none'}) — it "
+                f"would teach that one of them always wins")
+
+    exercise = EXERCISE_ALL_RE.search(text)
+    if exercise and exercise.group(1) == "true":
+        for pattern in sorted(known - offered_anywhere):
+            problems.append(
+                f"{where}: declares exerciseAllPatterns but no requirement "
+                f"offers {pattern!r} — it is taught and never practised")
+
+    return ("pattern-fit",
+            [(rid, sorted(fits)) for rid, _, fits in requirements],
+            sorted(known))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -459,6 +610,10 @@ def check_none(text, where, problems):
         problems.append(
             f"{where}: declares scenario type 'none' but defines stage- ids — "
             f"declare 'request-trace' so the stages are actually checked")
+    if PATTERN_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines pat- ids — "
+            f"declare 'pattern-fit' so the choices are actually checked")
     return None
 
 
@@ -467,6 +622,7 @@ CHECKERS = {
     "hop-graph": check_hop_graph,
     "attribute-authority": check_attribute_authority,
     "request-trace": check_request_trace,
+    "pattern-fit": check_pattern_fit,
     "none": check_none,
 }
 
