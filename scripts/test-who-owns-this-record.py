@@ -54,6 +54,19 @@ def learner_strings(source):
     return " ".join(part for part in found if len(part) >= 4)
 
 
+def choices_in(state_block):
+    """Each choice object in a state, as (system id, source text)."""
+    if "choices:" not in state_block:
+        return []
+    body = state_block.split("choices:", 1)[1].split("principle:", 1)[0]
+    marks = list(re.finditer(r'id:\s*"(sys-[a-z-]+)"', body))
+    found = []
+    for position, mark in enumerate(marks):
+        end = marks[position + 1].start() if position + 1 < len(marks) else len(body)
+        found.append((mark.group(1), body[mark.start():end]))
+    return found
+
+
 def blocks_for(key, source):
     """The raw text of each `key: {…}`, brace-matched rather than guessed."""
     found = []
@@ -164,6 +177,15 @@ check("choices are held back until the demonstration has run",
       "current.choices && !current.after" in activity_code)
 check("the demonstration runs once", "demonstrated" in activity_code)
 
+# The divergence has to be the learner's doing. Drawing the addresses when the
+# state opens would put the disagreement on screen before the action that
+# causes it, and leave a before-and-after the learner never triggered.
+check("no value is on screen before the learner triggers the change",
+      re.search(r"if \(changed\) \{\s*\n\s*value\.textContent", activity_code)
+      is not None,
+      "the lineage draws its values on arrival")
+check("the card says why there is no value yet", "holdsPending" in copy_code)
+
 check("only the authoritative source moves", "updatedValue" in copy_code)
 check("the copies are read as what they last received",
       "holdsNow" in activity_code)
@@ -192,6 +214,10 @@ MECHANISMS = [
     "event stream", "streaming", "queue", "broker", "ipaas", "api gateway",
     "eventual consistency", "sync", "synchronis", "synchroniz", "batch job",
     "nightly", "webhook", "polling", "poll", "push", "pull", "pipeline",
+    # An extract is a mechanism too. "As old as its last extract" reads as
+    # harmless shorthand and is not: it tells the learner HOW the copy got
+    # there, which this activity deliberately does not teach.
+    "extract",
 ]
 for term in MECHANISMS:
     check(f"{term!r} is not taught here",
@@ -220,6 +246,26 @@ cues = [m.group(1) for m in
 check("a cue reports a result rather than a verdict",
       not any(c in ("Correct", "Right", "Well done", "Yes") for c in cues),
       f"found {cues}")
+
+# A rejection has to say where authority actually sits and why, scoped to
+# this estate. "Not this system" plus a fact about the system that was chosen
+# leaves the learner knowing what is not the source and nothing about what is.
+RESPONSIBILITY = re.compile(r"\bown(s|ed)?\b", re.I)
+rejections = 0
+for position, state_block in enumerate(STATES):
+    for identifier, choice in choices_in(state_block):
+        if "correct: true" in choice:
+            continue
+        rejections += 1
+        said = learner_strings(choice).lower()
+        check(f"state {position + 1}: the {identifier} rejection names a responsibility",
+              RESPONSIBILITY.search(said) is not None,
+              "it says what is not the source and nothing about what is")
+        check(f"state {position + 1}: the {identifier} rejection is scoped to this estate",
+              "in this estate" in said,
+              "the responsibility claim reads as generally true")
+check("every state with a question has rejections to explain", rejections == 6,
+      f"found {rejections}")
 
 kit = (REPO / "components" / "activity-kit.css").read_text(encoding="utf-8")
 defined_tones = set(re.findall(r'\.feedback\[data-tone="([a-z]+)"\]', kit))

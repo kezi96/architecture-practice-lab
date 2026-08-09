@@ -70,8 +70,11 @@ Coming back to the board at the end is the strongest part of the debrief.
 | 7 | Four terms, then it ends | recap |
 
 State six is the only state where the learner changes the estate rather than
-reading it. Pressing **Maya changes her email** moves the customer platform's
-value and leaves the two copies where they were; the learner then chooses which
+reading it. The source cards carry no addresses when it opens — they say
+"Value shown after the change" — because the disagreement in this state has to
+be the learner's own doing rather than something already waiting on the screen
+when they arrive. Pressing **Maya changes her email** moves the customer
+platform's value and leaves the two copies where they were; the learner then chooses which
 source the notification service reads, and sees the address that actually goes
 out. Choosing a copy is not blocked — the old address is delivered, visibly,
 before any explanation appears. That is the point of the state, and it is worth
@@ -179,7 +182,8 @@ point, and there is deliberately no form in the activity for it.
   authoritative value is the one held by a single system.
 - In state four, choosing the customer platform or Reporting gives a technical
   reason and leaves the question open. Nothing is scored.
-- In state six, pressing the button moves the customer platform to
+- In state six the source cards show no address until the button is pressed.
+  Pressing the button moves the customer platform to
   `maya.patel@newmail.example`. The order service and Reporting stay at
   `maya@oldmail.example` and are labelled **Unchanged**. Reading the customer
   platform sends to the new address and is labelled **Current value**; reading

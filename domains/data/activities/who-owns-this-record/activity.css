@@ -212,6 +212,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Before the learner presses the control there is no value to show, and the
+   line says so. Muted, so it reads as a placeholder rather than a value. */
+[data-activity="who-owns-this-record"] .lineage__value[data-pending] {
+  color: var(--colour-text-muted);
+}
+
 [data-activity="who-owns-this-record"] .lineage__role,
 [data-activity="who-owns-this-record"] .lineage__change,
 [data-activity="who-owns-this-record"] .lineage__verdict {

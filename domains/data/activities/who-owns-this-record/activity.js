@@ -269,14 +269,20 @@
         { immediate: true });
     }
 
-    function resolveAttribute(id) {
+    /* Marks the authoritative source and returns the sentence describing it,
+       so a caller that is already announcing can carry it in ONE message.
+       Two immediate announcements in the same tick overwrite each other in
+       the live region, and the learner hears only the second. */
+    function resolveAttribute(id, options) {
       var entry = attribute(id);
-      if (!entry || resolved[id]) { return; }
+      if (!entry || resolved[id]) { return null; }
       resolved[id] = true;
       drawTable();
-      shell.announce(
-        COPY.announce.resolved(entry.name, named(entry.authoritative)),
-        { immediate: true });
+      var sentence = COPY.announce.resolved(entry.name,
+        named(entry.authoritative));
+      if (options && options.silent) { return sentence; }
+      shell.announce(sentence, { immediate: true });
+      return sentence;
     }
 
     /* --- the lineage view -------------------------------------------------
@@ -318,9 +324,19 @@
         tag(card, "lineage__role", isAuthoritative
           ? COPY.cellStates.authoritative : COPY.cellStates.copy);
 
+        /* No value is on screen until the learner has pressed the control.
+           The divergence this state teaches has to be THEIRS: printing the
+           addresses on arrival would put the disagreement in front of them
+           before the action that causes it, and leave them reading a
+           before-and-after they never triggered. */
         var value = document.createElement("p");
         value.className = "lineage__value";
-        value.textContent = words.holdsLabel + ": " + holdsNow(entry, each.id);
+        if (changed) {
+          value.textContent = words.holdsLabel + ": " + holdsNow(entry, each.id);
+        } else {
+          value.textContent = words.holdsPending;
+          value.setAttribute("data-pending", "true");
+        }
         card.appendChild(value);
 
         /* The cause, in words. Without this the learner is asked to spot a
@@ -386,6 +402,24 @@
       }
     }
 
+    /* Choosing a source changes exactly two things: which arrow is live, and
+       what the consumer received. Updating those in place rather than
+       redrawing the whole view matters for the keyboard: drawLineage() empties
+       the cards, and detaching the button the learner has just pressed blurs
+       it and drops focus to <body>. Here the focus ring stays where they put
+       it and the next source is one Tab away. */
+    function markSource(entry) {
+      SYSTEMS.forEach(function (each) {
+        var row = shell.$$('[data-source="' + each.id + '"]', lineageSources)[0];
+        if (!row) { return; }
+        var arrow = shell.$$(".lineage__arrow", row)[0];
+        if (!arrow) { return; }
+        if (source === each.id) { arrow.setAttribute("data-live", "true"); }
+        else { arrow.removeAttribute("data-live"); }
+      });
+      drawConsumer(entry);
+    }
+
     /* The selection controls live on the source cards rather than in the
        panel, because choosing a source IS the diagram interaction here. */
     function renderLineageChoices(entry, list) {
@@ -401,8 +435,9 @@
         button.setAttribute("data-choice", choice.id);
         button.addEventListener("click", function () {
           source = choice.id;
-          drawLineage(entry);
-          restoreMarks();
+          /* The delivered value is shown BEFORE the feedback says a word.
+             Seeing the old address arrive is the teaching here. */
+          markSource(entry);
           /* One announcement, not two. Both would be immediate, so the
              second would replace the first in the live region and a screen
              reader would never hear the address that was actually sent. */
@@ -410,18 +445,6 @@
         });
         card.appendChild(button);
         answered.push({ id: choice.id, button: button });
-      });
-    }
-
-    /* drawLineage() empties the cards, so the buttons have to be put back.
-       They are the SAME elements, moved rather than rebuilt, so whatever mark
-       and disabled state they already carry comes with them — which is what
-       keeps the picture and the record of what was tried in step. */
-    function restoreMarks() {
-      answered.forEach(function (entry) {
-        var row = shell.$$('[data-source="' + entry.id + '"]', lineageSources)[0];
-        if (!row) { return; }
-        shell.$$(".lineage__card", row)[0].appendChild(entry.button);
       });
     }
 
@@ -558,27 +581,50 @@
       });
     }
 
+    /** The whole result of one choice, in a single live-region message. */
+    function announceOutcome(choice, outcome, resolution) {
+      shell.announce(
+        COPY.announce.answered(choice.feedback.cue,
+          (outcome ? outcome + " " : "") + choice.feedback.body[0] +
+          (resolution ? " " + resolution : "")),
+        { immediate: true });
+    }
+
     /* A choice that does not fit is answered with the technical reason and
        the question is left open, so the learner corrects a model rather than
-       collecting a mark. Nothing is counted. */
+       collecting a mark. Nothing is counted.
+
+       A rejected choice is taken out of play with aria-disabled rather than
+       the disabled property, as in Follow one order. A disabled element
+       cannot hold focus, so setting it on the button the learner has just
+       pressed blurs that button and drops focus to <body>: a keyboard learner
+       is thrown to the top of the document and has to tab back through the
+       whole page to reach the systems they have not tried yet. aria-disabled
+       tells assistive technology the same thing and leaves the focus ring
+       where the learner put it. The question stays open either way.
+
+       The correct choice still uses the disabled property, because the
+       question is finished at that point and focus moves to the advance
+       control in offerNext(). */
     function answer(choice, button, outcome) {
-      if (settled) { return; }
+      if (settled || button.getAttribute("aria-disabled") === "true") { return; }
 
       block(feedback, choice.feedback, choice.correct ? "good" : "warn");
       mark(button, choice.correct ? "correct" : "rejected");
-      shell.announce(
-        COPY.announce.answered(choice.feedback.cue,
-          (outcome ? outcome + " " : "") + choice.feedback.body[0]),
-        { immediate: true });
 
       if (!choice.correct) {
-        button.disabled = true;
+        announceOutcome(choice, outcome, null);
+        button.setAttribute("aria-disabled", "true");
         return;
       }
 
       settled = true;
       answered.forEach(function (each) { each.button.disabled = true; });
-      resolveAttribute(state().attribute);
+
+      /* One announcement carrying the whole outcome: what the consumer
+         received, why this system, and which source is now marked. */
+      announceOutcome(choice, outcome,
+        resolveAttribute(state().attribute, { silent: true }));
 
       // The general statement, only after the answer that earned it.
       if (state().principle) {

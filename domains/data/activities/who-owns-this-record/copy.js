@@ -171,6 +171,13 @@ var COPY = {
     title: "Contact email, and who reads it",
     sourcesLabel: "Systems holding a contact email",
     holdsLabel: "Holds",
+
+    /* What a card says before the learner presses the control. The values
+       are deliberately not on screen until then: this state teaches that the
+       divergence is the learner's own doing, and printing the disagreement
+       on arrival would hand them a before-and-after they never caused. */
+    holdsPending: "Value shown after the change",
+
     consumerRole: "Sends Maya a delivery notification. Stores nothing.",
     readsFrom: "Reads from",
     sends: "Sends to",
@@ -259,9 +266,11 @@ var COPY = {
           feedback: {
             cue: "Not this system",
             body: [
-              "The customer platform is authoritative for contact details " +
-              "and consent in this estate. Its order status is a copy.",
-              "Try another system."
+              "In this estate the customer platform is authoritative for " +
+              "contact details and consent. Its order status is a copy.",
+              "The order and its status are owned by the order service, " +
+              "which is what makes it the source for this fact. Try " +
+              "another system."
             ]
           }
         },
@@ -283,9 +292,11 @@ var COPY = {
           feedback: {
             cue: "Not this system",
             body: [
-              "Reporting holds copies and nothing original. Every figure in " +
-              "it is as old as its last extract.",
-              "Try another system."
+              "In this estate Reporting holds copies and nothing original. " +
+              "A copy can be older than the value it was taken from.",
+              "The order and its status are owned by the order service, " +
+              "which is what makes it the source for this fact. Try " +
+              "another system."
             ]
           }
         }
@@ -320,9 +331,11 @@ var COPY = {
           feedback: {
             cue: "Not this system",
             body: [
-              "The order service owns the order. Its consent value was " +
-              "copied at checkout.",
-              "Try another system."
+              "The order service owns the order in this estate. Its consent " +
+              "value was copied at checkout.",
+              "Consent and marketing preferences are owned by the customer " +
+              "platform, which is what makes it the source. Try another " +
+              "system."
             ]
           }
         },
@@ -331,8 +344,11 @@ var COPY = {
           feedback: {
             cue: "Not this system",
             body: [
-              "Reporting stores no consent value at all.",
-              "Try another system."
+              "In this estate Reporting holds copies and nothing original, " +
+              "and it stores no consent value at all.",
+              "Consent and marketing preferences are owned by the customer " +
+              "platform, so the value it holds is the one to trust. Try " +
+              "another system."
             ]
           }
         }
@@ -404,9 +420,11 @@ var COPY = {
             cue: "The message goes to the old address",
             body: [
               "The order service holds an email copied when the order was " +
-              "placed. It is authoritative for the order, not for the " +
-              "contact email.",
-              "Try another source."
+              "placed. In this estate it is authoritative for the order, " +
+              "not for the contact email.",
+              "Customer contact details are owned by the customer platform, " +
+              "which is what makes it the source for this address. Try " +
+              "another source."
             ]
           }
         },
@@ -415,9 +433,11 @@ var COPY = {
           feedback: {
             cue: "The message goes to the old address",
             body: [
-              "Reporting holds copies and nothing original. What it holds " +
-              "is whatever it last received, which is now out of date.",
-              "Try another source."
+              "In this estate Reporting holds copies and nothing original. " +
+              "What it holds is whatever it last received, which is now " +
+              "out of date.",
+              "Customer contact details are owned by the customer platform, " +
+              "so its value is the current one. Try another source."
             ]
           }
         }
