@@ -1,0 +1,42 @@
+# Paths the reviewer must look at, whatever the diff happens to contain.
+# Lines beginning with # are ignored. APL_SCOPE adds to this; it does not
+# replace it.
+#
+# THIS IS A BUILD JOB. The activity directory below does not exist when the
+# run starts, and a dry run marks it MISSING. That is correct: it is where the
+# work goes, and afterwards it is the first thing the reviewer must read.
+
+# The activity, once built.
+domains/integration/activities/pick-the-pipe
+
+# The panel, the choices, the feedback tones and the objectives box are shared
+# and this activity will use them. A change here reaches the three finished
+# activities, so a regression would surface outside this folder.
+components/activity-kit.css
+
+# The scenario checker. `pattern-fit` was added before this build precisely so
+# the builder would not have to write one; if this run modifies either file,
+# that is a change to shared validation and needs looking at rather than
+# assuming.
+scripts/check-scenario.py
+scripts/test-checks.py
+
+# The canonical estate. Every mechanism this activity teaches is already a
+# fact here — SFTP file drop, webhooks on record change, a message queue, a
+# nightly batch export, REST APIs — so APL-TEC-04 through APL-TEC-08 are
+# judged against it.
+data/estates/retail-reference.json
+
+# The build, which gains a step when the focused suite is registered.
+scripts/check-all.py
+
+# The real-engine check. This activity gates controls by stage, so its focused
+# suite should use it — see docs/automated-loop.md.
+scripts/browser-smoke.py
+
+# The three finished activities. Not under review and not to be modified, but
+# the reviewer needs them to judge APL-INT-06, which is about whether this
+# activity's mechanic was chosen or inherited.
+domains/systems/activities/follow-one-order
+domains/data/activities/who-owns-this-record
+domains/runtime/activities/read-the-address
