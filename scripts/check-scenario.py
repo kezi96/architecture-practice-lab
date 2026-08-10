@@ -25,6 +25,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
       pattern-fit         named patterns, and which of them each case needs
       identity-flow       named actors, the ordered steps between them, and
                           where a flow can stop without granting access
+      deployment-view     nodes, what contains what, what communicates with
+                          what, and how many copies are running
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -871,6 +873,324 @@ def check_identity_flow(text, where, problems):
             sorted(known))
 
 
+# --- deployment-view -------------------------------------------------------
+#
+# A deployment view is not a graph of peers, which is why none of the types
+# above can hold it. Its load-bearing relationship is CONTAINMENT — what runs
+# inside what — and containment is the one thing a hop, a stage, a step and an
+# attribute all lack.
+#
+# THREE KINDS, AND NO MORE. `environment` is a place things are deployed to;
+# `host` is something that runs software — a virtual machine, a container, a
+# managed service; `software` is a deployed component. A larger vocabulary was
+# drafted and thrown away: separate kinds for VM, container and managed
+# service would let the checker validate nothing it cannot validate now, and
+# would drag cloud taxonomy into a file whose job is structure.
+#
+# A `database` kind was considered and rejected for the same reason, and for a
+# second one. "Database" is ambiguous in exactly the way an activity has to be
+# careful about: it can mean the stored data, the engine or service running it,
+# or the deployed component. Three kinds let a declaration be explicit about
+# which it means — a `host` named "Managed database service" containing
+# `software` named "Orders database" — where a `database` kind would let the
+# ambiguity through unnamed.
+#
+# The ids carry their own prefix so `check_none` can refuse to let a deployment
+# view hide behind the opt-out, which is the hole this type was written to
+# close.
+
+NODE_ID_RE = re.compile(r'\bid\s*:\s*"(node-[^"]+)"')
+CONN_ID_RE = re.compile(r'\bid\s*:\s*"(conn-[^"]+)"')
+INST_ID_RE = re.compile(r'\bid\s*:\s*"(inst-[^"]+)"')
+#: Every entity in one pass, so a block ends where the next entity begins
+#: rather than running to the end of the file and swallowing its neighbours.
+DEPLOY_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:node|conn|inst)-[^"]+)"')
+NODE_NAME_RE = re.compile(r'\bname\s*:\s*"([^"]*)"')
+NODE_KIND_RE = re.compile(r'\bkind\s*:\s*"([^"]*)"')
+#: `in` is the parent. findall rather than search, because a block that
+#: declares it twice has two parents and that is a defect, not a preference.
+NODE_IN_RE = re.compile(r'\bin\s*:\s*"([^"]*)"')
+CONN_FROM_RE = re.compile(r'\bfrom\s*:\s*"([^"]*)"')
+CONN_TO_RE = re.compile(r'\bto\s*:\s*"([^"]*)"')
+INST_OF_RE = re.compile(r'\bof\s*:\s*"([^"]*)"')
+#: Optional, declared per activity — see the opt-in note in
+#: check_deployment_view.
+REQUIRE_INSTANCES_RE = re.compile(r'\brequireInstances\s*:\s*(\d+)')
+REQUIRE_DEPTH_RE = re.compile(r'\brequireNestingDepth\s*:\s*(\d+)')
+
+#: What a node can be. A kind outside this set is a typo, and a typo here is a
+#: node that silently stops being software or stops being a place.
+DEPLOY_KINDS = ("environment", "host", "software")
+
+#: Which kinds may contain other nodes. Software is a leaf: a component that
+#: contains a virtual machine is the containment relationship upside down,
+#: which is the single most common misreading of a deployment diagram.
+CAN_CONTAIN = ("environment", "host")
+
+#: What each kind may sit inside. A root — a node with no parent — must be an
+#: environment: software and hosts are somewhere, and a view that leaves them
+#: nowhere is not a deployment view. Several roots are allowed, because an
+#: estate legitimately has more than one environment.
+ALLOWED_PARENTS = {
+    "environment": ("environment",),
+    "host": ("environment", "host"),
+    "software": ("environment", "host"),
+}
+
+
+def deployment_blocks(text):
+    """(id, chunk) for every node, connection and instance, in order."""
+    marks = [(m.start(), m.group(1)) for m in DEPLOY_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, ident) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_deployment_view(text, where, problems):
+    """Nodes, what contains what, what talks to what, and how many are running.
+
+    For an activity that teaches a learner to READ a deployment view: which
+    software exists, where it runs, what contains what, and which parts
+    communicate.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A node whose `in` is mistyped has no parent, so it renders at the top
+      level and the activity quietly teaches that the Order Service runs
+      directly in Production. A containment cycle gives a breadcrumb that
+      never terminates. A connection whose endpoint is the host CONTAINING the
+      other endpoint draws containment as communication — which is the exact
+      confusion an activity like this exists to correct, arriving through its
+      own data. An instance pointing at a component nobody defined is a
+      running copy of nothing.
+
+    THE TWO SEMANTIC RULES, AND WHY THEY ARE STRUCTURAL
+      Software contains nothing. Containment runs one way, and a view that
+      puts a virtual machine inside a service has inverted the relationship
+      the whole reading rests on.
+
+      A connection joins two pieces of SOFTWARE. "Order Service is inside
+      Application VM" and "Order Service communicates with Application VM" are
+      different relationships, and a schema that lets the second stand in for
+      the first cannot be used to teach the difference. This is also what
+      rejects a connection to a node's own ancestor: an ancestor is an
+      environment or a host, and neither is a legal endpoint.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      That every software node has an instance, that every software node has
+      a connection, that any particular depth of nesting is present, and
+      anything at all about what a diagram does NOT prove. An isolated
+      deployed component is a legitimate thing to draw; so is a component
+      drawn without modelling its instances separately; so is a flat
+      environment. Those are properties of one activity's teaching, not of
+      every deployment view, and two of them are OPT-IN below.
+    """
+    blocks = deployment_blocks(text)
+    node_blocks = [(i, c) for i, c in blocks if i.startswith("node-")]
+    conn_blocks = [(i, c) for i, c in blocks if i.startswith("conn-")]
+    inst_blocks = [(i, c) for i, c in blocks if i.startswith("inst-")]
+
+    if not node_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'deployment-view' but defines no "
+            f"node- ids — the declaration or the content is wrong")
+        return None
+
+    # --- the nodes ---------------------------------------------------------
+    kind_of, parent_of, seen = {}, {}, set()
+    for ident, chunk in node_blocks:
+        if ident in seen:
+            problems.append(f"{where}: node {ident} is defined more than once")
+            continue
+        seen.add(ident)
+
+        name = NODE_NAME_RE.search(chunk)
+        if not name or not name.group(1).strip():
+            problems.append(
+                f"{where}: {ident} has no name — a node with nothing to render "
+                f"is caught here rather than on the page")
+
+        kind = NODE_KIND_RE.search(chunk)
+        if not kind:
+            problems.append(f"{where}: {ident} does not say what kind of node it is")
+        elif kind.group(1) not in DEPLOY_KINDS:
+            problems.append(
+                f"{where}: {ident} is of kind {kind.group(1)!r}, which is not "
+                f"one of {', '.join(DEPLOY_KINDS)}")
+        else:
+            kind_of[ident] = kind.group(1)
+
+        parents = NODE_IN_RE.findall(chunk)
+        if len(parents) > 1:
+            problems.append(
+                f"{where}: {ident} declares more than one parent "
+                f"({', '.join(parents)}) — a node runs in one place")
+        if parents:
+            parent_of[ident] = parents[0]
+
+    # --- containment -------------------------------------------------------
+    for ident, parent in sorted(parent_of.items()):
+        if parent == ident:
+            problems.append(f"{where}: {ident} contains itself")
+        elif parent not in seen:
+            problems.append(
+                f"{where}: {ident} sits in {parent}, which is not a node")
+
+    for ident in sorted(seen):
+        walked, at = set(), ident
+        while at in parent_of:
+            at = parent_of[at]
+            if at == ident:
+                problems.append(
+                    f"{where}: the containment of {ident} is a cycle — no chain "
+                    f"from it reaches an environment")
+                break
+            if at in walked:
+                break
+            walked.add(at)
+
+    for ident in sorted(seen):
+        kind = kind_of.get(ident)
+        if kind is None:
+            continue
+        parent = parent_of.get(ident)
+        if parent is None:
+            # A root is an environment. A host that sits in nothing is a
+            # runtime belonging to no environment, which a deployment view
+            # cannot mean. Software is deliberately not judged here: it may be
+            # placed through its instances instead, and the rule that catches
+            # software running nowhere is further down, where both ways of
+            # placing it are known.
+            if kind == "host":
+                problems.append(
+                    f"{where}: {ident} is a host and sits in nothing — only an "
+                    f"environment can be a root, because a runtime belongs to "
+                    f"an environment")
+            continue
+        parent_kind = kind_of.get(parent)
+        if parent_kind is None:
+            continue
+        if parent_kind not in CAN_CONTAIN:
+            problems.append(
+                f"{where}: {ident} sits in {parent}, which is {parent_kind} — "
+                f"software contains nothing, so this is containment upside down")
+        elif parent_kind not in ALLOWED_PARENTS[kind]:
+            problems.append(
+                f"{where}: {ident} is {kind} and sits in {parent}, which is "
+                f"{parent_kind} — a {kind} cannot sit in a {parent_kind}")
+
+    # --- the connections ---------------------------------------------------
+    seen_conn = set()
+    for ident, chunk in conn_blocks:
+        if ident in seen_conn:
+            problems.append(f"{where}: connection {ident} is defined more than once")
+            continue
+        seen_conn.add(ident)
+
+        ends = []
+        for label, pattern in (("from", CONN_FROM_RE), ("to", CONN_TO_RE)):
+            found = pattern.search(chunk)
+            if not found:
+                problems.append(f"{where}: {ident} has no {label} endpoint")
+                continue
+            ends.append(found.group(1))
+            if found.group(1) not in seen:
+                problems.append(
+                    f"{where}: {ident} runs {label} {found.group(1)}, which is "
+                    f"not a node")
+            elif kind_of.get(found.group(1)) not in (None, "software"):
+                problems.append(
+                    f"{where}: {ident} runs {label} {found.group(1)}, which is "
+                    f"{kind_of[found.group(1)]} — a connection joins software to "
+                    f"software, and putting a host at one end draws containment "
+                    f"as communication")
+        if len(ends) == 2 and ends[0] == ends[1]:
+            problems.append(f"{where}: {ident} joins {ends[0]} to itself")
+
+    # --- the instances, if there are any -----------------------------------
+    seen_inst, instances_of = set(), {}
+    for ident, chunk in inst_blocks:
+        if ident in seen_inst:
+            problems.append(f"{where}: instance {ident} is defined more than once")
+            continue
+        seen_inst.add(ident)
+
+        of = INST_OF_RE.search(chunk)
+        if not of:
+            problems.append(f"{where}: {ident} does not say what it is an instance of")
+        elif of.group(1) not in seen:
+            problems.append(
+                f"{where}: {ident} is an instance of {of.group(1)}, which is not "
+                f"a node")
+        elif kind_of.get(of.group(1)) not in (None, "software"):
+            problems.append(
+                f"{where}: {ident} is an instance of {of.group(1)}, which is "
+                f"{kind_of[of.group(1)]} — only software has running instances")
+        else:
+            instances_of.setdefault(of.group(1), []).append(ident)
+
+        where_it_runs = NODE_IN_RE.findall(chunk)
+        if not where_it_runs:
+            problems.append(
+                f"{where}: {ident} does not say where it runs — an instance "
+                f"without a location is the one fact it exists to carry")
+        elif where_it_runs[0] not in seen:
+            problems.append(
+                f"{where}: {ident} runs in {where_it_runs[0]}, which is not a node")
+        elif kind_of.get(where_it_runs[0]) not in (None,) + CAN_CONTAIN:
+            problems.append(
+                f"{where}: {ident} runs in {where_it_runs[0]}, which is "
+                f"{kind_of[where_it_runs[0]]} — software contains nothing")
+
+    # A component is located either directly or through its instances. Neither
+    # is required of the other, and one of the two is required of every piece
+    # of software, because software that runs nowhere is not deployed.
+    for ident in sorted(seen):
+        if kind_of.get(ident) != "software":
+            continue
+        if ident not in parent_of and ident not in instances_of:
+            problems.append(
+                f"{where}: {ident} is software that sits in nothing and has no "
+                f"instances, so the view does not say where it runs")
+
+    # --- the opt-ins -------------------------------------------------------
+    # Absent means not wanted, not forgotten. A deployment view may truthfully
+    # draw a component without modelling its copies, and may be one
+    # environment deep; an activity that TEACHES either asks for it here.
+    wanted = REQUIRE_INSTANCES_RE.search(text)
+    if wanted:
+        least = int(wanted.group(1))
+        many = [c for c, i in instances_of.items() if len(i) > 1]
+        if len(many) < least:
+            problems.append(
+                f"{where}: declares requireInstances: {least} and {len(many)} "
+                f"component(s) have more than one instance — an activity that "
+                f"teaches multiple instances has to show them")
+
+    deep = REQUIRE_DEPTH_RE.search(text)
+    if deep:
+        least = int(deep.group(1))
+        deepest = 0
+        for ident in seen:
+            depth, at, walked = 1, ident, set()
+            while at in parent_of and parent_of[at] in seen and at not in walked:
+                walked.add(at)
+                at = parent_of[at]
+                depth += 1
+            deepest = max(deepest, depth)
+        if deepest < least:
+            problems.append(
+                f"{where}: declares requireNestingDepth: {least} and the deepest "
+                f"containment chain is {deepest} — an activity that teaches "
+                f"nesting has to nest")
+
+    return ("deployment-view",
+            [(i, kind_of.get(i, "?"),
+              [parent_of[i]] if i in parent_of else []) for i in sorted(seen)],
+            sorted(seen))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -898,6 +1218,12 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines act- or "
             f"step- ids — declare 'identity-flow' so the flow is actually "
             f"checked")
+    if (NODE_ID_RE.search(text) or CONN_ID_RE.search(text)
+            or INST_ID_RE.search(text)):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines node-, conn- "
+            f"or inst- ids — declare 'deployment-view' so the containment is "
+            f"actually checked")
     return None
 
 
@@ -908,6 +1234,7 @@ CHECKERS = {
     "request-trace": check_request_trace,
     "pattern-fit": check_pattern_fit,
     "identity-flow": check_identity_flow,
+    "deployment-view": check_deployment_view,
     "none": check_none,
 }
 

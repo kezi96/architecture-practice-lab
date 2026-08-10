@@ -698,6 +698,299 @@ check("'none' remains available as an explicit opt-out",
 check("every activity in the repository declares one",
       all("scenario" in a.meta for a in apl.activities()))
 
+
+# --- deployment-view -------------------------------------------------------
+# Production holds a web VM, an app VM containing a container, and a managed
+# database service. The order service has two instances in different places.
+# Two connections, both software to software. Deliberately not the shape any
+# activity ships: it exists to be broken one field at a time.
+
+GOOD_DEPLOYMENT = """
+  nodes: [
+    { id: "node-prod",      name: "Production",       kind: "environment" },
+    { id: "node-web-vm",    name: "Web VM",           kind: "host",     in: "node-prod" },
+    { id: "node-app-vm",    name: "Application VM",   kind: "host",     in: "node-prod" },
+    { id: "node-box",       name: "Order container",  kind: "host",     in: "node-app-vm" },
+    { id: "node-db-svc",    name: "Database service", kind: "host",     in: "node-prod" },
+    { id: "node-web",       name: "Web application",  kind: "software", in: "node-web-vm" },
+    { id: "node-order",     name: "Order service",    kind: "software" },
+    { id: "node-orders-db", name: "Orders database",  kind: "software", in: "node-db-svc" }
+  ],
+
+  connections: [
+    { id: "conn-web-order", from: "node-web",   to: "node-order" },
+    { id: "conn-order-db",  from: "node-order", to: "node-orders-db" }
+  ],
+
+  instances: [
+    { id: "inst-order-1", of: "node-order", in: "node-box" },
+    { id: "inst-order-2", of: "node-order", in: "node-app-vm" }
+  ],
+"""
+
+#: The same view with the order service placed directly and its copies not
+#: modelled, which is a legitimate deployment view and the baseline for the
+#: two opt-ins below.
+NO_INSTANCES = (GOOD_DEPLOYMENT.split("instances:")[0].replace(
+    'name: "Order service",    kind: "software" }',
+    'name: "Order service",    kind: "software", in: "node-box" }'))
+
+#: One environment, one component, nothing nested.
+FLAT = """
+  nodes: [
+    { id: "node-prod", name: "Production",      kind: "environment" },
+    { id: "node-app",  name: "The application", kind: "software", in: "node-prod" }
+  ],
+"""
+
+
+print("\n=== deployment-view =================================================")
+
+check("a sound deployment view passes",
+      problems_from("deployment-view", GOOD_DEPLOYMENT) == [],
+      problems_from("deployment-view", GOOD_DEPLOYMENT))
+
+# --- the references that point at nothing --------------------------------
+
+check("a parent nobody defined is caught",
+      any("which is not a node" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('kind: "software", in: "node-web-vm" }',
+                                  'kind: "software", in: "node-web-vmm" }'))))
+
+check("a node that contains itself is caught",
+      any("contains itself" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('name: "Web VM",           kind: "host",     in: "node-prod" }',
+                                  'name: "Web VM", kind: "host", in: "node-web-vm" }'))))
+
+check("a containment cycle is caught",
+      any("is a cycle" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('name: "Production",       kind: "environment" }',
+                                  'name: "Production", kind: "environment", in: "node-app-vm" }'))))
+
+check("a duplicated node id is caught",
+      any("node node-web-vm is defined more than once" in p
+          for p in problems_from(
+              "deployment-view",
+              GOOD_DEPLOYMENT.replace('id: "node-app-vm",    name: "Application VM"',
+                                      'id: "node-web-vm", name: "Application VM"'))))
+
+check("a node declaring two parents is caught",
+      any("more than one parent" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('kind: "software", in: "node-web-vm" }',
+                                  'kind: "software", in: "node-web-vm", in: "node-app-vm" }'))))
+
+# --- the kind, which is what stops software quietly becoming a place ------
+
+check("a node with no kind is caught",
+      any("does not say what kind" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('name: "Web VM",           kind: "host",     ',
+                                  'name: "Web VM", '))))
+
+check("a kind nobody recognises is caught",
+      any("which is not one of" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('name: "Web VM",           kind: "host",',
+                                  'name: "Web VM", kind: "vm",'))))
+
+check("a node with no name is caught",
+      any("has no name" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('name: "Web VM",           ', ''))))
+
+# --- containment the wrong way up ----------------------------------------
+# The commonest misreading of a deployment diagram, arriving through the data
+# rather than through the drawing.
+
+check("a host inside a piece of software is caught",
+      any("containment upside down" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('name: "Order container",  kind: "host",     in: "node-app-vm" }',
+                                  'name: "Order container", kind: "host", in: "node-web" }'))))
+
+check("an environment inside a host is caught",
+      any("cannot sit in a host" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('name: "Production",       kind: "environment" }',
+                                  'name: "Production", kind: "environment", in: "node-web-vm" }'))))
+
+check("a host sitting in nothing at all is caught",
+      any("sits in nothing" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('kind: "host",     in: "node-prod" },\n'
+                                  '    { id: "node-app-vm"',
+                                  'kind: "host" },\n    { id: "node-app-vm"'))))
+
+# Software is placed either directly or through its instances. Neither is
+# required of the other, and one of the two is required of all of it.
+check("software placed neither directly nor by an instance is caught",
+      any("does not say where it runs" in p for p in problems_from(
+          "deployment-view", GOOD_DEPLOYMENT.split("instances:")[0])))
+
+check("but software placed only by its instances is allowed",
+      problems_from("deployment-view", GOOD_DEPLOYMENT) == [],
+      "the order service sits in nothing and runs in two places")
+
+check("a second environment root is allowed",
+      problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace(
+              '{ id: "node-prod",      name: "Production",       kind: "environment" },',
+              '{ id: "node-prod",      name: "Production",       kind: "environment" },\n'
+              '    { id: "node-test", name: "Test", kind: "environment" },')) == [],
+      "an estate legitimately has more than one environment")
+
+# --- connections, which are not containment ------------------------------
+
+check("a connection to a node nobody defined is caught",
+      any("which is not a node" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('to: "node-orders-db" }', 'to: "node-orders-dbb" }'))))
+
+# THE ONE THIS TYPE WAS WRITTEN FOR. "The order service is inside the
+# application VM" and "the order service communicates with the application VM"
+# are different relationships, and the second must not be able to stand in for
+# the first. This is also what rejects a connection to a node's own ancestor:
+# an ancestor is a host or an environment, and neither is a legal endpoint.
+check("a connection to the host that contains a component is caught",
+      any("draws containment as communication" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('to: "node-orders-db" }', 'to: "node-app-vm" }'))))
+
+check("and so is a connection from an environment",
+      any("draws containment as communication" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('from: "node-web",   ', 'from: "node-prod", '))))
+
+check("a connection joining something to itself is caught",
+      any("to itself" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('from: "node-web",   to: "node-order" }',
+                                  'from: "node-order", to: "node-order" }'))))
+
+check("a connection with only one end is caught",
+      any("has no to endpoint" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('from: "node-order", to: "node-orders-db" }',
+                                  'from: "node-order" }'))))
+
+check("a duplicated connection id is caught",
+      any("connection conn-web-order is defined more than once" in p
+          for p in problems_from(
+              "deployment-view",
+              GOOD_DEPLOYMENT.replace('id: "conn-order-db",  from: "node-order"',
+                                      'id: "conn-web-order", from: "node-order"'))))
+
+check("an isolated deployed component is allowed",
+      problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace(
+              '    { id: "conn-order-db",  from: "node-order", to: "node-orders-db" }\n', '')
+          .replace('to: "node-order" },', 'to: "node-order" }')) == [],
+      "a deployment view may draw something nothing talks to")
+
+# --- instances, which are optional but must resolve ----------------------
+
+check("an instance of a component nobody defined is caught",
+      any("which is not a node" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('of: "node-order", in: "node-box" }',
+                                  'of: "node-orderr", in: "node-box" }'))))
+
+check("an instance of a host rather than of software is caught",
+      any("only software has running instances" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('of: "node-order", in: "node-box" }',
+                                  'of: "node-app-vm", in: "node-box" }'))))
+
+check("an instance running somewhere nobody defined is caught",
+      any("which is not a node" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('of: "node-order", in: "node-box" }',
+                                  'of: "node-order", in: "node-boxx" }'))))
+
+check("an instance running inside software is caught",
+      any("software contains nothing" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('of: "node-order", in: "node-box" }',
+                                  'of: "node-order", in: "node-web" }'))))
+
+check("an instance that does not say where it runs is caught",
+      any("does not say where it runs" in p for p in problems_from(
+          "deployment-view",
+          GOOD_DEPLOYMENT.replace('of: "node-order", in: "node-box" }',
+                                  'of: "node-order" }'))))
+
+check("a duplicated instance id is caught",
+      any("instance inst-order-1 is defined more than once" in p
+          for p in problems_from(
+              "deployment-view",
+              GOOD_DEPLOYMENT.replace('id: "inst-order-2"', 'id: "inst-order-1"'))))
+
+check("modelling no instances at all is allowed",
+      problems_from("deployment-view", NO_INSTANCES) == [],
+      problems_from("deployment-view", NO_INSTANCES))
+
+# --- malformed -----------------------------------------------------------
+
+check("declaring deployment-view with nothing at all is an error",
+      any("defines no node- ids" in p for p in problems_from(
+          "deployment-view", "var COPY = { intro: 'hello' };")))
+
+check("declaring deployment-view with an empty node list is an error",
+      any("defines no node- ids" in p for p in problems_from(
+          "deployment-view", "var COPY = { nodes: [], connections: [] };")))
+
+check("hiding a deployment view behind 'none' is an error",
+      any("declare 'deployment-view'" in p
+          for p in problems_from("none", GOOD_DEPLOYMENT)))
+
+check("and so is hiding only its connections",
+      any("declare 'deployment-view'" in p for p in problems_from(
+          "none", '{ id: "conn-a", from: "node-x", to: "node-y" }')))
+
+check("and only its instances",
+      any("declare 'deployment-view'" in p for p in problems_from(
+          "none", '{ id: "inst-a", of: "node-x", in: "node-y" }')))
+
+# --- the opt-in constraints ----------------------------------------------
+# Absent means not wanted, not forgotten. A deployment view may truthfully
+# draw one copy of everything, and may be one environment deep. An activity
+# that TEACHES multiple instances or nesting asks for it here, and its own
+# criteria and tests carry the rest.
+
+check("multiple instances are not required unless the activity asks",
+      problems_from("deployment-view", NO_INSTANCES) == [])
+
+check("but a declared minimum is enforced",
+      any("requireInstances" in p for p in problems_from(
+          "deployment-view", "  requireInstances: 1,\n" + NO_INSTANCES)))
+
+check("and a satisfied minimum passes",
+      problems_from("deployment-view",
+                    "  requireInstances: 1,\n" + GOOD_DEPLOYMENT) == [],
+      problems_from("deployment-view",
+                    "  requireInstances: 1,\n" + GOOD_DEPLOYMENT))
+
+check("nesting depth is not required unless the activity asks",
+      problems_from("deployment-view", FLAT) == [],
+      problems_from("deployment-view", FLAT))
+
+check("but a declared depth is enforced",
+      any("requireNestingDepth" in p for p in problems_from(
+          "deployment-view", "  requireNestingDepth: 3,\n" + FLAT)))
+
+check("and a satisfied depth passes",
+      problems_from("deployment-view",
+                    "  requireNestingDepth: 3,\n" + GOOD_DEPLOYMENT) == [],
+      problems_from("deployment-view",
+                    "  requireNestingDepth: 3,\n" + GOOD_DEPLOYMENT))
+
+
 print("\n" + "=" * 68)
 print(f"  {PASSES} passed, {FAILURES} failed\n")
 sys.exit(1 if FAILURES else 0)
