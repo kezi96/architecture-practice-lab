@@ -15,10 +15,26 @@
    "link" and "pipe" as loose synonyms, so the thing between two systems is an
    INTERFACE throughout, and the kind of exchange it carries is a MECHANISM.
 
+   HOW THE SENTENCES ARE WRITTEN. Every line here names the system that acts.
+   Not "the starter", "the far side", "the holder" or "the requesting party" —
+   the customer platform, the order service, finance and inventory. Where a
+   line genuinely has to speak about any system, it says "the system that
+   has the new information" rather than inventing a role noun for it. See
+   "Concrete technical language" in docs/interactive-learning-standard.md.
+
+   EVERY IMPORTANT TERM IS DEFINED IN A SENTENCE FIRST AND NAMED AFTERWARDS.
+   The learner watches the order service wait, reads that it could not carry
+   on until finance answered, and only then meets the word "synchronous". A
+   term written [[like this]] is rendered by components/term-tip.js as a bold
+   word carrying its one-line definition from COPY.glossary on hover, on
+   focus and on tap. NOTHING A LEARNER HAS TO DO IS ONLY IN A DEFINITION;
+   markers appear in the teaching panel and nowhere else, so no definition
+   can ever sit over the workspace.
+
    TWO AXES, KEPT APART, AND NO GRID
-     Push and pull    which system STARTS the exchange.
-     Sync and async   whether the starter needs the exchange finished before
-                      it can carry on.
+     Push and pull    which system sends the FIRST message.
+     Sync and async   whether that system has to wait for the exchange to
+                      finish before it can carry on.
    They are taught in separate states, in that order, and every run reports
    them as two separate readings rather than as one coordinate. There is
    deliberately no two-by-two anywhere in this activity, because three of the
@@ -33,15 +49,16 @@
 
    THE SIX STATEMENTS THAT ARE EASY TO WRITE AND WRONG:
 
-     "Asynchronous means slower."   It means the starter does not need the
-                                    receiving work finished in the same
+     "Asynchronous means slower."   It means the sending system does not need
+                                    the receiving work finished in the same
                                     interaction. The queue run raises the
                                     invoice thirteen seconds later and the copy
                                     says so.
      "Push is asynchronous."        A webhook is a push and the sender waits
                                     for the receiver to accept it. Stated in
                                     the reading of every webhook run.
-     "Request-response is a pull."  Only when the asker wants something. The
+     "Request-response is a pull."  Only when the system that asks is the one
+                                    that wants something back. The
                                     VAT submission is a request and a response
                                     started by the sender.
      "SOAP is old REST."            It is a structured web-service approach
@@ -99,26 +116,69 @@ var COPY = {
 
   title: "Pick the pipe",
 
-  /* The interesting problem, before anything else. */
+  /* Concrete, and short. An earlier version warned that none of the six was
+     picked for being modern — an answer to an argument the learner has not
+     had yet, and a claim they have no way to evaluate on the first screen.
+     The cases make that point by themselves: six requirements, six different
+     mechanisms, each winning on what its exchange needs. */
   lead:
-    "The systems in this estate exchange information in six different ways. " +
-    "None of them was picked because it was modern. You will run each one, " +
-    "watch what it does, and then choose one from a requirement rather than " +
-    "from preference.",
+    "Two systems, one thing to move between them, and six ways to move it. " +
+    "Build each one on the bench and watch what it does.",
 
+  /* Three sentences a learner could say out loud afterwards. They are on
+     screen from the first moment, so they carry no marked terms: a definition
+     for a word the learner has not met yet is a glossary, and this is not
+     where the teaching happens. */
   objectives: {
     title: "What you will learn",
     lead: "By the end, you should be able to:",
     items: [
-      "say which system starts an exchange, and whether the starter has to wait;",
-      "say what a REST API, a SOAP service, a webhook, polling, a queue and a scheduled file transfer are each for;",
-      "choose a mechanism from what a requirement needs, and say what happens when the far side stops answering."
+      "say which system sends the first message in an exchange, and whether that system has to wait for a reply;",
+      "say what a REST API, a SOAP service, a webhook, polling, a message queue and a scheduled file transfer are each for;",
+      "choose one of them by reading what a requirement needs, and say what happens to it when the other system stops answering."
     ]
   },
 
   progress: function (step, total) {
     return "Step " + step + " of " + total + ".";
   },
+
+  /* --- finishing a step --------------------------------------------------
+     A learner who has just watched two worked examples must never have to
+     wonder whether that was the whole activity. So the moment a step is
+     complete the panel says what the NEXT one is, by name, immediately above
+     the control that goes there. "Continue" on its own answers "what do I
+     press"; it does not answer "is there more". */
+
+  advanceLead: function (nextTitle) {
+    return "Step complete. Next: " + nextTitle;
+  },
+
+  /* Shown after one of a pair of worked examples has been run, on whichever
+     one the learner ran first. It used to be a sentence at the end of one
+     mechanism's feedback, which meant a learner who happened to run the other
+     one first was told nothing and saw no control — the step looked finished
+     when it was half done. */
+  stillToRun: function (name) {
+    return "One still to run: " + name + ". Run it and compare the two.";
+  },
+
+  /* --- key terms ----------------------------------------------------------
+     The block under the workbench. The visual shows the behaviour; this names
+     it and defines it, in the fewest words that are still true.
+
+     ONLY THE TERMS THE CURRENT INTERACTION NEEDS. A state that introduces a
+     concept carries its terms here; a state that practises one carries none,
+     and the same rule decides whether a state carries a signal. That is what
+     stops this becoming a glossary wall.
+
+     AND ONLY ONCE PER SCREEN. A term listed here is rendered in the teaching
+     panel as bold text with no definition attached to it, because the
+     definition is already on screen, six inches away. Terms taught on an
+     EARLIER screen keep the hover-and-focus reminder, which is the one job
+     that treatment is still doing. */
+
+  keyTermsTitle: "Key terms",
 
   resetMessage: "Cleared. Back to the first step, with nothing run.",
 
@@ -127,6 +187,123 @@ var COPY = {
   /* The control that leads into the recap. "Continue" there implies another
      state is coming; this one says the teaching is done. */
   finishLabel: "Finish",
+
+  /* --- the nutshell definitions ------------------------------------------
+     Eleven terms arrive inside twenty minutes. Keeping the real ones is the
+     standard's rule and it is not negotiable; assuming they are already
+     understood is the failure this block exists to stop.
+
+     WHAT A DEFINITION HERE IS. One or two plain sentences, naming the system
+     that acts. It is a REMINDER: the term is always explained in the
+     sentence that first uses it, and the run on the board has always shown
+     the behaviour before the word arrives. A learner who never opens one of
+     these can still finish the activity. That is the test.
+
+     WHAT EACH ONE IS CAREFUL ABOUT
+       push / pull        say who sends first, and nothing about waiting.
+       synchronous        waiting for the exchange, not "being fast".
+       asynchronous       not needing the receiving WORK finished, which is
+                          not a claim about speed and not a promise that it
+                          happens at all.
+       queue              a place a message waits. Not a product, and no
+                          claim about how long it is held.
+       webhook            an address the receiving system gave out first —
+                          which is why a webhook is only available when the
+                          other system offers one.
+       SOAP               a category with a contract, in production now.
+       REST               an interface over HTTP. No maturity levels.
+     ---------------------------------------------------------------------- */
+
+  glossary: {
+    push: {
+      term: "Push",
+      definition:
+        "The system that has the new information sends it, without being " +
+        "asked for it."
+    },
+    pull: {
+      term: "Pull",
+      definition:
+        "The system that wants the information asks the other system for it."
+    },
+    polling: {
+      term: "Polling",
+      definition:
+        "Asking again and again, on a timer, whether anything has changed."
+    },
+    webhook: {
+      term: "Webhook",
+      definition:
+        "A message one system sends to another the moment a particular " +
+        "event happens, to an address the receiving system gave it in advance."
+    },
+    synchronous: {
+      term: "Synchronous",
+      definition:
+        "The system that sent the first message waits for the exchange to " +
+        "finish before it carries on."
+    },
+    asynchronous: {
+      term: "Asynchronous",
+      definition:
+        "The system that sent the first message does not need the receiving " +
+        "work finished before it carries on. That says nothing about how " +
+        "long the work takes."
+    },
+    queue: {
+      term: "Message queue",
+      definition:
+        "A place a message waits until a receiving system takes it."
+    },
+    batch: {
+      term: "Batch",
+      definition:
+        "A group of records moved together, usually on a schedule, rather " +
+        "than one at a time as each one happens."
+    },
+    sftp: {
+      term: "SFTP",
+      definition:
+        "A way of moving files between two systems over an encrypted " +
+        "connection."
+    },
+    rest: {
+      term: "REST API",
+      definition:
+        "An endpoint, a request and a response over HTTP: a common way for " +
+        "one system to ask another for data, or to change it."
+    },
+    soap: {
+      term: "SOAP",
+      definition:
+        "A web-service approach in which two systems exchange XML messages " +
+        "whose structure is set by a formal contract."
+    },
+    http: {
+      term: "HTTP",
+      definition:
+        "The request-and-response protocol the web runs on. One system " +
+        "sends a request to an address and gets a response back."
+    },
+    endpoint: {
+      term: "Endpoint",
+      definition:
+        "One address on a system that another system can send a request to."
+    },
+    contract: {
+      term: "Formal service contract",
+      definition:
+        "A declaration, agreed by both systems in advance, of exactly what a " +
+        "message must contain. The receiving system checks every message " +
+        "against it."
+    },
+    "temporal-coupling": {
+      term: "Temporal coupling",
+      definition:
+        "Two systems have to be working at the same moment, or the exchange " +
+        "between them does not happen."
+    }
+  },
 
   /* --- the workspace ---------------------------------------------------- */
 
@@ -139,10 +316,11 @@ var COPY = {
      WOULD do — which is the only way to compare it — and the feedback beside
      it is where "and it is not on offer here" belongs. */
   runNote:
-    "A run shows what a mechanism would do between these two systems. " +
-    "Whether the other system offers it is a separate question. The times " +
-    "are part of the scenario, so that order and gaps are visible; nothing " +
-    "here is measured.",
+    "A run shows what a mechanism would do between these two systems, " +
+    "whether or not the other system offers it. That is a separate " +
+    "question, and the feedback beside the run answers it. The times are " +
+    "part of the scenario, so that order and gaps are visible; nothing here " +
+    "is measured.",
 
   previousLine: function (name, summary) {
     return "Previous run — " + name + ": " + summary;
@@ -150,18 +328,71 @@ var COPY = {
 
   /* The two things a run reports, kept as two readings rather than one
      coordinate. A third line carries whatever this particular run does not
-     fit neatly, which is the point. */
+     fit neatly, which is the point.
+
+     Both are written as the questions a lecturer would ask over a diagram,
+     because that is what the learner is meant to be able to ask of any
+     interface afterwards. */
   readingLabels: {
-    starts: "Who started",
-    waits: "Did the starter have to wait",
+    starts: "Which system sent the first message",
+    waits: "Did that system have to wait",
     note: "Worth noticing"
   },
 
-  /* The initiator's state, tick by tick. Words, in the row: the alignment and
-     the rule beside them are second copies of these. */
+  /* The state of the system that sent the first message, tick by tick. Words,
+     in the row: the alignment and the rule beside them are second copies of
+     these. */
   runStates: {
     waiting: "Waiting",
     carrying: "Carrying on"
+  },
+
+  /* --- the bench --------------------------------------------------------
+     Words for the spatial view. Every one of them is also a word the
+     transcript uses, because the bench is aria-hidden and must not be the
+     only place anything is said. */
+
+  bench: {
+    idle: "Idle",
+    working: "Working",
+    changed: "Changed",
+    silent: "Not answering",
+
+    /* What travels, per mechanism. Short enough to sit on a token that
+       moves, and specific enough to be worth reading. */
+    token: {
+      "pat-rest": "REQUEST",
+      "pat-soap": "SOAP · XML",
+      "pat-webhook": "EVENT",
+      "pat-poll": "CHECK",
+      "pat-queue": "MESSAGE",
+      "pat-file": "FILE"
+    },
+
+    /* The two mechanisms that put something between the systems, and what
+       that something is called. */
+    bay: {
+      "pat-queue": "Queue",
+      "pat-file": "SFTP folder"
+    },
+
+    /* SOAP carries the same shape as a REST call and is told apart by its
+       contract, not by inventing different movement for it. */
+    contract: "Formal service contract",
+
+    held: "Waiting to be processed",
+
+    slotEmpty: "Drop a mechanism here, or press one",
+    trayLabel: "Mechanisms",
+
+    run: function (name) { return "Run " + name; },
+    runAgain: function (name) { return "Run " + name + " again"; },
+
+    /* pat-file accumulates before it moves, which is the whole reason a
+       scheduled transfer exists. The pile is the visible form of that. */
+    pileNote: function (count) {
+      return count + " records waiting for tonight";
+    }
   },
 
   /* Read out for anyone who cannot see which way the arrow points. */
@@ -181,20 +412,31 @@ var COPY = {
     run: function (name) { return "Run — " + name; }
   },
 
-  /* --- the far-side switch ----------------------------------------------
+  /* --- the switch for the system at the other end -------------------------
      A real fieldset of real radios, and it does not exist at all until the
      state that needs it. Nothing in this activity is ever a disabled form
      control: a control the learner cannot use is a question they can only
-     answer by pressing it. See "Affordance honesty" in the standard. */
+     answer by pressing it. See "Affordance honesty" in the standard.
+
+     THE NOTE NAMES BOTH SYSTEMS rather than saying "the far side". Which one
+     a mechanism has to reach depends on the mechanism — the notification
+     service reaches left when it polls, the customer platform reaches right
+     when it sends a webhook — so the note names the pair and the run shows
+     which of them the message went to. */
 
   farSide: {
-    legend: "The far side of this interface",
-    note: "Whichever system this mechanism has to reach.",
+    legend: "The system at the other end",
+    note: function (ctx) {
+      return "Whichever of " + ctx.source + " and " + ctx.target +
+        " the mechanism you run has to reach.";
+    },
     answering: "Answering",
     notAnswering: "Not answering",
-    valueTitle: "The far side of this interface",
-    valueNote: "Answering, for these worked examples. You set it yourself in a moment.",
-    valueTerm: "State"
+    valueTitle: "The system at the other end",
+    valueNote:
+      "It is answering in these worked examples. At the next step you set " +
+      "it yourself, and can watch what changes when it stops answering.",
+    valueTerm: "Right now"
   },
 
   /* --- the six mechanisms ------------------------------------------------
@@ -217,19 +459,22 @@ var COPY = {
       id: "pat-soap",
       name: "SOAP web service",
       short: "SOAP",
-      what: "A web service whose message structure is set by a formal contract.",
+      what: "One system calls another's web service, and a formal contract " +
+        "sets exactly what the message must contain.",
       forWhat:
-        "Exchange messages whose structure both sides agreed in advance and " +
-        "the receiver validates on arrival."
+        "Call a service whose message structure both systems agreed in " +
+        "advance, and which checks every message against that agreement as " +
+        "it arrives."
     },
     {
       id: "pat-webhook",
       name: "Webhook",
       short: "Webhook",
-      what: "The system holding the information tells the other one it changed.",
+      what: "The system with the new information sends it to the other one, " +
+        "the moment it changes.",
       forWhat:
-        "Let the system that holds the information tell you the moment it " +
-        "changes, if it offers to."
+        "Have the system that holds the information send it the moment it " +
+        "changes — where that system offers to."
     },
     {
       id: "pat-poll",
@@ -237,22 +482,26 @@ var COPY = {
       short: "Polling",
       what: "One system asks another, again and again, whether anything changed.",
       forWhat:
-        "Find out that something changed when the other system will not tell " +
-        "you, and a gap is acceptable."
+        "Find out that something changed, when the other system will not " +
+        "tell you and a gap between the change and knowing about it is " +
+        "acceptable."
     },
     {
       id: "pat-queue",
       name: "Message queue",
       short: "Queue",
-      what: "A message is left somewhere the receiver takes it from separately.",
+      what: "One system leaves a message somewhere, and the other system " +
+        "takes it later.",
       forWhat:
-        "Hand work over without needing it finished before you carry on."
+        "Send work to another system without needing that work finished " +
+        "before you carry on."
     },
     {
       id: "pat-file",
       name: "Scheduled file transfer",
       short: "File transfer",
-      what: "Groups of records move as a file, on a schedule.",
+      what: "One system writes a group of records to a file, and the other " +
+        "collects it on a schedule.",
       forWhat:
         "Move a group of records on a schedule, especially into a system " +
         "whose interface is a file."
@@ -269,8 +518,9 @@ var COPY = {
       needLabel: "The situation",
       brief: [
         "A customer changes their email address in the customer platform. " +
-        "The notification service uses that address on everything it sends.",
-        "Two ways for the notification service to end up with the new one."
+        "The notification service uses that address on everything it sends, " +
+        "so it needs the new one.",
+        "Here are two ways the notification service can get it."
       ],
       source: "Customer platform",
       sourceRole: "Holds the customer's contact details",
@@ -293,8 +543,9 @@ var COPY = {
     order: {
       needLabel: "The situation",
       brief: [
-        "Order 4471 is confirmed. Finance and inventory has to raise the invoice.",
-        "The same message, sent two ways."
+        "The customer confirms order 4471. Finance and inventory has to " +
+        "raise the invoice for it.",
+        "Here are two ways the order service can send that message."
       ],
       source: "Order service",
       sourceRole: "Confirms the order",
@@ -365,28 +616,31 @@ var COPY = {
       file: "stock-2026-08-09.csv",
       rows: "9,400 rows",
       initiator: "target",
+      /* THE READING BESIDE THE RUN ALREADY STATES BOTH AXES. So every onFit
+         block below answers the one question the reading does not: why this
+         mechanism fits THIS REQUIREMENT. Saying "it is a pull, and it is
+         synchronous" here as well would be the third telling of something
+         the learner has watched and can still read. */
       onFit: {
         cue: "One request, one response",
         body: [
-          "A REST API over HTTP is an endpoint, a request and a response. The " +
-          "website asked GET /api/stock/SKU-4471 and got back 200 OK with " +
+          "GET /api/stock/SKU-4471 answered 200 OK with " +
           '{"sku": "SKU-4471", "available": 42}.',
-          "It fits because the website needs the answer to finish what it is " +
-          "doing. That is what a synchronous request and response is for.",
-          "It is a pull here. The website started, because the website is the " +
-          "one that wants the figure."
+          "It fits because the customer website cannot finish the page " +
+          "without that number, and one [[http|HTTP]] request and response " +
+          "puts it there."
         ]
       },
       onMiss: {
         "pat-queue": {
           cue: "Nothing came back to show",
           body: [
-            "The website put a message on the queue and carried on " +
-            "immediately. There is no answer, because a queue does not " +
+            "The customer website put a message on the queue and carried on " +
+            "immediately. No answer came back, because a queue does not " +
             "return one.",
             "The requirement says the figure has to be in the page. A " +
-            "mechanism that hands control back without an answer cannot " +
-            "meet that."
+            "mechanism that lets the website carry on without an answer " +
+            "cannot meet that."
           ]
         },
         "pat-file": {
@@ -394,18 +648,19 @@ var COPY = {
           body: [
             "The file moves once a night. The number in the page would be as " +
             "old as the last transfer.",
-            "There is nothing wrong with a scheduled file transfer. It is the " +
-            "wrong shape for a question asked while a page is loading."
+            "There is nothing wrong with a scheduled file transfer. It is " +
+            "the wrong shape for a question asked while a page is loading."
           ]
         },
         "pat-poll": {
           cue: "Asking repeatedly does not make it arrive sooner",
           body: [
-            "Polling is repeated request and response. The website would " +
-            "still have to ask for this figure and wait for it, and the " +
-            "checks in between buy nothing.",
+            "[[polling|Polling]] is the same request and response, repeated " +
+            "on a timer. The customer website would still have to ask " +
+            "finance and inventory for this figure and wait for the answer, " +
+            "and the checks in between would find nothing worth having.",
             "Polling earns its place when the other system will not tell you " +
-            "and a gap is acceptable. Here there is no gap to accept."
+            "anything and a gap is acceptable. Here there is no gap to accept."
           ]
         }
       }
@@ -427,8 +682,8 @@ var COPY = {
         "when one is raised."
       ],
       decider:
-        "the other system offers no way of telling you, and an hour's delay " +
-        "is acceptable",
+        "finance and inventory offers no way of telling you when an invoice " +
+        "is raised, and an hour's delay is acceptable",
       source: "Finance and inventory",
       sourceRole: "Raises the invoice",
       target: "Order service",
@@ -449,23 +704,23 @@ var COPY = {
       onFit: {
         cue: "Ask, and accept the gap",
         body: [
-          "Polling is a pull: the order service asks whether anything has " +
-          "changed, again and again. It found the invoice on the check after " +
-          "it was raised.",
-          "It fits because finance will not tell anybody, and because the " +
-          "requirement allows about an hour. Polling trades repeated calls " +
-          "and a delay for needing nothing at all from the other system.",
-          "That is not a fallback. Here it is the mechanism that matches what " +
-          "is actually on offer."
+          "It fits because finance and inventory will not tell anybody when " +
+          "an invoice is raised, and because the requirement allows about an " +
+          "hour.",
+          "The order service pays for that with repeated calls and a delay. " +
+          "In return it needs nothing at all from finance.",
+          "That is not a fallback. It is the mechanism that matches what " +
+          "finance actually offers."
         ]
       },
       onMiss: {
         "pat-webhook": {
           cue: "There is no webhook to use",
           body: [
-            "A webhook is sent by the system that holds the information. " +
-            "Finance does not offer one, and it is a bought product nobody " +
-            "here changes.",
+            "A [[webhook]] is sent by the system that has the new " +
+            "information, which here is finance and inventory. Finance does " +
+            "not offer one, and it is a bought product nobody here can " +
+            "change.",
             "A mechanism the other system does not offer is not available to " +
             "you, however well it would fit."
           ]
@@ -473,19 +728,20 @@ var COPY = {
         "pat-queue": {
           cue: "Somebody still has to put a message on it",
           body: [
-            "A queue carries work a sender has already decided to send. " +
-            "Finance sends nothing.",
-            "The order service would be waiting for a message nobody produces."
+            "A [[queue|message queue]] carries messages a system has already " +
+            "decided to send. Finance and inventory sends nothing.",
+            "The order service would be waiting for a message that nobody " +
+            "puts there."
           ]
         },
         "pat-rest": {
           cue: "That is one request",
           body: [
-            "One request and one response answers the question once: is there " +
-            "an invoice at this moment. The invoice is raised later, so the " +
-            "answer is no.",
-            "Repeat that request on a timer and you have polling. That is the " +
-            "mechanism this requirement is asking for."
+            "One request and one response answers the question once: is " +
+            "there an invoice at this moment. Finance raises it later, so " +
+            "the answer is no.",
+            "Repeat that request on a timer and you have polling, which is " +
+            "the mechanism this requirement is asking for."
           ]
         }
       }
@@ -527,48 +783,46 @@ var COPY = {
       onFit: {
         cue: "Sent once, taken separately",
         body: [
-          "The order service sent one message to the integration platform, " +
-          "the platform accepted it, and the order service carried on. " +
-          "Warehouse management took the message and started picking " +
-          "afterwards.",
           "It fits because the order service does not need any of that work " +
-          "finished to confirm the order. That is what asynchronous means, " +
-          "and it is not a statement about speed.",
-          "The order service is decoupled in time from the three systems. It " +
-          "is not decoupled from the integration platform: something still " +
-          "had to accept the message."
+          "finished before it can confirm the order.",
+          "The order service and the three systems never have to be working " +
+          "at the same moment. The order service and the integration " +
+          "platform still do: something had to accept the message."
         ]
       },
       onMiss: {
         "pat-rest": {
           cue: "Three calls, three waits",
           body: [
-            "The order service called and waited. Do that for each of the " +
-            "three systems and confirming an order is as slow as the slowest " +
-            "of them, and fails if any one does not answer.",
-            "The requirement says the customer must not wait for them. A " +
-            "synchronous call makes their availability the order service's " +
-            "problem."
+            "The order service called warehouse management and waited for an " +
+            "answer. Do that for each of the three systems and confirming an " +
+            "order takes as long as the slowest of them, and fails if any " +
+            "one of them does not answer.",
+            "The requirement says the customer must not wait for those three " +
+            "systems. A [[synchronous]] call makes whether they are up the " +
+            "order service's problem."
           ]
         },
         "pat-webhook": {
           cue: "A push is still a call",
           body: [
-            "The order service sent the notification and waited for it to be " +
-            "accepted. A webhook is a push, and it is still an HTTP request " +
-            "the sender makes and waits on.",
-            "So the same problem returns: three receivers, three calls, and " +
-            "an order that cannot be confirmed while one of them is not " +
-            "answering. Push does not mean asynchronous."
+            "The order service sent the notification and then waited for " +
+            "warehouse management to accept it. A [[webhook]] is a " +
+            "[[push]], and it is still an [[http|HTTP]] request that the " +
+            "sending system makes and waits on.",
+            "So the same problem comes back: three receiving systems, three " +
+            "calls, and an order that cannot be confirmed while one of them " +
+            "is not answering. Push does not mean asynchronous."
           ]
         },
         "pat-file": {
           cue: "Hours after the customer pressed the button",
           body: [
-            "The order goes into a file and moves on the next schedule. The " +
-            "warehouse would start picking that night.",
-            "A scheduled file transfer is a good answer for groups of records " +
-            "on a schedule. This is one event that three systems need soon."
+            "The order goes into a file, and the file moves on the next " +
+            "schedule. Warehouse management would start picking that night.",
+            "A scheduled file transfer is a good answer for a group of " +
+            "records on a schedule. This is one event that three systems " +
+            "need to know about soon."
           ]
         }
       }
@@ -590,8 +844,8 @@ var COPY = {
         "offers webhooks on record change."
       ],
       decider:
-        "the change has to be acted on when it happens, and the platform " +
-        "offers to tell you",
+        "the change has to be acted on the moment it happens, and the " +
+        "customer platform offers to tell you",
       source: "Customer platform",
       sourceRole: "Holds consent and marketing preferences",
       target: "Notification service",
@@ -612,14 +866,9 @@ var COPY = {
       onFit: {
         cue: "Told at the moment it changed",
         body: [
-          "A push: the customer platform started the exchange, because it is " +
-          "the system that knows the consent changed.",
-          "It fits because the platform offers to tell you, and because the " +
-          "requirement is about acting when it happens rather than within a " +
-          "gap.",
-          "The exchange itself was synchronous — the platform waited for the " +
-          "notification service to accept the message. Push is about who " +
-          "starts, not about waiting."
+          "It fits because the customer platform offers a [[webhook]] on " +
+          "record change, and because the requirement is about acting the " +
+          "moment consent changes rather than some time later."
         ]
       },
       onMiss: {
@@ -627,27 +876,30 @@ var COPY = {
           cue: "This would work, and here is what it costs",
           body: [
             "Polling ran four checks and found the change on the fourth. To " +
-            "be as current, the notification service would have to check " +
-            "every minute, and nearly every check would find nothing.",
-            "That trade is worth making when the other system will not tell " +
-            "you. This one does, so the checks buy nothing."
+            "act as quickly as a webhook does, the notification service " +
+            "would have to ask the customer platform every minute, and " +
+            "nearly every one of those checks would find nothing.",
+            "That is worth doing when the other system will not tell you " +
+            "anything. The customer platform does tell you, so the extra " +
+            "checks buy nothing."
           ]
         },
         "pat-rest": {
           cue: "One question, asked once",
           body: [
-            "A single request answers whether consent has changed at that " +
-            "moment. Nothing prompts the notification service to ask.",
-            "The requirement is about a change that happens without warning, " +
-            "so something has to start the exchange when it happens."
+            "A single request tells the notification service whether consent " +
+            "has changed at that moment. Nothing tells it when to ask.",
+            "Consent changes without warning, so some system has to send a " +
+            "message at the moment it happens."
           ]
         },
         "pat-queue": {
-          cue: "The platform does not put messages on your queue",
+          cue: "The customer platform does not put messages on your queue",
           body: [
-            "A queue would decouple the two systems in time, and it needs the " +
-            "customer platform to send to it. That platform is a vendor " +
-            "product offering webhooks and an API.",
+            "A queue would mean the two systems never had to be working at " +
+            "the same moment — but it needs the customer platform to send a " +
+            "message to that queue. The customer platform is a vendor " +
+            "product, and what it offers is webhooks and an API.",
             "What the other system offers is a constraint on the design, not " +
             "a detail."
           ]
@@ -696,14 +948,11 @@ var COPY = {
       onFit: {
         cue: "412,000 rows, once",
         body: [
-          "Warehouse management wrote the file and uploaded it. Stock " +
-          "forecasting collected it at 02:00 and loaded it in twelve minutes.",
-          "It fits because the requirement is a group of records on a " +
-          "schedule, and because the receiving system reads a file and " +
-          "nothing else.",
-          "Watch who started. The warehouse pushed the file to the folder; " +
-          "stock forecasting pulled it out. The same transfer is a push at " +
-          "one end and a pull at the other."
+          "It fits because the requirement is a [[batch]] — a group of " +
+          "records moved together, on a schedule — and because stock " +
+          "forecasting reads a file and nothing else.",
+          "One transfer, and it was a push at the writing end and a pull at " +
+          "the collecting end."
         ]
       },
       onMiss: {
@@ -719,19 +968,20 @@ var COPY = {
         "pat-queue": {
           cue: "412,000 messages",
           body: [
-            "A queue would carry each movement as its own message, to a " +
-            "system that reads one file a night.",
-            "The receiving system's only interface is a file. That constraint " +
-            "does not go away because messages feel more current."
+            "A queue would carry each stock movement as its own message, to " +
+            "a system that reads one file a night.",
+            "Stock forecasting's only interface is a file. That constraint " +
+            "does not go away because messages feel more up to date."
           ]
         },
         "pat-webhook": {
           cue: "Nothing to notify, and nothing to receive it",
           body: [
-            "A webhook tells another system that one thing happened. Stock " +
-            "forecasting publishes no endpoint to call.",
-            "It could not act on a single movement in any case. It " +
-            "recalculates from a whole day at once."
+            "A webhook tells another system that one thing has happened. " +
+            "Stock forecasting publishes no [[endpoint]] for warehouse " +
+            "management to send one to.",
+            "It could not act on a single movement in any case. Stock " +
+            "forecasting recalculates from a whole day at once."
           ]
         },
         "pat-soap": {
@@ -765,8 +1015,8 @@ var COPY = {
         "that contract, and it offers nothing else."
       ],
       decider:
-        "the other party publishes one web service with a formal contract, " +
-        "and you do not choose their interface",
+        "the tax authority publishes one web service with a formal contract, " +
+        "and you do not choose another organisation's interface",
       source: "Finance and inventory",
       sourceRole: "Holds the figures for the quarter",
       target: "The tax authority",
@@ -787,44 +1037,45 @@ var COPY = {
       onFit: {
         cue: "Their service, their contract",
         body: [
-          "SOAP is a structured web-service approach: one endpoint, a named " +
-          "operation, an XML message whose shape is declared in a formal " +
-          "contract, and a response. The tax authority validated the " +
-          "submission against that contract before answering.",
+          "[[soap|SOAP]] is a structured web-service approach: one " +
+          "[[endpoint]], a named operation, an XML message whose structure " +
+          "is declared in a formal contract, and a response. The tax " +
+          "authority validated the submission against that contract before " +
+          "it answered.",
           "It fits for one reason: it is what the tax authority publishes. A " +
-          "contract agreed in advance and checked on arrival is the point of " +
-          "it, and it is why SOAP is still carrying traffic in established " +
-          "estates.",
-          "It is a request and a response, like the stock call in the first " +
-          "requirement — except that finance started it and finance sent the " +
-          "information. A request and a response is not always a pull."
+          "contract agreed in advance and checked on arrival is why SOAP is " +
+          "still carrying traffic in established estates.",
+          "Finance sent the first message, and sent the information rather " +
+          "than asking for it. A request and a response is not always a pull."
         ]
       },
       onMiss: {
         "pat-rest": {
           cue: "Not on offer",
           body: [
-            "A REST API over HTTP would be a reasonable thing to want, and " +
-            "the run above shows it doing the same job.",
-            "The tax authority does not publish one. You choose your side of " +
-            "an interface; you do not choose the other party's."
+            "A [[rest|REST API]] over HTTP would be a reasonable thing to " +
+            "want, and the run above shows it doing the same job.",
+            "The tax authority does not publish one. You choose your own " +
+            "side of an interface. You do not choose the tax authority's."
           ]
         },
         "pat-webhook": {
           cue: "The wrong way round",
           body: [
-            "A webhook is the system holding the information telling another " +
-            "one that it changed. Here finance has something to submit and " +
-            "the tax authority is not asking.",
-            "There is no endpoint at finance for the tax authority to call " +
+            "A webhook is the system that has the new information telling " +
+            "another system about it. Here finance and inventory has a " +
+            "return to submit, and the tax authority has not asked for " +
+            "anything.",
+            "There is no endpoint at finance for the tax authority to call, " +
             "either."
           ]
         },
         "pat-poll": {
           cue: "Nothing to check for",
           body: [
-            "Polling is for finding out that something changed somewhere " +
-            "else. Finance already knows the quarter has closed.",
+            "Polling is for finding out that something has changed somewhere " +
+            "else. Finance and inventory already knows the quarter has " +
+            "closed.",
             "The requirement is to submit a return, not to notice one."
           ]
         },
@@ -833,12 +1084,13 @@ var COPY = {
           body: [
             "A message on the integration platform is accepted by the " +
             "integration platform. The tax authority never sees it.",
-            "Something would still have to call their service. A queue moves " +
-            "the wait; it does not replace the submission."
+            "Something would still have to call the tax authority's service. " +
+            "A queue moves the wait somewhere else; it does not make the " +
+            "submission."
           ]
         },
         "pat-file": {
-          cue: "They read no folder",
+          cue: "The tax authority reads no folder",
           body: [
             "A scheduled file transfer moves records into a location the " +
             "other system reads. The tax authority publishes a web service " +
@@ -1138,8 +1390,8 @@ var COPY = {
               c.target + " to accept the message, then carried on.";
           },
           note: function () {
-            return "A push is still a call the sender makes and waits on. " +
-              "Push and asynchronous are not the same thing.";
+            return "A push is still a call that the sending system makes and " +
+              "waits on. Push and asynchronous are not the same thing.";
           }
         }
       },
@@ -1403,11 +1655,12 @@ var COPY = {
       title: "Six ways to move the same thing",
       case: "change",
       body: [
-        "One interface: the system that holds the information on the left, " +
-        "the system that needs it on the right, and whatever happens between " +
-        "them in the middle.",
-        "You will run each mechanism, watch the exchange, and then choose one " +
-        "for six requirements this estate actually has."
+        "Every step here shows one interface. The system that has the " +
+        "information is on the left, the system that needs it is on the " +
+        "right, and anything that sits between the two goes in the middle.",
+        "You will run each of the six mechanisms and watch what it does. " +
+        "Then you will choose one for each of six requirements this estate " +
+        "actually has."
       ],
       action: "Start"
     },
@@ -1417,41 +1670,64 @@ var COPY = {
        required of the learner, and neither is presented as the better one. */
     {
       signal: "Push and pull",
-      title: "Who starts?",
+      title: "Which system sends the first message?",
       case: "change",
       runKind: "demo",
       demos: ["pat-poll", "pat-webhook"],
       body: [
-        "Run both worked examples. Watch which system sends the first message."
+        "Run both worked examples, and watch which system sends the first " +
+        "message each time."
       ],
+      /* The four words this screen is about, defined under the workbench that
+         has just shown them. The feedback below NAMES each one against what
+         the learner watched; it does not define it a second time. */
+      keyTerms: [
+        { key: "polling",
+          definition:
+            "The notification service checks the customer platform again " +
+            "and again, to see whether the email address has changed." },
+        { key: "webhook",
+          definition:
+            "The customer platform sends the new email address to the " +
+            "notification service the moment it changes." },
+        { key: "pull",
+          definition:
+            "The system that wants the information starts the exchange." },
+        { key: "push",
+          definition:
+            "The system that has the new information starts the exchange." }
+      ],
+      /* SAY THE RESULT ONCE. The bench showed the four checks and the
+         transcript beside it lists every one of them, so neither of these
+         retells the sequence. They give the result and the name. */
       demoFeedback: {
         "pat-poll": {
           cue: "The notification service asked, four times",
           body: [
-            "This is a pull. The system that wants the information starts the " +
-            "exchange, and it has to keep asking, because nothing tells it " +
-            "when the address changes.",
-            "Three of the four checks found nothing. Now run the other one."
+            "Three of the four checks found nothing.",
+            "The notification service started every exchange, and it is the " +
+            "system that wants the address. That is [[polling]], and it is a " +
+            "[[pull]]."
           ]
         },
         "pat-webhook": {
           cue: "The customer platform sent one message",
           body: [
-            "This is a push. The system that holds the information starts the " +
-            "exchange, at the moment the information changes.",
-            "One message instead of four checks, and no gap between the change " +
-            "and the notification service knowing about it."
+            "One message, and no gap between the change and the notification " +
+            "service knowing about it.",
+            "The customer platform started the exchange, and it is the " +
+            "system that has the new address. That is a [[webhook]], and it " +
+            "is a [[push]]."
           ]
         }
       },
       complete: {
-        cue: "Same change, two starters",
+        cue: "The same change, sent two different ways",
         body: [
-          "Push and pull is one question only: which system begins the " +
-          "exchange. It says nothing yet about waiting.",
-          "Neither is better. A push needs the holding system to offer one and " +
-          "to know where to send it. A pull needs nothing from the other " +
-          "system at all, and that is often exactly why it wins."
+          "Push and pull answer one question only: which system sends the " +
+          "first message.",
+          "Neither is better. A push needs the customer platform to offer " +
+          "one. A pull needs nothing at all from the customer platform."
         ]
       }
     },
@@ -1461,46 +1737,60 @@ var COPY = {
        That is the whole reason this pair of systems was chosen. */
     {
       signal: "Synchronous and asynchronous",
-      title: "Does the starter wait?",
+      title: "Does the order service have to wait?",
       case: "order",
       runKind: "demo",
       demos: ["pat-rest", "pat-queue"],
       body: [
-        "Run both worked examples. Watch the right-hand column: what the " +
-        "order service can do while the exchange is under way."
+        "Both of these are sent by the order service. Run them both, and " +
+        "watch the last column of each row: it says what the order service " +
+        "can do at that moment."
+      ],
+      keyTerms: [
+        { key: "synchronous",
+          definition:
+            "The order service waits for finance and inventory to answer " +
+            "before it carries on." },
+        { key: "asynchronous",
+          definition:
+            "The order service carries on without waiting for the invoice " +
+            "to be raised. It says nothing about how long that takes." },
+        { key: "queue",
+          definition:
+            "A place a message waits until a receiving system takes it." }
       ],
       demoFeedback: {
         "pat-rest": {
           cue: "The order service waited",
           body: [
-            "Synchronous. The order service cannot carry on until finance " +
-            "answers, because it needs the invoice number that comes back in " +
-            "the answer.",
-            "Note who started: the order service. This is a push, and it " +
-            "waited. Now run the other one."
+            "It could not carry on until finance and inventory answered, " +
+            "because the invoice number comes back in that answer. That is " +
+            "[[synchronous]].",
+            "The order service sent first, so this is also a push. A push " +
+            "can wait."
           ]
         },
         "pat-queue": {
           cue: "The order service carried on",
           body: [
-            "Asynchronous. The order service did not need the invoice raised " +
-            "in the same interaction. It sent the message, the integration " +
-            "platform accepted it, and the order service continued.",
-            "Asynchronous is not a statement about speed. Finance raised the " +
-            "invoice thirteen seconds later."
+            "The integration platform accepted the message and the order " +
+            "service continued. Finance raised the invoice thirteen seconds " +
+            "later. That is [[asynchronous]], and the integration platform " +
+            "is the [[queue]].",
+            "Asynchronous is not a statement about speed. The order service " +
+            "simply did not have to wait for the invoice."
           ]
         }
       },
       complete: {
         cue: "Both were pushes. Only one waited",
         body: [
-          "Push and pull is about which system starts. Synchronous and " +
-          "asynchronous is about whether the starter needs the exchange " +
-          "finished before it can carry on. Two questions, asked separately.",
-          "And notice what the order service still waited for in the queue " +
-          "run: it waited for the integration platform to accept the message. " +
-          "A queue takes away the wait on finance. It does not take away " +
-          "every wait."
+          "The order service sent first in both runs.",
+          "With the REST call it waited for finance and inventory. With the " +
+          "queue it waited for the integration platform to accept the " +
+          "message, and nothing more.",
+          "Push and pull asks which system starts. Synchronous and " +
+          "asynchronous asks whether it waits."
         ]
       }
     },
@@ -1511,7 +1801,7 @@ var COPY = {
        named afterwards, once it has been watched. */
     {
       signal: "Coupling in time",
-      title: "The far side stops answering",
+      title: "Finance and inventory stops answering",
       case: "order",
       runKind: "run",
       demos: ["pat-rest", "pat-queue"],
@@ -1520,52 +1810,63 @@ var COPY = {
          what carries the step on, and the other four are there to be tried,
          because their outcomes are all different and all worth seeing. */
       offers: ["pat-rest", "pat-queue", "pat-webhook", "pat-poll", "pat-file", "pat-soap"],
+      /* Where "Run another mechanism" on the recap goes back to. Every one of
+         the six is runnable here, which is what makes it the one state worth
+         returning to when a learner wants to watch a mechanism again. */
+      replayTarget: true,
       requireOutage: true,
       farSide: true,
       body: [
-        "Finance stops answering. Set the far side to Not answering, then run " +
-        "the REST API and the queue again.",
-        "The other four are here to try as well. Each one does something " +
-        "different when the far side is not there."
+        "Finance and inventory goes down. Set the system at the other end to " +
+        "Not answering, then run the REST API and the queue again on the " +
+        "same two systems.",
+        "The other four mechanisms are here to try as well. Each one does " +
+        "something different when the system it has to reach is not there."
       ],
       hint: "The switch is above the exchange. Set it before you run anything.",
+      keyTerms: [
+        { key: "temporal-coupling",
+          definition:
+            "The order service and finance and inventory have to be working " +
+            "at the same moment, or the exchange does not happen at all." }
+      ],
       demoFeedback: {
         "pat-rest": {
           cue: "The order service is stuck",
           body: [
-            "The order service cannot get the answer it needs now. Finance is " +
-            "not answering, so the order cannot be confirmed.",
-            "Now run the queue, with the far side still not answering."
+            "Finance and inventory is not answering, so the order cannot be " +
+            "confirmed at all."
           ]
         },
         "pat-queue": {
           cue: "The order service carried on. The work did not happen",
           body: [
-            "The order service may carry on, because the integration platform " +
-            "accepted the message. If nothing had accepted it there would be " +
-            "nothing to carry on from.",
-            "The invoice has not been raised. The message waits, and nothing " +
-            "in this scenario says how long the integration platform holds it."
+            "The integration platform accepted the message, so the order " +
+            "service may carry on. The invoice has not been raised.",
+            "Nothing in this scenario says how long the integration platform " +
+            "holds the message."
           ]
         }
       },
       offOutage: {
-        cue: "The far side is still answering",
+        cue: "Finance and inventory is still answering",
         body: [
-          "That run went through, because the far side is set to Answering.",
-          "Set it to Not answering and run it again. The point of this step is " +
-          "what each mechanism does when the other system is not there."
+          "Set the switch above the exchange to Not answering, then run the " +
+          "same mechanism again."
         ]
       },
+      /* The technical qualification — that a queue moves the dependency
+         rather than removing it — is made ONCE, concretely, on the step that
+         teaches queues, and again in the recap. It is not repeated every
+         time a queue is mentioned. */
       principle: {
         cue: "Coupling in time",
         body: [
-          "If one system cannot continue until another answers, the two have " +
-          "to be working at the same moment, and the second one's outage is " +
-          "the first one's outage. That is temporal coupling.",
-          "Taking the work off the interaction moves that dependency. It does " +
-          "not remove it: something still has to accept the message, and the " +
-          "work still has to happen afterwards."
+          "If the order service must wait for finance and inventory, both " +
+          "have to be available at the same moment. That is " +
+          "[[temporal-coupling|temporal coupling]].",
+          "A queue moves that dependency to the integration platform. " +
+          "Finance can do the work later."
         ]
       }
     },
@@ -1577,8 +1878,19 @@ var COPY = {
       requirement: "req-stock-check",
       runKind: "choose",
       body: [
-        "Choose a mechanism. Pressing one runs it, so you can try any of them " +
-        "and watch what it does."
+        "Choose a mechanism and run it. You can run as many of them as you " +
+        "like before you settle on one, and each run shows you what that " +
+        "mechanism would actually do here."
+      ],
+      /* NOT `rest`. This is a choose state, so the REST tile on the bench is
+         already showing its own one-line description a few inches above —
+         and a key term that repeats a visible tile is the duplication this
+         block exists to avoid. What the tile does NOT explain is the two
+         words it uses, so those are what this defines. The general REST
+         definition is still a hover reminder, from COPY.glossary. */
+      keyTerms: [
+        { key: "http" },
+        { key: "endpoint" }
       ],
       hint: "Read the last sentence of the requirement again. It says when the answer is needed."
     },
@@ -1590,7 +1902,8 @@ var COPY = {
       requirement: "req-invoice-poll",
       runKind: "choose",
       body: [
-        "Same again. Run whichever you like before you settle on one."
+        "Same again. Run whichever mechanisms you like before you settle on " +
+        "one."
       ],
       hint: "Two of these need the other system to offer something. Read what finance offers."
     },
@@ -1602,7 +1915,8 @@ var COPY = {
       requirement: "req-order-events",
       runKind: "choose",
       body: [
-        "No hint from here. Read what the requirement will not accept."
+        "No hint from here on. Read the second paragraph of the requirement: " +
+        "it says what must not happen."
       ]
     },
 
@@ -1613,8 +1927,8 @@ var COPY = {
       requirement: "req-consent-change",
       runKind: "choose",
       body: [
-        "Two of these would get the notification service there. Only one of " +
-        "them matches what the requirement asks for."
+        "Two of these would get the change to the notification service. Only " +
+        "one of them matches what the requirement asks for."
       ]
     },
 
@@ -1625,8 +1939,17 @@ var COPY = {
       requirement: "req-forecast-file",
       runKind: "choose",
       body: [
-        "Read what the receiving system can accept before you read anything " +
+        "Read what stock forecasting can accept before you read anything " +
         "else."
+      ],
+      keyTerms: [
+        { key: "batch",
+          definition:
+            "A group of records moved together, on a schedule, rather than " +
+            "one at a time as each one happens." },
+        { key: "sftp",
+          definition:
+            "A secure way to move files between two systems." }
       ]
     },
 
@@ -1637,44 +1960,226 @@ var COPY = {
       requirement: "req-vat-return",
       runKind: "choose",
       body: [
-        "All six this time, and the other party is outside the organisation."
+        "All six mechanisms this time. And the tax authority is outside your " +
+        "organisation, so you do not get to choose what it publishes."
+      ],
+      /* NOT `soap`, for the same reason: the SOAP tile is on the bench with
+         its own description. The word the tile leans on and never explains
+         is "contract", and that is the whole reason SOAP fits here. */
+      keyTerms: [
+        { key: "contract" }
       ]
     },
 
     /* S11 RECAP -------------------------------------------------------- */
     {
       signal: null,
-      title: "Two questions, six mechanisms",
+      title: "Two questions to ask",
+      /* The recap is a two-column reference: the six mechanisms on the left,
+         in the workspace column the rest of the activity uses for the bench,
+         and the two questions on the right. Neither column repeats the
+         other — the left is what each mechanism DID here, the right is the
+         pair of questions to ask of any interface. */
       body: [
-        "Who starts the exchange? The system that holds the information " +
-        "starts a push. The system that wants it starts a pull.",
-        "Does the starter have to wait? Synchronous means it needs the " +
-        "exchange finished before it can carry on. Asynchronous means it does " +
-        "not need the receiving work finished in the same interaction — which " +
-        "is not the same as saying it is slow."
+        "Who sends the first message? [[push|Push]] — the system that has " +
+        "the information sends it. [[pull|Pull]] — the system that wants it " +
+        "asks for it.",
+        "Who has to wait? [[synchronous|Synchronous]] — the calling system " +
+        "waits for the exchange to finish. [[asynchronous|Asynchronous]] — " +
+        "it does not need the receiving work finished in the same " +
+        "interaction."
       ],
       recapPatterns: true,
       closing: [
-        "Those are two separate questions, and the answers do not fall into a " +
-        "tidy grid. Polling is a pull, each check is synchronous, and the " +
-        "process it serves is not: the change is found on a later check.",
-        "A file transfer is a push where the sending system writes it and a " +
-        "pull where the receiving system collects it, and you watched both " +
-        "ends of one transfer. A queue takes the wait off the receiving " +
-        "system and leaves a short one on whatever accepts the message. Any " +
-        "grid that puts each of those in exactly one box is wrong about the " +
-        "mechanism, not the other way round.",
+        "Choose the mechanism that fits what the exchange needs.",
+        "Those are two separate questions, and the answers do not fall into " +
+        "a tidy grid. Polling is a pull " +
+        "whose checks are each synchronous. A file transfer is a push at one " +
+        "end and a pull at the other. A queue takes the wait off the " +
+        "receiving system and leaves a short one on whatever accepts the " +
+        "message. A grid that puts each of those in one box is wrong about " +
+        "the mechanism, not the other way round.",
         "There is no generally correct mechanism here. Six requirements, six " +
-        "different answers, and each was decided by a property of the " +
-        "requirement: when the answer is needed, what the other system " +
-        "offers, how much is moving, and what it costs you if the far side " +
-        "stops answering.",
-        "This is one fictional estate and six requirements. Nothing here is " +
-        "measured, and the times in the exchange are part of the scenario " +
-        "rather than a figure from anywhere."
+        "different answers, each decided by a property of the requirement.",
+        "This is one fictional estate. Nothing here is measured."
       ]
     }
   ],
+
+  /* --- the recap's left column -------------------------------------------
+     One line per mechanism, and each one recalls what the learner actually
+     WATCHED rather than defining the term again. `forWhat` — the general
+     "what it is architecturally for" line — is still what the exported note
+     carries, because a note taken away from here has to stand on its own.
+     This is the opposite job: it is a memory hook for a page the learner is
+     still looking at. */
+
+  recapMechanismsTitle: "The six mechanisms",
+
+  recapMechanisms: [
+    { id: "pat-rest",
+      saw: "The customer website asked for a stock figure and waited for " +
+        "the reply." },
+    { id: "pat-soap",
+      saw: "A request and a response again, in XML, against the tax " +
+        "authority's formal contract." },
+    { id: "pat-webhook",
+      saw: "The customer platform sent the change the moment it happened." },
+    { id: "pat-poll",
+      saw: "The notification service asked again and again whether anything " +
+        "had changed." },
+    { id: "pat-queue",
+      saw: "The order service handed the work over and carried on once the " +
+        "message was accepted." },
+    { id: "pat-file",
+      saw: "412,000 records piled up and moved together as a scheduled " +
+        "file over [[sftp|SFTP]]." }
+  ],
+
+  /* --- the recap's actions ------------------------------------------------
+     Three, and the hierarchy is deliberate. Finish is the completion of the
+     activity and leads to the thing the learner takes away. The other two
+     are ways back in. */
+
+  finishRecapLabel: "Finish",
+  quickCheckLabel: "Quick check",
+  replayLabel: "Run another mechanism",
+
+  finished: {
+    cue: "That is the activity",
+    body: [
+      "Your note is ready below, under Take this away. It records the " +
+      "mechanism you chose for each requirement and what decided it."
+    ]
+  },
+
+  /* --- the quick check ----------------------------------------------------
+     RETRIEVAL PRACTICE, NOT ANOTHER LESSON. Five questions, one at a time,
+     each one about a decision rather than about a word. Nothing is counted:
+     there is no score, no total, no badge and no percentage, because the
+     value is in answering and reading why, and a number at the end changes
+     what the learner is doing it for.
+
+     Every wrong answer is answered with one technical sentence — the same
+     rule the activity's own feedback follows. */
+
+  /* WHERE THE FITTING ANSWER SITS, question by question: 2, 1, 2, 3, 3.
+     Authored, not shuffled — a runtime shuffle would give two learners
+     different pages, break a reload, and make this untestable. Three of the
+     three possible positions are used, and the first option is the answer
+     once in five, so "always press the top one" is not a strategy. Checked
+     in scripts/test-pick-the-pipe.py. */
+  quickCheck: {
+    title: "Quick check",
+    lead:
+      "Five questions about choosing a mechanism. Nothing is scored, and " +
+      "you can leave at any point.",
+    progress: function (at, total) {
+      return "Question " + at + " of " + total + ".";
+    },
+    nextLabel: "Next question",
+    backLabel: "Back to the recap",
+    doneCue: "That is the check",
+    done:
+      "Nothing was scored. Run a mechanism again if any of those felt " +
+      "uncertain, or take your note away.",
+
+    questions: [
+      {
+        stem:
+          "The customer website cannot finish loading its page until it has " +
+          "a stock figure from another system. Which style of exchange fits?",
+        options: [
+          { text: "A message on a queue",
+            why:
+              "A queue takes the message and returns nothing to put in the " +
+              "page." },
+          { text: "A synchronous request and response",
+            fits: true,
+            why:
+              "The answer has to arrive inside the same interaction, which " +
+              "is what a synchronous request and response is for." },
+          { text: "A scheduled file transfer overnight",
+            why:
+              "The figure in the page would be as old as the last nightly " +
+              "transfer." }
+        ]
+      },
+      {
+        stem:
+          "The notification service asks the customer platform every minute " +
+          "whether an address has changed. Is that a push or a pull?",
+        options: [
+          { text: "A pull",
+            fits: true,
+            why:
+              "The system that wants the information starts the exchange, " +
+              "every time." },
+          { text: "A push",
+            why:
+              "A push is started by the system that has the new " +
+              "information. Here the notification service has nothing to " +
+              "send." }
+        ]
+      },
+      {
+        stem:
+          "The order service must not wait while warehouse management picks " +
+          "an order, and confirming an order must not fail if warehouse " +
+          "management is busy. Which style fits?",
+        options: [
+          { text: "Synchronous",
+            why:
+              "A synchronous call makes whether warehouse management is up " +
+              "the order service's problem." },
+          { text: "Asynchronous",
+            fits: true,
+            why:
+              "The order service does not need the receiving work finished " +
+              "before it can carry on." }
+        ]
+      },
+      {
+        stem:
+          "Stock forecasting needs 412,000 records once a night, and reads " +
+          "a file and nothing else. Which mechanism is plausible?",
+        options: [
+          { text: "A REST API call for each record",
+            why:
+              "Stock forecasting publishes no API, and this is 412,000 " +
+              "records rather than one." },
+          { text: "A webhook for each stock movement",
+            why:
+              "Stock forecasting recalculates from a whole day at once, and " +
+              "publishes no endpoint to send one to." },
+          { text: "A scheduled file transfer over SFTP",
+            fits: true,
+            why:
+              "A group of records, on a schedule, into a system whose only " +
+              "interface is a file." }
+        ]
+      },
+      {
+        stem:
+          "A webhook and polling can both get the same change to the " +
+          "notification service. What is the important difference?",
+        options: [
+          { text: "One of them uses HTTP and the other does not",
+            why: "Both of them are HTTP requests." },
+          { text: "One of them is always faster",
+            why:
+              "A webhook usually closes the gap, but the difference that " +
+              "decides the design is who starts — and whether the other " +
+              "system offers a webhook at all." },
+          { text: "Which system sends the first message",
+            fits: true,
+            why:
+              "A webhook is started by the system that has the change; " +
+              "polling is started by the system that wants it." }
+        ]
+      }
+    ]
+  },
 
   /* --- what a run is answered with in a step that is not about it ------- */
 
@@ -1682,10 +2187,10 @@ var COPY = {
     cue: "Worth seeing, and not what this step is waiting for",
     body: [
       "That run is real and the reading beside it is true. Every mechanism " +
-      "does something different when the far side stops answering, and this " +
-      "is one of them.",
+      "does something different when the system it has to reach stops " +
+      "answering, and this is one of them.",
       "The step carries on once you have run the request and response, and " +
-      "then the queue, with the far side not answering."
+      "then the queue, with finance and inventory not answering."
     ]
   },
 
@@ -1697,7 +2202,10 @@ var COPY = {
 
   choiceMarks: {
     fits: { glyph: "✓", label: "Fits this requirement" },
-    tried: { glyph: "·", label: "Tried: does not meet this requirement" }
+    tried: { glyph: "·", label: "Tried: does not meet this requirement" },
+    /* On a worked-example step there is no right answer to mark, but there
+       is progress to show: which of the pair the learner has already run. */
+    ran: { glyph: "✓", label: "Run" }
   },
 
   /* --- announcements ---------------------------------------------------- */
@@ -1714,14 +2222,31 @@ var COPY = {
     },
 
     farSide: function (state) {
-      return "The far side of this interface is now set to " + state + ".";
+      return "The system at the other end is now set to " + state + ".";
+    },
+
+    /* The bench is aria-hidden, so fitting a mechanism has to be said. */
+    fitted: function (name) {
+      return name + " is between the two systems now. Run it to see what it " +
+        "does.";
     },
 
     answered: function (cue, reason) {
       return cue + ". " + reason;
     },
 
-    finished: "Complete. Two questions, six mechanisms, and no general winner."
+    finished: "Complete. Two questions, six mechanisms, and no general winner.",
+
+    /* Returning to an earlier state keeps every requirement already settled,
+       so this says what changed and what did not. */
+    replayed: function (title) {
+      return "Back at " + title + ". Every mechanism can be run here, and " +
+        "nothing you have already settled has been cleared.";
+    },
+
+    quickCheckOpened: "Quick check. Five questions, and nothing is scored.",
+
+    exportReady: "Your note is ready, under Take this away."
   },
 
   /* --- the artefact -----------------------------------------------------
@@ -1751,16 +2276,17 @@ var COPY = {
   artefactAxesHeading: "The two questions",
 
   artefactAxes: [
-    "**Which system starts the exchange?** The system holding the " +
+    "**Which system sends the first message?** The system that holds the " +
     "information starts a push. The system that wants it starts a pull.",
-    "**Does the starter have to wait?** Synchronous means it needs the " +
-    "exchange finished before it can carry on. Asynchronous means it does not " +
-    "need the receiving work finished in the same interaction. That is not a " +
-    "statement about speed.",
-    "They are separate questions. A webhook is a push and the sender still " +
-    "waits for the receiver to accept it. Polling is a pull whose checks are " +
-    "each synchronous, serving a process that is not. A file transfer is a " +
-    "push at the writing end and a pull at the collecting end."
+    "**Does that system have to wait?** Synchronous means it needs the " +
+    "exchange finished before it can carry on. Asynchronous means it does " +
+    "not need the receiving work finished in the same interaction. That is " +
+    "not a statement about speed.",
+    "They are separate questions. A webhook is a push, and the sending " +
+    "system still waits for the receiving system to accept the message. " +
+    "Polling is a pull whose checks are each synchronous, serving a process " +
+    "that is not. A file transfer is a push at the writing end and a pull at " +
+    "the collecting end."
   ],
 
   artefactPatternsHeading: "The six mechanisms",
@@ -1771,21 +2297,23 @@ var COPY = {
     return "- **" + title + "** — " + name + ". Chosen because " + decider + ".";
   },
 
-  artefactOutageHeading: "If the far side stops answering",
+  artefactOutageHeading: "If the other system stops answering",
 
   artefactOutage: [
-    "**Synchronous request and response.** The caller cannot get the answer " +
-    "it needs now, and the far side's outage is immediately its own.",
-    "**Asynchronous through a queue.** The sender may continue if the " +
-    "messaging layer accepted the message. The receiving work has not " +
+    "**Synchronous request and response.** The calling system cannot get the " +
+    "answer it needs now, and the other system's outage is immediately its " +
+    "own.",
+    "**Asynchronous through a queue.** The sending system may continue if " +
+    "the messaging layer accepted the message. The receiving work has not " +
     "happened, and how long the message is held is a property of that layer, " +
     "not something a mechanism guarantees.",
     "**Webhook.** Nothing accepts the notification. Whether the sending " +
     "system offers it again is a property of that system.",
     "**Polling.** The check gets no answer and the next one happens anyway. " +
     "The change is still in the system that holds it.",
-    "**Scheduled file transfer.** The file is written and nothing reads it, " +
-    "until something does."
+    "**Scheduled file transfer.** The file is written and sits in the " +
+    "folder. Nothing has read it, and nothing in the scenario says when " +
+    "anything will."
   ],
 
   artefactNote:

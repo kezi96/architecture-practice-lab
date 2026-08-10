@@ -22,7 +22,9 @@ which is a different question and the one that erodes under later editing:
   * every statement about an unavailable far side is conditional;
   * no mechanism fits more than one requirement;
   * the deferred subjects stay deferred;
-  * the control into the recap says Finish, and nothing is scored.
+  * the control into the recap says Finish, and nothing is scored;
+  * every important term has a plain definition, every definition is used,
+    and no definition hides something the learner has to do.
 
 This reads the source. The browser walkthrough is the one thing neither this
 nor the headless run can stand in for.
@@ -58,11 +60,25 @@ def strip_comments(text):
     return re.sub(r"^\s*//.*$", "", text, flags=re.M)
 
 
+#: [[key]] or [[key|the word shown]] — see components/term-tip.js.
+MARKER_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+
+
+def strip_markers(text):
+    """A defined term reads as its own word. The marker is only markup."""
+    return MARKER_RE.sub(lambda m: m.group(2) or m.group(1), text)
+
+
 def learner_strings(source):
-    """Every string literal the learner can see, with concatenation joined."""
+    """Every string literal the learner can see, with concatenation joined.
+
+    Term markers are removed first, so every assertion in this file is about
+    the sentence a learner actually reads rather than about the markup that
+    carries its definition.
+    """
     merged = re.sub(r'"\s*\+\s*"', "", source)
     found = re.findall(r'"((?:[^"\\]|\\.)*)"', merged)
-    return " ".join(part for part in found if len(part) >= 4)
+    return strip_markers(" ".join(part for part in found if len(part) >= 4))
 
 
 def blocks_for(key, source):
@@ -256,7 +272,7 @@ print("\n=== Webhook and polling are contrasted, and neither is condemned ====")
 check("the push/pull step closes without a winner",
       "neither is better" in lower)
 check("a pull is credited with needing nothing from the other system",
-      "needs nothing from the other system at all" in lower)
+      re.search(r"needs nothing at all from", lower) is not None)
 check("polling wins a requirement on the merits",
       '"req-invoice-poll"' in copy_code and
       re.search(r'id:\s*"req-invoice-poll"[\s\S]*?fits:\s*"pat-poll"',
@@ -285,7 +301,8 @@ check("temporal coupling is defined plainly before it is named",
       "have to be working at the same moment" in lower and
       "that is temporal coupling" in lower)
 check("and the queue is stated not to remove every wait",
-      "it does not take away" in lower and "every wait" in lower)
+      "waited for the integration platform to accept the message, and "
+      "nothing more" in lower)
 check("the sender's wait on the accepting layer is shown, not hidden",
       "wait for the integration platform to accept the message" in lower or
       "waited for the integration platform to accept the message" in lower)
@@ -410,6 +427,181 @@ check("the body never calls an interface a pipe",
       "the title word has leaked into the teaching copy")
 
 
+print("\n=== Every important term has a nutshell definition ==================")
+
+# The rule is in docs/interactive-learning-standard.md, "Nutshell
+# definitions": keep the real terms, and never assume one is understood. The
+# behaviour of the treatment is in scripts/test-pick-the-pipe-run.js; what is
+# held here is that the definitions exist, are used, are short, and do not
+# become the only place something is said.
+
+GLOSSARY_BLOCK = blocks_for("glossary", copy_code)
+GLOSSARY_KEYS = re.findall(r'^\s{4}"?([\w-]+)"?:\s*\{', GLOSSARY_BLOCK[0], re.M) \
+    if GLOSSARY_BLOCK else []
+DEFINITIONS = dict(zip(
+    GLOSSARY_KEYS,
+    [strip_markers(d) for d in
+     re.findall(r'definition:\s*((?:"(?:[^"\\]|\\.)*"\s*\+?\s*)+)',
+                GLOSSARY_BLOCK[0])] if GLOSSARY_BLOCK else []))
+DEFINITIONS = {key: learner_strings(value) for key, value in DEFINITIONS.items()}
+
+check("the activity carries a glossary", len(GLOSSARY_BLOCK) == 1)
+check("and every entry has a definition",
+      len(DEFINITIONS) == len(GLOSSARY_KEYS) and len(GLOSSARY_KEYS) > 0,
+      f"{len(GLOSSARY_KEYS)} keys, {len(DEFINITIONS)} definitions")
+
+# The terms this activity teaches in one sitting. Every one of them is a word
+# a learner may be meeting for the first time.
+MUST_DEFINE = ["push", "pull", "polling", "webhook", "synchronous",
+               "asynchronous", "queue", "batch", "sftp", "rest", "soap"]
+for term in MUST_DEFINE:
+    check(f"{term!r} has a definition", term in DEFINITIONS,
+          f"defined: {sorted(DEFINITIONS)}")
+
+MARKED = {(m.group(1)).lower() for m in MARKER_RE.finditer(copy_code)}
+# A definition reaches the learner one of two ways: as a [[marker]] reminder
+# in the panel, or as an entry in a state's visible key-terms block.
+KEYED = {key.lower() for key in re.findall(r'\{\s*key:\s*"([\w-]+)"', copy_code)}
+USED = MARKED | KEYED
+check("every marked term resolves to a definition",
+      MARKED <= {k.lower() for k in DEFINITIONS},
+      f"undefined: {sorted(MARKED - {k.lower() for k in DEFINITIONS})}")
+check("every key term resolves to a definition",
+      KEYED <= {k.lower() for k in DEFINITIONS},
+      f"undefined: {sorted(KEYED - {k.lower() for k in DEFINITIONS})}")
+check("and every definition is used somewhere",
+      {k.lower() for k in DEFINITIONS} <= USED,
+      f"never used: {sorted({k.lower() for k in DEFINITIONS} - USED)}")
+
+for key, text in DEFINITIONS.items():
+    check(f"the definition of {key!r} is short enough to read in place",
+          0 < len(text.split()) <= 40, f"{len(text.split())} words")
+# A definition is a reminder, not an instruction. Anything the learner has to
+# DO belongs in the sentence around the term, where it cannot be missed.
+INSTRUCTION_RE = re.compile(
+    r"(?:^|[.!?]\s+)(?:press|click|run|set|choose|drag|select|go|open|try)\b")
+for key, text in DEFINITIONS.items():
+    check(f"the definition of {key!r} asks the learner to do nothing",
+          INSTRUCTION_RE.search(text.lower()) is None, text)
+
+print("\n=== Key terms: named once, defined once ============================")
+
+# The teaching shape is: the workbench SHOWS the behaviour, the feedback NAMES
+# it against what was just watched, and the key-terms block under the bench
+# DEFINES it. Three jobs, three places, and no term explained twice on one
+# screen. What is checked here is the naming and the defining; the headless
+# run proves they land on the right screens and that a defined term carries no
+# second definition in the panel.
+
+KEY_TERM_KEYS = re.findall(r'\{\s*key:\s*"([\w-]+)"', copy_code)
+check("the states that introduce something define their terms",
+      len(KEY_TERM_KEYS) >= 12, f"{len(KEY_TERM_KEYS)} key terms in all")
+check("a state that carries a signal is a state that defines terms",
+      all(("keyTerms:" in STATES[at]) for at in (1, 2, 3, 4, 8, 9)),
+      "a state introduces a concept and defines nothing")
+check("and a state that only practises defines none",
+      all("keyTerms:" not in STATES[at] for at in (0, 5, 6, 7, 10)),
+      "a practice state has grown a glossary")
+
+# A novice finishing the polling-against-webhook screen has to be able to
+# answer five questions. These are the sentences that answer them.
+check("what polling is, in this estate",
+      "the notification service checks the customer platform again and again"
+      in lower)
+check("what a webhook is, in this estate",
+      "the customer platform sends the new email address to the notification "
+      "service the moment it changes" in lower)
+check("which one is a pull, and why",
+      "the system that wants the information starts the exchange" in lower and
+      "that is polling, and it is a pull" in lower)
+check("which one is a push, and why",
+      "the system that has the new information starts the exchange" in lower and
+      "that is a webhook, and it is a push" in lower)
+
+check("what synchronous is, in this estate",
+      "the order service waits for finance and inventory to answer before it "
+      "carries on" in lower)
+check("what asynchronous is, in this estate",
+      "the order service carries on without waiting for the invoice to be "
+      "raised" in lower)
+check("and the run is named rather than defined a second time",
+      "answered, because the invoice number comes back in that answer. that "
+      "is synchronous" in lower and "that is asynchronous" in lower)
+
+
+# Markers belong to the teaching panel and to nothing else. The requirement,
+# the run, the readings, the mechanism tiles, the objectives and the artefact
+# stay plain: a definition can then never open over the bench, a tile stays
+# one control rather than a button inside a button, and the exported note is
+# ordinary Markdown. Only `body` and `cue` are rendered through the component,
+# so those are the only two properties a marker may sit in.
+PROPERTY_RE = re.compile(r'(?m)^\s*"?([A-Za-z_][\w-]*)"?:\s')
+MARKER_HOMES = {"body", "cue", "saw"}
+
+
+def enclosing_property(source, at):
+    """The property a character position belongs to."""
+    found = list(PROPERTY_RE.finditer(source[:at]))
+    return found[-1].group(1) if found else ""
+
+
+stray = sorted({enclosing_property(copy_code, m.start())
+                for m in MARKER_RE.finditer(copy_code)} - MARKER_HOMES)
+check("a marked term only ever appears in panel copy",
+      not stray, f"markers found in {stray}")
+check("and markers are actually used there",
+      len(list(MARKER_RE.finditer(copy_code))) >= len(DEFINITIONS))
+check("the markup asks the builders for the component",
+      "data-term-tips" in html)
+
+TIP = (REPO / "components" / "term-tip.js").read_text(encoding="utf-8")
+TIP_CSS = (REPO / "components" / "activity-kit.css").read_text(encoding="utf-8")
+check("the term is a real button, so the keyboard reaches it",
+      'createElement("button")' in TIP and 'word.type = "button"' in TIP)
+check("its definition is exposed to assistive technology",
+      'setAttribute("aria-describedby"' in TIP and
+      'setAttribute("role", "tooltip")' in TIP)
+check("the definition is not delivered as a title attribute",
+      re.search(r'\.title\s*=|setAttribute\("title"', TIP) is None,
+      "a title is hover-only in practice and cannot be dismissed")
+check("focus opens it, so it is not hover-only",
+      re.search(r'addEventListener\("focus"', TIP) is not None)
+check("a tap opens it too", re.search(r'addEventListener\("click"', TIP)
+      is not None)
+check("Escape dismisses it without moving focus",
+      TIP.count('"Escape"') >= 2)
+check("the popover is hoverable, so a pointer can reach the definition",
+      'addEventListener("mouseleave"' in TIP and "wrapper" in TIP)
+check("it is kept inside the viewport on a narrow screen",
+      "keepOnScreen" in TIP and "--term-shift" in TIP)
+# Found in a real engine at 1400px: clamping to window.innerWidth leaves the
+# popover a scrollbar's width past the content box, and the whole page gains
+# a horizontal scrollbar. documentElement.clientWidth is the right reference.
+check("and it is clamped against the content box, not the window",
+      "documentElement" in TIP and "clientWidth" in TIP and
+      "innerWidth" not in strip_comments(TIP),
+      "window.innerWidth includes the scrollbar")
+check("the id of each definition carries the instance namespace",
+      "namespace" in TIP and 'id = (namespace' in TIP)
+check("the word is bold and underlined, so nothing rests on colour",
+      re.search(r"\.term__word\s*\{[^}]*font-weight:\s*700", TIP_CSS)
+      is not None and
+      re.search(r"\.term__word\s*\{[^}]*text-decoration:\s*underline", TIP_CSS)
+      is not None)
+check("the popover is capped so it cannot span a narrow screen",
+      re.search(r"\.term__note\s*\{[^}]*max-width:\s*min\(", TIP_CSS)
+      is not None)
+check("hiding it by attribute is not defeated by an author display rule",
+      re.search(r"\.term__note\[hidden\]\s*\{[^}]*display:\s*none", TIP_CSS)
+      is not None)
+# Nothing here moves, so there is nothing for a reduced-motion preference to
+# reduce and the popover behaves identically either way.
+term_css = re.findall(r"\.term[^{]*\{[^}]*\}", TIP_CSS)
+check("the treatment has no animation, so reduced motion changes nothing",
+      not any(re.search(r"transition|animation", rule) for rule in term_css),
+      "an animated tooltip would need a reduced-motion variant")
+
+
 print("\n=== Support reduces =================================================")
 
 hints = re.findall(r'hint:\s*"([^"]*)"', copy_code)
@@ -476,10 +668,27 @@ check("every feedback tone is one the stylesheet defines",
 
 print("\n=== Behaviour, not labels ===========================================")
 
-check("choosing a mechanism runs it",
-      "runPattern" in activity_code and
-      re.search(r'addEventListener\("click", function \(\) \{ runPattern',
-                activity_code) is not None)
+# Choosing and running used to be one press. They are two acts now: a
+# mechanism is fitted into the channel between the two systems, and then run.
+# That is the difference between answering a question and building something,
+# and it is why the tiles left the panel for the bench.
+check("a mechanism is fitted into the channel",
+      "function fit(" in activity_code and "data-fitted" in activity_code)
+check("and running it is a separate act",
+      "runButton" in activity_code and
+      re.search(r'runButton\.addEventListener\("click"', activity_code) is not None)
+check("the bench moves a payload rather than only naming one",
+      "benchTick" in activity_code and "data-at" in activity_code)
+check("a mechanism can be dragged as well as pressed",
+      'setAttribute("draggable"' in activity_code and
+      'addEventListener("drop"' in activity_code)
+check("but nothing depends on dragging",
+      re.search(r'tile\.addEventListener\("click"', activity_code) is not None,
+      "the keyboard route is to press the tile")
+check("no control is ever disabled instead of absent",
+      re.search(r"<(select|fieldset|input|button)[^>]*\sdisabled", html) is None)
+check("hiding by attribute is not defeated by an author display rule",
+      re.search(r"\[hidden\]\s*\{[^}]*display:\s*none", css) is not None)
 check("a run is a sequence of ticks, drawn one at a time",
       "drawTick" in activity_code and "STEP_DELAY" in activity_code)
 check("the sequence differs per mechanism, because it is data",
@@ -511,8 +720,24 @@ check("the far-side switch is hidden before it opens, not disabled",
       re.search(r'data-hook="far-side"[^>]*hidden', html) is not None)
 check("a read-only value stands in for it until then",
       'data-hook="far-side-value"' in html and "farSide" in copy_code)
+# It belongs to ONE step. A control on screen during the six requirements
+# implies those requirements are about an outage; and the setting staying in
+# effect behind a control the learner can no longer see is worse still.
+check("exactly one state claims the availability control",
+      len([one for one in STATES if "farSide: true" in one]) == 1,
+      f"{len([one for one in STATES if 'farSide: true' in one])} states")
+check("and it is the state that teaches the outage",
+      "farSide: true" in STATES[3] and "requireOutage: true" in STATES[3])
+check("the control is shown from the state, not from a high-water mark",
+      "var ownsFarSide = Boolean(current.farSide)" in activity_code and
+      "index >= openFrom()" not in activity_code,
+      "index >= openFrom() leaves it on screen for the rest of the activity")
+check("and leaving that state puts the setting back",
+      re.search(r"if \(!ownsFarSide\) \{ far = ANSWERING; \}", activity_code)
+      is not None,
+      "a hidden switch must not still be changing what a run does")
 check("and that value says the learner gets the control shortly",
-      "you set it yourself in a moment" in lower)
+      "you set it yourself" in lower)
 # `[hidden]` is a user-agent rule and any author `display` beats it. Several
 # things here are hidden by attribute, so the activity states it once.
 check("hiding by attribute is not defeated by an author display rule",
@@ -525,6 +750,231 @@ check("and a run the learner sets up says that instead",
 check("a tried mechanism keeps its mark and stays pressable",
       re.search(r'\[data-state="tried"\]', css) is not None and
       "aria-disabled" not in activity_code)
+
+
+print("\n=== Nothing looks finished when it is half done =====================")
+
+# The defect this holds shut: the instruction to run the SECOND worked example
+# was the last sentence of ONE of the two feedback blocks, so a learner who
+# ran the other one first was told nothing, saw no continue control, and read
+# a paragraph that ended like a conclusion — at step 2 of 11. The headless run
+# walks both orders; these keep the mechanism that fixed it.
+
+check("what a step is still waiting for is derived, not written into a "
+      "sentence",
+      "stillToRun" in copy_code and
+      re.search(r"function remaining\(current\)", activity_code) is not None)
+check("and it is derived from the step's own list of demonstrations",
+      re.search(r"function remaining\(current\)[\s\S]{0,200}current\.demos",
+                activity_code) is not None)
+check("no feedback block hand-writes 'run the other one'",
+      re.search(r"now run the other", lower) is None,
+      "an instruction on one branch of a two-branch step")
+check("a worked example that has been run is marked as run",
+      re.search(r"\bran:\s*\{", copy_code) is not None and
+      'mark(patternId, "ran")' in activity_code)
+check("and the mark is styled where the tiles actually are",
+      re.search(r'\.tile\[data-state="ran"\]', css) is not None and
+      re.search(r'\.tile\[data-state="tried"\]', css) is not None,
+      "the tiles moved to the bench; the mark rules stayed in the panel")
+check("completing a step names the step it leads to",
+      "advanceLead" in copy_code and
+      re.search(r"nextLead\.textContent = COPY\.advanceLead", activity_code)
+      is not None)
+check("and it is named from the next state's own title, so it cannot drift",
+      re.search(r"COPY\.advanceLead\(COPY\.states\[index \+ 1\]\.title\)",
+                activity_code) is not None)
+check("that line is above the control rather than after it",
+      html.index('data-hook="next-lead"') < html.index('data-hook="advance"'))
+check("it is hidden again on every state change",
+      re.search(r"nextLead\.hidden = true", activity_code) is not None)
+check("a state that offers no mechanisms leaves none in the document",
+      re.search(r"clear\(trayTiles\)", activity_code) is not None)
+
+
+print("\n=== The bench survives a narrow screen, and reads at any size =======")
+
+# Two small defects, both found in a real engine and both fixed in CSS alone.
+
+# A. The token deliberately overshoots the channel on the wide layout, into
+#    the two systems either side of it. Stacked, there is nothing either side
+#    to overshoot into, and at 320px it pushed the page wider than the
+#    viewport. It is capped and its travel is pulled inside the channel.
+NARROW_BLOCKS = [found for found in
+                 re.findall(r"@media \(max-width: 40rem\)\s*\{(.*?)\n\}",
+                            css, re.S)]
+narrow = next((one for one in NARROW_BLOCKS if "bench__payload" in one), None)
+check("the narrow layout constrains the moving token",
+      narrow is not None,
+      "the overshoot is only safe where there is something to overshoot into")
+# It also has to come AFTER the rules it overrides: both sit at the same
+# specificity, so order is the only thing deciding which one wins. This is
+# the mistake that made the first attempt at the fix do nothing at all.
+check("and it is placed after the positions it overrides, or it does nothing",
+      narrow is None or
+      css.index(narrow) > css.rindex('.bench__payload[data-at="target"] '
+                                     "{ left: 118%; }"),
+      "same specificity: the later rule wins")
+if narrow:
+    block = narrow
+    ends = [int(n) for n in
+            re.findall(r'bench__payload\[data-at="(?:source|target)"\]\s*\{\s*'
+                       r"left:\s*(\d+)%", block)]
+    cap = re.search(r"bench__payload\s*\{[^}]*max-width:\s*(\d+)%", block)
+    check("both ends of its travel stay inside the channel",
+          len(ends) == 2 and cap is not None and
+          min(ends) - int(cap.group(1)) / 2 >= 0 and
+          max(ends) + int(cap.group(1)) / 2 <= 100,
+          f"travel {ends} with a {cap.group(1) if cap else '?'}% cap")
+    check("and it still travels, so the movement is not what was removed",
+          len(set(ends)) == 2, f"{ends}")
+    check("nothing is truncated to achieve it",
+          "text-overflow" not in block and "ellipsis" not in block,
+          "a truncated label is a defect, not a fix")
+
+# B. A status word set in a rule colour. The tone tokens clear 3.5:1, which is
+#    what a 4px rule needs and not what a line of type needs.
+check("a status word takes a text-strength tone, not a rule one",
+      re.search(r'\.bench__node\[data-state="waiting"\][^{]*\{[^}]*'
+                r"color:\s*var\(--tone-caution-text\)", css) is not None and
+      re.search(r'\.bench__node\[data-state="carrying"\][^{]*\{[^}]*'
+                r"color:\s*var\(--tone-affirm-text\)", css) is not None and
+      re.search(r'\.bench__node\[data-state="silent"\][^{]*\{[^}]*'
+                r"color:\s*var\(--tone-warn-text\)", css) is not None)
+check("while the rule beside it keeps the rule token",
+      re.search(r"border-color:\s*var\(--tone-affirm\)", css) is not None)
+check("no tone rule token is used as text anywhere in this activity",
+      re.search(r"(?<![-\w])color:\s*var\(--tone-"
+                r"(?:affirm|caution|warn|neutral)\)", css) is None,
+      "the header of activity.css says these are rules, never text")
+
+tokens = (REPO / "assets" / "css" / "tokens.css").read_text(encoding="utf-8")
+check("the text-strength tones are real tokens, in both themes",
+      tokens.count("--tone-affirm-text") == 2 and
+      tokens.count("--tone-caution-text") == 2 and
+      tokens.count("--tone-warn-text") == 2)
+contrast = (REPO / "scripts" / "check-contrast.py").read_text(encoding="utf-8")
+check("and the contrast check measures them at 4.5:1, not 3:1",
+      contrast.count('"--tone-affirm-text"') >= 3 and
+      re.search(r'"--tone-affirm-text", "--colour-surface", 4\.5', contrast)
+      is not None,
+      "a comment that is not checked is a wish")
+
+
+print("\n=== The recap, the quick check and the way back in ==================")
+
+check("the recap gives each mechanism a line about what was watched",
+      len(re.findall(r"\bsaw:", copy_code)) == 6,
+      f"{len(re.findall(r'saw:', copy_code))} lines")
+check("and those lines recall this estate rather than defining the term",
+      all(term in lower for term in
+          ("the customer website asked for a stock figure",
+           "the notification service asked again and again")))
+check("the general 'what it is for' line is still what the export carries",
+      len(re.findall(r"\bforWhat:", copy_code)) == 6 and
+      "each.forWhat" in activity_code)
+check("the two columns are separate blocks, so a narrow screen can stack them",
+      'data-hook="recap"' in html and 'class="pipe-workspace"' in html and
+      html.index('data-hook="recap"') < html.index("estate-panel"))
+check("the layout is one column until there is room for two",
+      re.search(r"\.pipe-layout\s*\{[^}]*grid-template-columns:\s*1fr",
+                css) is not None and
+      re.search(r"@media \(min-width: 62rem\)\s*\{\s*\[data-activity="
+                r'"pick-the-pipe"\]\s*\.pipe-layout', css) is not None)
+check("and nothing in the recap or the check is given a fixed width",
+      re.search(r"\.(?:recap-list|quiz)[^{]*\{[^}]*[^-]width:\s*\d", css)
+      is None,
+      "a fixed width is what overflows a narrow screen")
+
+QUIZ = blocks_for("quickCheck", copy_code)
+STEMS = re.findall(r"\bstem:", copy_code)
+check("a quick check exists", len(QUIZ) == 1)
+check("it is short: five questions at most",
+      1 <= len(STEMS) <= 5, f"{len(STEMS)} questions")
+check("every question offers at least two answers",
+      len(re.findall(r"options:\s*\[", copy_code)) == len(STEMS))
+check("exactly one answer per question is the fitting one",
+      len(re.findall(r"fits:\s*true", copy_code)) == len(STEMS),
+      f"{len(re.findall(r'fits: true', copy_code))} for {len(STEMS)} questions")
+
+# Where the fitting answer sits, question by question. Authored, never
+# shuffled: a runtime shuffle would give two learners different pages and
+# would change under a reload. The headless run proves the same thing by
+# pressing the options; this proves the SOURCE is what makes it deterministic.
+ANSWER_AT = []
+if QUIZ:
+    for options in re.findall(r"options:\s*\[(.*?)\n        \]", QUIZ[0], re.S):
+        entries = re.split(r"\{\s*text:", options)[1:]
+        ANSWER_AT.append([at for at, one in enumerate(entries, start=1)
+                          if "fits: true" in one])
+check("every question has exactly one fitting answer, in one place",
+      all(len(at) == 1 for at in ANSWER_AT) and len(ANSWER_AT) == len(STEMS),
+      f"{ANSWER_AT}")
+POSITIONS = [at[0] for at in ANSWER_AT if len(at) == 1]
+check("the first option is not the answer to most of them",
+      POSITIONS.count(1) <= 2, f"{POSITIONS}")
+check("and the answer moves around: at least three positions are used",
+      len(set(POSITIONS)) >= 3, f"{POSITIONS}")
+check("nothing shuffles the options at runtime",
+      "Math.random" not in activity_code and "Math.random" not in copy_code and
+      re.search(r"\bsort\s*\(", activity_code) is None,
+      "the order has to survive a reload and be the same for two learners")
+check("every answer carries its own technical reason",
+      len(re.findall(r"\bwhy:", copy_code)) >= len(STEMS) * 2)
+if QUIZ:
+    quiz_text = learner_strings(QUIZ[0]).lower()
+    check("no answer is scored, tallied or badged",
+          re.search(r"\bscore\b|\bpoints\b|\bbadge\b|\bcorrect\b|"
+                    r"\bwell done\b|\d+\s*(?:/|out of)\s*\d+", quiz_text)
+          is None,
+          "retrieval practice, not a test")
+    check("and it says outright that nothing was scored",
+          "nothing was scored" in quiz_text)
+    check("the questions are about decisions, not about vocabulary",
+          re.search(r"what does .* mean|which term|what is the term",
+                    quiz_text) is None)
+check("it can be left at any point",
+      "backLabel" in copy_code and
+      re.search(r'quizBack\.addEventListener\("click"', activity_code)
+      is not None)
+
+check("a way back into the mechanisms is offered",
+      "replayLabel" in copy_code and "replayTarget" in copy_code)
+check("and it goes to the one state where every mechanism can be run",
+      re.search(r"replayTarget: true", copy_code) is not None and
+      re.search(r'offers:\s*\[[^\]]*pat-soap[^\]]*\][\s\S]{0,200}'
+                r"replayTarget: true", copy_code) is not None)
+check("going back clears nothing",
+      re.search(r'replayButton\.addEventListener\("click"[\s\S]{0,400}?\}\);',
+                activity_code) is not None and
+      not re.search(r'replayButton\.addEventListener\("click"[\s\S]{0,400}?'
+                    r"(?:settled = \{\}|shell\.reset)", activity_code),
+      "the way back must not throw away settled requirements")
+check("a state already completed offers its route onward again",
+      "completed[index]" in activity_code and
+      re.search(r"completed\[index\] = true", activity_code) is not None)
+check("and a reset still clears that record",
+      re.search(r"onReset\(function[\s\S]*?completed = \{\}", activity_code)
+      is not None)
+check("Finish leads to the thing the learner takes away",
+      "finishRecapLabel" in copy_code and
+      re.search(r'finishButton\.addEventListener\("click"[\s\S]{0,300}'
+                r"artefactBlock", activity_code) is not None)
+def button_for(hook):
+    """The <button> tag carrying a data-hook, whitespace and order aside."""
+    found = re.search(r"<button\b[^>]*\bdata-hook=\"" + hook + r"\"[^>]*>", html)
+    if found:
+        return found.group(0)
+    found = re.search(r"<button\b[^>]*>", html)
+    return ""
+
+
+check("the ways back in are secondary, and Finish is not",
+      'data-variant="secondary"' in button_for("quick-check") and
+      'data-variant="secondary"' in button_for("replay") and
+      "button--primary" in button_for("finish") and
+      'data-variant="secondary"' not in button_for("finish"),
+      "the action hierarchy at the recap is not visible")
 
 
 print("\n=== The sequence ends, and says so ==================================")
@@ -657,6 +1107,15 @@ finished = subprocess.run(
      "--forbid", "input[disabled]",
      "--forbid", '[data-hook="run"] > *',
      "--forbid", "[data-choice]",
+     # The bench is on screen from the first state — it is the workspace, and
+     # an empty one is still the two systems and the space between them. What
+     # must NOT be there yet is anything that has moved or been fitted.
+     "--visible", '[data-hook="bench"]',
+     "--visible", '[data-hook="slot"]',
+     "--hidden", '[data-hook="payload"]',
+     "--hidden", '[data-hook="bay"]',
+     "--hidden", '[data-hook="run-button"]',
+     "--present", '[data-hook="bench"] .bench__node', "--count", "2",
      "--present", '[data-hook="lanes"] > *', "--count", "2"],
     capture_output=True, text=True)
 if "SKIP" in finished.stdout:
@@ -666,6 +1125,28 @@ else:
     check("the opening state renders as intended in a real browser",
           finished.returncode == 0, finished.stdout.strip())
     for line in finished.stdout.strip().splitlines():
+        print("      " + line.strip())
+
+# The narrow bench, AFTER something has moved. This is the one that mattered:
+# the token only left the page once a run had pushed it to its far position,
+# so a probe that merely loads the page saw nothing wrong. The engine's
+# headless window floors at about 500 CSS px, so this exercises the same
+# single-column regime (it begins at 640px) rather than 320 exactly; the
+# containment itself is proportional and is checked arithmetically above.
+narrow_run = subprocess.run(
+    [sys.executable, str(SMOKE), str(ACTIVITY / "index.html"),
+     "--width", "320", "--no-overflow", "--settle-ms", "700",
+     "--timeout", "240",
+     "--click", '[data-hook="advance"]',
+     "--click", '[data-choice="pat-poll"]',
+     "--click", '[data-hook="run-button"]'],
+    capture_output=True, text=True)
+if "SKIP" in narrow_run.stdout:
+    print("  SKIP  narrow-screen smoke test (no browser found)")
+else:
+    check("a run on a narrow screen does not push the page sideways",
+          narrow_run.returncode == 0, narrow_run.stdout.strip())
+    for line in narrow_run.stdout.strip().splitlines():
         print("      " + line.strip())
 
 

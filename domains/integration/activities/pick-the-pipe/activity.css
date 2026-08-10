@@ -188,6 +188,309 @@
   color: var(--colour-text-muted);
 }
 
+/* -------------------------------------------------------------------------
+   The bench
+   -------------------------------------------------------------------------
+   Two systems and the space between them. The token that travels is one
+   element moved between three anchor positions, so its direction is real
+   rather than drawn: left to right is the holder sending, right to left is
+   the wanter asking.
+
+   Every state here is also a word — Waiting, Carrying on, Not answering,
+   Changed, and the token's own label — so the bench survives with no colour,
+   and it is aria-hidden because the transcript beneath carries all of it in
+   reading order.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  [data-activity="pick-the-pipe"] .bench { grid-template-columns: 1fr; }
+}
+
+[data-activity="pick-the-pipe"] .bench__node {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  transition: box-shadow 160ms ease;
+}
+
+[data-activity="pick-the-pipe"] .bench__node[data-busy] {
+  box-shadow: inset 0 0 0 2px var(--colour-accent);
+}
+
+[data-activity="pick-the-pipe"] .bench__name {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="pick-the-pipe"] .bench__role {
+  margin: 0.1rem 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* The status is the sync/async axis, and it is a word before it is a tint. */
+[data-activity="pick-the-pipe"] .bench__status {
+  display: inline-block;
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--colour-text-muted);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* The WORD takes the -text token and the RULE takes the plain one. They are
+   the same hue; the text one is a step further along in lightness so it
+   clears 4.5:1 on the bench node, which a 3.5:1 rule colour does not. See
+   the tone block in assets/css/tokens.css. */
+[data-activity="pick-the-pipe"] .bench__node[data-state="waiting"] .bench__status {
+  color: var(--tone-caution-text);
+  border-color: var(--tone-caution);
+}
+
+[data-activity="pick-the-pipe"] .bench__node[data-state="carrying"] .bench__status {
+  color: var(--tone-affirm-text);
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="pick-the-pipe"] .bench__node[data-state="silent"] .bench__status {
+  color: var(--tone-warn-text);
+  border-color: var(--tone-warn);
+  border-style: dashed;
+}
+
+[data-activity="pick-the-pipe"] .bench__node[data-state="changed"] .bench__status {
+  color: var(--colour-accent);
+  border-color: var(--colour-accent);
+}
+
+/* --- the records a scheduled transfer waits for ------------------------- */
+
+[data-activity="pick-the-pipe"] .bench__pile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: var(--space-2);
+}
+
+[data-activity="pick-the-pipe"] .bench__record {
+  width: 0.6rem;
+  height: 3px;
+  background-color: var(--colour-border-strong);
+}
+
+[data-activity="pick-the-pipe"] .bench__pile-note {
+  width: 100%;
+  margin-top: 0.3rem;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* --- the channel -------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .bench__channel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 7rem;
+  padding: var(--space-3) 0;
+  border-top: 2px dashed var(--colour-border);
+  border-bottom: 2px dashed var(--colour-border);
+}
+
+[data-activity="pick-the-pipe"] .bench__slot {
+  padding: 0.35rem 0.7rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: center;
+  color: var(--colour-text-muted);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="pick-the-pipe"] .bench__slot[data-fitted] {
+  color: var(--colour-text);
+  border-style: solid;
+  border-color: var(--colour-accent);
+}
+
+[data-activity="pick-the-pipe"] .bench__slot[data-over] {
+  border-color: var(--colour-accent);
+  background-color: var(--colour-surface);
+}
+
+/* Where a message sits when nothing has taken it yet. It stays visible: "it
+   is still here and nothing has processed it" is the lesson. */
+[data-activity="pick-the-pipe"] .bench__bay {
+  width: 100%;
+  padding: var(--space-2);
+  text-align: center;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="pick-the-pipe"] .bench__bay-name {
+  margin: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .bench__bay[data-holding] {
+  border-style: solid;
+  border-color: var(--tone-caution);
+}
+
+[data-activity="pick-the-pipe"] .bench__held {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.15rem 0.45rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  border: 1px solid var(--tone-caution);
+  border-radius: var(--radius-sm);
+}
+
+/* --- the token that moves ----------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .bench__payload {
+  position: absolute;
+  top: 0.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.2rem 0.55rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border-radius: var(--radius-sm);
+  transition: left 420ms ease;
+}
+
+[data-activity="pick-the-pipe"] .bench__payload[data-at="source"] { left: -18%; }
+[data-activity="pick-the-pipe"] .bench__payload[data-at="middle"] { left: 50%; }
+[data-activity="pick-the-pipe"] .bench__payload[data-at="target"] { left: 118%; }
+
+/* THE TOKEN MUST NOT LEAVE THE CHANNEL ON A NARROW SCREEN.
+   -------------------------------------------------------------------------
+   On the wide layout the two systems sit left and right of the channel and
+   the token deliberately overshoots into them, which is why its travel above
+   is -18% to 118%. Stacked, the systems are above and below, so the overshoot
+   buys nothing — and it pushed the token past the right edge of the page and
+   gave the whole document a horizontal scrollbar.
+
+   Capping the width at 60% and travelling between 30% and 70% keeps both ends
+   inside the channel whatever the token says: the box is centred on `left`,
+   so its half-width is at most 30%. `left` still animates, so the movement —
+   which is the teaching — is unchanged.
+
+   THIS BLOCK MUST STAY BELOW THE RULES IT OVERRIDES. Both sit at the same
+   specificity (0,3,0), so the later one wins; put it beside the `.bench`
+   media query further up and the base positions quietly win instead. */
+@media (max-width: 40rem) {
+  [data-activity="pick-the-pipe"] .bench__payload {
+    max-width: 60%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  [data-activity="pick-the-pipe"] .bench__payload[data-at="source"] { left: 30%; }
+  [data-activity="pick-the-pipe"] .bench__payload[data-at="target"] { left: 70%; }
+}
+
+/* Direction is in the movement; the arrow states it for a still frame. */
+[data-activity="pick-the-pipe"] .bench__payload::after { content: " →"; }
+[data-activity="pick-the-pipe"] .bench__payload[data-flow="back"]::after { content: " ←"; }
+
+/* --- the tray ----------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .tray { margin-bottom: var(--space-4); }
+
+[data-activity="pick-the-pipe"] .tray__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .tray__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-activity="pick-the-pipe"] .tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: var(--target);
+  padding: 0.5rem 0.8rem;
+  font: inherit;
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+}
+
+[data-activity="pick-the-pipe"] .tile:hover { border-color: var(--colour-accent); }
+[data-activity="pick-the-pipe"] .tile[data-dragging] { opacity: 0.5; }
+
+[data-activity="pick-the-pipe"] .tile[aria-pressed="true"] {
+  border-color: var(--colour-accent);
+  box-shadow: inset 0 0 0 2px var(--colour-accent);
+}
+
+[data-activity="pick-the-pipe"] .tile__name {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+[data-activity="pick-the-pipe"] .tile__what {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .tray__actions { margin-top: var(--space-3); }
+
+/* `[hidden]` is a user-agent rule and any author `display` beats it. The run
+   control carries `.button`, which sets `display: inline-flex` in site.css,
+   so hiding it by attribute alone would leave it on screen. */
+[data-activity="pick-the-pipe"] [hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="pick-the-pipe"] .bench__payload,
+  [data-activity="pick-the-pipe"] .bench__node { transition: none; }
+}
+
+@media (forced-colors: active) {
+  [data-activity="pick-the-pipe"] .bench__payload { border: 1px solid CanvasText; }
+  [data-activity="pick-the-pipe"] .bench__node[data-state] .bench__status,
+  [data-activity="pick-the-pipe"] .bench__held { border: 1px solid CanvasText; }
+}
+
 [data-activity="pick-the-pipe"] .lanes {
   display: grid;
   gap: var(--space-2);
@@ -468,9 +771,235 @@
 }
 
 /* A tried choice stays fully pressable, and says so: running the others after
-   settling on one is how a learner checks the answer they were given. */
-[data-activity="pick-the-pipe"] .estate-panel__choices button[data-state="tried"] {
+   settling on one is how a learner checks the answer they were given.
+
+   The tiles moved from the panel onto the bench, so these are matched on the
+   tile as well. The panel selector is kept for any choice control that is
+   still rendered there. */
+[data-activity="pick-the-pipe"] .estate-panel__choices button[data-state="tried"],
+[data-activity="pick-the-pipe"] .tile[data-state="tried"] {
   border-style: dashed;
+}
+
+/* A worked example that has been run. There is no right answer to mark on a
+   demonstration step, but there IS progress to show — which of the pair is
+   done — and a learner who cannot see that is a learner who cannot tell a
+   half-finished step from a finished one. The tick is decoration; the tile
+   carries "Run" as visually-hidden text beside it, and the feedback names
+   what is still to run in a sentence.
+
+   The tone token is the BORDER and nothing else. It clears 3:1, which is
+   what a boundary needs and is not what a line of small type needs, and the
+   header of this file says so. */
+[data-activity="pick-the-pipe"] .tile[data-state="ran"] {
+  border-color: var(--tone-affirm);
+  border-width: 2px;
+  background-color: var(--colour-surface-raised);
+}
+
+/* The sentence naming what a step is still waiting for. Set apart from the
+   explanation above it, because it is an instruction rather than a reading. */
+[data-activity="pick-the-pipe"] .feedback__remaining {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--colour-border);
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------
+   Key terms
+   -------------------------------------------------------------------------
+   Immediately under the workbench. The bench shows the behaviour; this names
+   and defines it. Only the terms the current interaction needs — a state that
+   introduces a concept carries them, a state that practises one carries none.
+
+   It is a plain, always-visible definition list. Nothing here is behind a
+   hover, a disclosure or a tooltip, because these are the words a learner
+   needs in order to follow the step they are on.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .key-terms {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-top: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="pick-the-pipe"] .key-terms__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* Two columns once there is room for two definitions side by side. Below
+   that they stack, which is the reading order in the markup anyway. */
+@media (min-width: 40rem) {
+  [data-activity="pick-the-pipe"] .key-terms__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-5);
+  }
+}
+
+[data-activity="pick-the-pipe"] .key-terms__item {
+  min-width: 0;
+}
+
+[data-activity="pick-the-pipe"] .key-terms__item dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+[data-activity="pick-the-pipe"] .key-terms__item dd {
+  margin: 0.15rem 0 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   What the next step is
+   -------------------------------------------------------------------------
+   Sits directly above the continue control, and only once a step is actually
+   complete. This is the fix for the worst thing this activity did: finish a
+   pair of worked examples and read like it had ended, at step 2 of 11.
+   ---------------------------------------------------------------------- */
+
+/* -------------------------------------------------------------------------
+   The recap, as two columns
+   -------------------------------------------------------------------------
+   The recap is the one state with no pair of systems, so the workspace column
+   is free. The six mechanisms go there and the two questions stay in the
+   panel: on a wide screen they read side by side, and on a narrow one they
+   stack in that order, because the mechanisms are what the learner watched
+   and the questions are what they take away.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .recap-list,
+[data-activity="pick-the-pipe"] .quiz {
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-top: 3px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="pick-the-pipe"] .recap-list__title,
+[data-activity="pick-the-pipe"] .quiz__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+
+[data-activity="pick-the-pipe"] .recap-list__items {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-activity="pick-the-pipe"] .recap-list__items > li {
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+[data-activity="pick-the-pipe"] .recap-list__name {
+  font-weight: 700;
+}
+
+[data-activity="pick-the-pipe"] .recap-list__saw {
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The quick check
+   -------------------------------------------------------------------------
+   Retrieval practice, in the column the six mechanisms were in. One question
+   at a time. There is no score element here because there is no score: an
+   option is marked so the learner can see what they pressed, and the reason
+   is a sentence.
+   ---------------------------------------------------------------------- */
+
+[data-activity="pick-the-pipe"] .quiz__lead,
+[data-activity="pick-the-pipe"] .quiz__progress {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="pick-the-pipe"] .quiz__progress {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+[data-activity="pick-the-pipe"] .quiz__stem {
+  margin: var(--space-3) 0;
+  max-width: var(--measure);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+[data-activity="pick-the-pipe"] .quiz__options {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+[data-activity="pick-the-pipe"] .quiz__option {
+  min-height: var(--target);
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+[data-activity="pick-the-pipe"] .quiz__option:hover {
+  border-color: var(--colour-accent);
+}
+
+/* The mark on an option that has been pressed. Every option stays pressable,
+   so the others can be read too. Border only: the tone tokens clear 3:1,
+   which is what a boundary needs. */
+[data-activity="pick-the-pipe"] .quiz__option[data-state="fits"] {
+  border-color: var(--tone-affirm);
+  border-width: 2px;
+}
+
+[data-activity="pick-the-pipe"] .quiz__option[data-state="tried"] {
+  border-color: var(--tone-warn);
+  border-style: dashed;
+}
+
+[data-activity="pick-the-pipe"] .quiz__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+[data-activity="pick-the-pipe"] .estate-panel__next {
+  margin: var(--space-4) 0 var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 /* -------------------------------------------------------------------------

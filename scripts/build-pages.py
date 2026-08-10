@@ -302,6 +302,8 @@ def activity_page(activity, domain):
         scripts.append(f'  <script src="{root}components/artefact-export.js" defer></script>')
     if "data-estate-diagram" in body:
         scripts.append(f'  <script src="{root}components/estate-diagram.js" defer></script>')
+    if "data-term-tips" in body:
+        scripts.append(f'  <script src="{root}components/term-tip.js" defer></script>')
     # A shared estate, embedded by build-estates.py. Loads before copy.js
     # because the copy refers to it.
     if (activity.dir / "estate.js").exists():

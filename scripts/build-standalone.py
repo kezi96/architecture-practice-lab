@@ -129,6 +129,7 @@ CONDITIONAL_JS = {
     "data-learner-help": REPO / "components" / "learner-help.js",
     "data-artefact-export": REPO / "components" / "artefact-export.js",
     "data-estate-diagram": REPO / "components" / "estate-diagram.js",
+    "data-term-tips": REPO / "components" / "term-tip.js",
 }
 
 # Rule blocks whose selectors are *entirely* site chrome. A block is dropped

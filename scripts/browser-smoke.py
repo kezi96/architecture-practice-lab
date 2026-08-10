@@ -79,11 +79,33 @@ PROBE = """
 window.addEventListener("load", function () {
   setTimeout(function () {
     var spec = %s;
-    var report = { visible: {}, hidden: {}, forbidden: {}, counts: {} };
+    var report = { visible: {}, hidden: {}, forbidden: {}, counts: {},
+                   overflow: null, missedClicks: [] };
     function shown(el) {
       if (!el) { return false; }
       var style = getComputedStyle(el);
       return style.display !== "none" && style.visibility !== "hidden";
+    }
+    /* Press things before reading. A defect that only appears once the
+       learner has done something — a token that has moved, a panel that has
+       opened — is invisible to a probe that only loads the page. */
+    spec.click.forEach(function (s) {
+      var el = document.querySelector(s);
+      if (el) { el.click(); } else { report.missedClicks.push(s); }
+    });
+    if (spec.noOverflow) {
+      var root = document.documentElement;
+      var wide = [];
+      Array.prototype.forEach.call(document.querySelectorAll("*"), function (el) {
+        var b = el.getBoundingClientRect();
+        if (b.width > 0 && (b.right > root.clientWidth + 1 || b.left < -1)) {
+          wide.push((el.tagName + "." + (el.className || "")).slice(0, 44));
+        }
+      });
+      report.overflow = { viewport: window.innerWidth,
+                          clientWidth: root.clientWidth,
+                          scrollWidth: root.scrollWidth,
+                          offenders: wide.slice(0, 5) };
     }
     spec.visible.forEach(function (s) {
       var el = document.querySelector(s);
@@ -127,7 +149,7 @@ def as_url(path):
     return path.resolve().as_uri()
 
 
-def run(page, spec, browser, settle_ms, timeout_s):
+def run(page, spec, browser, settle_ms, timeout_s, width=1400):
     """Render `page` with the probe appended and return its report."""
     source = page.read_text(encoding="utf-8")
     probe = PROBE % (json.dumps(spec), settle_ms)
@@ -141,7 +163,8 @@ def run(page, spec, browser, settle_ms, timeout_s):
     try:
         finished = subprocess.run(
             [browser, "--headless=new", "--disable-gpu", "--no-sandbox",
-             "--virtual-time-budget=%d" % (settle_ms + 4000),
+             "--virtual-time-budget=%d" % (settle_ms + 8000),
+             "--window-size=%d,%d" % (width, 900),
              "--dump-dom", as_url(temporary)],
             capture_output=True, text=True, timeout=timeout_s)
     finally:
@@ -174,6 +197,13 @@ def main():
                         help="must match --count nodes; repeat in step with it")
     parser.add_argument("--count", action="append", default=[], type=int,
                         help="the expected count for each --present")
+    parser.add_argument("--click", action="append", default=[],
+                        metavar="SELECTOR",
+                        help="press this before reading; repeat, in order")
+    parser.add_argument("--no-overflow", action="store_true",
+                        help="the document must not be wider than the viewport")
+    parser.add_argument("--width", type=int, default=1400,
+                        help="window width in CSS pixels (engine floor ~500)")
     parser.add_argument("--settle-ms", type=int, default=500,
                         help="how long to wait after load before reading")
     parser.add_argument("--timeout", type=int, default=120)
@@ -200,9 +230,12 @@ def main():
         "hidden": arguments.hidden,
         "forbid": arguments.forbid,
         "count": [[s, 0] for s in arguments.present],
+        "click": arguments.click,
+        "noOverflow": arguments.no_overflow,
     }
 
-    report = run(page, spec, browser, arguments.settle_ms, arguments.timeout)
+    report = run(page, spec, browser, arguments.settle_ms, arguments.timeout,
+                 arguments.width)
     if report is None:
         # Every assertion would fail together, and the reason is worth saying
         # once rather than fifteen times: the page's scripts did not run.
@@ -231,6 +264,20 @@ def main():
         failures += 0 if ok else 1
         print(f"  {'PASS' if ok else 'FAIL'}  {expected} of {selector}"
               f"{'' if ok else f'  (found {found})'}")
+
+    for selector in report.get("missedClicks", []):
+        failures += 1
+        print(f"  FAIL  nothing to press: {selector}")
+
+    over = report.get("overflow")
+    if over is not None:
+        ok = over["scrollWidth"] <= over["clientWidth"]
+        failures += 0 if ok else 1
+        detail = "" if ok else (f"  ({over['scrollWidth']}px of content in "
+                                f"{over['clientWidth']}px: "
+                                f"{', '.join(over['offenders'])})")
+        print(f"  {'PASS' if ok else 'FAIL'}  no horizontal overflow at "
+              f"{over['viewport']}px{detail}")
 
     return 1 if failures else 0
 

@@ -120,6 +120,24 @@
   --tone-warn: #BE686E;      /* 3.52:1 — wrong, or a real hazard          */
   --tone-neutral: #8B8071;   /* 3.50:1 — informational, no verdict        */
 
+  /* The same four tones at TEXT strength.
+     -----------------------------------------------------------------------
+     The rule tokens above are chosen for a 4px rule and clear 3.5:1, which
+     is the threshold for a graphical boundary and NOT the threshold for a
+     line of type (WCAG 1.4.3 asks 4.5:1). An activity that wanted a toned
+     status word therefore had a choice between the wrong colour and no
+     colour, and reached for the wrong one.
+
+     These are the same hue and saturation, one step along in lightness, and
+     they clear 4.5:1 against the page, the surface and the raised surface in
+     both themes. Use a `-text` token wherever the tone is on a glyph or a
+     word; use the plain token for rules, borders and fills.
+     --------------------------------------------------------------------- */
+  --tone-affirm-text: #437138;   /* 5.19:1 page · 4.84:1 surface  */
+  --tone-caution-text: #7C6330;  /* 5.15:1 page · 4.81:1 surface  */
+  --tone-warn-text: #A7484F;     /* 5.16:1 page · 4.81:1 surface  */
+  --tone-neutral-text: #6E655A;  /* 5.17:1 page · 4.82:1 surface  */
+
   /* -----------------------------------------------------------------------
      Chart series
      -----------------------------------------------------------------------
@@ -219,6 +237,11 @@
     --tone-caution: #826833;
     --tone-warn: #B04C52;
     --tone-neutral: #746B5F;
+
+    --tone-affirm-text: #5A984B;   /* 5.31:1 page · 5.06:1 surface */
+    --tone-caution-text: #A58441;  /* 5.26:1 page · 5.02:1 surface */
+    --tone-warn-text: #C37378;     /* 5.32:1 page · 5.07:1 surface */
+    --tone-neutral-text: #92887A;  /* 5.30:1 page · 5.06:1 surface */
 
     --chart-series-a: #D28763;  /* 6.50:1 on dark page */
     --chart-series-b: #719EC5;  /* 6.51:1 on dark page */

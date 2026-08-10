@@ -171,6 +171,158 @@ Illustration:
 
 ---
 
+## Concrete technical language
+
+The rule above says *name the actor*. This section says what that means in
+practice, because the commonest way to break it is not corporate register. It
+is compression: a sentence gets shorter, an actor turns into a role noun, and
+the result is brief, accurate and much harder to picture.
+
+**Short is not the same as clear.** The target is an experienced lecturer
+explaining a diagram to a student, out loud.
+
+### Named actor, concrete action, clear consequence
+
+Write:
+
+> Order Service sends a request to Payment Service and waits for a response.
+
+Not:
+
+> The starter initiates an exchange and waits for the far side.
+
+Avoid abstractions that stand in for a system that could simply be named:
+
+- *starter*, *initiating side*, *far side*, *counterpart*, *the other party*
+- *information holder*, *information seeker*, *requesting party*
+- *mechanism choice*, *exchange behaviour*, *retrieval occurs*
+
+Where the copy genuinely has to speak about any system — a definition, a
+recap — say **the system that** does the thing, not a role noun invented for
+the sentence: "the system that has the new information", not "the holder".
+
+Prefer a verb with a subject to a noun that hides one:
+
+| Prefer | Not |
+| --- | --- |
+| Payment Service sends a response. | Response delivery occurs. |
+| Customer Platform checks for a new status. | The information seeker initiates retrieval. |
+| Order Service cannot carry on until Payment Service answers. | The interaction is blocking for the initiator. |
+
+Technical precision stays. The sentence *around* the technical term is
+ordinary English.
+
+### Questions the learner is asked
+
+Ask them as questions a person would ask:
+
+> Which system sends the first message?
+> Does that system have to wait for a reply?
+> What happens if the receiving system is unavailable?
+
+Not:
+
+> Say which system starts an exchange, and whether the starter has to wait.
+
+### Do not ask a rhetorical question when a statement is clearer
+
+If the learner is not actually expected to answer, say the thing.
+
+> **Avoid:** And what did the order service still have to wait for?
+>
+> **Prefer:** The order service still waited for the integration platform to
+> accept the message.
+
+The same goes for *Notice that…* and *Watch what happens to…* attached to
+something already on screen. An instruction to look is only worth its words
+when the learner would otherwise look somewhere else.
+
+### Explain once
+
+An interactive activity has three layers, and each one has a different job.
+Using two of them for the same job is the commonest way a good screen becomes
+a tiring one.
+
+| Layer | Job |
+| --- | --- |
+| Visual | show what happened |
+| Status and transcript | show the state that matters, and stand as the text equivalent |
+| Explanation | name the technical principle |
+
+So: do not show a behaviour, then restate it in a status panel, then narrate
+it again in a paragraph. After a run, the explanation says the **result** and
+the **principle** — not the sequence the learner has just watched and can
+still read beside it.
+
+This is not licence to delete the text equivalent. Where the visual is
+`aria-hidden`, its transcript is the only representation some readers get, and
+it stays visible. What goes is the third telling, in prose.
+
+### Habitual AI constructions
+
+These are not banned words. They are constructions that arrive by habit
+rather than by decision, and each one costs a learner something:
+
+- *The key is…*, *The point is…*, *What matters is…* — announces importance
+  instead of explaining.
+- *This is not X; it is Y* and other unasked-for contrasts — answers an
+  argument the learner has not had.
+- *Rather than…* used to reframe a sentence that was already clear.
+- Compressed rhetorical fragments. *Two ways, one message.*
+- A vague label where the system has a name.
+- Explaining something clearly and then explaining it again, one abstraction
+  higher, in the next sentence. The second sentence is the one to cut.
+
+Use any of them where it genuinely improves the explanation. The test is
+whether you would say it out loud to one student.
+
+### Nutshell definitions
+
+A learner meets `push`, `pull`, `polling`, `webhook`, `synchronous`,
+`asynchronous`, `queue`, `batch`, `SFTP`, `REST API` and `SOAP` in the same
+hour. Keeping the real term is required (see above); assuming it is understood
+is not.
+
+Give every important technical term a definition of one or two plain
+sentences, at the moment it is first needed:
+
+> **Polling** — Asking again and again, on a timer, whether anything has
+> changed.
+>
+> **Asynchronous** — The system that started does not need the receiving work
+> finished before it carries on.
+
+Order the teaching **experience → plain explanation → technical name**. The
+learner watches Order Service wait, reads *it could not carry on until Payment
+Service answered*, and only then meets the word `synchronous`. Leading with
+the term and defining it afterwards makes the learner decode instead of
+recognise.
+
+Check every definition for technical accuracy before it ships. A definition
+that is easy to read and wrong is worse than the term on its own.
+
+### Defined terms on screen
+
+Where an important term appears in learner copy, mark it up so its definition
+is available without leaving the sentence:
+
+- the term is **visibly bold** and still reads as ordinary running text;
+- its definition appears on **hover, keyboard focus and tap** — never hover
+  alone, which excludes keyboard and touch entirely;
+- the definition is exposed to assistive technology, not only drawn;
+- the popover is small, restrained, and dismissible with `Escape`;
+- it must not cover the workspace the learner is being asked to look at.
+
+`components/term-tip.js` is the implementation.
+
+**A tooltip is support, not a hiding place.** Nothing a learner needs in order
+to do the current step may live only inside one. At the first important
+teaching moment, the surrounding sentence and the visual still have to make
+the concept understandable on their own. The tooltip answers *remind me what
+polling means*, not *find the hidden text or fail*.
+
+---
+
 ## Diagrams and their text equivalent
 
 The diagram is the workspace, not an illustration beside the text. On a wide
@@ -272,6 +424,17 @@ one question:
 
 > **Does manipulating this representation make the technical concept easier to
 > see?**
+
+**A dynamic concept usually wants a dynamic representation.** Where the subject
+is movement, waiting, accumulation, propagation, timing or sequence, prefer
+showing the behaviour over describing it. Those are exactly the properties
+prose is worst at: a paragraph saying "the caller waits until the receiver
+answers" is a claim, and a token that stops moving while a status reads
+*Waiting* is the thing itself.
+
+This is not a demand for animation everywhere. A static subject wants a static
+representation, and an animation on a concept that does not move is the
+decoration this section warns about. The test below is still the test.
 
 If the answer is no, it is decoration, and decoration costs the learner
 attention that the concept needed. A well-chosen table beats a badly motivated
@@ -379,6 +542,11 @@ For a foundational activity:
 - Is each principle named after it has been experienced?
 - Does support reduce across repetitions?
 - Is one term used for one concept throughout?
+- Does every sentence name the system that acts, rather than a role noun
+  invented for the sentence?
+- Does any important technical term appear before it has a plain definition?
+- Is any definition reachable only by hovering?
+- Does anything a learner must do depend on finding a tooltip?
 - Could any sentence be read as a metaphor rather than a mechanism?
 - Is anything on screen unnecessary to the current objective?
 - Does any connector cross a node or its label?

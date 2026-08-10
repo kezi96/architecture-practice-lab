@@ -186,6 +186,95 @@
 }
 
 /* -------------------------------------------------------------------------
+   Technical terms with a nutshell definition
+   -------------------------------------------------------------------------
+   Driven by components/term-tip.js. The word stays part of the sentence it
+   is in: it is set in the surrounding size and colour, and it is bold with a
+   dotted underline, so it is findable without colour and without hovering
+   over the paragraph to see what lights up.
+
+   The definition is a small popover BELOW the word. It is drawn on hover, on
+   focus and on tap, and every activity that uses it keeps its defined terms
+   in the teaching panel rather than in the workspace — so on a wide screen
+   the popover opens in the panel column, and on a narrow one the panel is
+   already below the workspace. Neither layout puts it over the thing the
+   learner is being asked to look at.
+
+   There is no transition and no animation anywhere in this block. That is
+   deliberate: there is then nothing for prefers-reduced-motion to reduce,
+   and the popover behaves identically with motion reduced.
+   ---------------------------------------------------------------------- */
+
+.term {
+  position: relative;
+}
+
+/* A term whose definition is already visible on this screen. Bold, so it is
+   still findable in the paragraph and still visibly the same word as the one
+   defined below it — and nothing attached, because the definition is six
+   inches away and does not need saying twice. */
+.term-named {
+  font-weight: 700;
+}
+
+.term__word {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.term__word:hover,
+.term[data-open] .term__word {
+  text-decoration-style: solid;
+}
+
+.term__word:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.term__note {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4em);
+  left: 0;
+  /* Set by term-tip.js when the popover would otherwise leave the viewport.
+     Shifting the popover along its own axis moves nothing else on the page. */
+  transform: translateX(var(--term-shift, 0px));
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--colour-text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: none;
+}
+
+/* Higher specificity than the block above, so the order of the two cannot
+   matter. `[hidden]` is a user-agent rule and any author rule beats it. */
+.term__note[hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
    Verdict boxes
    ---------------------------------------------------------------------- */
 
@@ -573,8 +662,15 @@
   .prediction__error,
   .prediction__readback,
   .stage-track > li,
-  .reveal__figures > li {
+  .reveal__figures > li,
+  .term__note {
     border: 1px solid CanvasText;
+  }
+
+  /* The dotted underline survives forced colours; the bold weight may not,
+     so the boundary of the word is restated. */
+  .term__word {
+    text-decoration: underline dotted CanvasText;
   }
 
   .stage-track > li[aria-current="step"] {

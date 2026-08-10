@@ -31,7 +31,14 @@
          underneath states both axes in sentences.
          ===================================================================== -->
 
-    <div data-activity="pick-the-pipe"
+    <!-- data-term-tips asks the builders for components/term-tip.js. Six
+         mechanisms, two axes and eleven terms arrive inside twenty minutes,
+         so every important one is bold in the teaching panel and carries a
+         one-sentence definition on hover, on focus and on tap. Nothing a
+         learner has to DO is only in a definition: the sentence around the
+         term teaches it the first time, and the definition is the reminder
+         afterwards. See COPY.glossary. -->
+    <div data-activity="pick-the-pipe" data-term-tips
          data-reset-message="Cleared. Back to the first step, with nothing run.">
 
     <section class="section" aria-labelledby="pp-heading">
@@ -120,6 +127,61 @@
               <h3 class="exchange__title" id="pp-exchange-title"
                   data-hook="exchange-title"></h3>
 
+              <!-- ============ the bench ============
+                   Two systems and the space between them. The payload is a
+                   real element that MOVES: left to right is the holder
+                   sending, right to left is the wanter asking, so the
+                   push/pull axis is a direction rather than a word. Each
+                   system carries a status — Waiting, Carrying on — so the
+                   sync/async axis is a second thing to watch in the same
+                   picture.
+
+                   The bay in the middle appears only for the mechanisms that
+                   put something between the systems, and it is where a
+                   message sits when the far side is not answering: the
+                   message stays visible rather than vanishing, because "it is
+                   still there and nothing has processed it" is the lesson.
+
+                   aria-hidden, because every movement it shows is written in
+                   the transcript below it in reading order. Nothing here is
+                   the only copy of anything. -->
+              <div class="bench" data-hook="bench" aria-hidden="true">
+                <div class="bench__node" data-hook="node-source" data-role="source">
+                  <p class="bench__name" data-hook="node-source-name"></p>
+                  <p class="bench__role" data-hook="node-source-role"></p>
+                  <p class="bench__status" data-hook="node-source-status"></p>
+                  <div class="bench__pile" data-hook="pile"></div>
+                </div>
+
+                <div class="bench__channel" data-hook="channel">
+                  <div class="bench__slot" data-hook="slot"></div>
+                  <div class="bench__bay" data-hook="bay" hidden>
+                    <p class="bench__bay-name" data-hook="bay-name"></p>
+                    <div class="bench__bay-items" data-hook="bay-items"></div>
+                  </div>
+                  <div class="bench__payload" data-hook="payload" hidden></div>
+                </div>
+
+                <div class="bench__node" data-hook="node-target" data-role="target">
+                  <p class="bench__name" data-hook="node-target-name"></p>
+                  <p class="bench__role" data-hook="node-target-role"></p>
+                  <p class="bench__status" data-hook="node-target-status"></p>
+                </div>
+              </div>
+
+              <!-- The mechanism tray. Each tile is a real button, so it works
+                   from the keyboard by being pressed; pointer users may also
+                   drag one into the channel. Dragging is the alternative, not
+                   the requirement — nothing here needs pixel accuracy. -->
+              <div class="tray" data-hook="tray" hidden>
+                <p class="tray__label" data-hook="tray-label"></p>
+                <div class="tray__tiles" data-hook="tray-tiles"></div>
+                <div class="tray__actions">
+                  <button class="button button--primary" type="button"
+                          data-hook="run-button" hidden></button>
+                </div>
+              </div>
+
               <!-- The lanes, named and roled. Left holds the information,
                    right needs it, and the middle exists only for the two
                    mechanisms that put something between them. -->
@@ -139,6 +201,64 @@
 
               <p class="exchange__note" data-hook="run-note"></p>
             </div>
+
+            <!-- ============ key terms ============
+                 Immediately under the workbench, and only on the states that
+                 introduce something: the visual demonstrates the behaviour,
+                 and this names and defines it. A state that practises a
+                 concept already taught carries none, which is the same rule
+                 that decides whether a state carries a signal — and it is
+                 what stops this becoming a glossary wall.
+
+                 THE PRIMARY DEFINITION LIVES HERE, visibly, never behind a
+                 hover. A term listed here is rendered in the teaching panel
+                 as bold text with nothing attached to it, so the same
+                 definition is never on screen twice. components/term-tip.js
+                 still carries terms taught on an EARLIER screen, as an
+                 optional reminder. -->
+            <section class="key-terms" data-hook="key-terms" hidden
+                     aria-labelledby="pp-key-terms-title">
+              <h3 class="key-terms__title" id="pp-key-terms-title"
+                  data-hook="key-terms-title"></h3>
+              <dl class="key-terms__list" data-hook="key-terms-list"></dl>
+            </section>
+
+            <!-- ============ the recap's left column ============
+                 The recap is the one state with no pair of systems, so the
+                 workspace column would otherwise sit empty across half the
+                 page. It carries the six mechanisms instead: one line each,
+                 recalling what the learner watched rather than defining the
+                 term again. The teaching panel beside it carries the two
+                 questions. Neither column repeats the other. -->
+            <section class="recap-list" data-hook="recap" hidden
+                     aria-labelledby="pp-recap-title">
+              <h3 class="recap-list__title" id="pp-recap-title"
+                  data-hook="recap-title"></h3>
+              <ul class="recap-list__items" data-hook="recap-items"></ul>
+            </section>
+
+            <!-- ============ the quick check ============
+                 Retrieval practice on the recap, in the same column, opened
+                 from a secondary control and closed back to the six
+                 mechanisms. One question at a time. Nothing is counted:
+                 there is no score element here to fill in, because there is
+                 no score. -->
+            <section class="quiz" data-hook="quiz" hidden
+                     aria-labelledby="pp-quiz-title">
+              <h3 class="quiz__title" id="pp-quiz-title" data-hook="quiz-title"
+                  tabindex="-1"></h3>
+              <p class="quiz__lead" data-hook="quiz-lead"></p>
+              <p class="quiz__progress" data-hook="quiz-progress"></p>
+              <p class="quiz__stem" data-hook="quiz-stem"></p>
+              <div class="quiz__options" data-hook="quiz-options"></div>
+              <div class="feedback" data-hook="quiz-feedback" hidden></div>
+              <div class="quiz__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="quiz-next" hidden></button>
+                <button class="button" type="button" data-variant="secondary"
+                        data-hook="quiz-back"></button>
+              </div>
+            </section>
 
           </div>
 
@@ -167,12 +287,28 @@
                  claim. -->
             <div class="principle" data-hook="principle" hidden></div>
 
-            <dl class="estate-terms" data-hook="terms" hidden></dl>
-
             <div class="prose" data-hook="closing" hidden></div>
 
-            <div class="estate-panel__actions">
+            <!-- What the next step IS, by name, the moment this one is
+                 complete. A learner who has just finished two worked
+                 examples must never have to wonder whether that was the
+                 whole activity; "Continue" alone answers what to press, not
+                 whether there is more. -->
+            <p class="estate-panel__next" data-hook="next-lead" hidden></p>
+
+            <!-- The action hierarchy at the recap. Finish is the completion
+                 of the activity and leads to the note the learner takes
+                 away; the other two are ways back in, and are styled as
+                 secondary so which one is the end is never in doubt. All
+                 three are absent, not disabled, until the recap. -->
+            <div class="estate-panel__actions" data-hook="actions">
               <button class="button button--primary" type="button" data-hook="advance"></button>
+              <button class="button button--primary" type="button"
+                      data-hook="finish" hidden></button>
+              <button class="button" type="button" data-variant="secondary"
+                      data-hook="quick-check" hidden></button>
+              <button class="button" type="button" data-variant="secondary"
+                      data-hook="replay" hidden></button>
             </div>
 
             <p class="estate-panel__progress" data-hook="progress"></p>

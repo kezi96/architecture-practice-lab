@@ -81,6 +81,10 @@
   --tone-caution: #9C7D3D;
   --tone-warn: #BE686E;
   --tone-neutral: #8B8071;
+  --tone-affirm-text: #437138;
+  --tone-caution-text: #7C6330;
+  --tone-warn-text: #A7484F;
+  --tone-neutral-text: #6E655A;
   --chart-series-a: #AF562C;
   --chart-series-b: #4A7397;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
@@ -131,6 +135,10 @@
   --tone-caution: #826833;
   --tone-warn: #B04C52;
   --tone-neutral: #746B5F;
+  --tone-affirm-text: #5A984B;
+  --tone-caution-text: #A58441;
+  --tone-warn-text: #C37378;
+  --tone-neutral-text: #92887A;
   --chart-series-a: #D28763;
   --chart-series-b: #719EC5;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
@@ -876,6 +884,61 @@
 .apl-activity.apl-activity.apl-activity .feedback__verdict {
   font-weight: 700;
 }
+.apl-activity.apl-activity.apl-activity .term {
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .term-named {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .term__word {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.apl-activity.apl-activity.apl-activity .term__word:hover,
+.apl-activity.apl-activity.apl-activity .term[data-open] .term__word {
+  text-decoration-style: solid;
+}
+.apl-activity.apl-activity.apl-activity .term__word:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .term__note {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4em);
+  left: 0;
+  
+  transform: translateX(var(--term-shift, 0px));
+  width: max-content;
+  max-width: min(352px, calc(100vw - 32px));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--colour-text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: none;
+}
+.apl-activity.apl-activity.apl-activity .term__note[hidden] {
+  display: none;
+}
 .apl-activity.apl-activity.apl-activity .verdict {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--colour-border);
@@ -1158,8 +1221,12 @@
 .apl-activity.apl-activity.apl-activity .prediction__error,
 .apl-activity.apl-activity.apl-activity .prediction__readback,
 .apl-activity.apl-activity.apl-activity .stage-track > li,
-.apl-activity.apl-activity.apl-activity .reveal__figures > li {
+.apl-activity.apl-activity.apl-activity .reveal__figures > li,
+.apl-activity.apl-activity.apl-activity .term__note {
   border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .term__word {
+  text-decoration: underline dotted CanvasText;
 }
 .apl-activity.apl-activity.apl-activity .stage-track > li[aria-current="step"] {
   border: 2px solid Highlight;

@@ -87,6 +87,22 @@ PAIRS = [
     ("tone caution rule", "--tone-caution", "--colour-page", 3.0),
     ("tone warn rule", "--tone-warn", "--colour-page", 3.0),
     ("tone neutral rule", "--tone-neutral", "--colour-page", 3.0),
+    # The same tones at text strength. A toned status word is body text and
+    # needs 4.5:1 (WCAG 1.4.3); the rule tokens above are chosen for a 4px
+    # rule and do not reach it. Checked against every surface a status pill
+    # can sit on, because the pill has no fill of its own.
+    ("tone affirm text on page", "--tone-affirm-text", "--colour-page", 4.5),
+    ("tone affirm text on surface", "--tone-affirm-text", "--colour-surface", 4.5),
+    ("tone affirm text on raised", "--tone-affirm-text", "--colour-surface-raised", 4.5),
+    ("tone caution text on page", "--tone-caution-text", "--colour-page", 4.5),
+    ("tone caution text on surface", "--tone-caution-text", "--colour-surface", 4.5),
+    ("tone caution text on raised", "--tone-caution-text", "--colour-surface-raised", 4.5),
+    ("tone warn text on page", "--tone-warn-text", "--colour-page", 4.5),
+    ("tone warn text on surface", "--tone-warn-text", "--colour-surface", 4.5),
+    ("tone warn text on raised", "--tone-warn-text", "--colour-surface-raised", 4.5),
+    ("tone neutral text on page", "--tone-neutral-text", "--colour-page", 4.5),
+    ("tone neutral text on surface", "--tone-neutral-text", "--colour-surface", 4.5),
+    ("tone neutral text on raised", "--tone-neutral-text", "--colour-surface-raised", 4.5),
     ("text on amber fill", "--colour-on-amber", "--colour-amber", 4.5),
 ]
 
