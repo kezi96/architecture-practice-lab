@@ -7,8 +7,47 @@ These are units of work, not a design. Where a unit says *decide*, decide — do
 not wait to be told, and record what you decided and why in the file it belongs
 to.
 
-**Status: nothing built.** The activity directory does not exist. A dry run
-marks it MISSING, which is correct: it is where the work goes.
+**Status: built.** `domains/runtime/activities/read-the-deployment-diagram/`
+holds `activity.html`, `activity.css`, `activity.js`, `copy.js`,
+`metadata.json` and `teaching-notes.md`, with `index.html` and
+`standalone.html` generated from them. `scripts/check-all.py` exits 0 with the
+focused suite registered.
+
+Unit by unit:
+
+| Unit | Status |
+| --- | --- |
+| 1 Read before building | done |
+| 2 Choose the representation | done — a deployment x-ray of nested lists; reasoning and the six rejected alternatives are in the header of `activity.html`, the short form in `activity.js` |
+| 3 Declare the scenario | done — `deployment-view`, `requireInstances: 2`, `requireNestingDepth: 4` |
+| 4 Build the deployment view | done — three views: a three-box test view, the production view taught on, and a richer claims view for unit 9 |
+| 5 Build the interaction | done — selection shows the containment path and the runtime, connections report both ends and both places, kinds and marks are words before they are borders, nothing is disabled |
+| 6 Build the states | done — ten states, worked before unaided, hints on states three and four only |
+| 7 The careful ones | done — instances stop at drawn copies, six statements split three and three, both senses of "database" are separate boxes |
+| 8 Terms | done — eleven terms, defined visibly on the state that first needs them |
+| 9 The artefact | done — the components located, the connections traced, the settled statements and three lines of the learner's own; a worked selection is never in it |
+| 10 Tests | done — `scripts/test-read-the-deployment-diagram.py` (registered in `check-all.py`) and `scripts/test-read-the-deployment-diagram-run.js` |
+| 11 Before reporting completion | done — see the report |
+
+**Repair cycle 1.** Three review failures, all in `copy.js`, all fixed:
+
+- **APL-INT-05** — state seven's worked example ended by saying how many
+  copies there were and where, which is the answer to the question directly
+  under it. The demonstration now shows only what selecting a component in two
+  places does, and the answer that fits is a claim about what the count
+  licenses rather than a second copy of what the boxes already say.
+- **APL-LAN-03** — the container definition said "shares more of the host
+  underneath it" on the state before `host` is defined. It now says "the
+  machine underneath it". Two generic uses of "service" before that term is
+  defined went the same way, and the `service` definition now says which of
+  the two senses this estate's names carry.
+- **APL-OUT-03** — the answer that fits was first in both question sets. It is
+  second on state seven and third on state nine, still authored and still
+  never shuffled.
+
+Each has a regression test in both suites, and the guard that would have
+caught the second one — no definition and no state may use a term defined
+after it — is now applied to every term.
 
 ---
 

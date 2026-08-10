@@ -1,0 +1,49 @@
+{
+  "id": "read-the-deployment-diagram",
+  "title": "Read the deployment diagram",
+  "domain": "runtime",
+  "slug": "read-the-deployment-diagram",
+  "summary": "One system, twelve boxes, and three kinds of thing among them. Read where each component runs, follow a connection to both of its ends, count the copies the diagram actually draws, and separate what a deployment view shows from what you were about to assume.",
+  "learningObjectives": [
+    "Tell a deployed piece of software apart from the runtime that holds it, using what the view says about each box.",
+    "Read a nested boundary correctly: a box drawn inside another runs inside it, and never the reverse.",
+    "Read where a named component runs, as the whole chain out to the environment rather than the nearest box around it.",
+    "Follow a connection to both of its ends, and say where each end is deployed.",
+    "Recognise that one logical system can be several deployed parts in several runtimes.",
+    "Distinguish a logical component from a running instance, and read an instance count as a count of drawn copies and nothing more.",
+    "Say what a deployment view does not settle: when software runs, what happens when part of it stops, and what any store holds."
+  ],
+  "topics": [
+    "deployment views",
+    "environments",
+    "runtimes and hosts",
+    "virtual machines and containers",
+    "managed services",
+    "instances",
+    "reading a diagram"
+  ],
+  "interactionTypes": [
+    "nested deployment x-ray with selectable boundaries",
+    "containment path readout",
+    "connection tracing to both endpoints and their locations",
+    "worked examples with reducing support",
+    "supported-versus-unsupported statement sorting",
+    "independent reading of a second view",
+    "artefact export"
+  ],
+  "estimatedMinutes": 18,
+  "difficulty": "Foundational",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "A reading of one deployment view",
+    "description": "Markdown: the components the learner located and the containment path of each, the connections they traced, how they settled six statements into what the view shows and what it does not settle, and three lines about a system of their own — the system, one component and the runtime it runs in, and something its own deployment diagram does not tell them. Nothing the learner did not produce is in it: a box the activity selected as a worked example is not recorded, an unsettled statement is left out, and a blank field is dropped. The note states on its face that the views are invented and simplified and that nothing in it is measured.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "The deployment view is nested markup rather than a drawing, so it needs no separate text equivalent: containment is nested ordered lists, and every box carries, as text in reading order, its name, whether it is an environment, a runtime or software, which kind of runtime it is, whether it is one instance of several, and — for anything that is not the environment — a visually hidden sentence saying which box it runs inside, so a reader who cannot see the nesting can still answer where a component runs. Every box and every connection is a real button, so the whole view is operable from the keyboard and from a tap with no drag, no hover and no pointer anywhere. Nothing is carried by colour: the three kinds are named in words on the box and drawn with different border styles, the selection marks are the words Selected, Shown for you, Contains it, One end and The other end before they are an outline, and the emphasis control only quietens a group that still says what it is. A forced-colours block redraws every border and mark with system colour keywords and restores full opacity. Nothing on the page is ever a disabled form control: a control that has done its work stays pressable so its reason can be read again, and a control with no job on the current state is absent rather than inert. The view scrolls inside its own frame, so four levels of nesting cannot push the page sideways at 320px or at 400% zoom, and the layout is a single column until 62rem. Focus moves to the panel heading on each state change and to the continue control when a step is complete; settling a statement updates that row in place rather than redrawing the list, so the focus ring stays on the control the learner pressed. A polite live region carries one message per action: what was selected, its kind and where it runs, the reason for a settled statement, and the moment a step is complete. There is no motion to reduce — nothing moves and nothing is staged on a timer — so reduced motion removes a hover transition and loses no stage of the reading.",
+  "modelNotes": "Nothing here is simulated and nothing is measured. The three deployment views are fixed data, and every sentence the activity produces about them is read off that data rather than computed: the only numbers on the page are counts of boxes that are on the screen. The estate is invented and no product is named anywhere — every runtime is named by its category, so the views stay correct if any vendor renames anything. The views are deliberately simplified, and the page says so beside them: versions, sizes, networks, configuration, storage and operating systems are all left out, and a real deployment view carries more. The schema behind them has three kinds of node — environment, host and software — which is fewer than any real deployment notation offers; that is a simplification with a purpose, because it forces a view to be explicit where English is ambiguous, and it is why a managed database service is modelled as a host containing the database component rather than as one box called a database. Two instances of a component mean two drawn copies and their places, which is all the schema can record; the activity states that limit rather than letting a count imply anything about behaviour.",
+  "scenario": {
+    "type": "deployment-view"
+  }
+}

@@ -1,0 +1,853 @@
+/* =========================================================================
+   Read the deployment diagram — activity-specific styling only.
+
+   The teaching panel, the feedback block, the choice controls, the defined
+   terms and the artefact are styled by components/activity-kit.css, because
+   they are shared. What is specific here is the x-ray, the readout, the
+   connection list, the six statements and the recap.
+
+   NOTHING IN THE X-RAY IS CARRIED BY COLOUR.
+     * which of the three kinds a box is — the word on the box, first, and
+       then a different border: an environment is dashed, a runtime is solid,
+       and software carries a heavy left rule as well;
+     * containment — the box is drawn inside the box that holds it, which is
+       position and not a tint;
+     * what the selection has touched — a word on the box (Selected, Shown
+       for you, Contains it, One end, The other end), and then a heavier
+       outline;
+     * which group the emphasis control is quietening — the boxes it
+       quietens still say what they are, so the emphasis carries nothing at
+       all.
+   Remove every colour from this page and the same reading is available.
+
+   NOTHING IS EVER WIDER THAN ITS SPACE. Four levels of nesting at 320px is
+   the one place this could push the page sideways, so the x-ray scrolls
+   inside its own frame and every grid child is allowed to shrink.
+   ========================================================================= */
+
+/* The x-ray needs width for four levels of nesting beside a teaching panel,
+   so this activity is allowed more than a prose page. */
+[data-activity="read-the-deployment-diagram"] .container {
+  max-width: 76rem;
+}
+
+/* `[hidden]` is a user-agent rule and ANY author `display` beats it. Several
+   things here are hidden by attribute and several of them are grids, flex
+   rows or `.button`s, so state it once for all of them.
+
+   THE ATTRIBUTE IS REPEATED ON PURPOSE. `[data-activity="…"] [hidden]` is
+   (0,2,0), and so is `[data-activity="…"] .statements`, which sets padding
+   and sits below this in the file — at equal specificity the later rule wins.
+   Repeating the attribute takes this to (0,3,0), which no rule in this file
+   can lose to, whatever order it is written in. The one that found it was the
+   Finish control, drawn on every state because site.css gives `.button` a
+   display. */
+[data-activity="read-the-deployment-diagram"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout: the view beside the panel, stacked when there is no room
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .xray-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+/* A grid item's automatic minimum size is its min-content width, so a deeply
+   nested box would push the whole layout past the viewport and take the
+   page's horizontal scrollbar with it. */
+[data-activity="read-the-deployment-diagram"] .xray-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="read-the-deployment-diagram"] .xray-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="read-the-deployment-diagram"] .xray-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .xray-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The x-ray
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .xray {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+  min-width: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .xray__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="read-the-deployment-diagram"] .xray__note {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* The one thing that stops four levels of nesting widening the page. */
+[data-activity="read-the-deployment-diagram"] .xray__scroll {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .xray__nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The boxes drawn inside a box. The indent is small on purpose: the border
+   around the parent is what says "inside", and a large indent is what makes
+   a deep view too wide to read on a phone. */
+[data-activity="read-the-deployment-diagram"] .node > .xray__nodes {
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+@media (min-width: 40rem) {
+  [data-activity="read-the-deployment-diagram"] .node > .xray__nodes {
+    padding-left: var(--space-3);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   One box
+   -------------------------------------------------------------------------
+   The border style is the second carrier of the kind; the word inside the
+   box is the first.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .node {
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+  background-color: var(--colour-surface-raised);
+  min-width: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .node[data-kind="environment"] {
+  border-width: 2px;
+  border-style: dashed;
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-deployment-diagram"] .node[data-kind="host"] {
+  border-style: solid;
+}
+
+[data-activity="read-the-deployment-diagram"] .node[data-kind="software"] {
+  border-style: solid;
+  border-left-width: 5px;
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-deployment-diagram"] .node__self {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-deployment-diagram"] .node__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-deployment-diagram"] .node__self:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="read-the-deployment-diagram"] .node__name {
+  font-weight: 650;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+[data-activity="read-the-deployment-diagram"] .node__kind,
+[data-activity="read-the-deployment-diagram"] .node__instance {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .node__instance {
+  font-weight: 650;
+}
+
+[data-activity="read-the-deployment-diagram"] .node__badge {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+/* -------------------------------------------------------------------------
+   What the selection has touched
+   -------------------------------------------------------------------------
+   Every one of these carries a word in the box as well. The outline is the
+   second copy of that word, not the only copy.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .node[data-mark] > .node__self,
+[data-activity="read-the-deployment-diagram"] .link[data-mark] > .link__self {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="read-the-deployment-diagram"] .node[data-mark="contains"] > .node__self {
+  outline-width: 2px;
+  outline-style: dashed;
+}
+
+[data-activity="read-the-deployment-diagram"] .node[data-mark="worked"] > .node__self,
+[data-activity="read-the-deployment-diagram"] .link[data-mark="worked"] > .link__self {
+  outline-style: double;
+  outline-width: 4px;
+}
+
+/* -------------------------------------------------------------------------
+   The emphasis control
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .emphasis__group {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-deployment-diagram"] .emphasis__legend {
+  padding: 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .emphasis__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+[data-activity="read-the-deployment-diagram"] .emphasis .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--target);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+[data-activity="read-the-deployment-diagram"] .emphasis .control--choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--colour-accent);
+}
+
+[data-activity="read-the-deployment-diagram"] .emphasis__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* Quietened, never hidden and never re-labelled: the word on a quietened box
+   still says what it is. Anything the selection has marked stays at full
+   strength, because a mark the emphasis could fade would be a fact carried
+   by a setting. */
+[data-activity="read-the-deployment-diagram"] .xray__nodes[data-emphasis="software"] .node[data-kind="host"] > .node__self,
+[data-activity="read-the-deployment-diagram"] .xray__nodes[data-emphasis="software"] .node[data-kind="environment"] > .node__self,
+[data-activity="read-the-deployment-diagram"] .xray__nodes[data-emphasis="host"] .node[data-kind="software"] > .node__self,
+[data-activity="read-the-deployment-diagram"] .xray__nodes[data-emphasis="host"] .node[data-kind="environment"] > .node__self {
+  opacity: 0.55;
+}
+
+[data-activity="read-the-deployment-diagram"] .xray__nodes[data-emphasis] .node[data-mark][data-kind] > .node__self {
+  opacity: 1;
+}
+
+/* -------------------------------------------------------------------------
+   The connections
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .links__title {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="read-the-deployment-diagram"] .link {
+  min-width: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .link__self {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-deployment-diagram"] .link__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-deployment-diagram"] .link__self:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="read-the-deployment-diagram"] .link__mark {
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .link__badge {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="read-the-deployment-diagram"] .links__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The readout — the layer that identifies what is selected
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .readout {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__where {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__path-title,
+[data-activity="read-the-deployment-diagram"] .readout__path-label {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__path,
+[data-activity="read-the-deployment-diagram"] .readout__ends {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__path > li,
+[data-activity="read-the-deployment-diagram"] .readout__ends > li {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__path-name {
+  font-weight: 650;
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__path-kind::before {
+  content: " — ";
+}
+
+[data-activity="read-the-deployment-diagram"] .readout__path-kind {
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The task list, in the panel
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-deployment-diagram"] .tasks__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .tasks__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="read-the-deployment-diagram"] .task {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="read-the-deployment-diagram"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-deployment-diagram"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The six statements
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .statements,
+[data-activity="read-the-deployment-diagram"] .key-terms,
+[data-activity="read-the-deployment-diagram"] .reading,
+[data-activity="read-the-deployment-diagram"] .recap,
+[data-activity="read-the-deployment-diagram"] .own-work {
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-deployment-diagram"] .statements__title,
+[data-activity="read-the-deployment-diagram"] .key-terms__title,
+[data-activity="read-the-deployment-diagram"] .reading__title,
+[data-activity="read-the-deployment-diagram"] .recap__title,
+[data-activity="read-the-deployment-diagram"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="read-the-deployment-diagram"] .statements__lead,
+[data-activity="read-the-deployment-diagram"] .reading__lead,
+[data-activity="read-the-deployment-diagram"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .statements__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .statements__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="read-the-deployment-diagram"] .statement {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-deployment-diagram"] .statement[data-settled] {
+  border-left-style: double;
+  border-left-width: 6px;
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__choice:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__choice:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__choice[data-state="correct"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__choice[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="read-the-deployment-diagram"] .statement__settled {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   Key terms, the reading, the recap and the learner's own system
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-deployment-diagram"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .reading__heading {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .reading__list,
+[data-activity="read-the-deployment-diagram"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-deployment-diagram"] .reading__list > li,
+[data-activity="read-the-deployment-diagram"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-deployment-diagram"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="read-the-deployment-diagram"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="read-the-deployment-diagram"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="read-the-deployment-diagram"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="read-the-deployment-diagram"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-deployment-diagram"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-deployment-diagram"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-deployment-diagram"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-deployment-diagram"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="read-the-deployment-diagram"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="read-the-deployment-diagram"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-deployment-diagram"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* -------------------------------------------------------------------------
+   The objectives box
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="read-the-deployment-diagram"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="read-the-deployment-diagram"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-deployment-diagram"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-deployment-diagram"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------
+   There is no motion in this activity: nothing moves, nothing is staged on a
+   timer, and every state of the reading is drawn the instant it is asked
+   for. The only thing that changes over time is a hover tint, and that is
+   what is turned off here.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-deployment-diagram"] .node__self,
+[data-activity="read-the-deployment-diagram"] .link__self,
+[data-activity="read-the-deployment-diagram"] .statement__choice {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="read-the-deployment-diagram"] .node__self,
+  [data-activity="read-the-deployment-diagram"] .link__self,
+  [data-activity="read-the-deployment-diagram"] .statement__choice {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   -------------------------------------------------------------------------
+   Custom properties are not honoured here, so anything a tint was carrying
+   is redrawn with system colour keywords. The words in the boxes are
+   untouched, because they were never a tint in the first place.
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="read-the-deployment-diagram"] .node,
+  [data-activity="read-the-deployment-diagram"] .link__self,
+  [data-activity="read-the-deployment-diagram"] .statement,
+  [data-activity="read-the-deployment-diagram"] .readout,
+  [data-activity="read-the-deployment-diagram"] .tasks,
+  [data-activity="read-the-deployment-diagram"] .principle {
+    border-color: CanvasText;
+  }
+
+  [data-activity="read-the-deployment-diagram"] .node[data-mark] > .node__self,
+  [data-activity="read-the-deployment-diagram"] .link[data-mark] > .link__self {
+    outline-color: Highlight;
+  }
+
+  [data-activity="read-the-deployment-diagram"] .node__badge,
+  [data-activity="read-the-deployment-diagram"] .link__badge,
+  [data-activity="read-the-deployment-diagram"] .readout__source {
+    color: Highlight;
+  }
+
+  [data-activity="read-the-deployment-diagram"] .xray__nodes[data-emphasis] .node > .node__self {
+    opacity: 1;
+  }
+}
