@@ -160,6 +160,24 @@ middle lane appears only for the two mechanisms that put something between the
 systems, and the file-transfer run pushes into it and pulls out of it, which
 refutes a tidy grid without any prose.
 
+### Re-verification after the refinement commit
+
+`af80711` refined the activity *after* the review that passed it, so that
+commit had not itself been checked against the criteria. This round did that:
+
+- `check-all.py --fix` then `check-all.py` — 14 of 14, exit 0, nothing
+  regenerated stale and the working tree unchanged by the rebuild.
+- The `pattern-fit` graph resolves and both opt-in constraints are live:
+  `minDistinctFits: 3` and `exerciseAllPatterns: true` are declared in
+  `copy.js` and enforced by `check-scenario.py`.
+- The suites were confirmed non-vacuous by three fresh mutations, each
+  reverted: redefining asynchronous as "slower" (caught by the string suite),
+  dropping one of polling's four checks (caught by the headless run, 4
+  assertions), and rendering the advance button `disabled` (caught by both the
+  markup guard and the affordance guard).
+- No answer, fit or diagnosis is present in `activity.html` before the learner
+  acts; the recap's retrieval check carries no score, total or tally.
+
 ### Outstanding
 
 - Keyboard-only operation and a screen-reader pass. The browser walkthrough
