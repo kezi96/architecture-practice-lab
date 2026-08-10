@@ -126,6 +126,38 @@ GOOD_TRACE = '''
 '''
 
 
+#: Three actors, an ordered flow between them, and three ways it can end. The
+#: outcome that stops at the authorisation step is DENIED after getting past
+#: the one that authenticates, which is the case the checker must allow and
+#: must not confuse with a failure to authenticate.
+GOOD_FLOW = '''
+  actors: [
+    { id: "act-user", name: "Maya Patel" },
+    { id: "act-app", name: "Expenses App" },
+    { id: "act-idp", name: "Identity provider" }
+  ],
+  flow: {
+    start: "act-user",
+    steps: [
+      { id: "step-open", actor: "act-user", to: "act-app", kind: "request" },
+      { id: "step-send", actor: "act-app", to: "act-idp", kind: "request" },
+      { id: "step-verify", actor: "act-idp", kind: "authentication" },
+      { id: "step-evidence", actor: "act-idp", to: "act-app", kind: "evidence" },
+      { id: "step-decide", actor: "act-app", kind: "authorisation" }
+    ]
+  },
+  outcomes: [
+    { id: "out-refused", stopsAt: "step-verify", result: "denied" },
+    { id: "out-denied", stopsAt: "step-decide", result: "denied" },
+    { id: "out-allowed", stopsAt: null, result: "allowed" }
+  ],
+  states: [
+    { expect: "out-allowed" },
+    { expect: "out-refused" },
+    { expect: "out-denied" }
+  ]
+'''
+
 GOOD_PATTERNS = '''
   patterns: [
     { id: "pat-request", name: "Request and response" },
@@ -447,9 +479,207 @@ check("but exerciseAllPatterns catches one nothing offers",
                    '{ id: "pat-spare", name: "Never offered" }'))))
 
 
+print("\n=== identity-flow ===================================================")
+
+check("a sound identity flow passes",
+      problems_from("identity-flow", GOOD_FLOW) == [],
+      problems_from("identity-flow", GOOD_FLOW))
+
+# The two references that send something to nowhere.
+check("a step performed by an unknown actor is caught",
+      any("is not an actor" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('actor: "act-idp", kind: "authentication"',
+                                             'actor: "act-idpp", kind: "authentication"'))))
+
+check("a step moving to an unknown actor is caught",
+      any("the message would travel to nowhere" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('to: "act-app", kind: "evidence"',
+                                             'to: "act-ap", kind: "evidence"'))))
+
+check("a step with no actor at all is caught",
+      any("does not say which actor performs it" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('actor: "act-idp", kind: "authentication"',
+                                             'kind: "authentication"'))))
+
+check("a duplicated actor id is caught",
+      any("actor 'act-app' is defined more than once" in p
+          for p in problems_from(
+              "identity-flow",
+              GOOD_FLOW.replace('{ id: "act-idp", name: "Identity provider" }',
+                                '{ id: "act-app", name: "Again" }'))))
+
+check("a duplicated step id is caught",
+      any("step 'step-verify' is defined more than once" in p
+          for p in problems_from(
+              "identity-flow",
+              GOOD_FLOW.replace('id: "step-evidence"', 'id: "step-verify"'))))
+
+check("an actor declared without a name is caught",
+      any("without a name" in p for p in problems_from(
+          "identity-flow",
+          GOOD_FLOW.replace('{ id: "act-idp", name: "Identity provider" }',
+                            '{ id: "act-idp" }'))))
+
+check("an actor no step involves is caught",
+      any("no step involves it" in p for p in problems_from(
+          "identity-flow",
+          GOOD_FLOW.replace('{ id: "act-idp", name: "Identity provider" }',
+                            '{ id: "act-idp", name: "Identity provider" },'
+                            '{ id: "act-spare", name: "Nobody" }'))))
+
+check("a step sending to itself is caught",
+      any("to itself" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('to: "act-app", kind: "evidence"',
+                                             'to: "act-idp", kind: "evidence"'))))
+
+check("a flow whose steps all sit on one actor is caught",
+      any("needs more than one" in p for p in problems_from(
+          "identity-flow",
+          GOOD_FLOW.replace('act-user', 'act-app').replace('act-idp', 'act-app'))))
+
+check("a start that is not an actor is caught",
+      any("the flow starts at" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('start: "act-user"',
+                                             'start: "act-usr"'))))
+
+check("a start disagreeing with the first step is caught",
+      any("would appear to begin in two places" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('start: "act-user"',
+                                             'start: "act-idp"'))))
+
+# An outcome nothing can produce is the defect that looks like working
+# software to everyone except the learner stuck in front of it.
+check("an outcome stopping at a missing step is caught",
+      any("which is not a step" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('stopsAt: "step-verify"',
+                                             'stopsAt: "step-verfy"'))))
+
+check("a duplicated outcome id is caught",
+      any("outcome 'out-refused' is defined more than once" in p
+          for p in problems_from(
+              "identity-flow",
+              GOOD_FLOW.replace('id: "out-denied"', 'id: "out-refused"'))))
+
+check("an outcome with no result is caught",
+      any("allowed or denied" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace(', result: "denied" }', ' }'))))
+
+check("an outcome with a result that is not one of the two is caught",
+      any("it must be one of" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('result: "allowed"',
+                                             'result: "maybe"'))))
+
+check("a state expecting an outcome that does not exist is caught",
+      any("can never be completed" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace('expect: "out-denied"',
+                                             'expect: "out-dened"'))))
+
+check("a flow nothing gates on is caught",
+      any("nothing gates on the flow" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.split("states:")[0])))
+
+# The one semantic rule: a flow that stopped part-way did not reach what it
+# was for. It is arithmetic about the list, not a claim about identity.
+check("a flow that stops part-way and still reports access is caught",
+      any("did not reach what it was for" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.replace(
+              '{ id: "out-denied", stopsAt: "step-decide", result: "denied" }',
+              '{ id: "out-denied", stopsAt: "step-decide", result: "allowed" }'))))
+
+# ...and its converse is deliberately not imposed. Getting past the step that
+# authenticates says nothing about being allowed anything.
+check("reaching a later step is not made to imply access was granted",
+      problems_from("identity-flow", GOOD_FLOW) == [],
+      "out-denied stops after authentication and is denied, which is legal")
+
+# Malformed and empty declarations.
+check("declaring identity-flow with nothing at all is an error",
+      any("defines no act- or step- ids" in p for p in problems_from(
+          "identity-flow", "var COPY = { intro: 'hello' };")))
+
+check("declaring identity-flow with actors and no steps is an error",
+      any("no steps between them" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.split("flow:")[0])))
+
+check("declaring identity-flow with steps and no actors is an error",
+      any("no actors for them" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.split("actors:")[1].split("],",1)[1])))
+
+check("a flow that can end nowhere is an error",
+      any("no out- ids" in p for p in problems_from(
+          "identity-flow", GOOD_FLOW.split("outcomes:")[0])))
+
+check("hiding an identity flow behind 'none' is an error",
+      any("declare 'identity-flow'" in p
+          for p in problems_from("none", GOOD_FLOW)))
+
+# --- the opt-in constraints ---------------------------------------------
+# None of Activity 5's pedagogy is imposed here. An identity-flow activity
+# may legitimately show one kind of step, one way for a flow to end, or no
+# authorisation decision at all.
+
+check("no kind of step is required unless the activity asks",
+      problems_from("identity-flow",
+                    GOOD_FLOW.replace('kind: "authorisation"',
+                                      'kind: "something-else"')) == [])
+
+check("but a declared requireKinds is enforced",
+      any("requireKinds including 'authorisation'" in p for p in problems_from(
+          "identity-flow",
+          ('  requireKinds: ["authentication", "authorisation"],\n' + GOOD_FLOW)
+          .replace('kind: "authorisation"', 'kind: "something-else"'))))
+
+check("a satisfied requireKinds passes",
+      problems_from(
+          "identity-flow",
+          '  requireKinds: ["authentication", "authorisation"],\n'
+          + GOOD_FLOW) == [])
+
+check("one way to end is allowed unless the activity asks for more",
+      problems_from(
+          "identity-flow",
+          GOOD_FLOW.replace('{ id: "out-allowed", stopsAt: null, result: "allowed" }',
+                            '{ id: "out-allowed", stopsAt: "step-verify", result: "denied" }')
+          .replace('{ id: "out-denied", stopsAt: "step-decide", result: "denied" }',
+                   '{ id: "out-denied", stopsAt: "step-verify", result: "denied" }')) == [])
+
+check("but a declared requireDistinctStops is enforced",
+      any("requireDistinctStops" in p for p in problems_from(
+          "identity-flow",
+          ("  requireDistinctStops: 3,\n" + GOOD_FLOW)
+          .replace('{ id: "out-allowed", stopsAt: null, result: "allowed" }',
+                   '{ id: "out-allowed", stopsAt: "step-verify", result: "denied" }')
+          .replace('{ id: "out-denied", stopsAt: "step-decide", result: "denied" }',
+                   '{ id: "out-denied", stopsAt: "step-verify", result: "denied" }'))))
+
+check("a satisfied requireDistinctStops passes",
+      problems_from("identity-flow",
+                    "  requireDistinctStops: 3,\n" + GOOD_FLOW) == [])
+
+check("outcome order is free unless the activity declares otherwise",
+      problems_from(
+          "identity-flow",
+          GOOD_FLOW.replace(
+              '{ id: "out-refused", stopsAt: "step-verify", result: "denied" },\n'
+              '    { id: "out-denied", stopsAt: "step-decide", result: "denied" },',
+              '{ id: "out-denied", stopsAt: "step-decide", result: "denied" },\n'
+              '    { id: "out-refused", stopsAt: "step-verify", result: "denied" },')) == [])
+
+check("but outcomesInStepOrder catches one declared out of order",
+      any("earlier in the flow" in p for p in problems_from(
+          "identity-flow",
+          ("  outcomesInStepOrder: true,\n" + GOOD_FLOW).replace(
+              '{ id: "out-refused", stopsAt: "step-verify", result: "denied" },\n'
+              '    { id: "out-denied", stopsAt: "step-decide", result: "denied" },',
+              '{ id: "out-denied", stopsAt: "step-decide", result: "denied" },\n'
+              '    { id: "out-refused", stopsAt: "step-verify", result: "denied" },'))))
+
+
 print("\n=== declaration is enforced =========================================")
 
 import aplbuild as apl  # noqa: E402  (after sys.path is set)
+
+check("identity-flow is declarable", "identity-flow" in apl.SCENARIO_TYPES)
 
 check("scenario is a required metadata field", "scenario" in apl.REQUIRED_METADATA)
 # Was an equality against the literal tuple, which made adding a legitimate

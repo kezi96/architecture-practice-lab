@@ -22,6 +22,9 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
       hop-graph           a transaction traced between systems
       attribute-authority one entity's facts, and which system owns each
       request-trace       ordered stages, and what stops a request at each
+      pattern-fit         named patterns, and which of them each case needs
+      identity-flow       named actors, the ordered steps between them, and
+                          where a flow can stop without granting access
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -592,6 +595,282 @@ def check_pattern_fit(text, where, problems):
             sorted(known))
 
 
+# --- identity-flow ---------------------------------------------------------
+#
+# An actor is defined with a name, like a pattern or a stage, so that an actor
+# with nothing to render is caught here rather than on the page.
+ACTOR_DEF_RE = re.compile(r'\bid\s*:\s*"(act-[^"]+)"\s*,\s*name\s*:')
+ACTOR_ANY_ID_RE = re.compile(r'\bid\s*:\s*"(act-[^"]+)"')
+ACTOR_REF_RE = re.compile(r'\b(?:actor|to|from|start)\s*:\s*"(act-[^"]+)"')
+STEP_ID_RE = re.compile(r'\bid\s*:\s*"(step-[^"]+)"')
+STEP_ACTOR_RE = re.compile(r'\bactor\s*:\s*"([^"]+)"')
+STEP_TO_RE = re.compile(r'\bto\s*:\s*"([^"]+)"')
+STEP_KIND_RE = re.compile(r'\bkind\s*:\s*"([^"]+)"')
+OUTCOME_ID_RE = re.compile(r'\bid\s*:\s*"(out-[^"]+)"')
+FLOW_STOPS_AT_RE = re.compile(r'\bstopsAt\s*:\s*(null|"(step-[^"]*)")')
+RESULT_RE = re.compile(r'\bresult\s*:\s*"([^"]+)"')
+FLOW_START_RE = re.compile(r'\bstart\s*:\s*"(act-[^"]+)"')
+EXPECT_OUTCOME_RE = re.compile(r'\bexpect\s*:\s*"(out-[^"]+)"')
+#: Optional, declared per activity — see the note in check_identity_flow.
+REQUIRE_KINDS_RE = re.compile(r'\brequireKinds\s*:\s*\[([^\]]*)\]')
+MIN_OUTCOMES_RE = re.compile(r'\brequireDistinctStops\s*:\s*(\d+)')
+IN_STEP_ORDER_RE = re.compile(r'\boutcomesInStepOrder\s*:\s*(true|false)')
+
+#: What a flow can end up being. Two values, because an access flow either
+#: reaches what it was for or it does not — this is the terminus of the
+#: structure, not a claim about why.
+RESULTS = ("allowed", "denied")
+
+
+def step_blocks(text):
+    """(step id, the actor performing it, who it moves to, its kind) in order."""
+    marks = [(m.start(), m.group(1)) for m in STEP_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, sid) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        chunk = text[start:end]
+        actor = STEP_ACTOR_RE.search(chunk)
+        moves = STEP_TO_RE.search(chunk)
+        kind = STEP_KIND_RE.search(chunk)
+        blocks.append((sid,
+                       actor.group(1) if actor else None,
+                       moves.group(1) if moves else None,
+                       kind.group(1) if kind else None))
+    return blocks
+
+
+def outcome_blocks(text):
+    """(outcome id, the step it stops at or None, its result) in order."""
+    marks = [(m.start(), m.group(1)) for m in OUTCOME_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, oid) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        chunk = text[start:end]
+        stops = FLOW_STOPS_AT_RE.search(chunk)
+        result = RESULT_RE.search(chunk)
+        blocks.append((oid,
+                       None if not stops or stops.group(1) == "null"
+                       else stops.group(2),
+                       result.group(1) if result else None))
+    return blocks
+
+
+def check_identity_flow(text, where, problems):
+    """Named actors, the ordered steps between them, and where a flow stops.
+
+    For an activity that teaches an identity or access flow — signing in,
+    presenting evidence of who you are, and being allowed or refused
+    something afterwards. The shape is a set of named actors, an ordered list
+    of steps each performed by one of them, and a set of outcomes saying
+    where the flow can stop and whether access was granted.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A step whose `actor` is mistyped has nobody performing it: the message
+      animates from nowhere, or a party renders as a raw id. A `to` pointing
+      at an actor nobody defined sends evidence into space. An outcome that
+      stops at a step that does not exist can never be produced, so the state
+      waiting for it never completes — the learner tries everything and the
+      activity looks like working software to everyone except them.
+
+    THE ONE SEMANTIC RULE, AND WHY IT IS STRUCTURAL RATHER THAN PEDAGOGY
+      An outcome that stops part-way through the flow cannot be `allowed`. If
+      the flow did not run to the end, whatever the end was for did not
+      happen. That is arithmetic about the list, not a claim about identity —
+      and it is what stops an activity from declaring that a flow which
+      halted at a verification step nevertheless granted access.
+
+      Note what it deliberately does NOT say. Reaching a later step is not
+      made to imply anything: a flow may run past every earlier step and
+      still stop, denied, at the last one. Representing
+      `authenticated -> checked -> denied` and `authenticated -> checked ->
+      allowed` as two ordinary outcomes is the whole point, and neither is
+      privileged.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Which kinds of step exist, what order they come in, whether an identity
+      provider is among the actors, whether a token or a session appears, and
+      whether both a refused sign-in and a refused action are demonstrated.
+      Those are true of the activity this type was written for and are not
+      structural truths of every identity flow, so they are OPT-IN:
+      `requireKinds`, `requireDistinctStops` and `outcomesInStepOrder` are
+      declared by an activity that wants them, and are checked only then. An
+      activity's own test file and its review criteria carry the rest.
+    """
+    actors = ACTOR_DEF_RE.findall(text)
+    steps = step_blocks(text)
+
+    if not actors and not steps:
+        problems.append(
+            f"{where}: declares scenario type 'identity-flow' but defines no "
+            f"act- or step- ids — the declaration or the content is wrong")
+        return None
+    if not actors:
+        problems.append(
+            f"{where}: defines steps but no actors for them to be performed "
+            f"by — a flow needs parties")
+        return None
+    if not steps:
+        problems.append(
+            f"{where}: defines actors but no steps between them — a flow with "
+            f"no steps shows nothing moving")
+        return None
+
+    for actor in sorted({a for a in actors if actors.count(a) > 1}):
+        problems.append(f"{where}: actor {actor!r} is defined more than once")
+
+    known = set(actors)
+
+    # An actor written without a name has nothing to render, and would reach
+    # the page as its own id.
+    for orphan in sorted(set(ACTOR_ANY_ID_RE.findall(text)) - known):
+        problems.append(
+            f"{where}: actor {orphan!r} is declared without a name — it would "
+            f"render as its own id")
+
+    ids = [sid for sid, _, _, _ in steps]
+    for sid in sorted({s for s in ids if ids.count(s) > 1}):
+        problems.append(f"{where}: step {sid!r} is defined more than once")
+
+    order = {sid: position for position, sid in enumerate(ids)}
+
+    start = FLOW_START_RE.search(text)
+    if start and start.group(1) not in known:
+        problems.append(
+            f"{where}: the flow starts at {start.group(1)!r}, which is not an "
+            f"actor")
+    elif start and steps[0][1] and steps[0][1] != start.group(1):
+        problems.append(
+            f"{where}: the flow starts at {start.group(1)!r} but its first "
+            f"step {ids[0]!r} is performed by {steps[0][1]!r} — one of the two "
+            f"is wrong, and the flow would appear to begin in two places")
+
+    used = set()
+    for sid, actor, moves, _ in steps:
+        if actor is None:
+            problems.append(
+                f"{where}: step {sid!r} does not say which actor performs it")
+        elif actor not in known:
+            problems.append(
+                f"{where}: step {sid!r} is performed by {actor!r}, which is "
+                f"not an actor — nothing on the page would carry it")
+        else:
+            used.add(actor)
+
+        if moves is not None:
+            if moves not in known:
+                problems.append(
+                    f"{where}: step {sid!r} moves to {moves!r}, which is not "
+                    f"an actor — the message would travel to nowhere")
+            else:
+                used.add(moves)
+                if moves == actor:
+                    problems.append(
+                        f"{where}: step {sid!r} moves from {actor!r} to "
+                        f"itself — a step that acts without sending anything "
+                        f"should simply omit `to`")
+
+    for spare in sorted(known - used):
+        problems.append(
+            f"{where}: actor {spare!r} is defined and no step involves it — "
+            f"either a step is missing, or the actor is")
+
+    if len(used) < 2:
+        problems.append(
+            f"{where}: every step involves the same actor — a flow between "
+            f"parties needs more than one")
+
+    # --- outcomes ---------------------------------------------------------
+    outcomes = outcome_blocks(text)
+    if not outcomes:
+        problems.append(
+            f"{where}: defines a flow but no out- ids — a flow that cannot "
+            f"end anywhere teaches no consequence")
+        return None
+
+    seen = [oid for oid, _, _ in outcomes]
+    for oid in sorted({o for o in seen if seen.count(o) > 1}):
+        problems.append(f"{where}: outcome {oid!r} is defined more than once")
+
+    stops = set()
+    for oid, at, result in outcomes:
+        if result is None:
+            problems.append(
+                f"{where}: outcome {oid!r} does not say whether the flow "
+                f"ended with access allowed or denied")
+        elif result not in RESULTS:
+            problems.append(
+                f"{where}: outcome {oid!r} has result {result!r}; it must be "
+                f"one of {', '.join(RESULTS)}")
+
+        if at is None:
+            stops.add(None)
+            continue
+        if at not in order:
+            problems.append(
+                f"{where}: outcome {oid!r} stops at {at!r}, which is not a "
+                f"step — no run could ever produce it, and a state waiting "
+                f"for it could never be completed")
+            continue
+        stops.add(at)
+        # The one semantic rule. See this function's docstring.
+        if result == "allowed":
+            problems.append(
+                f"{where}: outcome {oid!r} stops at {at!r} and still reports "
+                f"access allowed — a flow that stopped part-way did not reach "
+                f"what it was for")
+
+    # Something has to gate on the flow, or the manipulation teaches nothing.
+    expected = set(EXPECT_OUTCOME_RE.findall(text))
+    for wanted in sorted(expected - set(seen)):
+        problems.append(
+            f"{where}: a state expects outcome {wanted!r}, which is not "
+            f"defined — that state can never be completed")
+    if not expected:
+        problems.append(
+            f"{where}: no state expects an outcome — nothing gates on the "
+            f"flow, so running it teaches nothing")
+
+    # --- opt-in constraints ----------------------------------------------
+    # Declared by the activity, checked here. Absent means not wanted, not
+    # forgotten: see the note in this function's docstring.
+    wanted_kinds = REQUIRE_KINDS_RE.search(text)
+    if wanted_kinds:
+        present = {kind for _, _, _, kind in steps if kind}
+        for kind in sorted(set(STRING_IN_LIST_RE.findall(wanted_kinds.group(1)))
+                           - present):
+            problems.append(
+                f"{where}: declares requireKinds including {kind!r}, and no "
+                f"step is of that kind")
+
+    minimum = MIN_OUTCOMES_RE.search(text)
+    if minimum:
+        wanted = int(minimum.group(1))
+        if len(stops) < wanted:
+            problems.append(
+                f"{where}: declares requireDistinctStops: {wanted} but its "
+                f"outcomes stop in {len(stops)} place(s) — the flow would "
+                f"always end the same way")
+
+    ordered = IN_STEP_ORDER_RE.search(text)
+    if ordered and ordered.group(1) == "true":
+        previous = -1
+        for oid, at, _ in outcomes:
+            if at is None or at not in order:
+                continue
+            if order[at] < previous:
+                problems.append(
+                    f"{where}: outcome {oid!r} stops at {at!r}, which is "
+                    f"earlier in the flow than the outcome before it — this "
+                    f"activity declares outcomesInStepOrder, because that "
+                    f"order is the precedence it applies")
+            previous = max(previous, order[at])
+
+    return ("identity-flow",
+            [(sid, actor, [moves] if moves else []) for sid, actor, moves, _
+             in steps],
+            sorted(known))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -614,6 +893,11 @@ def check_none(text, where, problems):
         problems.append(
             f"{where}: declares scenario type 'none' but defines pat- ids — "
             f"declare 'pattern-fit' so the choices are actually checked")
+    if ACTOR_ANY_ID_RE.search(text) or STEP_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines act- or "
+            f"step- ids — declare 'identity-flow' so the flow is actually "
+            f"checked")
     return None
 
 
@@ -623,6 +907,7 @@ CHECKERS = {
     "attribute-authority": check_attribute_authority,
     "request-trace": check_request_trace,
     "pattern-fit": check_pattern_fit,
+    "identity-flow": check_identity_flow,
     "none": check_none,
 }
 

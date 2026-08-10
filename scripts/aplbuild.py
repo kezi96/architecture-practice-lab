@@ -65,7 +65,7 @@ REQUIRED_METADATA = (
 #:   pattern-fit         cases, the patterns offered for each, and which fit
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
-                  "request-trace", "pattern-fit", "none")
+                  "request-trace", "pattern-fit", "identity-flow", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")
