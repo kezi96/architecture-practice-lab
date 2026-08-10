@@ -1,0 +1,1314 @@
+/* =========================================================================
+   Who are you, and who says so? — learner copy and the flow data
+   -------------------------------------------------------------------------
+   Every learner-facing sentence in this activity is in COPY. Read it top to
+   bottom and you have read everything a learner is ever shown.
+
+   THE TEACHING MODEL is Guided Technical Apprenticeship, defined in
+   docs/interactive-learning-standard.md: orient, pre-teach only what the next
+   step needs, show one worked example, let the learner do one, show the
+   consequence, name the principle after it has been felt, repeat with less
+   support, recap. Ten states, learner-paced.
+
+   THE ARGUMENT, IN ONE LINE. "Who are you?" and "What may you do?" are two
+   questions, answered by two different parties, and a flow can stop at either
+   of them. Everything below serves that and nothing else.
+
+   THE SIX STATEMENTS THAT ARE EASY TO WRITE AND WRONG. Each one is a sentence
+   this activity could have written without noticing, and each is false:
+
+     "Authentication proves who        It checks evidence. Evidence can be
+      somebody is."                    stolen, shared or out of date. Every
+                                       line here says checked, never proved.
+     "A token is an encrypted          The password is checked at the identity
+      password."                       provider and does not travel to the
+                                       application. A token carries claims
+                                       about the account, and the application
+                                       validates it before using them.
+     "A token carries permissions."    It says which groups the account is in.
+                                       What a group may do is the expenses
+                                       application's own rule, and state five
+                                       exists to make that visible.
+     "The identity provider decides    It authenticates, and it says which
+      what each application allows."   groups an account is in. It decides
+                                       nothing about the expenses
+                                       application's actions.
+     "Signing in gets you in."         State four signs in perfectly well and
+                                       is refused three steps later.
+     "Single sign-on sends one         The password is checked in one place.
+      password to every application."  Applications receive evidence that the
+                                       check happened. Said once, in state
+                                       nine, as a denial rather than a claim.
+
+   AND ONE ABOUT THE SESSION. A session is the expenses application's
+   continuing interaction with a signed-in user. It is not the token, and it is
+   not what authorises the approval: the rule about who may approve is applied
+   at the decision step, on every run.
+
+   THE EIGHT TERMS, FOUR AND FOUR. identity, account, authentication and
+   authorisation are defined in a visible key-terms block on state two;
+   identity provider, credential, token and session on state three. No other
+   state carries a key-terms block, which is what keeps this from becoming a
+   glossary wall. A term listed in the block on a screen is rendered in the
+   teaching panel as plain bold — see components/term-tip.js — so no definition
+   is ever on screen twice. On later screens the same term keeps the
+   hover-and-focus reminder, and nothing a learner has to DO is ever only in a
+   definition.
+
+   WHAT THIS ACTIVITY MUST NOT TEACH: OAuth 2.0, OpenID Connect, SAML, what is
+   inside a JWT, claims mapping, RBAC and ABAC, multi-factor implementation,
+   conditional access, refreshing a token, certificate authentication, service
+   principals, managed identities, federation protocols and Kerberos. One
+   protocol is named once, in the recap, only to say that the shape of the flow
+   does not depend on which one it is. A learner never needs any of them.
+
+   THE ESTATE IS THE SHARED ONE. Contoso Retail,
+   data/estates/retail-reference.json. sys-idp is a vendor SaaS identity
+   provider owning staff accounts and group membership; sys-itsm consumes staff
+   identity, which is what makes the second application in state nine a fact
+   about this estate rather than an invention. The category is the subject and
+   the product is only an instance: the vendor example is named once, in state
+   three, and nothing here would become wrong if that product were renamed
+   tomorrow. The expenses application is a staff application of the same
+   organisation and is not in the estate file, because nothing else needs it.
+
+   NOTHING IS MEASURED. No password is checked, no token is issued and no
+   timing is modelled. A run is a fixed consequence of three settings, which is
+   why the same settings always produce the same board. The delay between steps
+   exists to make the order visible and is not a latency figure.
+   ========================================================================= */
+
+/* Declared for scripts/check-scenario.py, which reads this file as scenario
+   type `identity-flow`. Three opt-ins, each because this activity's argument
+   depends on it and would still build without it:
+
+     requireKinds            the two decisions are separate steps, performed by
+                             different parties. If they ever collapsed into one
+                             step the activity would still run, and would teach
+                             the opposite of what it exists to teach.
+     requireDistinctStops    a flow that can only end one way cannot show that
+                             "denied" is two different failures.
+     outcomesInStepOrder     OUTCOMES is declared in flow order and the
+                             activity takes the FIRST outcome whose conditions
+                             hold, so that order IS the precedence: break the
+                             sign-in and the authorisation step is never
+                             reached, whatever else is set.
+
+   See the opt-in note in scripts/check-scenario.py. */
+var SCENARIO_RULES = {
+  requireKinds: ["authentication", "authorisation"],
+  requireDistinctStops: 3,
+  outcomesInStepOrder: true
+};
+
+/* The three columns of the board, left to right. The party performing a step
+   decides which column its row sits in, which is how "where the decision
+   happened" is drawn rather than asserted. */
+var LANES = ["act-user", "act-app", "act-idp"];
+
+var COPY = {
+
+  /* --- page furniture --------------------------------------------------- */
+
+  title: "Who are you, and who says so?",
+
+  lead:
+    "Maya Patel opens the staff expenses application. Before it will do " +
+    "anything for her, two questions have to be answered — and the " +
+    "application answers only one of them itself.",
+
+  /* On screen from the first moment, and therefore written without any of the
+     eight terms. Two reasons, and the second is the stronger. A definition for
+     a word the learner has not met yet is a glossary, and this is not where
+     the teaching happens; and a term used here would be a term used before it
+     is defined, which is the one thing the language standard will not have.
+     Stating the capability rather than the vocabulary is also the better
+     objective. */
+  objectives: {
+    title: "What you will learn",
+    lead: "By the end, you should be able to:",
+    items: [
+      "say which system checked who somebody is, and which system decided what they may do;",
+      "read a sign-in as a flow between three parties, and say where it stopped;",
+      "read an access failure and say which of those two questions was answered no."
+    ]
+  },
+
+  progress: function (step, total) {
+    return "Step " + step + " of " + total + ".";
+  },
+
+  resetMessage: "Cleared. Back to the first step, with nothing run.",
+
+  continueLabel: "Continue",
+
+  /* The control that leads into the recap. "Continue" there implies another
+     state is coming; this one says the teaching is done. */
+  finishLabel: "Finish",
+
+  /* A learner who has just watched a worked example must never have to wonder
+     whether that was the whole activity, so the panel names the next step by
+     its own title the moment this one is complete. */
+  advanceLead: function (nextTitle) {
+    return "Step complete. Next: " + nextTitle;
+  },
+
+  /* --- the three parties -------------------------------------------------
+     The columns of the board. `holds` is what a party is responsible for and
+     never changes; the status line beneath it is what is true right now and
+     changes with every run. Two different kinds of statement, so they are two
+     lines rather than one. */
+
+  partiesTitle: "The parties in this flow",
+
+  /* THE THIRD PARTY ARRIVES ON STATE THREE, and the first two carry no
+     technical term at all. Both facts follow from the same rule: a term is
+     defined where it is first needed and is not used before that. The cards
+     are on screen from the first moment, so a card that said "no session" or
+     that was headed "Identity provider" would put two of the eight terms in
+     front of a learner two states before anything defines them.
+
+     Holding the third party back is not a workaround. State three is where
+     the expenses application turns out not to be able to answer the first
+     question itself, and a third column appearing at exactly that moment is
+     the point being made. */
+  actors: [
+    {
+      id: "act-user",
+      name: "Maya Patel",
+      holds: "A member of the finance team.",
+      resting: "Has not signed in."
+    },
+    {
+      id: "act-app",
+      name: "Expenses application",
+      holds: "Holds the expense claims, and the rules about who may do what to them.",
+      resting: "It does not know who this is."
+    },
+    {
+      id: "act-idp",
+      name: "Identity provider",
+      holds: "Holds staff accounts, and the groups each account is in.",
+      resting: "Nothing has been asked of it yet."
+    }
+  ],
+
+  /* --- the flow ----------------------------------------------------------
+     Eight steps in a fixed order. `actor` performs it, `to` is where the
+     message goes, `kind` says what sort of step it is — and the two kinds that
+     matter are authentication and authorisation, because they are the two
+     decisions this whole activity is about.
+
+     `what` is the step, and never changes. `ok` and `stopped` are what it
+     produced this time, and do.
+
+     THE LOCAL LIST is the same errand with the expenses application checking
+     the password itself. It is the comparison in state nine, and it is a
+     second list rather than a variation of the first because the difference a
+     learner has to see is structural: one column ends up with nothing in
+     it. */
+
+  flow: {
+    start: "act-user",
+
+    steps: [
+      {
+        id: "step-open",
+        actor: "act-user",
+        to: "act-app",
+        kind: "request",
+        what: "Opens the expenses application.",
+        ok: "The expenses application has somebody in front of it and no identity for them."
+      },
+      {
+        id: "step-send",
+        actor: "act-app",
+        to: "act-idp",
+        kind: "request",
+        what: "Sends her to the identity provider to sign in.",
+        ok: "It stores no password for Maya, so it cannot answer the question itself."
+      },
+      {
+        id: "step-check",
+        actor: "act-idp",
+        kind: "authentication",
+        what: "Checks what she typed against the account it holds for her.",
+        ok: "The password matches the one on her account. The evidence held up.",
+        stopped: "The password does not match the one on her account. Nothing is issued."
+      },
+      {
+        id: "step-token",
+        actor: "act-idp",
+        to: "act-app",
+        kind: "evidence",
+        what: "Issues a token to the expenses application.",
+        ok: null
+      },
+      {
+        id: "step-session",
+        actor: "act-app",
+        kind: "session",
+        what: "Validates the token and starts a session for her.",
+        ok: "It checks the token came from the identity provider it trusts before it reads anything in it."
+      },
+      {
+        id: "step-ask",
+        actor: "act-user",
+        to: "act-app",
+        kind: "request",
+        what: "Asks for an action on a claim.",
+        ok: null
+      },
+      {
+        id: "step-decide",
+        actor: "act-app",
+        kind: "authorisation",
+        what: "Applies its own rule for that action to the groups in the token.",
+        ok: null,
+        stopped: "Approving a claim needs the Expense approvers group. The token does not list it."
+      },
+      {
+        id: "step-do",
+        actor: "act-app",
+        to: "act-user",
+        kind: "result",
+        what: "Carries out the action.",
+        ok: null
+      }
+    ],
+
+    local: [
+      {
+        id: "step-local-open",
+        actor: "act-user",
+        to: "act-app",
+        kind: "request",
+        what: "Opens the expenses application.",
+        ok: "The expenses application has somebody in front of it and no identity for them."
+      },
+      {
+        id: "step-local-type",
+        actor: "act-user",
+        to: "act-app",
+        kind: "credential",
+        what: "Types a password into the expenses application's own sign-in form.",
+        ok: "The password goes to the expenses application, and no further."
+      },
+      {
+        id: "step-local-check",
+        actor: "act-app",
+        kind: "authentication",
+        what: "Checks it against the password it stores for her.",
+        ok: "The password matches the one it stores. The evidence held up.",
+        stopped: "The password does not match the one it stores. The sign-in is refused."
+      },
+      {
+        id: "step-local-session",
+        actor: "act-app",
+        kind: "session",
+        what: "Starts a session for her.",
+        ok: "No token, and nothing to validate: it checked the evidence itself a moment ago."
+      },
+      {
+        id: "step-local-ask",
+        actor: "act-user",
+        to: "act-app",
+        kind: "request",
+        what: "Asks for an action on a claim.",
+        ok: null
+      },
+      {
+        id: "step-local-decide",
+        actor: "act-app",
+        kind: "authorisation",
+        what: "Applies its own rule for that action to its own list of her groups.",
+        ok: null,
+        stopped: "Approving a claim needs the Expense approvers group. Its own list does not include it."
+      },
+      {
+        id: "step-local-do",
+        actor: "act-app",
+        to: "act-user",
+        kind: "result",
+        what: "Carries out the action.",
+        ok: null
+      }
+    ]
+  },
+
+  /* --- how a run can end -------------------------------------------------
+     DECLARED IN FLOW ORDER, and checked to be: the activity takes the first
+     outcome whose conditions all hold, so this order is the precedence. Break
+     the sign-in and the authorisation step is never reached, whatever the
+     other settings say.
+
+     `out-allowed` carries no conditions and is the fallback. A flow that ran
+     to the end is the only one that reports access allowed, which is the one
+     rule scripts/check-scenario.py enforces for this scenario type. */
+
+  outcomes: [
+    {
+      id: "out-refused",
+      stopsAt: "step-check",
+      result: "denied",
+      when: { placement: "idp", credential: "old" },
+      status: "refused",
+      label: "Sign-in refused at the identity provider"
+    },
+    {
+      id: "out-denied",
+      stopsAt: "step-decide",
+      result: "denied",
+      when: { placement: "idp", action: "approve", groups: "staff" },
+      status: "denied",
+      label: "Signed in, and the approval refused by the expenses application"
+    },
+    {
+      id: "out-allowed",
+      stopsAt: null,
+      result: "allowed",
+      fallback: true,
+      status: "allowed",
+      label: "Signed in, and the action carried out"
+    },
+    {
+      id: "out-local-refused",
+      stopsAt: "step-local-check",
+      result: "denied",
+      when: { placement: "local", credential: "old" },
+      status: "localRefused",
+      label: "Sign-in refused by the expenses application itself"
+    },
+    {
+      id: "out-local-denied",
+      stopsAt: "step-local-decide",
+      result: "denied",
+      when: { placement: "local", action: "approve", groups: "staff" },
+      status: "localDenied",
+      label: "Signed in locally, and the approval refused"
+    }
+  ],
+
+  /* --- what is true after a run ------------------------------------------
+     The status line on each party card. This is the state layer: the board
+     shows the sequence, these say what is true now, and the panel names the
+     principle. No one of the three does the job of another. */
+
+  status: {
+    allowed: {
+      "act-user": "Signed in.",
+      "act-app": function (done) { return "Session for Maya Patel. " + done; },
+      "act-idp": "Checked the evidence, and issued a token."
+    },
+    refused: {
+      "act-user": "Not signed in.",
+      "act-app": "No session. It never learned who this is.",
+      "act-idp": "Checked the evidence. It did not match the account."
+    },
+    denied: {
+      "act-user": "Signed in.",
+      "act-app": "Session for Maya Patel. The approval was refused.",
+      "act-idp": "Checked the evidence, and issued a token."
+    },
+    localAllowed: {
+      "act-user": "Signed in.",
+      "act-app": function (done) { return "Session for Maya Patel. " + done; },
+      "act-idp": "Took no part in this sign-in."
+    },
+    localRefused: {
+      "act-user": "Not signed in.",
+      "act-app": "No session. It refused the password it was given.",
+      "act-idp": "Took no part in this sign-in."
+    },
+    localDenied: {
+      "act-user": "Signed in.",
+      "act-app": "Session for Maya Patel. The approval was refused.",
+      "act-idp": "Took no part in this sign-in."
+    }
+  },
+
+  /* --- the settings the learner owns -------------------------------------
+     Three, each with two values, and every one of them changes what a run does
+     on every state that offers a run — so none of them is ever on screen doing
+     nothing. The fourth, where the password is checked, belongs to state nine
+     alone and is put back the moment the learner leaves it. */
+
+  settings: [
+    {
+      id: "credential",
+      label: "The password Maya types",
+      options: [
+        { value: "current", text: "Her current one" },
+        { value: "old", text: "One she changed last week" }
+      ]
+    },
+    {
+      id: "groups",
+      label: "The groups her account is in",
+      options: [
+        { value: "staff", text: "All staff" },
+        { value: "approvers", text: "All staff, and Expense approvers" }
+      ]
+    },
+    {
+      id: "action",
+      label: "What she asks the expenses application to do",
+      options: [
+        { value: "submit", text: "Submit her own claim" },
+        { value: "approve", text: "Approve a colleague's claim" }
+      ]
+    }
+  ],
+
+  placement: {
+    id: "placement",
+    label: "Where the expenses application checks the password",
+    options: [
+      { value: "idp", text: "At the organisation's identity provider" },
+      { value: "local", text: "In its own table of staff passwords" }
+    ]
+  },
+
+  /* The same three settings as read-only values, for the state before the
+     learner owns them. A description list, not a form: there is nothing here
+     to press, so nothing here can disappoint. See "Affordance honesty" in
+     docs/interactive-learning-standard.md. */
+  scenarioTitle: "This run",
+
+  scenarioNote: "Fixed for the worked example. You set these yourself afterwards.",
+
+  settingsLegend: "Your turn",
+
+  settingsNote: "Change one, then run the flow again.",
+
+  /* --- what the settings produce in a run --------------------------------- */
+
+  actions: {
+    submit: {
+      asked: "Maya selects Submit on her own claim 4471.",
+      done: "Claim 4471 submitted."
+    },
+    approve: {
+      asked: "Maya opens a colleague's claim 4471 and selects Approve.",
+      done: "Claim 4471 approved."
+    }
+  },
+
+  /* Which rule was applied, and what it was applied to. Two versions, because
+     under the local arrangement there is no token to read. */
+  decisions: {
+    idp: {
+      submit: "Submitting your own claim needs a signed-in member of staff. The token says All staff.",
+      approve: "Approving a claim needs the Expense approvers group. The token lists it."
+    },
+    local: {
+      submit: "Submitting your own claim needs a signed-in member of staff. Its own list says All staff.",
+      approve: "Approving a claim needs the Expense approvers group. Its own list includes it."
+    }
+  },
+
+  tokenLine: function (groups) {
+    return "The token says: maya.patel signed in, groups " + groups + ".";
+  },
+
+  groupNames: {
+    staff: "All staff",
+    approvers: "All staff, Expense approvers"
+  },
+
+  /* --- the board --------------------------------------------------------- */
+
+  flowTitle: "The flow, step by step",
+
+  flowEmpty: "Nothing has run yet.",
+
+  stepLabel: function (number) { return "Step " + number; },
+
+  /* Words in the row, every time. The mark and the rule beside them are second
+     copies of these, so nothing here rests on colour. "Did not happen" is not a
+     softer way of saying "Stopped here": a step that never ran has told you
+     nothing at all about itself. */
+  stepStates: {
+    done: "Happened",
+    stopped: "Stopped here",
+    notRun: "Did not happen"
+  },
+
+  marks: {
+    done: "✓",
+    stopped: "✗",
+    notRun: "–"
+  },
+
+  /* The two steps where somebody decides something say so, in the column of
+     the party that decided. That is the whole reason the board has columns. */
+  decisionLabels: {
+    authentication: "Decision: is the evidence good enough?",
+    authorisation: "Decision: may this identity do this?"
+  },
+
+  /* The mark on an answered classification. The glyph is decoration; the label
+     beside it is what a screen reader reads, and the feedback below says the
+     same thing again in a sentence. */
+  choiceMarks: {
+    correct: { glyph: "✓", label: "Where the evidence points" },
+    rejected: { glyph: "✗", label: "Ruled out by the evidence" }
+  },
+
+  sendsTo: "sends to",
+
+  notRunLine: "This step never ran.",
+
+  runLabel: "Run the flow",
+
+  workedRunLabel: "Run worked example",
+
+  /* --- a run the current step is not asking for -------------------------- */
+
+  offTarget: {
+    cue: "Not the run this step is about",
+    got: function (label) { return "That run ended: " + label.toLowerCase() + "."; },
+    want: function (label) { return "This step is about a run that ends: " + label.toLowerCase() + "."; },
+    wantSetting: function (label, value) {
+      return "It is about a run with " + label.toLowerCase() + " set to " + value.toLowerCase() + ".";
+    },
+    wantLocal: "It is about a run with the password checked in the expenses application's own table."
+  },
+
+  /* --- the nutshell definitions ------------------------------------------
+     Eight terms, none softened and none assumed. A definition here is a
+     REMINDER: every term is explained where it is first needed, and the board
+     has always shown the behaviour before the word arrives. A learner who never
+     opens one of these can still finish the activity. That is the test. */
+
+  keyTermsTitle: "Key terms",
+
+  glossary: {
+    identity: {
+      term: "Identity",
+      definition:
+        "The person or system an account represents. Here it is Maya Patel, " +
+        "one member of the finance team."
+    },
+    account: {
+      term: "Account",
+      definition:
+        "The record a system keeps for one identity. The identity provider " +
+        "holds Maya Patel's staff account."
+    },
+    authentication: {
+      term: "Authentication",
+      definition:
+        "Checking evidence that a party is who it claims to be. It answers " +
+        "who, and nothing else."
+    },
+    authorisation: {
+      term: "Authorisation",
+      definition:
+        "Deciding what an authenticated identity may do. Here the expenses " +
+        "application decides it, because it holds the action."
+    },
+    "identity-provider": {
+      term: "Identity provider",
+      definition:
+        "A service that authenticates identities and gives applications " +
+        "evidence of that authentication. It does not decide what an " +
+        "application allows."
+    },
+    credential: {
+      term: "Credential",
+      definition:
+        "The evidence a party presents in support of a claim about who it " +
+        "is. A password is one kind."
+    },
+    token: {
+      term: "Token",
+      definition:
+        "Data the identity provider issues when a sign-in succeeds. It " +
+        "carries claims — statements about the account, such as which groups " +
+        "it is in — and the application validates it before using them."
+    },
+    session: {
+      term: "Session",
+      definition:
+        "An application's continuing interaction with a user after sign-in, " +
+        "so she is not sent to sign in again on every page."
+    }
+  },
+
+  /* --- the ten states -----------------------------------------------------
+     `signal` names the concept a state introduces, rendered as CONCEPT · x.
+     Five of the ten carry one; the practice state, the two diagnoses and the
+     recap do not, which is what keeps the marker worth reading. */
+
+  states: [
+
+    /* S1 ORIENT ---------------------------------------------------------
+       Two parties, not three. The third arrives on state three, at the moment
+       the expenses application turns out not to be able to answer the first
+       question itself. */
+    {
+      signal: null,
+      title: "Two questions, not one",
+      body: [
+        "Maya Patel opens the expenses application. Two questions have to be " +
+        "answered before it will do anything for her: who is this, and what " +
+        "may she do here?",
+        "Two of the parties are on the board. The expenses application answers " +
+        "only one of those two questions itself, and where the other answer " +
+        "comes from is the first thing you will watch."
+      ],
+      parties: 2,
+      action: "Start"
+    },
+
+    /* S2 PRE-TEACH: THREE WORDS ------------------------------------------
+       Demonstrated, not asked, and on one concrete case before any flow runs.
+
+       THREE JOBS, THREE PLACES, AND NO SENTENCE DOING TWO OF THEM. The
+       revealed rows put the three questions on ONE CONCRETE CASE and name
+       which word each of them is; the key-terms block under the workspace
+       DEFINES those words; and the feedback afterwards adds the one thing
+       neither of them says and sends the learner on. An earlier version had
+       the rows defining the terms as well as instancing them, and then had the
+       feedback restate all three a level higher — the same content in three
+       places on one screen, which is exactly what the standard calls a tiring
+       screen. */
+    {
+      signal: "Identity, authentication and authorisation",
+      title: "Three words for three different things",
+      body: [
+        "[[identity|Identity]], [[authentication]] and [[authorisation]] get " +
+        "run together into one word: login. They are three separate things, " +
+        "and the gap between them is what this activity is about."
+      ],
+      action: "Split the question",
+      reveal: {
+        aside: {
+          title: "One person, one application",
+          rows: [
+            {
+              term: "Who does this account represent?",
+              meaning: "Maya Patel, of the finance team. That is her identity."
+            },
+            {
+              term: "Is the evidence good enough?",
+              meaning: "The password she types is checked against her account. That check is authentication."
+            },
+            {
+              term: "May she approve a colleague's claim?",
+              meaning: "A different question, answered by the expenses application. That decision is authorisation."
+            }
+          ]
+        },
+        feedback: {
+          cue: "Three questions",
+          body: [
+            "The third cannot be answered until the first has been. That is " +
+            "the only thing the three have in common.",
+            "Now run one sign-in, and watch which party produces each answer."
+          ]
+        }
+      },
+      parties: 2,
+      keyTerms: [
+        { key: "identity" },
+        { key: "account" },
+        { key: "authentication" },
+        { key: "authorisation" }
+      ]
+    },
+
+    /* S3 WORKED EXAMPLE ---------------------------------------------------
+       The first sign-in the learner sees succeeds, and is watched rather than
+       predicted. The settings are read-only values here, so nothing on screen
+       promises a control the learner does not have yet. */
+    {
+      signal: "Identity provider",
+      title: "One sign-in that works",
+      body: [
+        "The expenses application stores no staff passwords, so it cannot " +
+        "answer the first question itself. It relies on the organisation's " +
+        "[[identity-provider|identity provider]] — the third party on the " +
+        "board now — which holds staff accounts and the groups each account " +
+        "is in.",
+        "In this estate that is a vendor service — Microsoft Entra ID, and " +
+        "Okta is the same category. Nothing below depends on which.",
+        "Run it, then read down the board. Two steps are marked as decisions: " +
+        "notice which column each of them sits in."
+      ],
+      settingsMode: "values",
+      run: "worked",
+      expect: "out-allowed",
+      onExpect: {
+        cue: "Signed in, and the claim went in",
+        body: [
+          "Two parties decided something, in two different columns. The " +
+          "identity provider decided the evidence held up. The expenses " +
+          "application decided this account may submit its own claim.",
+          "The [[token]] is what carried the first decision to the second. It " +
+          "says which account signed in and which groups it is in; it does " +
+          "not say what the expenses application allows. The application " +
+          "checks where the token came from before it reads anything in it."
+        ]
+      },
+      keyTerms: [
+        { key: "identity-provider" },
+        { key: "credential" },
+        { key: "token" },
+        { key: "session" }
+      ]
+    },
+
+    /* S4 SIGNED IN, AND REFUSED ------------------------------------------
+       The centre of the activity. Authentication succeeds exactly as it did in
+       state three, and the run is refused anyway. */
+    {
+      signal: "Authorisation",
+      title: "Signed in, and refused",
+      body: [
+        "The settings are yours now. Ask the expenses application to approve " +
+        "a colleague's claim, and run it again."
+      ],
+      hint: "Read the top half of the board before the bottom half. It is unchanged.",
+      settingsMode: "controls",
+      run: true,
+      expect: "out-denied",
+      onExpect: {
+        cue: "Refused at the expenses application",
+        body: [
+          "Nothing in the sign-in changed. The evidence was checked, the " +
+          "token was issued, the [[session]] started — and the run still " +
+          "ended in a refusal, three steps later and one column to the left."
+        ]
+      },
+      principle: {
+        cue: "Signing in is not access",
+        body: [
+          "[[authentication|Authentication]] answers one question: is the " +
+          "evidence for this claimed identity good enough. A sign-in that " +
+          "succeeds says nothing about what that identity may then do.",
+          "Every application still decides its own actions, which is what " +
+          "[[authorisation]] is. Being signed in is where that decision " +
+          "starts, not where it ends."
+        ]
+      }
+    },
+
+    /* S5 WHERE THE RULE LIVES ---------------------------------------------
+       The same action, refused and then allowed, with one fact changed at the
+       identity provider. This is the state that stops "the identity provider
+       decides what you may do" from surviving the activity. */
+    {
+      signal: null,
+      title: "One fact changes, and the answer changes",
+      body: [
+        "Her account has not moved, and the expenses application's rule has " +
+        "not changed. Add Expense approvers to the groups her account is in, " +
+        "ask for the same approval, and run it."
+      ],
+      hint: "Watch the token line, and then the decision two rows under it.",
+      settingsMode: "controls",
+      run: true,
+      expect: "out-allowed",
+      expectSettings: { action: "approve", groups: "approvers" },
+      onExpect: {
+        cue: "Approved",
+        body: [
+          "The identity provider records which groups the account is in. The " +
+          "expenses application decides that approving a claim needs the " +
+          "Expense approvers group.",
+          "Two facts, held in two places. The identity provider did not " +
+          "decide that Maya may approve anything: it said which groups she " +
+          "is in, and the expenses application read that and applied its own " +
+          "rule."
+        ]
+      }
+    },
+
+    /* S6 A SIGN-IN THAT FAILS --------------------------------------------
+       The hint is withdrawn here. The second kind of failure, stopping before
+       the expenses application has an identity at all. */
+    {
+      signal: "Authentication",
+      title: "A sign-in that does not get that far",
+      body: [
+        "Set the password Maya types to the one she changed last week, and " +
+        "run it."
+      ],
+      settingsMode: "controls",
+      run: true,
+      expect: "out-refused",
+      onExpect: {
+        cue: "Stopped at the identity provider",
+        body: [
+          "The [[credential]] she presented did not match, so the expenses " +
+          "application never had an identity to decide anything about: no " +
+          "token, no session, and nothing to apply a rule to.",
+          "Her groups are still exactly what they were. They made no " +
+          "difference to this run, because nothing got as far as reading them."
+        ]
+      },
+      principle: {
+        cue: "Where it stops tells you which question failed",
+        body: [
+          "A run that stops in the identity provider's column failed the " +
+          "first question. A run that stops in the expenses application's " +
+          "column answered the first and failed the second.",
+          "So “access denied” is not one problem. It is two, and they are " +
+          "put right in different places by different people."
+        ]
+      }
+    },
+
+    /* S7 GUIDED DIAGNOSIS -------------------------------------------------
+       Both kinds have now been demonstrated, with their explanation. The
+       incident is read rather than run: a run would answer the question. */
+    {
+      signal: null,
+      title: "Read the incident",
+      body: [
+        "A ticket arrives from a colleague in the same team. Which of the two " +
+        "questions failed?"
+      ],
+      hint: "One line says how far the colleague got. Another says whether the identity provider is answering at all.",
+      aside: {
+        title: "Service desk ticket",
+        lines: [
+          "“The expenses page keeps sending me back to the sign-in screen and " +
+          "it will not let me in. Nothing has changed at my end. The person " +
+          "next to me signs in fine.”"
+        ]
+      },
+      choices: [
+        {
+          id: "authentication",
+          correct: true,
+          feedback: {
+            cue: "Authentication",
+            body: [
+              "They never got past the sign-in, so the expenses application " +
+              "received no token and made no access decision at all. The " +
+              "evidence for this one account is where to look, and the " +
+              "colleague signing in fine says the identity provider is " +
+              "answering.",
+              "Nothing here is about permissions, because nothing reached " +
+              "the step where permissions are read."
+            ]
+          }
+        },
+        {
+          id: "authorisation",
+          feedback: {
+            cue: "Not from this evidence",
+            body: [
+              "An authorisation refusal happens after a sign-in has " +
+              "succeeded: the person is inside the application and is told " +
+              "they may not do one particular thing. This person cannot get " +
+              "in at all.",
+              "Read the ticket again and try the other one."
+            ]
+          }
+        }
+      ]
+    },
+
+    /* S8 REDUCED SUPPORT: DIAGNOSE, THEN PRODUCE --------------------------
+       No hint. The classification comes first, because a run before it would
+       hand over the answer; the settings open once it is settled.
+
+       THE TITLE NAMES THE TICKET AND THE TASK. It read "And this one" once,
+       which meant nothing on its own: a title that only works if you have just
+       read the one before it is a fragment leaning on conversation, and a
+       learner who comes back to this screen after a break gets nothing from
+       it. Every title in this activity names its own subject. */
+    {
+      signal: null,
+      title: "A second ticket, and the run that matches it",
+      body: [
+        "This ticket is from somebody who has been approving claims for " +
+        "months. Which question failed?"
+      ],
+      aside: {
+        title: "Service desk ticket",
+        lines: [
+          "“I signed in this morning exactly as usual. I opened a claim to " +
+          "approve it and was told I cannot approve claims. I approved four " +
+          "of them last month.”"
+        ]
+      },
+      choices: [
+        {
+          id: "authentication",
+          feedback: {
+            cue: "Not from this evidence",
+            body: [
+              "They signed in, so the evidence was checked and it held up. A " +
+              "person who gets far enough to be told what they may not do has " +
+              "already passed the question about who they are.",
+              "Read the ticket again and try the other one."
+            ]
+          }
+        },
+        {
+          id: "authorisation",
+          correct: true,
+          feedback: {
+            cue: "Authorisation",
+            body: [
+              "The sign-in succeeded, and the refusal came from the expenses " +
+              "application's rule about who may approve. Something the rule " +
+              "reads has changed — most likely the groups their account is " +
+              "in, which is a fact the identity provider holds.",
+              "Produce it. Put the password back to her current one, leave " +
+              "her groups as All staff, ask to approve a claim, and run it."
+            ]
+          }
+        }
+      ],
+      opensAfterChoice: true,
+      settingsMode: "controls",
+      run: true,
+      expect: "out-denied",
+      onExpect: {
+        cue: "The same shape as the ticket",
+        body: [
+          "Signed in, and refused at the step where the expenses application " +
+          "applies its rule. Changing the password would move the stop into " +
+          "the other column; changing her groups would remove it altogether.",
+          "That is what the diagnosis buys you: not “it is broken”, but " +
+          "which of the two questions was answered no, and therefore whose " +
+          "fact to go and look at."
+        ]
+      }
+    },
+
+    /* S9 THE ARCHITECTURE COMPARISON --------------------------------------
+       Run on the same board, so the difference is one column emptying rather
+       than a paragraph claiming something. */
+    {
+      signal: "Where sign-in lives",
+      title: "Two places the password could be checked",
+      body: [
+        "Applications do not have to work this way. The expenses application " +
+        "could keep its own table of staff passwords and check them itself.",
+        "Switch where the password is checked, ask for something she is " +
+        "allowed to do, and run it."
+      ],
+      settingsMode: "controls",
+      placement: true,
+      run: true,
+      expect: "out-allowed",
+      expectPlacement: "local",
+      onExpect: {
+        cue: "Same result, one party fewer",
+        body: [
+          "The identity provider's column is empty. The expenses application " +
+          "checked the password itself and read its own list of her groups, " +
+          "so it is now the authentication authority for its own users as " +
+          "well as the authoriser."
+        ]
+      },
+      principle: {
+        cue: "What each arrangement costs",
+        body: [
+          "Its own table is the simpler thing to build. Nothing else has to " +
+          "be running, nothing has to be agreed between two systems, and a " +
+          "small application with a handful of users may never need more " +
+          "than that.",
+          "In this estate it is the poorer trade. Maya signs in to service " +
+          "management as well. With local passwords she keeps a password in " +
+          "each application, sign-in policy is set once per application, and " +
+          "when she leaves somebody has to remember every one of them. With " +
+          "one authentication authority there is one account to disable and " +
+          "one place the policy is set.",
+          "One sign-in that several applications accept is called single " +
+          "sign-on. The password is checked in one place; it is not sent to " +
+          "each application."
+        ]
+      }
+    },
+
+    /* S10 RECAP -----------------------------------------------------------
+       The flow in order with the two decisions marked, the eight words, and
+       then what this does not show. The panel carries the two questions and
+       the limits; the column beside it carries the map. Neither repeats the
+       other. */
+    {
+      signal: null,
+      title: "Who answered which question",
+      body: [
+        "Two questions. The identity provider answered the first, from the " +
+        "evidence presented and the account it holds. The expenses " +
+        "application answered the second, from its own rule and what the " +
+        "token told it.",
+        "A refusal is only useful once you know which of the two it was."
+      ],
+      recap: true,
+      ownWork: true,
+      closing: [
+        "This is one fictional estate and one simplified flow. The messages " +
+        "between an application and an identity provider follow a standard " +
+        "protocol — OpenID Connect, in this estate — and the shape above does " +
+        "not depend on which one it is.",
+        "Nothing here was measured. No password was checked and no token was " +
+        "issued: a run is a fixed consequence of three settings, which is why " +
+        "the same settings always produce the same board.",
+        "Most of the subject is left out. How evidence is strengthened, how a " +
+        "token is validated in detail, how permissions are modelled inside an " +
+        "application, and what happens when the caller is another system " +
+        "rather than a person are all later activities."
+      ]
+    }
+  ],
+
+  /* --- the recap map ------------------------------------------------------
+     One line per step, in order, saying who performs it. The two decisions
+     carry the question they answer. This is the compact reference the learner
+     reads at the end, and the shape the exported note takes. */
+
+  recap: {
+    flowTitle: "The flow, in order",
+    termsTitle: "The eight words",
+    decisionNote: "Decision",
+    lines: [
+      { party: "Maya Patel", text: "opens the expenses application." },
+      { party: "Expenses application", text: "sends her to the identity provider; it stores no password for her." },
+      { party: "Identity provider", text: "checks the evidence presented against her account.", decision: "authentication" },
+      { party: "Identity provider", text: "issues a token saying which account signed in, and which groups it is in." },
+      { party: "Expenses application", text: "validates the token and starts a session." },
+      { party: "Maya Patel", text: "asks for an action on a claim." },
+      { party: "Expenses application", text: "applies its own rule for that action to the groups in the token.", decision: "authorisation" },
+      { party: "Expenses application", text: "carries out the action, or refuses it." }
+    ]
+  },
+
+  /* --- one of the learner own systems --------------------------------------
+     Three fields, and the point of them is that the two questions are worth
+     asking about a system nobody here has seen. Empty fields are simply left
+     out of the exported note.
+
+     No apostrophe appears in any comment inside COPY. scripts/check-copy.py
+     finds the end of this object by counting braces and skipping strings, and
+     it does not strip comments first — so a lone apostrophe in one starts a
+     string that runs to the next one, and every brace in between stops being
+     counted. Found by writing one. */
+
+  ownWork: {
+    title: "Now one of yours",
+    lead:
+      "Answer these for an application you work on. They go into the note you " +
+      "take away; leave them blank and the note leaves them out.",
+    fields: [
+      { id: "app", label: "An application you work on" },
+      { id: "authn", label: "Which system checks who its users are?" },
+      { id: "authz", label: "Which system decides what each of them may do there?" }
+    ]
+  },
+
+  /* --- the quick check ----------------------------------------------------
+     Four questions, one at a time, on the distinctions the states did not put
+     to the learner directly. Nothing is counted: there is no score here,
+     because there is no score anywhere in this product.
+
+     The fitting answer sits at position 2, 3, 1 and 2. Authored, never
+     shuffled: a runtime shuffle would give two learners different pages and
+     would change under a reload. */
+
+  quickCheck: {
+    title: "Quick check",
+    lead: "Four questions. Nothing is scored, and you can leave at any point.",
+    progress: function (at, total) {
+      return "Question " + at + " of " + total + ".";
+    },
+    nextLabel: "Next question",
+    backLabel: "Back to the recap",
+    doneCue: "That is the check",
+    done:
+      "Nothing was scored. Run the flow again if any of those felt uncertain, " +
+      "or take your note away.",
+    questions: [
+      {
+        stem:
+          "Somebody signs in successfully and is then told they may not view " +
+          "another team's claims. Which question was answered no?",
+        options: [
+          {
+            text: "Authentication: the sign-in did not really succeed.",
+            why:
+              "The sign-in succeeded. The refusal came afterwards, from the " +
+              "application's own rule about that action."
+          },
+          {
+            text: "Authorisation: the application decided this identity may not do that.",
+            fits: true,
+            why:
+              "Authentication answered who. The application then answered " +
+              "what they may do, and the answer was no."
+          },
+          {
+            text: "Neither: the identity provider refused them.",
+            why:
+              "The identity provider had already said who they were. The " +
+              "refusal came from the application that holds the claims."
+          }
+        ]
+      },
+      {
+        stem: "What does a token from the identity provider carry?",
+        options: [
+          {
+            text: "The user's password, in an encrypted form.",
+            why:
+              "The password is checked at the identity provider and does not " +
+              "travel to the application. A token is not a password in " +
+              "another form."
+          },
+          {
+            text: "The permissions the application should grant.",
+            why:
+              "It carries claims about the account, such as which groups it " +
+              "is in. What those groups may do is the application's own rule."
+          },
+          {
+            text: "Claims about the account that signed in, which the application validates and uses.",
+            fits: true,
+            why:
+              "That is the token's job: evidence of an authentication, in a " +
+              "form the application can check came from the identity provider " +
+              "it trusts."
+          }
+        ]
+      },
+      {
+        stem:
+          "The expenses application relies on the identity provider. Who " +
+          "decides that approving a claim needs the Expense approvers group?",
+        options: [
+          {
+            text: "The expenses application.",
+            fits: true,
+            why:
+              "It holds the action, so it holds the rule. The identity " +
+              "provider only says which groups the account is in."
+          },
+          {
+            text: "The identity provider, because it holds the groups.",
+            why:
+              "It records which groups an account is in. What a group may do " +
+              "belongs to the application that holds the action."
+          },
+          {
+            text: "Nobody: the name of the group decides it.",
+            why:
+              "A group name is a label. Something has to read it and apply a " +
+              "rule to it, and here that is the expenses application."
+          }
+        ]
+      },
+      {
+        stem:
+          "A colleague says single sign-on means one password is sent to " +
+          "every application. What is wrong with that?",
+        options: [
+          {
+            text: "Nothing: that is how it works.",
+            why:
+              "The password is checked in one place. Applications receive " +
+              "evidence that the check happened, not the password."
+          },
+          {
+            text: "The password is checked in one place, and applications receive evidence of that check rather than the password.",
+            fits: true,
+            why:
+              "One authentication authority, and a token to each " +
+              "application. The password never leaves the identity provider."
+          },
+          {
+            text: "It is true for staff applications and not for customer ones.",
+            why:
+              "Who the person is does not change it. In either case the " +
+              "password is checked in one place and the application receives " +
+              "evidence."
+          }
+        ]
+      }
+    ]
+  },
+
+  /* --- announcements ------------------------------------------------------ */
+
+  announce: {
+    ready: "Ready. Nothing has run.",
+    running: "Running.",
+    ranTo: function (label) { return label + ". The flow ran to the end."; },
+    stopped: function (label, step, party) {
+      return label + ". It stopped at step " + step + ", with " + party + ".";
+    },
+    setting: function (label, value) { return label + ": " + value + "."; },
+    answered: function (cue, reason) { return cue + ". " + reason; },
+    finished: "Complete. Two questions, and two places a flow can stop."
+  },
+
+  /* --- the artefact -------------------------------------------------------
+     Built from what the learner did: the runs they produced, the way they read
+     the two tickets, and whatever they wrote about a system of their own. It
+     reports nothing they did not do. */
+
+  artefactLeadPending: "Ready when you have worked through the flow.",
+
+  artefactLead:
+    "A short access map: what you ran, how you read the two tickets, and the " +
+    "same two questions asked about an application of your own.",
+
+  artefactNotReady:
+    "Work through the flow first. The note records the runs you produce and " +
+    "the way you read the two tickets.",
+
+  artefactHeading: "Who checks who you are, and who decides what you may do",
+
+  artefactIntro:
+    "From one sign-in flow between a member of staff, an application and an " +
+    "identity provider.",
+
+  artefactBoundaryHeading: "The two questions, and who answered each",
+
+  artefactBoundary: [
+    "**Who is this?** Answered by the identity provider, by checking the " +
+    "evidence presented against the account it holds. It issues a token " +
+    "carrying claims about the account, including which groups it is in.",
+    "**What may they do here?** Answered by the expenses application, by " +
+    "applying its own rule for the action to what the token says. A sign-in " +
+    "that succeeds does not settle it."
+  ],
+
+  artefactRunsHeading: "The runs I produced",
+
+  artefactRun: function (label, where) { return "- **" + label + "** — " + where; },
+
+  artefactRanToEnd: "the flow ran to the end.",
+
+  artefactStoppedAt: function (party, question) {
+    return "stopped with " + party + ", at the step that answers " + question + ".";
+  },
+
+  artefactQuestions: {
+    authentication: "who this is",
+    authorisation: "what they may do"
+  },
+
+  artefactDiagnosesHeading: "How I read two tickets",
+
+  artefactOwnHeading: "The same two questions, about one of mine",
+
+  artefactNote:
+    "This came from one fictional estate and a simplified flow. It is a way of " +
+    "reading an access failure, not a security standard, and it says nothing " +
+    "about how evidence should be strengthened or how a token is validated in " +
+    "detail.",
+
+  artefactVerdicts: {
+    authentication: "an authentication failure",
+    authorisation: "an authorisation refusal"
+  }
+};

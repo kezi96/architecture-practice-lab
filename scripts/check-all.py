@@ -44,6 +44,7 @@ STEPS = [
     ("test-who-owns-this-record.py", [], None, "teaching shape"),
     ("test-read-the-address.py", [], None, "teaching shape"),
     ("test-pick-the-pipe.py", [], None, "teaching shape"),
+    ("test-who-are-you.py", [], None, "teaching shape"),
 ]
 
 
