@@ -118,6 +118,27 @@ would have completed. Confirmed in Edge too: three rows drawn, press, back to
 one row, and the board ends on the new settings' result with the step still
 open.
 
+## Human-approved revision, after the review passed
+
+The review recorded in `REVIEW.json` passed with no failures. A revision landed
+after it, in commit `4d616b8`, and the units below are written to describe what
+is in the tree now rather than what was there at the review:
+
+- **Step four had no visible route onward.** It had a Continue control; the
+  board was eight full-width rows tall for one run and the control was nine
+  hundred pixels beneath it. A state waiting for a particular run now derives
+  the fewest control moves that reach it from the model, so an off-target run
+  is answered with a control and a value.
+- **The board turned through ninety degrees** — a lane per party, a column per
+  stage. Unit 2 is rewritten accordingly.
+- **The worked example slowed down**, and gained step-through and replay.
+- **The copy that had drifted abstract was rewritten** to named actor, concrete
+  action, clear consequence.
+
+Scope of that revision: the activity, its two focused suites, and the generated
+catalogue and standalone output that follow. No shared component, no other
+activity, no other script. Status stays `draft`; version is `0.2.0`.
+
 ---
 
 ## 1. Read before building
@@ -130,28 +151,33 @@ and `data/estates/retail-reference.json` including `sys-idp`.
 
 ## 2. Choose the representation
 
-**Done. A three-column swimlane.** One column per party — Maya Patel, the
-expenses application, the identity provider — and one row per step. A row
-carrying a message spans from the sender's column to the receiver's; a row
-where somebody DECIDES something occupies one column and nowhere else.
+**Done. A horizontal swimlane.** One LANE per party — Maya Patel, the expenses
+application, the identity provider — and one COLUMN per stage of the flow,
+filling in left to right as it runs. A stage card sits in the lane of the party
+performing it; what that stage sends is drawn as a labelled chip in the lane of
+the party that RECEIVED it, in the same column. A stage where somebody DECIDES
+something sends nothing and carries the question it answers instead.
 
 The reasoning, and the four representations rejected with the reason for each,
 are in the header of `activity.html`; the shorter form is in the header of
 `activity.js`. In one line: the lesson is that two questions are answered in
-two different places, so the representation has to have places, and a decision
-in a column answers "who decided this?" without a sentence claiming it. It also
+two different places, so the representation has to have places, and a check in
+a lane answers "who decided this?" without a sentence claiming it. It also
 makes state nine a picture rather than a paragraph — check the password
-locally and the identity provider's column is empty.
+locally and the identity provider's lane has nothing in it at all. And Maya's
+credential going straight to the identity provider, skipping the application's
+lane between them, is a fact about the geometry rather than a claim in prose.
 
-Verified in a real engine at 1400px: the authentication row occupies
-572–809px, exactly the identity provider's card; the authorisation row
-326–564px, exactly the application's card. At 477px (the headless floor) the
-columns collapse to one and nothing overflows.
+It was oriented the other way at first — a column per party, a row per step —
+and one run was eight full-width rows tall, which put state four's Continue
+control nine hundred pixels below the board. Turning the board through ninety
+degrees costs nothing in meaning and makes one run about three hundred pixels
+tall, so a whole state fits one laptop screen.
 
 Constraints met: no ES modules, ES5, no framework, `file://`, 320px,
 `prefers-reduced-motion` (the stagger becomes one instant update). Nothing is
 `aria-hidden` except the direction arrow, whose meaning is carried by the words
-"sends to" beside it.
+naming both parties beside it.
 
 ## 3. Declare the scenario
 
@@ -198,6 +224,18 @@ changed.** No shared validation was touched by this build.
 The three layers are kept apart: the board SHOWS the sequence, the party cards
 CARRY the state and change with every run, and the panel NAMES the principle.
 No two of them say the same thing.
+
+The run controls are Run the flow, which becomes Replay the flow once a run has
+finished and nothing has been changed since, and Step through, which becomes
+Next stage once a run is part-drawn and is absent only when the board already
+shows every stage. Pressing Run mid-draw restarts from the top with whatever
+the settings say at that moment.
+
+No run state can be reached from which there is no route onward. A state
+declares the outcome it is waiting for, and `neededChanges()` searches the
+whole setting space for a run that satisfies it and reports the fewest control
+moves that get there — so the answer to an off-target run always names a
+control and a value rather than telling the learner to try again.
 
 Specific content, all in place: the three terms are distinguished before any
 flow; the first sign-in succeeds and is watched; state four refuses an action
@@ -248,7 +286,7 @@ before the recap and says what is missing.
 
 **Done.**
 
-- `scripts/test-who-are-you.py` — 270 assertions over the teaching and
+- `scripts/test-who-are-you.py` — 318 assertions over the teaching and
   technical decisions, including the sentences this activity must never
   contain: authentication as proof, a token as an encrypted password or as a
   carrier of permissions, the identity provider deciding what an application
@@ -256,7 +294,7 @@ before the recap and says what is missing.
   sign-on as one password everywhere. Two of those phrases appear exactly once
   each, in the quick check, where the activity refutes them; the suite asserts
   the count and the refutation beside it.
-- `scripts/test-who-are-you-run.js` — 136 assertions from a headless run:
+- `scripts/test-who-are-you-run.js` — 211 assertions from a headless run:
   every state walked, the column each decision lands in, both stop shapes, no
   outcome anywhere in the document before the learner acts, the progress count,
   reset twice, two copies independent, and the artefact's truthfulness.
