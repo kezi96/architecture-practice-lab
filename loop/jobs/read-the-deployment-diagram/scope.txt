@@ -1,0 +1,50 @@
+# Paths the reviewer must look at, whatever the diff happens to contain.
+# Lines beginning with # are ignored. APL_SCOPE adds to this; it does not
+# replace it.
+#
+# THIS IS A BUILD JOB. The activity directory below does not exist when the
+# run starts, and a dry run marks it MISSING. That is correct: it is where the
+# work goes, and afterwards it is the first thing the reviewer must read.
+
+# The activity, once built.
+domains/runtime/activities/read-the-deployment-diagram
+
+# The scenario checker. `deployment-view` was added before this build precisely
+# so the builder would not have to invent one, and it carries the two rules
+# that stop containment being drawn upside down and stop a connection standing
+# in for containment. If this run modifies either file, that is a change to
+# shared validation and needs looking at rather than assuming.
+scripts/check-scenario.py
+scripts/test-checks.py
+
+# The canonical scenario type list. A new type here reaches every activity.
+scripts/aplbuild.py
+
+# The defined-term treatment. This activity teaches ten terms and will use it;
+# a change here reaches Pick the pipe and Who are you.
+components/term-tip.js
+
+# The panel, the feedback tones, the objectives box and the defined-term
+# styling are shared. A change here reaches all five finished activities, so a
+# regression would surface outside this folder.
+components/activity-kit.css
+
+# The build, which gains a step when the focused suite is registered.
+scripts/check-all.py
+
+# The real-engine check. APL-ACC-03 is about behaviour at a narrow width with
+# the diagram drawn, which only this can answer — see docs/automated-loop.md.
+scripts/browser-smoke.py
+
+# The standard this activity is judged against, and the copy rules the
+# calibration work ended on. Not to be modified by this run.
+docs/interactive-learning-standard.md
+
+# The five finished activities. Not under review and not to be modified, but
+# the reviewer needs them to judge APL-INT-04, which is about whether this
+# activity's mechanic was chosen or inherited.
+domains/systems/activities/follow-one-order
+domains/data/activities/who-owns-this-record
+domains/runtime/activities/read-the-address
+domains/integration/activities/pick-the-pipe
+domains/identity/activities/who-are-you
