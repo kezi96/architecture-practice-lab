@@ -227,10 +227,11 @@ check("the third party is held back until the state that defines it",
       "parties: 2" in STATES[0] and "parties: 2" in STATES[1] and
       all("parties:" not in STATES[at] for at in range(2, 10)),
       "the identity provider card is that term on screen")
-check("and the board knows how many columns it has",
+check("and the board knows how many lanes it has",
       re.search(r'parties\.setAttribute\("data-count"', activity_code)
       is not None and
-      re.search(r'\.parties\[data-count="2"\]', css) is not None)
+      re.search(r'board\.setAttribute\("data-count"', activity_code)
+      is not None)
 
 
 print("\n=== The three words come before any flow ============================")
@@ -347,9 +348,14 @@ check("nothing is offered to run on the first diagnosis",
       "run:" not in STATES[6] and "settingsMode:" not in STATES[6])
 # A hint that names the answer answers the question it is meant to scaffold.
 for text in hints:
+    # A hint may name the STAGE the learner should watch — that is where to
+    # look. It must not name the ANSWER, which for these states is which of
+    # the two questions failed. "the authorisation check" is a place on the
+    # board; "this is an authorisation failure" would be the answer.
     check(f"a hint points at evidence rather than naming the answer: "
           f"{text[:34]}…",
-          not re.search(r"\bauthentication\b|\bauthorisation\b", text.lower()),
+          not re.search(r"\b(?:authentication|authorisation) (?:failure|"
+                        r"problem|refusal)\b", text.lower()),
           text)
 
 
@@ -453,10 +459,16 @@ check("the recap of the difference is stated as two problems, not one",
       "is not one problem. it is two" in lower)
 check("and it says where each of them is put right",
       "put right in different places by different people" in lower)
-check("a refused sign-in leaves the later steps saying they never ran",
-      "did not happen" in lower and "this step never ran" in lower)
-check("and 'did not happen' is not a softer way of saying 'stopped here'",
-      re.search(r'notRun:\s*"Did not happen"', copy_code) is not None and
+# The card says it, in words and in an unfilled dashed outline, and NOTHING
+# says it a second time underneath: a stage that never ran returns no result
+# line at all. See lineFor() — the visible duplication the layer rule exists
+# to stop is the one that used to be there.
+check("a refused sign-in leaves the later stages saying they never ran",
+      "never happened" in lower and
+      re.search(r'if \(kind === "notRun"\) \{ return null; \}', activity_code)
+      is not None)
+check("and 'never happened' is not a softer way of saying 'stopped here'",
+      re.search(r'notRun:\s*"Never happened"', copy_code) is not None and
       re.search(r'stopped:\s*"Stopped here"', copy_code) is not None)
 check("the two diagnostic states cover one of each kind",
       '"authentication",\n          correct: true' in STATES[6].replace(
@@ -506,10 +518,13 @@ check("the identity provider is a category before it is a product",
       "a service that authenticates identities" in lower)
 check("the vendor example is named once",
       lower.count("entra") == 1, str(lower.count("entra")))
-check("and it is named as an example of a category",
-      "okta is the same category" in lower)
+# CATEGORY FIRST, PRODUCT AS INSTANCE. This read "Microsoft Entra ID, and
+# Okta is the same category" once, which puts a product first and then asks
+# the reader to work out that a category was meant.
+check("and it is named as one example among others of a category",
+      "are both examples of identity providers" in lower)
 check("nothing depends on which product it is",
-      "nothing below depends on which" in lower)
+      "whichever provider an organisation uses" in lower)
 for term in ["tenant", "portal", "admin center", "admin centre",
              "enterprise application", "app registration", "consent screen"]:
     check(f"no product administration detail: {term!r}", term not in lower)
@@ -644,17 +659,29 @@ check("every feedback tone is one the stylesheet defines",
 print("\n=== Each layer says its own thing ===================================")
 
 check("the board carries the sequence",
-      "flow__step" in activity_code and "COPY.stepStates" in activity_code)
+      "stage__number" in activity_code and "COPY.stepStates" in activity_code)
+check("and what moved is drawn as its own thing, in the lane it arrived in",
+      "function drawChip(" in activity_code and
+      re.search(r'chip\.setAttribute\("data-lane", String\(to\)\)',
+                activity_code) is not None)
+check("the verdict names the state, and is not a second narration of it",
+      "verdicts" in copy_code and 'data-hook="verdict"' in html and
+      re.search(r'line:\s*"Authentication succeeded\. Authorisation denied',
+                copy_code) is not None)
 check("the party cards carry the state, and change with every run",
       "party__status" in activity_code and "COPY.status" in activity_code)
 check("and the explanation is a separate block from the principle",
       'data-hook="principle"' in html and 'data-hook="feedback"' in html and
       re.search(r"\.principle\s*\{", css) is not None)
-check("a decision row says which question it answers",
-      "decisionLabels" in copy_code and "flow__decision" in activity_code)
-check("and the column it sits in is decided by the party performing it",
-      "function lane(" in activity_code and 'setAttribute("data-from"'
-      in activity_code)
+check("a check says which question it answers",
+      "decisionLabels" in copy_code and "stage__decision" in activity_code)
+check("and the lane it sits in is decided by the party performing it",
+      "function lane(" in activity_code and
+      re.search(r'card\.setAttribute\("data-lane", String\(from\)\)',
+                activity_code) is not None)
+check("and the column it sits in is its place in the sequence",
+      re.search(r'card\.setAttribute\("data-column", String\(number\)\)',
+                activity_code) is not None)
 
 
 print("\n=== Affordance honesty ==============================================")
@@ -703,8 +730,19 @@ check("nothing tracks a run in flight in order to ignore a press",
       re.search(r"\bif \(running\b", activity_code) is None and
       re.search(r"runButton\.disabled", activity_code) is None)
 check("and pressing it again clears the board and starts over",
-      re.search(r"function runFlow[\s\S]{0,700}stopClock\(\);"
-                r"[\s\S]{0,120}clear\(flow\)", activity_code) is not None)
+      re.search(r"function startRun\(\)\s*\{\s*stopClock\(\);"
+                r"\s*clear\(flow\)", activity_code) is not None)
+# The second control is honest in the other direction: it is absent once
+# there is no next stage for it to move to.
+check("the step-through control goes away when it has nothing left to do",
+      re.search(r"stepButton\.hidden = !\(current\.run && open && !nothingLeft\)",
+                activity_code) is not None and
+      re.search(r"var nothingLeft = drawn && drawnAt >= drawn\.length && replay",
+                activity_code) is not None)
+check("and the run control only offers a replay when it would be one",
+      "COPY.replayLabel" in activity_code and
+      re.search(r"var replay = ranKey !== null && ranKey === keyOf\(context\(\)\)",
+                activity_code) is not None)
 # APL-INT-05. A control that is on screen is operable, full stop. An answered
 # classification keeps its mark and stays pressable, so pressing it again
 # re-reads its reason; an answered quick-check option does the same. Nothing in
@@ -908,9 +946,17 @@ check("no tone rule token is used as text anywhere in this activity",
       re.search(r"(?<![-\w])color:\s*var\(--tone-"
                 r"(?:affirm|caution|warn|neutral)\)", css) is None,
       "the header of activity.css says these are rules, never text")
-check("the columns exist only where three of them are legible",
+check("the lane grid exists only where there is room for it",
       re.search(r"@media \(min-width: 52rem\)", css) is not None and
-      re.search(r'\.flow__step\[data-from="1"\] \{ grid-column: 1; \}', css)
+      re.search(r'\.stage\[data-lane="1"\],', css) is not None and
+      re.search(r"@supports \(display: contents\)", css) is not None)
+# Below that the board is a numbered stack, and the number is what carries the
+# order. It is text on every card, so nothing is lost.
+check("and below it the sequence is carried by the stage numbers",
+      "COPY.stageOf" in activity_code and
+      re.search(r'stageOf:\s*function', copy_code) is not None)
+check("a wide board scrolls inside itself rather than moving the page",
+      re.search(r"\.board__scroll\s*\{[^}]*overflow-x:\s*auto", css)
       is not None)
 check("and the layout is one column until there is room for two",
       re.search(r"\.identity-layout\s*\{[^}]*grid-template-columns:\s*1fr",
@@ -922,10 +968,20 @@ check("nothing in the board is given a fixed width",
 check("forced colours redraws what a tint was carrying",
       "forced-colors: active" in css)
 check("the direction of a message has a text equivalent",
-      'span(target, "visually-hidden", COPY.sendsTo' in activity_code and
+      "COPY.chipReading(actorName(step.actor)" in activity_code and
       'arrow.setAttribute("aria-hidden", "true")' in activity_code)
+check("and it reads as one sentence rather than three fragments",
+      re.search(r'chipReading:\s*function \(from, what, to\)', copy_code)
+      is not None)
 check("motion is reduced to a single update when asked for",
-      "prefersReducedMotion" in activity_code and "STEP_DELAY" in activity_code)
+      "prefersReducedMotion" in activity_code and
+      re.search(r"@media \(prefers-reduced-motion: reduce\)", css) is not None)
+# activity_code has its comments stripped, so the reasoning is not readable
+# from it — the raw file is. Both halves matter: the pace is per kind of
+# stage, and the file says in as many words that it is not a measurement.
+check("and the pace is stated as stages rather than as a latency",
+      "var PACE = {" in activity_code and
+      "NOT A LATENCY MODEL" in (ACTIVITY / "activity.js").read_text(encoding="utf-8"))
 
 
 print("\n=== The activity, run ===============================================")
@@ -979,7 +1035,10 @@ finished = subprocess.run(
      "--forbid", "fieldset[disabled]",
      "--forbid", "input[disabled]",
      "--forbid", "[data-choice]",
-     "--forbid", ".flow__step",
+     "--forbid", ".stage",
+     "--forbid", ".chip",
+     "--hidden", '[data-hook="step-through"]',
+     "--hidden", '[data-hook="verdict"]',
      # The third party is the term "identity provider" on screen. It is in the
      # markup from the start and is not rendered until the state that defines
      # it, which is the kind of thing only an engine can confirm.
@@ -997,12 +1056,13 @@ else:
     for line in finished.stdout.strip().splitlines():
         print("      " + line.strip())
 
-# A narrow run AFTER something has been drawn. Two limits worth stating rather
-# than glossing: the engine's headless window floors at about 500 CSS px, so
-# this exercises the same single-column regime the board enters below 52rem
-# rather than 320 exactly; and the steps are staggered, so what it measures is
-# the board with its first rows drawn rather than all eight. Both are still the
-# layout that has to hold, and 320px itself is a manual check.
+# A narrow run with the WHOLE board drawn. One limit worth stating rather than
+# glossing: the engine's headless window floors at about 500 CSS px, so this
+# exercises the same stacked regime the board enters below 52rem rather than
+# 320 exactly, and 320px itself is a manual check. The board is stepped rather
+# than played so that all nine stages are on screen when the width is
+# measured — the stacked reading is the tall one, and a board measured one
+# stage in would not be measuring it.
 narrow_run = subprocess.run(
     [sys.executable, str(SMOKE), str(ACTIVITY / "index.html"),
      "--width", "320", "--no-overflow", "--settle-ms", "700",
@@ -1010,7 +1070,16 @@ narrow_run = subprocess.run(
      "--click", '[data-hook="advance"]',
      "--click", '[data-hook="advance"]',
      "--click", '[data-hook="advance"]',
-     "--click", '[data-hook="run"]'],
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--present", ".stage", "--count", "9"],
     capture_output=True, text=True)
 if "SKIP" in narrow_run.stdout:
     print("  SKIP  narrow-screen smoke test (no browser found)")
@@ -1018,6 +1087,48 @@ else:
     check("a run on a narrow screen does not push the page sideways",
           narrow_run.returncode == 0, narrow_run.stdout.strip())
     for line in narrow_run.stdout.strip().splitlines():
+        print("      " + line.strip())
+
+# THE WIDE ONE, WHICH IS THE NEW SHAPE. The board is now a horizontal grid of
+# nine columns across the full width of the layout, and the failure mode of a
+# horizontal grid is a page that scrolls sideways. It has its own scroller so
+# it cannot do that, and this is what proves the scroller is doing its job
+# rather than the page absorbing the overflow. Run to the end, so the widest
+# possible board is on screen when the width is measured.
+wide_run = subprocess.run(
+    [sys.executable, str(SMOKE), str(ACTIVITY / "index.html"),
+     "--width", "1400", "--no-overflow", "--settle-ms", "1200",
+     "--timeout", "240",
+     "--click", '[data-hook="advance"]',
+     "--click", '[data-hook="advance"]',
+     "--click", '[data-hook="advance"]',
+     # Stepped rather than played. The probe presses and reads in one tick, so
+     # a played run would be measured one stage in; the step-through control
+     # draws a stage per press, which puts the whole board on screen for the
+     # width to be measured against — and proves that control works in a real
+     # engine at the same time. Nine presses, because there are nine stages
+     # and the control is gone after the last of them.
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--click", '[data-hook="step-through"]',
+     "--visible", '[data-hook="board"]',
+     "--visible", '[data-hook="verdict"]',
+     "--visible", '[data-hook="parties"]',
+     "--present", ".stage", "--count", "9",
+     "--present", ".chip", "--count", "6"],
+    capture_output=True, text=True)
+if "SKIP" in wide_run.stdout:
+    print("  SKIP  wide-screen smoke test (no browser found)")
+else:
+    check("the horizontal board on a wide screen does not overflow the page",
+          wide_run.returncode == 0, wide_run.stdout.strip())
+    for line in wide_run.stdout.strip().splitlines():
         print("      " + line.strip())
 
 

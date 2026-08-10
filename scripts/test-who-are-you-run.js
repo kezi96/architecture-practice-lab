@@ -197,6 +197,11 @@ class Element {
 
 const document = {
   createElement(tagName) { return new Element(tagName); },
+  /* The lane marks are drawn rather than lettered, so the activity reaches for
+     createElementNS. Namespaces mean nothing to this DOM: what is under test
+     is that the mark is built, carries no text and is hidden from assistive
+     technology, and an ordinary Element answers all three. */
+  createElementNS(namespace, tagName) { return new Element(tagName); },
   createTextNode(text) { return new TextNode(text); }
 };
 
@@ -339,16 +344,87 @@ function makeInstance(source, namespaceToken, options) {
       .map((n) => n.getAttribute("data-term")),
     keyTerms: () => root.querySelectorAll(".key-terms__item")
       .map((item) => item.querySelector("DT").textContent),
-    steps: () => root.querySelectorAll(".flow__step"),
-    stepStates: () => root.querySelectorAll(".flow__step")
+    steps: () => root.querySelectorAll(".stage"),
+    stepStates: () => root.querySelectorAll(".stage")
       .map((n) => n.getAttribute("data-state")),
-    stepKinds: () => root.querySelectorAll(".flow__step")
+    stepKinds: () => root.querySelectorAll(".stage")
       .map((n) => n.getAttribute("data-kind")),
-    stepLanes: () => root.querySelectorAll(".flow__step")
-      .map((n) => n.getAttribute("data-from") +
-        (n.getAttribute("data-to") ? ">" + n.getAttribute("data-to") : "")),
-    stepText: () => root.querySelectorAll(".flow__step")
+    /** Which lane each stage card is in, in stage order. */
+    stepLanes: () => root.querySelectorAll(".stage")
+      .map((n) => n.getAttribute("data-lane")),
+    /** Which column each stage card is in, in stage order. */
+    stepColumns: () => root.querySelectorAll(".stage")
+      .map((n) => Number(n.getAttribute("data-column"))),
+    stepText: () => root.querySelectorAll(".stage")
       .map((n) => n.textContent),
+    /** What visibly moved: the label, the lane it landed in, the column it
+        landed in, and which way it travelled. This is the layer the redraw
+        exists for, so it gets a first-class accessor. */
+    chips: () => root.querySelectorAll(".chip").map((n) => ({
+      label: n.querySelector(".chip__label").textContent,
+      lane: n.getAttribute("data-lane"),
+      column: Number(n.getAttribute("data-column")),
+      dir: n.getAttribute("data-dir"),
+      kind: n.getAttribute("data-kind"),
+      reading: n.textContent
+    })),
+    /** What a stage produced and kept, rather than sent: the session. */
+    badges: () => root.querySelectorAll(".stage__badge").map((n) => ({
+      label: n.textContent,
+      lane: n.parent.getAttribute("data-lane"),
+      column: Number(n.parent.getAttribute("data-column"))
+    })),
+    boardShown: () =>
+      root.querySelector('[data-hook="board"]').hidden === false,
+    verdictShown: () =>
+      root.querySelector('[data-hook="verdict"]').hidden === false,
+    verdictResult: () =>
+      root.querySelector('[data-hook="verdict"]').getAttribute("data-result"),
+    verdictText: () =>
+      root.querySelector('[data-hook="verdict-mark"]').textContent + " " +
+      root.querySelector('[data-hook="verdict-line"]').textContent,
+    stepThroughOffered: () =>
+      root.querySelector('[data-hook="step-through"]').hidden === false,
+    stepThroughLabel: () =>
+      root.querySelector('[data-hook="step-through"]').textContent,
+    stepThrough: function () {
+      const button = root.querySelector('[data-hook="step-through"]');
+      if (button.hidden) { throw new Error("no step-through control"); }
+      button.click();
+    },
+    runLabel: () => root.querySelector('[data-hook="run"]').textContent,
+    /** Do what an off-target instruction says, by finding the control the way
+        a learner does: the control whose visible label is that label, and its
+        option whose visible text is that value. Returns false if either is not
+        on the page — which is the failure this is here to catch, because an
+        instruction naming a control that is not on screen is no instruction
+        at all. */
+    followChange: function (label, value) {
+      const selects = root.querySelectorAll("[data-setting]");
+      for (let at = 0; at < selects.length; at += 1) {
+        const select = selects[at];
+        const control = select.parent;
+        const named = control.querySelector(".control__label");
+        if (!named || named.textContent !== label) { continue; }
+        const option = select.children
+          .filter((o) => o.tagName === "OPTION" && o.textContent === value)[0];
+        if (!option) { return false; }
+        select.value = option.getAttribute("value");
+        select.dispatch("change");
+        return true;
+      }
+      const legend = root.querySelector('[data-hook="placement-legend"]');
+      if (legend && legend.textContent === label) {
+        const radios = root.querySelectorAll("[data-placement]");
+        for (let at = 0; at < radios.length; at += 1) {
+          if (radios[at].parent.textContent.indexOf(value) === -1) { continue; }
+          radios.forEach((each) => { each.checked = each === radios[at]; });
+          radios[at].dispatch("change");
+          return true;
+        }
+      }
+      return false;
+    },
     parties: () => root.querySelectorAll(".party").filter((n) => !n.hidden)
       .map((n) => n.querySelector(".party__name").textContent),
     partyStatus: (id) =>
@@ -609,7 +685,7 @@ check("the four terms of this state are defined here",
   page.keyTerms().join(","));
 
 page.run();
-check("the whole flow runs", page.steps().length === 8);
+check("the whole flow runs", page.steps().length === 9);
 check("every step happened",
   page.stepStates().every((s) => s === "done"), page.stepStates().join(","));
 check("two of them are decisions",
@@ -625,17 +701,56 @@ check("the authentication decision sits in the identity provider column alone",
 check("the authorisation decision sits in the application column alone",
   lanes[kinds.indexOf("authorisation")] === "2",
   lanes[kinds.indexOf("authorisation")]);
-check("every message spans two columns, and only the three single-party " +
-  "steps do not",
-  lanes.filter((l) => l.indexOf(">") !== -1).length === 5 &&
-  lanes.filter((l) => l.indexOf(">") === -1).length === 3, lanes.join(" "));
-check("each decision row names the question it answers",
-  page.root.querySelectorAll(".flow__decision").length === 2);
+check("the stages march left to right, one column each",
+  page.stepColumns().join(",") === "1,2,3,4,5,6,7,8,9",
+  page.stepColumns().join(","));
+check("each check names the question it answers",
+  page.root.querySelectorAll(".stage__decision").length === 2);
+
+/* THE CHIPS ARE THE POINT OF THE PICTURE. Each one is drawn in the lane it
+   arrived in, so what moved and where it went are readable without reading a
+   word of the cards. */
+const chips = page.chips();
+const credential = chips.filter((c) => c.label === "Credential")[0];
+const token = chips.filter((c) => c.label === "Token")[0];
+check("what moves is labelled, and lands in the lane it went to",
+  chips.length === 6, chips.map((c) => c.label).join(","));
+check("Maya sends her credential straight to the identity provider",
+  credential && credential.lane === "3" && credential.dir === "down",
+  credential && credential.lane);
+check("so it never lands in the expenses application lane",
+  chips.filter((c) => c.label === "Credential" && c.lane === "2").length === 0);
+check("and the chip reads as one sentence naming both parties",
+  /Maya Patel sends Credential to Identity provider/.test(credential.reading),
+  credential.reading);
+check("the token travels from the identity provider to the application",
+  token && token.lane === "2" && token.dir === "up" &&
+  token.column > credential.column,
+  token && (token.lane + " " + token.dir));
+check("nothing labelled Token is ever sent by Maya",
+  chips.filter((c) => c.label === "Token" && c.dir === "down").length === 0);
+
+/* THE SPATIAL LESSON. Everything about who Maya is happens between her and
+   the identity provider and ends with evidence arriving at the application;
+   everything about what she may do happens inside the application, after
+   that. If those two ever overlapped on this board the activity would be
+   teaching the thing it exists to correct. */
+check("authentication is settled before the application decides anything",
+  kinds.indexOf("authentication") < kinds.indexOf("authorisation"));
+check("the authorisation check comes after the token has arrived",
+  page.stepColumns()[kinds.indexOf("authorisation")] > token.column);
+const session = page.badges().filter((b) => b.label === "Session")[0];
+check("the session is held in the application lane, once the token is in",
+  session && session.lane === "2" && session.column > token.column,
+  session && (session.lane + " at " + session.column));
+check("and no stage after the token is in the identity provider lane at all",
+  page.stepLanes().slice(page.stepColumns().indexOf(token.column) + 1)
+    .every((l) => l !== "3"), page.stepLanes().join(" "));
 check("the token line says what the token carries",
   /groups All staff/.test(page.stepText().join(" ")),
   page.stepText().join(" | "));
 check("the parties report what is true of them now",
-  page.partyStatus("act-user") === "Signed in." &&
+  page.partyStatus("act-user") === "Maya is signed in." &&
   /Session for Maya Patel/.test(page.partyStatus("act-app")) &&
   /issued a token/.test(page.partyStatus("act-idp")),
   [page.partyStatus("act-user"), page.partyStatus("act-app"),
@@ -655,9 +770,19 @@ check("the board is cleared when the state changes", page.steps().length === 0);
 
 page.run();                                         // still submitting her own
 check("a run that is not the one asked for is still a real run",
-  page.steps().length === 8);
-check("it is answered by saying what the step is waiting for",
-  /Not the run this step is about/.test(page.shown("feedback")),
+  page.steps().length === 9);
+/* THE DEFECT THIS REPLACES. The answer used to name the outcome the state
+   wanted and no control at all, so a learner who had moved a second setting
+   had nothing to act on. It now names what happened and the control to move,
+   and noDeadEnds below proves it does so from every combination. */
+check("it says what happened, in the words the systems would use",
+  /Maya signed in, and the expenses application carried out the action/
+    .test(page.shown("feedback")), page.shown("feedback"));
+check("and it names the control to move and the value to move it to",
+  /Set “What Maya asks the expenses application to do” to “Approve a colleague/
+    .test(page.shown("feedback")), page.shown("feedback"));
+check("and it says nothing about the activity itself",
+  !/this step|the run this step/i.test(page.shown("feedback")),
   page.shown("feedback"));
 check("and the step does not advance", page.advanceVisible() === false);
 
@@ -665,8 +790,13 @@ page.set("action", "approve");
 page.run();
 const refusedStates = page.stepStates();
 check("the run stops at the authorisation decision",
-  refusedStates.join(",") === "done,done,done,done,done,done,stopped,notRun",
+  refusedStates.join(",") ===
+    "done,done,done,done,done,done,done,stopped,notRun",
   refusedStates.join(","));
+check("and the verdict names which of the two questions answered no",
+  page.verdictShown() && page.verdictResult() === "denied" &&
+  /Authentication succeeded. Authorisation denied the action./
+    .test(page.verdictText()), page.verdictText());
 check("the authentication decision still says it happened",
   refusedStates[kinds.indexOf("authentication")] === "done");
 check("the identity provider still issued a token",
@@ -705,14 +835,24 @@ page.run();
 const stoppedStates = page.stepStates();
 check("the run stops at the authentication decision",
   stoppedStates.join(",") ===
-    "done,done,stopped,notRun,notRun,notRun,notRun,notRun",
+    "done,done,done,stopped,notRun,notRun,notRun,notRun,notRun",
   stoppedStates.join(","));
+check("so no session is ever established",
+  page.chips().filter((c) => c.label === "Session").length === 0,
+  page.chips().map((c) => c.label).join(","));
+check("and no token is ever issued",
+  page.chips().filter((c) => c.label === "Token").length === 0,
+  page.chips().map((c) => c.label).join(","));
+check("the verdict names the failure as the authentication one",
+  page.verdictShown() && page.verdictResult() === "refused" &&
+  /Authentication failed. The authorisation check was never reached./
+    .test(page.verdictText()), page.verdictText());
 check("the authorisation decision never ran",
   stoppedStates[kinds.indexOf("authorisation")] === "notRun");
-check("the application never learned who this is",
-  /never learned who this is/.test(page.partyStatus("act-app")),
+check("the application never received an identity for Maya",
+  /never received an identity for Maya/.test(page.partyStatus("act-app")),
   page.partyStatus("act-app"));
-check("and the two stops are in different columns",
+check("and the two stops are in different lanes",
   lanes[kinds.indexOf("authentication")] !==
   lanes[kinds.indexOf("authorisation")]);
 
@@ -778,7 +918,7 @@ check("producing the refusal completes the state",
   page.advanceVisible() === true);
 check("and the board shows the same shape as the ticket",
   page.stepStates().join(",") ===
-    "done,done,done,done,done,done,stopped,notRun",
+    "done,done,done,done,done,done,done,stopped,notRun",
   page.stepStates().join(","));
 
 console.log("\n=== Where sign-in lives ============================================");
@@ -799,9 +939,14 @@ page.setPlacement("local");
 page.set("action", "submit");
 page.run();
 check("the flow has a different shape", page.steps().length === 7);
-check("the identity provider performs no step at all",
-  page.stepLanes().every((l) => l.indexOf("3") === -1),
+check("the identity provider performs no stage at all",
+  page.stepLanes().every((l) => l !== "3"),
   page.stepLanes().join(" "));
+check("and nothing is sent to its lane either, so the lane is empty",
+  page.chips().every((c) => c.lane !== "3"),
+  page.chips().map((c) => c.label + "->" + c.lane).join(","));
+check("Maya's password now goes to the expenses application instead",
+  page.chips().filter((c) => c.label === "Credential")[0].lane === "2");
 check("and its card says it took no part",
   /Took no part/.test(page.partyStatus("act-idp")),
   page.partyStatus("act-idp"));
@@ -827,7 +972,8 @@ check("and carries the eight words",
   page.hook("recap-terms").children.length === 16,
   String(page.hook("recap-terms").children.length));
 check("the board is gone, because the recap is not about one run",
-  page.hook("flow").hidden === true && page.hook("run").hidden === true);
+  page.boardShown() === false && page.hook("run").hidden === true &&
+  page.hook("step-through").hidden === true);
 check("there is no further teaching control",
   page.advanceVisible() === false);
 check("but the state is not a dead end",
@@ -998,8 +1144,9 @@ console.log("\n=== Reset, twice ================================================
     one.settingsOffered() === false && one.placementOffered() === false &&
     one.runOffered() === false);
   check("reset clears the board and the party statuses",
-    one.steps().length === 0 &&
-    one.partyStatus("act-user") === "Has not signed in.");
+    one.steps().length === 0 && one.chips().length === 0 &&
+    one.verdictShown() === false &&
+    one.partyStatus("act-user") === "Maya has not signed in yet.");
   check("and puts the third party back off the board",
     one.parties().length === 2, one.parties().join(","));
   check("reset empties the learner own-work answers",
@@ -1013,7 +1160,7 @@ console.log("\n=== The staggered path ==========================================
   walkFrom(moving, 0, 2);
   moving.run();
   check("a staggered run reaches the same board",
-    moving.steps().length === 8 &&
+    moving.steps().length === 9 &&
     moving.stepStates().every((s) => s === "done"),
     moving.stepStates().join(","));
   check("and its outcome is judged at the end",
@@ -1057,19 +1204,19 @@ console.log("\n=== The run control is live while a flow is filling in ==========
   one.drain();
   check("and the board ends up showing what the settings now say",
     one.stepStates().join(",") ===
-      "done,done,done,done,done,done,done,done",
+      "done,done,done,done,done,done,done,done,done",
     one.stepStates().join(","));
   check("the interrupted run leaves nothing scheduled behind it",
     one.pending() === 0, String(one.pending()));
-  check("so the step count is the flow's, not two runs' worth",
-    one.steps().length === 8, String(one.steps().length));
+  check("so the stage count is the flow's, not two runs' worth",
+    one.steps().length === 9, String(one.steps().length));
   /* The interrupted run was the one this state is waiting for, and the
      restarted one is not. So if the board had gone on drawing the first, the
      step would have completed; it did not, which is the proof that the press
      took effect rather than being swallowed. */
   check("and it is the restarted run that gets judged, not the interrupted one",
-    /Not the run this step is about/.test(one.shown("feedback")) &&
-    one.advanceVisible() === false,
+    /Set “The groups Maya's account is in” to “All staff”/
+      .test(one.shown("feedback")) && one.advanceVisible() === false,
     one.shown("feedback"));
 }
 
@@ -1122,6 +1269,350 @@ console.log("\n=== Defined terms ===============================================
     two.terms().every((word) => word.getAttribute("aria-describedby")));
   check("the reminder is a real button, so the keyboard reaches it",
     two.terms().every((word) => word.type === "button"));
+}
+
+console.log("\n=== No run state can become impossible to leave ====================");
+
+/* THE DEFECT THIS EXISTS FOR, AND WHY IT IS WORTH THIS MUCH MACHINERY.
+
+   Step four of ten is completed by a run in which three settings line up:
+   approve the claim, stay in All staff, keep the current password. The state
+   declared the OUTCOME it was waiting for and no settings at all, and the
+   answer to a run that was not that outcome could only name settings the state
+   had listed. So it named none. A learner who did what the panel asked — set
+   the action to approve — and had also moved the groups control, which state
+   four hands them in the same breath, produced a run that was allowed, was
+   told their run was not the one being waited for, was told nothing about
+   which control to move, and had no Continue button. Reported from a real
+   session as "Step 4 of 10 has no Continue button", and correctly: there was
+   no route out of that state except guessing.
+
+   A test that walks the intended path would never have found it, because the
+   intended path works. This walks every path: every run state, every
+   combination of the controls that state offers, and for each one either the
+   state completes or the guidance names changes that DO complete it — followed
+   through the DOM the way a learner would follow them, by finding the control
+   with that label and the option with that value.
+
+   It also proves the smaller promise underneath: the changes named are the
+   FEWEST that work, and they never name a control that is not on screen. */
+
+{
+  const RUN_STATES = [3, 4, 5, 7];
+  const VALUES = {
+    credential: ["current", "old"],
+    groups: ["staff", "approvers"],
+    action: ["submit", "approve"]
+  };
+
+  let combinations = 0;
+  let alreadyRight = 0;
+  let recovered = 0;
+  const stuck = [];
+  const unnamed = [];
+
+  RUN_STATES.forEach((at) => {
+    VALUES.credential.forEach((credential) => {
+      VALUES.groups.forEach((groups) => {
+        VALUES.action.forEach((action) => {
+          combinations += 1;
+          const page = walkTo(fresh(), at);
+          /* State eight settles its classification before it offers any
+             controls, so a learner reaches the settings only through the
+             answer. Do the same. */
+          if (page.choiceIds().length && !page.settingsOffered()) {
+            page.choose("authorisation");
+          }
+          page.set("credential", credential);
+          page.set("groups", groups);
+          page.set("action", action);
+          page.run();
+
+          if (page.advanceVisible()) { alreadyRight += 1; return; }
+
+          const said = page.shown("feedback");
+          const asked = [];
+          const pattern = /Set “([^”]+)” to “([^”]+)”/g;
+          let found;
+          while ((found = pattern.exec(said)) !== null) {
+            asked.push([found[1], found[2]]);
+          }
+          if (!asked.length) {
+            unnamed.push("state " + (at + 1) + ": " + said);
+            return;
+          }
+          const followed = asked.every((pair) =>
+            page.followChange(pair[0], pair[1]));
+          page.run();
+          if (followed && page.advanceVisible()) { recovered += 1; return; }
+          stuck.push("state " + (at + 1) + " from " + credential + "/" +
+            groups + "/" + action + ": " + said);
+        });
+      });
+    });
+  });
+
+  check("every run state was walked from every combination of its controls",
+    combinations === 32, String(combinations));
+  check("a run that is not the one being waited for always names a control",
+    unnamed.length === 0, unnamed.join(" || "));
+  check("and doing exactly what it says always completes the state",
+    stuck.length === 0, stuck.join(" || "));
+  check("so no combination is a dead end",
+    alreadyRight + recovered === combinations,
+    alreadyRight + " already right, " + recovered + " recovered");
+}
+
+/* Step four on its own, spelled out, because it is the one that was reported
+   and a count above it would not say so. */
+{
+  const page = walkTo(fresh(), 3);
+  check("step four offers no route onward before its run is produced",
+    page.advanceVisible() === false);
+
+  // Exactly the reported journey: do what the panel asks, and move one more.
+  page.set("action", "approve");
+  page.set("groups", "approvers");
+  page.run();
+  check("the reported journey still does not complete the state",
+    page.advanceVisible() === false);
+  check("but it now says which control to move, and to what",
+    /Set “The groups Maya's account is in” to “All staff”/
+      .test(page.shown("feedback")), page.shown("feedback"));
+
+  page.followChange("The groups Maya's account is in", "All staff");
+  page.run();
+  check("and following it produces the Continue control",
+    page.advanceVisible() === true && page.hook("advance").textContent ===
+      "Continue", page.hook("advance").textContent);
+  check("which is where the keyboard has been put",
+    page.hook("advance").focused === true);
+  check("and the next state is named on it, not just Continue",
+    /One fact changes, and the answer changes/
+      .test(page.hook("next-lead").textContent),
+    page.hook("next-lead").textContent);
+
+  page.advance();
+  check("pressing it really does leave step four",
+    page.hook("progress").textContent === "Step 5 of 10.",
+    page.hook("progress").textContent);
+}
+
+console.log("\n=== Watching it, and stepping through it ===========================");
+
+/* The worked example is the first flow a learner sees, so it has to be
+   followable. Two things make it so, and both are tested here rather than
+   asserted in a comment: it arrives one stage at a time with a real pause
+   between them, and a learner who would rather not wait can move it by hand. */
+
+{
+  const moving = makeInstance(FRAGMENT, "apl2",
+    { reducedMotion: false, manualTimers: true });
+  walkFrom(moving, 0, 2);
+
+  moving.runRaw();
+  check("the worked run arrives one stage at a time",
+    moving.steps().length === 1 && moving.pending() === 1,
+    moving.steps().length + " drawn, " + moving.pending() + " scheduled");
+
+  const seen = [];
+  let guard = 0;
+  while (moving.pending() && guard < 40) {
+    seen.push(moving.steps().length);
+    moving.tick();
+    guard += 1;
+  }
+  check("and every stage gets the board to itself before the next arrives",
+    seen.join(",") === "1,2,3,4,5,6,7,8", seen.join(","));
+  check("the whole worked flow is nine stages",
+    moving.steps().length === 9, String(moving.steps().length));
+}
+
+{
+  const stepped = makeInstance(FRAGMENT, "apl3", { reducedMotion: false });
+  walkFrom(stepped, 0, 2);
+  check("a step-through control is offered before anything has run",
+    stepped.stepThroughOffered() === true &&
+    stepped.stepThroughLabel() === "Step through",
+    stepped.stepThroughLabel());
+
+  stepped.stepThrough();
+  check("one press draws one stage",
+    stepped.steps().length === 1, String(stepped.steps().length));
+  check("and the control then says what the next press does",
+    stepped.stepThroughLabel() === "Next stage", stepped.stepThroughLabel());
+
+  let guard = 0;
+  while (stepped.stepThroughOffered() && guard < 20) {
+    stepped.stepThrough();
+    guard += 1;
+  }
+  check("pressing it to the end draws the same nine stages",
+    stepped.steps().length === 9 &&
+    stepped.stepStates().every((s) => s === "done"),
+    stepped.stepStates().join(","));
+  check("the control is then gone, because there is no next stage",
+    stepped.stepThroughOffered() === false);
+
+  /* It comes back the moment there is something for it to draw again. A
+     learner who changes a setting after stepping through one run must not
+     have to press Run to get the paced reading back. */
+  const moved = walkTo(fresh(), 3);
+  let guardTwo = 0;
+  while (moved.stepThroughOffered() && guardTwo < 20) {
+    moved.stepThrough();
+    guardTwo += 1;
+  }
+  check("and stepping a run to the end on a state with controls ends it too",
+    moved.stepThroughOffered() === false);
+  moved.set("action", "approve");
+  check("but moving a setting brings it back, because a fresh run is a job",
+    moved.stepThroughOffered() === true &&
+    moved.stepThroughLabel() === "Step through", moved.stepThroughLabel());
+  moved.stepThrough();
+  check("and that press starts the new run at stage one",
+    moved.steps().length === 1, String(moved.steps().length));
+  check("and stepping through judges the run exactly as watching it does",
+    stepped.advanceVisible() === true && stepped.verdictShown() === true &&
+    stepped.verdictResult() === "allowed");
+
+  /* The two paces are two paces, not two boards. */
+  const watched = walkTo(fresh(), 2);
+  watched.run();
+  check("a stepped board and a watched board are the same board",
+    stepped.stepText().join("|") === watched.stepText().join("|"));
+  check("and carry the same chips in the same lanes",
+    JSON.stringify(stepped.chips()) === JSON.stringify(watched.chips()));
+}
+
+console.log("\n=== Replay ========================================================");
+
+{
+  const page = walkTo(fresh(), 2);
+  check("before a run the control offers a run",
+    page.runLabel() === "Run worked example", page.runLabel());
+
+  page.run();
+  const first = page.stepText().join("|");
+  check("once it has run, the control offers to replay it",
+    page.runLabel() === "Replay the flow", page.runLabel());
+
+  page.run();
+  check("and replaying produces exactly the same board",
+    page.stepText().join("|") === first);
+  check("with the same verdict",
+    page.verdictResult() === "allowed" && page.verdictShown() === true);
+
+  /* A replay is only a replay while nothing has moved. */
+  const later = walkTo(fresh(), 3);
+  later.run();
+  check("a completed run on a state with controls offers a replay too",
+    later.runLabel() === "Replay the flow", later.runLabel());
+  later.set("action", "approve");
+  check("but moving a control takes the offer away, because it would be a lie",
+    later.runLabel() === "Run the flow", later.runLabel());
+}
+
+console.log("\n=== What the learner changes, changes the flow =====================");
+
+/* The thing the redraw must not have cost: the settings are still the point,
+   and each of them moves something visible. */
+
+{
+  const base = walkTo(fresh(), 3);
+  base.set("action", "approve");
+  base.run();
+  const denied = {
+    states: base.stepStates().join(","),
+    verdict: base.verdictResult(),
+    chips: base.chips().map((c) => c.label).join(","),
+    badges: base.badges().map((b) => b.label).join(",")
+  };
+
+  const earlier = walkTo(fresh(), 5);
+  earlier.set("credential", "old");
+  earlier.run();
+  check("breaking the password moves where the flow stops",
+    earlier.stepStates().indexOf("stopped") <
+      denied.states.split(",").indexOf("stopped"),
+    earlier.stepStates().join(","));
+  check("and no identity is established, so no session is either",
+    earlier.chips().map((c) => c.label).join(",") ===
+      "Opens the app,Sign in here,Credential" && earlier.badges().length === 0,
+    earlier.chips().map((c) => c.label).join(","));
+  check("the authorisation check is never reached",
+    earlier.stepStates()[earlier.stepKinds().indexOf("authorisation")] ===
+      "notRun");
+  check("whereas a signed-in refusal reaches it and answers no",
+    denied.verdict === "denied" && denied.chips.indexOf("Token") !== -1 &&
+    denied.badges.indexOf("Session") !== -1,
+    denied.chips + " / " + denied.badges);
+
+  const allowed = walkTo(fresh(), 4);
+  allowed.set("action", "approve");
+  allowed.set("groups", "approvers");
+  allowed.run();
+  check("and one fact changed at the identity provider allows the same action",
+    allowed.verdictResult() === "allowed" &&
+    allowed.stepStates().every((s) => s === "done"),
+    allowed.stepStates().join(","));
+  check("with the token now carrying the group the rule asks for",
+    /groups All staff, Expense approvers/.test(allowed.stepText().join(" ")),
+    allowed.stepText().join(" | "));
+}
+
+console.log("\n=== Reduced motion loses the motion and nothing else ===============");
+
+{
+  const still = makeInstance(FRAGMENT, "apl4", { reducedMotion: true });
+  walkFrom(still, 0, 2);
+  still.run();
+  const moving = walkTo(fresh(), 2);
+  moving.run();
+
+  check("the same stages arrive, in the same order",
+    still.stepText().join("|") === moving.stepText().join("|"));
+  check("the same things move, to the same lanes",
+    JSON.stringify(still.chips()) === JSON.stringify(moving.chips()));
+  check("the same verdict is named",
+    still.verdictText() === moving.verdictText());
+  check("and nothing is scheduled, because nothing is staggered",
+    still.pending() === 0, String(still.pending()));
+}
+
+console.log("\n=== Each layer says its own thing ==================================");
+
+/* VISUAL shows what happened, STATUS names the important state, EXPLANATION
+   names the principle. The failure mode is the third quietly becoming a second
+   narration of the first, which is what a board with a paragraph under it
+   always drifts towards. Two mechanical guards, neither of them brittle. */
+
+{
+  const page = walkTo(fresh(), 2);
+  page.run();
+
+  const cards = page.root.querySelectorAll(".stage");
+  const repeats = cards.filter((card) => {
+    const what = card.querySelector(".stage__what");
+    const line = card.querySelector(".stage__result");
+    return what && line && what.textContent === line.textContent;
+  });
+  check("no stage says the same thing twice on its own card",
+    repeats.length === 0, String(repeats.length));
+
+  const verdictLine = page.root
+    .querySelector('[data-hook="verdict-line"]').textContent;
+  const elsewhere = page.root.textContent.split(verdictLine).length - 1;
+  check("the verdict is stated once on the page, and only by the verdict",
+    verdictLine.length > 20 && elsewhere === 1, String(elsewhere));
+
+  const boardText = page.stepText().join(" ");
+  const panelText = page.shown("panel-body") + page.shown("feedback");
+  const narrated = page.steps()
+    .map((card) => card.querySelector(".stage__what").textContent)
+    .filter((what) => panelText.indexOf(what) !== -1);
+  check("and the teaching panel does not restate the stages underneath",
+    narrated.length === 0 && boardText.length > 0, narrated.join(" | "));
 }
 
 console.log("\n=== The whole journey, walked ======================================");

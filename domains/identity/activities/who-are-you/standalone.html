@@ -1776,6 +1776,18 @@
 @media (min-width: 66rem) {
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .identity-layout {
   grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+    grid-template-areas:
+      "work  panel"
+      "board board";
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .board {
+  grid-area: board;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .identity-workspace {
+  grid-area: work;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .estate-panel {
+  grid-area: panel;
 }
 }
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .identity-workspace {
@@ -1947,6 +1959,16 @@
   letter-spacing: 0.06em;
   color: var(--colour-text-muted);
 }
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .board__scroll {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  
+  scroll-behavior: smooth;
+  
+  padding: 3px;
+  margin: -3px;
+}
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .board__empty {
   margin: 0;
   padding: var(--space-4);
@@ -1955,39 +1977,135 @@
   font-size: var(--text-sm);
   color: var(--colour-text-muted);
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .parties,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .board__frame {
   display: grid;
   gap: var(--space-2);
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .parties,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow {
   margin: 0;
   padding: 0;
   list-style: none;
   min-width: 0;
 }
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .parties {
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
 @media (min-width: 52rem) {
+@supports (display: contents) {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .board__frame {
+  grid-template-columns: 152px;
+      grid-auto-columns: minmax(168px, 1fr);
+      grid-auto-flow: column;
+      align-items: stretch;
+}
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .parties,
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: contents;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .parties[data-count="2"],
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow[data-count="2"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party[data-lane="1"] {
+  grid-row: 1;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party[data-lane="2"] {
+  grid-row: 2;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party[data-lane="3"] {
+  grid-row: 3;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party {
+  grid-column: 1;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-lane="1"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-lane="1"] {
+  grid-row: 1;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-lane="2"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-lane="2"] {
+  grid-row: 2;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-lane="3"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-lane="3"] {
+  grid-row: 3;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="1"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="1"] {
+  grid-column: 2;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="2"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="2"] {
+  grid-column: 3;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="3"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="3"] {
+  grid-column: 4;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="4"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="4"] {
+  grid-column: 5;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="5"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="5"] {
+  grid-column: 6;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="6"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="6"] {
+  grid-column: 7;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="7"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="7"] {
+  grid-column: 8;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="8"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="8"] {
+  grid-column: 9;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-column="9"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-column="9"] {
+  grid-column: 10;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow {
+  margin-top: 0;
+}
 }
 }
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party {
   display: grid;
   gap: 2.4px;
   align-content: start;
+  line-height: 1.35;
   margin: 0;
-  padding: var(--space-3);
+  padding: 8px 9.6px;
   border: 1px solid var(--colour-border-strong);
-  border-top: 4px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-border-strong);
   border-radius: var(--radius-sm);
   background-color: var(--colour-surface-raised);
   min-width: 0;
 }
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party__head {
+  display: flex;
+  align-items: center;
+  gap: 6.4px;
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party__mark {
+  flex: none;
+  width: 18.4px;
+  height: 18.4px;
+  fill: none;
+  stroke: var(--colour-text-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party__name {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party__holds {
@@ -1996,55 +2114,29 @@
 }
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party__status {
   margin-top: 3.2px;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: 600;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage {
+  display: grid;
+  align-content: start;
+  line-height: 1.35;
   margin: 0;
-  padding: var(--space-3);
+  padding: 7.2px 8px;
   border: 1px solid var(--colour-border);
   border-left: 4px solid var(--colour-border-strong);
   border-radius: var(--radius-sm);
   background-color: var(--colour-surface-raised);
   min-width: 0;
 }
-@media (min-width: 52rem) {
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="1"] {
-  grid-column: 1;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="2"] {
-  grid-column: 2;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="3"] {
-  grid-column: 3;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="1"][data-to="2"],
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="2"][data-to="1"] {
-  grid-column: 1 / 3;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="2"][data-to="3"],
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="3"][data-to="2"] {
-  grid-column: 2 / 4;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="1"][data-to="3"],
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-from="3"][data-to="1"] {
-  grid-column: 1 / 4;
-}
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__head {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4.8px var(--space-2);
+  gap: 3.2px 6.4px;
   margin: 0;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__head[data-dir="back"] {
-  flex-direction: row-reverse;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__head[data-dir="back"] .flow__number {
-  order: 1;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__number {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__number {
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
@@ -2052,89 +2144,190 @@
   color: var(--colour-text-muted);
   white-space: nowrap;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__actor,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__to-name {
-  font-size: var(--text-sm);
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__actor {
+  font-size: var(--text-xs);
   font-weight: 700;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__arrow {
-  color: var(--colour-text-muted);
-  font-weight: 700;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__mark {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__mark {
   margin-left: auto;
   font-weight: 700;
   line-height: 1;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__head[data-dir="back"] .flow__mark {
-  margin-left: 0;
-  margin-right: auto;
-}
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__state {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__state {
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__what {
-  margin: 5.6px 0 0;
-  font-size: var(--text-sm);
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__what {
+  margin: 4px 0 0;
+  font-size: var(--text-xs);
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__decision {
-  margin: 6.4px 0 0;
-  padding: 3.2px 8px;
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__decision {
+  display: grid;
+  gap: 0.8px;
+  margin: 4.8px 0 0;
+  padding: 3.2px 5.6px;
   border: 1px dashed var(--colour-border-strong);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--colour-text);
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__result {
-  margin: 6.4px 0 0;
-  font-size: var(--text-sm);
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__decision-name {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__decision-question {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__badge {
+  justify-self: start;
+  margin: 4.8px 0 0;
+  padding: 3.2px 7.2px;
+  border: 2px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage__result {
+  margin: 4.8px 0 0;
+  font-size: var(--text-xs);
   color: var(--colour-text-muted);
   overflow-wrap: anywhere;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-kind="authentication"],
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-kind="authorisation"] {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-kind="authentication"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-kind="authorisation"] {
   border-width: 2px;
   border-left-width: 6px;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="done"] {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4.8px;
+  align-self: center;
+  margin: 0;
+  padding: 4.8px 8px;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: 999px;
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: center;
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip__arrow {
+  color: var(--colour-text-muted);
+  line-height: 1;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip__label {
+  overflow-wrap: anywhere;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-kind="credential"] {
+  border-style: dashed;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-kind="evidence"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-kind="session"] {
+  border-width: 2px;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="done"] {
   border-left-color: var(--tone-affirm);
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="stopped"] {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="stopped"] {
   border-left-color: var(--tone-warn);
   border-left-width: 6px;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="notRun"] {
   border-style: dashed;
   border-left-style: dashed;
   border-left-color: var(--colour-border);
   background-color: transparent;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__actor,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__to-name,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__what,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__state,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__decision,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__mark {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="notRun"] .stage__actor,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="notRun"] .stage__what,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="notRun"] .stage__state,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="notRun"] .stage__decision,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="notRun"] .stage__mark {
   color: var(--colour-text-muted);
+}
+@keyframes wy-stage-in {
+  from { opacity: 0; transform: translateY(0.4rem); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes wy-chip-down {
+  from { opacity: 0; transform: translateY(-1.6rem); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes wy-chip-up {
+  from { opacity: 0; transform: translateY(1.6rem); }
+  to   { opacity: 1; transform: none; }
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage {
+  animation: wy-stage-in 260ms ease-out both;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-dir="down"] {
+  animation: wy-chip-down 420ms ease-out both;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-dir="up"] {
+  animation: wy-chip-up 420ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .board__scroll {
+  scroll-behavior: auto;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-dir="down"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip[data-dir="up"] {
+  animation: none;
+}
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6.4px var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 6px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict__mark {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict__line {
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict[data-result="allowed"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict[data-result="denied"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict[data-result="refused"] {
+  border-left-color: var(--tone-warn);
 }
 @media (forced-colors: active) {
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party,
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .chip,
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict {
   border: 1px solid CanvasText;
     border-left: 4px solid CanvasText;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="stopped"] {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="stopped"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict[data-result="denied"],
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .verdict[data-result="refused"] {
   border-left: 6px solid Highlight;
 }
-.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .flow__step[data-state="notRun"] {
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .stage[data-state="notRun"] {
   border: 1px dashed CanvasText;
+}
+.apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .party__mark {
+  stroke: CanvasText;
 }
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .note,
 .apl-activity.apl-activity.apl-activity [data-activity="who-are-you"] .scenario,
@@ -2412,15 +2605,17 @@
        index.html; scripts/build-standalone.py builds the embeddable copy
        from the same file. Neither generated file is edited by hand.
 
-       THE WORKSPACE IS A THREE-COLUMN SWIMLANE. One column per party —
-       Maya Patel, the expenses application, the identity provider — and one
-       row per step of the flow, filling in as it runs.
+       THE WORKSPACE IS A HORIZONTAL SWIMLANE. One LANE per party — Maya
+       Patel, the expenses application, the identity provider — and one
+       COLUMN per stage of the flow, filling in left to right as it runs.
 
-       A row that carries a message spans from the column of the party that
-       sent it to the column of the party that received it. A row where
-       somebody DECIDES something sits inside one column and nowhere else.
+       A stage card sits in the lane of the party performing it. What that
+       stage sends is drawn as a labelled chip in the lane of the party that
+       RECEIVED it, in the same column, with an arrow saying which way it
+       went. A stage where somebody DECIDES something sends nothing and
+       carries the question it answers instead.
 
-       The third column arrives on state three rather than on state one, and
+       The third lane arrives on state three rather than on state one, and
        for a language reason rather than a layout one: the card is headed
        "Identity provider", and that is one of the eight terms this activity
        teaches. A term is defined where it is first needed and is not used
@@ -2431,15 +2626,22 @@
        THAT LAST SENTENCE IS THE WHOLE REASON FOR THIS SHAPE. The lesson is
        that "who are you?" and "what may you do?" are answered in two
        different places, so the representation has to have places. Put a
-       decision in a column and the answer to "who decided this?" is where
-       the box is: the authentication row sits in the identity provider's
-       column, the authorisation row sits in the application's, and a learner
-       who has watched one run can see that they are not the same party
-       without being told so.
+       check in a lane and the answer to "who decided this?" is where the box
+       is: the authentication card sits in the identity provider lane, the
+       authorisation card sits in the application lane four columns to the
+       right of it, and a learner who has watched one run can see that they
+       are neither the same party nor the same moment without being told so.
 
        It also makes the architecture comparison in state nine a picture
        rather than a paragraph: check the password in the application's own
-       table and the identity provider's column has nothing in it at all.
+       table and the identity provider's lane has nothing in it at all — no
+       card, and no chip arriving either.
+
+       AND IT MAKES THE ONE MISREAD FACT IN THE SUBJECT VISIBLE. Maya
+       presenting her password is its own stage, from her lane to the
+       identity provider lane, skipping the expenses application lane
+       between them. The password does not travel through the application,
+       and the geometry says so without a sentence having to.
 
        WHAT WAS REJECTED, AND WHY.
          * Follow one order's growing estate diagram. An estate diagram
@@ -2454,16 +2656,17 @@
          * Pick the pipe's integration workbench. Two lanes and a token
            travelling between them is about direction and waiting. This flow
            has three parties, and nobody is waiting: what matters is which
-           party each step belongs to.
+           party each stage belongs to, and in what order.
 
        The board is ordinary markup rather than a drawing, so it needs no
-       separate text equivalent. Every row carries, as text in reading order:
-       its number, the party performing it, the party it sends to, what the
-       step is, whether it is a decision and which question that decision
-       answers, whether it happened, and what it produced. The arrow between
-       two party names is decoration and is aria-hidden; the words "sends to"
-       sit beside it. On a narrow screen the columns collapse to one and
-       nothing is lost, because the column was never the only carrier.
+       separate text equivalent. Every stage carries, as text in reading
+       order: its number out of the total, the party performing it, whether
+       it happened, what the stage is, whether it is a check and which
+       question that check answers, and what it produced. The chip after it
+       reads as one sentence naming both parties and what moved; the arrow
+       is decoration and is aria-hidden. On a narrow screen the lanes stack
+       and the columns become one numbered list, and nothing is lost,
+       because neither the lane nor the arrow was ever the only carrier.
        ===================================================================== -->
 
   <!-- data-term-tips asks the builders for components/term-tip.js. Eight
@@ -2519,6 +2722,52 @@
 
       <div class="identity-layout">
 
+        <!-- ============ the board ============
+             THE MAIN VISUAL, and on a wide screen it is the full width of
+             the page with the controls and the teaching panel beneath it.
+             That is a deliberate reversal: it used to be one column of a
+             two-column layout, eight full-width rows tall, and reading one
+             run meant scrolling past the thing you were trying to compare it
+             with.
+
+             ONE GRID, THREE LANE ROWS, ONE COLUMN PER STAGE. The lane cards
+             and the stage cards are children of two different lists, so the
+             list semantics survive; both lists are display: contents, so
+             their items are placed on the one grid and a stage genuinely
+             lines up with the party that performed it. There is a stacked
+             fallback below the breakpoint and another for any engine without
+             display: contents.
+
+             The board is ordinary markup rather than a drawing, so it needs
+             no separate text equivalent. Every stage carries, as text in
+             reading order: its number out of the total, the party performing
+             it, whether it happened, what the stage is, whether it is a
+             check and which question that check answers, and what it
+             produced. What moved is a second item straight after it, reading
+             as one sentence — Maya Patel sends Credential to Identity
+             provider — so the movement is not carried by the arrow. -->
+        <section class="board" data-hook="board" aria-labelledby="wy-board-title">
+          <h3 class="board__title" id="wy-board-title" data-hook="board-title"></h3>
+
+          <div class="board__scroll" data-hook="scroll">
+            <div class="board__frame" data-hook="frame">
+              <ol class="parties" data-hook="parties"></ol>
+              <ol class="flow" data-hook="flow" aria-labelledby="wy-board-title"></ol>
+            </div>
+          </div>
+
+          <p class="board__empty" data-hook="flow-empty"></p>
+
+          <!-- The state layer, and the only place the two words appear
+               together as a verdict on one run. The picture above shows what
+               happened; this names it; the panel beside it says why it
+               matters. None of the three repeats another. -->
+          <p class="verdict" data-hook="verdict" hidden>
+            <span class="verdict__mark" data-hook="verdict-mark"></span>
+            <span class="verdict__line" data-hook="verdict-line"></span>
+          </p>
+        </section>
+
         <!-- ============ the workspace ============ -->
         <div class="identity-workspace">
 
@@ -2570,25 +2819,19 @@
               <div class="settings__options" data-hook="placement-options"></div>
             </fieldset>
 
+            <!-- TWO CONTROLS, AND EACH DOES SOMETHING THE OTHER DOES NOT.
+                 Run plays the whole flow at a pace built for watching; Step
+                 through moves it one stage per press, for a learner who
+                 would rather set the pace themselves. Neither is a mode
+                 switch: they draw the same stages in the same order, so a
+                 learner can start one way and finish the other. -->
             <div class="settings__actions">
               <button class="button button--primary" type="button"
                       data-hook="run" hidden></button>
+              <button class="button" type="button" data-variant="secondary"
+                      data-hook="step-through" hidden></button>
             </div>
           </form>
-
-          <!-- ============ the board ============
-               The three parties are the columns; the flow rows sit in them.
-               Both grids use the same three tracks, so a row genuinely
-               lines up under the party that performed it. -->
-          <section class="board" aria-labelledby="wy-board-title">
-            <h3 class="board__title" id="wy-board-title" data-hook="board-title"></h3>
-
-            <ol class="parties" data-hook="parties"></ol>
-
-            <p class="board__empty" data-hook="flow-empty"></p>
-
-            <ol class="flow" data-hook="flow" aria-labelledby="wy-board-title"></ol>
-          </section>
 
           <!-- ============ key terms ============
                Only on the two states that introduce something: the board
@@ -4078,9 +4321,10 @@ var SCENARIO_RULES = {
   outcomesInStepOrder: true
 };
 
-/* The three columns of the board, left to right. The party performing a step
-   decides which column its row sits in, which is how "where the decision
-   happened" is drawn rather than asserted. */
+/* The three lanes of the board, top to bottom. The party performing a stage
+   decides which lane its card sits in, and the stage number decides which
+   column — which is how "where the decision happened" and "when it happened"
+   are drawn rather than asserted. */
 var LANES = ["act-user", "act-app", "act-idp"];
 
 var COPY = {
@@ -4131,7 +4375,7 @@ var COPY = {
   },
 
   /* --- the three parties -------------------------------------------------
-     The columns of the board. `holds` is what a party is responsible for and
+     The lanes of the board. `holds` is what a party is responsible for and
      never changes; the status line beneath it is what is true right now and
      changes with every run. Two different kinds of statement, so they are two
      lines rather than one. */
@@ -4147,43 +4391,61 @@ var COPY = {
 
      Holding the third party back is not a workaround. State three is where
      the expenses application turns out not to be able to answer the first
-     question itself, and a third column appearing at exactly that moment is
-     the point being made. */
+     question itself, and a third lane appearing at exactly that moment is the
+     point being made.
+
+     EVERY LINE NAMES ITS ACTOR. "It does not know who this is" was one of
+     these once. It is two pronouns and a demonstrative, and a learner reading
+     the board has to work out which system "it" is and which person "this" is
+     before they can read the fact. Naming both costs six words and removes
+     the puzzle. */
   actors: [
     {
       id: "act-user",
       name: "Maya Patel",
       holds: "A member of the finance team.",
-      resting: "Has not signed in."
+      resting: "Maya has not signed in yet."
     },
     {
       id: "act-app",
       name: "Expenses application",
       holds: "Holds the expense claims, and the rules about who may do what to them.",
-      resting: "It does not know who this is."
+      resting: "The expenses application does not yet know which user is signing in."
     },
     {
       id: "act-idp",
       name: "Identity provider",
       holds: "Holds staff accounts, and the groups each account is in.",
-      resting: "Nothing has been asked of it yet."
+      resting: "The identity provider has not been asked anything yet."
     }
   ],
 
   /* --- the flow ----------------------------------------------------------
-     Eight steps in a fixed order. `actor` performs it, `to` is where the
-     message goes, `kind` says what sort of step it is — and the two kinds that
-     matter are authentication and authorisation, because they are the two
-     decisions this whole activity is about.
+     Nine stages in a fixed order, drawn left to right. `actor` performs the
+     stage and decides which lane it sits in; `to` is the lane the thing moves
+     to; `kind` says what sort of stage it is — and the two kinds that matter
+     are authentication and authorisation, because they are the two decisions
+     this whole activity is about.
 
-     `what` is the step, and never changes. `ok` and `stopped` are what it
-     produced this time, and do.
+     `what` is the stage, and never changes. `ok` and `stopped` are what it
+     produced this time, and do. `carries` is the label on the thing that
+     moves, and it is the reason the board can be read without reading the
+     board: a learner who takes in nothing but the chips sees CREDENTIAL go to
+     the identity provider, TOKEN come back to the expenses application, and
+     ACCESS REQUEST go to the expenses application afterwards.
+
+     WHY MAYA PRESENTING HER PASSWORD IS ITS OWN STAGE. It was implicit once,
+     folded into the identity provider checking it, and that left the single
+     most misread fact in the whole subject to inference: the password does
+     not travel through the expenses application. A stage that goes from
+     Maya's lane to the identity provider lane, skipping the lane in between,
+     says so in the geometry. Nothing else here says it as cheaply.
 
      THE LOCAL LIST is the same errand with the expenses application checking
      the password itself. It is the comparison in state nine, and it is a
      second list rather than a variation of the first because the difference a
-     learner has to see is structural: one column ends up with nothing in
-     it. */
+     learner has to see is structural: the credential chip goes to a different
+     lane, and one lane ends up with nothing in it at all. */
 
   flow: {
     start: "act-user",
@@ -4194,30 +4456,43 @@ var COPY = {
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Opens the app",
         what: "Opens the expenses application.",
-        ok: "The expenses application has somebody in front of it and no identity for them."
+        ok: null
       },
       {
         id: "step-send",
         actor: "act-app",
         to: "act-idp",
-        kind: "request",
-        what: "Sends her to the identity provider to sign in.",
-        ok: "It stores no password for Maya, so it cannot answer the question itself."
+        kind: "redirect",
+        carries: "Sign in here",
+        what: "Sends Maya to the identity provider.",
+        ok: "It stores no password for Maya."
+      },
+      {
+        id: "step-credential",
+        actor: "act-user",
+        to: "act-idp",
+        kind: "credential",
+        carries: "Credential",
+        what: "Types her password at the identity provider.",
+        ok: "The expenses application never sees it."
       },
       {
         id: "step-check",
         actor: "act-idp",
         kind: "authentication",
-        what: "Checks what she typed against the account it holds for her.",
-        ok: "The password matches the one on her account. The evidence held up.",
-        stopped: "The password does not match the one on her account. Nothing is issued."
+        carries: null,
+        what: "Checks the password against Maya's account.",
+        ok: "It matches. The evidence held up.",
+        stopped: "It does not match. Nothing is issued."
       },
       {
         id: "step-token",
         actor: "act-idp",
         to: "act-app",
         kind: "evidence",
+        carries: "Token",
         what: "Issues a token to the expenses application.",
         ok: null
       },
@@ -4225,14 +4500,16 @@ var COPY = {
         id: "step-session",
         actor: "act-app",
         kind: "session",
-        what: "Validates the token and starts a session for her.",
-        ok: "It checks the token came from the identity provider it trusts before it reads anything in it."
+        carries: "Session",
+        what: "Validates the token and starts a session.",
+        ok: "It checks where the token came from first."
       },
       {
         id: "step-ask",
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Access request",
         what: "Asks for an action on a claim.",
         ok: null
       },
@@ -4240,15 +4517,17 @@ var COPY = {
         id: "step-decide",
         actor: "act-app",
         kind: "authorisation",
-        what: "Applies its own rule for that action to the groups in the token.",
+        carries: null,
+        what: "Applies its own rule to the groups in the token.",
         ok: null,
-        stopped: "Approving a claim needs the Expense approvers group. The token does not list it."
+        stopped: "Needs Expense approvers. The token does not list it."
       },
       {
         id: "step-do",
         actor: "act-app",
         to: "act-user",
         kind: "result",
+        carries: null,
         what: "Carries out the action.",
         ok: null
       }
@@ -4260,37 +4539,42 @@ var COPY = {
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Opens the app",
         what: "Opens the expenses application.",
-        ok: "The expenses application has somebody in front of it and no identity for them."
+        ok: null
       },
       {
         id: "step-local-type",
         actor: "act-user",
         to: "act-app",
         kind: "credential",
-        what: "Types a password into the expenses application's own sign-in form.",
-        ok: "The password goes to the expenses application, and no further."
+        carries: "Credential",
+        what: "Types her password into the application's own form.",
+        ok: "Her password goes here, and no further."
       },
       {
         id: "step-local-check",
         actor: "act-app",
         kind: "authentication",
-        what: "Checks it against the password it stores for her.",
-        ok: "The password matches the one it stores. The evidence held up.",
-        stopped: "The password does not match the one it stores. The sign-in is refused."
+        carries: null,
+        what: "Checks it against the password it stores for Maya.",
+        ok: "It matches. The evidence held up.",
+        stopped: "It does not match. The sign-in is refused."
       },
       {
         id: "step-local-session",
         actor: "act-app",
         kind: "session",
-        what: "Starts a session for her.",
-        ok: "No token, and nothing to validate: it checked the evidence itself a moment ago."
+        carries: "Session",
+        what: "Starts a session for Maya.",
+        ok: "No token to validate: it checked the evidence itself."
       },
       {
         id: "step-local-ask",
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Access request",
         what: "Asks for an action on a claim.",
         ok: null
       },
@@ -4298,15 +4582,17 @@ var COPY = {
         id: "step-local-decide",
         actor: "act-app",
         kind: "authorisation",
-        what: "Applies its own rule for that action to its own list of her groups.",
+        carries: null,
+        what: "Applies its own rule to its own list of Maya's groups.",
         ok: null,
-        stopped: "Approving a claim needs the Expense approvers group. Its own list does not include it."
+        stopped: "Needs Expense approvers. Its own list does not."
       },
       {
         id: "step-local-do",
         actor: "act-app",
         to: "act-user",
         kind: "result",
+        carries: null,
         what: "Carries out the action.",
         ok: null
       }
@@ -4330,7 +4616,8 @@ var COPY = {
       result: "denied",
       when: { placement: "idp", credential: "old" },
       status: "refused",
-      label: "Sign-in refused at the identity provider"
+      label: "Sign-in refused at the identity provider",
+      happened: "The identity provider refused Maya's password, so she never signed in."
     },
     {
       id: "out-denied",
@@ -4338,7 +4625,8 @@ var COPY = {
       result: "denied",
       when: { placement: "idp", action: "approve", groups: "staff" },
       status: "denied",
-      label: "Signed in, and the approval refused by the expenses application"
+      label: "Signed in, and the approval refused by the expenses application",
+      happened: "Maya signed in, and the expenses application refused the approval."
     },
     {
       id: "out-allowed",
@@ -4346,7 +4634,8 @@ var COPY = {
       result: "allowed",
       fallback: true,
       status: "allowed",
-      label: "Signed in, and the action carried out"
+      label: "Signed in, and the action carried out",
+      happened: "Maya signed in, and the expenses application carried out the action."
     },
     {
       id: "out-local-refused",
@@ -4354,7 +4643,8 @@ var COPY = {
       result: "denied",
       when: { placement: "local", credential: "old" },
       status: "localRefused",
-      label: "Sign-in refused by the expenses application itself"
+      label: "Sign-in refused by the expenses application itself",
+      happened: "The expenses application refused Maya's password, so she never signed in."
     },
     {
       id: "out-local-denied",
@@ -4362,7 +4652,8 @@ var COPY = {
       result: "denied",
       when: { placement: "local", action: "approve", groups: "staff" },
       status: "localDenied",
-      label: "Signed in locally, and the approval refused"
+      label: "Signed in locally, and the approval refused",
+      happened: "Maya signed in, and the expenses application refused the approval."
     }
   ],
 
@@ -4373,32 +4664,36 @@ var COPY = {
 
   status: {
     allowed: {
-      "act-user": "Signed in.",
-      "act-app": function (done) { return "Session for Maya Patel. " + done; },
-      "act-idp": "Checked the evidence, and issued a token."
+      "act-user": "Maya is signed in.",
+      "act-app": function (done) {
+        return "Session for Maya Patel. " + done;
+      },
+      "act-idp": "Checked Maya's password, and issued a token."
     },
     refused: {
-      "act-user": "Not signed in.",
-      "act-app": "No session. It never learned who this is.",
-      "act-idp": "Checked the evidence. It did not match the account."
+      "act-user": "Maya is not signed in.",
+      "act-app": "No session. The expenses application never received an identity for Maya.",
+      "act-idp": "Checked Maya's password. It did not match her account."
     },
     denied: {
-      "act-user": "Signed in.",
+      "act-user": "Maya is signed in.",
       "act-app": "Session for Maya Patel. The approval was refused.",
-      "act-idp": "Checked the evidence, and issued a token."
+      "act-idp": "Checked Maya's password, and issued a token."
     },
     localAllowed: {
-      "act-user": "Signed in.",
-      "act-app": function (done) { return "Session for Maya Patel. " + done; },
+      "act-user": "Maya is signed in.",
+      "act-app": function (done) {
+        return "Session for Maya Patel. " + done;
+      },
       "act-idp": "Took no part in this sign-in."
     },
     localRefused: {
-      "act-user": "Not signed in.",
-      "act-app": "No session. It refused the password it was given.",
+      "act-user": "Maya is not signed in.",
+      "act-app": "No session. The expenses application refused the password Maya typed.",
       "act-idp": "Took no part in this sign-in."
     },
     localDenied: {
-      "act-user": "Signed in.",
+      "act-user": "Maya is signed in.",
       "act-app": "Session for Maya Patel. The approval was refused.",
       "act-idp": "Took no part in this sign-in."
     }
@@ -4421,7 +4716,7 @@ var COPY = {
     },
     {
       id: "groups",
-      label: "The groups her account is in",
+      label: "The groups Maya's account is in",
       options: [
         { value: "staff", text: "All staff" },
         { value: "approvers", text: "All staff, and Expense approvers" }
@@ -4429,7 +4724,7 @@ var COPY = {
     },
     {
       id: "action",
-      label: "What she asks the expenses application to do",
+      label: "What Maya asks the expenses application to do",
       options: [
         { value: "submit", text: "Submit her own claim" },
         { value: "approve", text: "Approve a colleague's claim" }
@@ -4450,7 +4745,7 @@ var COPY = {
      learner owns them. A description list, not a form: there is nothing here
      to press, so nothing here can disappoint. See "Affordance honesty" in
      docs/interactive-learning-standard.md. */
-  scenarioTitle: "This run",
+  scenarioTitle: "Settings for this sign-in",
 
   scenarioNote: "Fixed for the worked example. You set these yourself afterwards.",
 
@@ -4462,11 +4757,11 @@ var COPY = {
 
   actions: {
     submit: {
-      asked: "Maya selects Submit on her own claim 4471.",
+      asked: "Submit her own claim 4471.",
       done: "Claim 4471 submitted."
     },
     approve: {
-      asked: "Maya opens a colleague's claim 4471 and selects Approve.",
+      asked: "Approve a colleague's claim 4471.",
       done: "Claim 4471 approved."
     }
   },
@@ -4475,17 +4770,17 @@ var COPY = {
      under the local arrangement there is no token to read. */
   decisions: {
     idp: {
-      submit: "Submitting your own claim needs a signed-in member of staff. The token says All staff.",
-      approve: "Approving a claim needs the Expense approvers group. The token lists it."
+      submit: "Needs a signed-in member of staff. The token says so.",
+      approve: "Needs Expense approvers. The token lists it."
     },
     local: {
-      submit: "Submitting your own claim needs a signed-in member of staff. Its own list says All staff.",
-      approve: "Approving a claim needs the Expense approvers group. Its own list includes it."
+      submit: "Needs a signed-in member of staff. Its own list says so.",
+      approve: "Needs Expense approvers. Its own list includes it."
     }
   },
 
   tokenLine: function (groups) {
-    return "The token says: maya.patel signed in, groups " + groups + ".";
+    return "maya.patel, groups " + groups + ".";
   },
 
   groupNames: {
@@ -4493,22 +4788,40 @@ var COPY = {
     approvers: "All staff, Expense approvers"
   },
 
-  /* --- the board --------------------------------------------------------- */
+  /* --- the board ---------------------------------------------------------
+     THE BOARD IS THE MAIN VISUAL, and it reads left to right. Three lanes,
+     one per party, and one column per stage: so time runs across and the
+     party runs down, and "which party did this" is answered by which lane the
+     card is in rather than by a sentence claiming it.
 
-  flowTitle: "The flow, step by step",
+     The stage number is on every card because a lane is not an order. On a
+     narrow screen the lanes stack and the columns become one list, and the
+     numbers are then the only thing carrying the sequence — which is why they
+     are text rather than a decoration. */
 
-  flowEmpty: "Nothing has run yet.",
+  flowTitle: "Maya signs in, and asks for an action",
 
-  stepLabel: function (number) { return "Step " + number; },
+  /* TWO EMPTY BOARDS, BECAUSE THERE ARE TWO REASONS FOR ONE. On a state that
+     offers a run, saying so is the instruction. On a state that does not, the
+     same sentence would promise a control that is not there. */
+  flowEmptyReady: "Press Run the flow, and watch the board fill in from left to right.",
 
-  /* Words in the row, every time. The mark and the rule beside them are second
-     copies of these, so nothing here rests on colour. "Did not happen" is not a
-     softer way of saying "Stopped here": a step that never ran has told you
-     nothing at all about itself. */
+  flowEmptyWaiting: "Nothing has run yet.",
+
+  stepLabel: function (number) { return "Stage " + number; },
+
+  stageOf: function (number, total) {
+    return "Stage " + number + " of " + total;
+  },
+
+  /* Words on the card, every time. The mark and the rule beside them are
+     second copies of these, so nothing here rests on colour. "Never happened"
+     is not a softer way of saying "Stopped here": a stage that never ran has
+     told you nothing at all about itself. */
   stepStates: {
     done: "Happened",
     stopped: "Stopped here",
-    notRun: "Did not happen"
+    notRun: "Never happened"
   },
 
   marks: {
@@ -4517,11 +4830,44 @@ var COPY = {
     notRun: "–"
   },
 
-  /* The two steps where somebody decides something say so, in the column of
-     the party that decided. That is the whole reason the board has columns. */
+  /* The two stages where somebody decides something say so, in the lane of
+     the party that decided. That is the whole reason the board has lanes. */
   decisionLabels: {
-    authentication: "Decision: is the evidence good enough?",
-    authorisation: "Decision: may this identity do this?"
+    authentication: "Authentication check",
+    authorisation: "Authorisation check"
+  },
+
+  /* The question each check answers, under its name. Two elements rather than
+     one sentence, because the name is the word the activity is about and the
+     question is what makes it mean something — and because one sentence of
+     fifty characters in a column this narrow is five lines of the card. */
+  decisionQuestions: {
+    authentication: "Is the evidence good enough?",
+    authorisation: "May this identity do this?"
+  },
+
+  /* The banner under the board once a run has finished: the one fact a
+     learner should carry away from the picture, in the two words the activity
+     is about. Named after the run, never before it. */
+  verdicts: {
+    allowed: {
+      mark: "Allowed",
+      line: "Authentication succeeded. Authorisation allowed the action."
+    },
+    denied: {
+      mark: "Denied",
+      line: "Authentication succeeded. Authorisation denied the action."
+    },
+    refused: {
+      mark: "Refused",
+      line: "Authentication failed. The authorisation check was never reached."
+    }
+  },
+
+  /* The label on the thing that moves out of the last stage. */
+  resultCarries: {
+    allowed: "Allowed",
+    denied: "Denied"
   },
 
   /* The mark on an answered classification. The glyph is decoration; the label
@@ -4532,24 +4878,56 @@ var COPY = {
     rejected: { glyph: "✗", label: "Ruled out by the evidence" }
   },
 
-  sendsTo: "sends to",
-
-  notRunLine: "This step never ran.",
+  /* What a chip reads as, for anybody who cannot see where it landed. One
+     sentence rather than three fragments around the visible parts, because
+     "Maya Patel sends to Credential sends to Identity provider" is what three
+     fragments produce. */
+  chipReading: function (from, what, to) {
+    return from + " sends " + what + " to " + to + ".";
+  },
 
   runLabel: "Run the flow",
 
   workedRunLabel: "Run worked example",
 
-  /* --- a run the current step is not asking for -------------------------- */
+  /* THE SAME CONTROL, AND WHAT IT DOES IS WHAT IT SAYS AT EVERY MOMENT.
+     Before a run it starts one; during a run it starts one again from the
+     top; after a completed run with nothing changed it replays the same run,
+     and says so. Change a setting and it goes back to Run the flow, because
+     the next press will not be a replay. */
+  replayLabel: "Replay the flow",
+
+  /* The second control, for a learner who would rather move the flow one
+     stage at a time than watch it. It is absent once the last stage is drawn,
+     because there is then no next stage for it to move to. */
+  stepThroughLabel: "Step through",
+
+  nextStageLabel: "Next stage",
+
+  /* --- a run other than the one this state is waiting for ------------------
+     TWO SENTENCES, AND NEITHER OF THEM IS ABOUT THE ACTIVITY. What happened,
+     named as systems and people doing things; then the control to move and
+     the value to move it to, named exactly as they are written on the control
+     itself, so the learner can find it by reading rather than by hunting.
+
+     This used to say "Not the run this step is about", and then "This step is
+     about a run that ends: signed in, and the approval refused". That is
+     authoring language: it describes what the lesson wants rather than what
+     the systems did, and — worse — it named no control, so a learner who had
+     moved a second setting was told the run was wrong and never told what to
+     change. State four became impossible to leave that way. The change lines
+     below are computed from the model in activity.js, not authored per state,
+     so a state cannot be shipped without them. */
 
   offTarget: {
-    cue: "Not the run this step is about",
-    got: function (label) { return "That run ended: " + label.toLowerCase() + "."; },
-    want: function (label) { return "This step is about a run that ends: " + label.toLowerCase() + "."; },
-    wantSetting: function (label, value) {
-      return "It is about a run with " + label.toLowerCase() + " set to " + value.toLowerCase() + ".";
+    /* The control and the value are quoted rather than folded into the
+       sentence, for two reasons. They are then findable by eye on the control
+       itself; and "Set what Maya asks the expenses application to do to
+       approve a colleague's claim" is a sentence with two toes stepped on. */
+    change: function (label, value) {
+      return "Set “" + label + "” to “" + value + "”.";
     },
-    wantLocal: "It is about a run with the password checked in the expenses application's own table."
+    then: "Then run the flow again."
   },
 
   /* --- the nutshell definitions ------------------------------------------
@@ -4706,13 +5084,14 @@ var COPY = {
       body: [
         "The expenses application stores no staff passwords, so it cannot " +
         "answer the first question itself. It relies on the organisation's " +
-        "[[identity-provider|identity provider]] — the third party on the " +
+        "[[identity-provider|identity provider]] — the third lane on the " +
         "board now — which holds staff accounts and the groups each account " +
         "is in.",
-        "In this estate that is a vendor service — Microsoft Entra ID, and " +
-        "Okta is the same category. Nothing below depends on which.",
-        "Run it, then read down the board. Two steps are marked as decisions: " +
-        "notice which column each of them sits in."
+        "Microsoft Entra ID and Okta are both examples of identity providers. " +
+        "The flow below works the same way whichever provider an organisation " +
+        "uses.",
+        "Run it and watch the board fill in from left to right. Two stages " +
+        "are marked as checks: watch which lane each one lands in."
       ],
       settingsMode: "values",
       run: "worked",
@@ -4720,7 +5099,7 @@ var COPY = {
       onExpect: {
         cue: "Signed in, and the claim went in",
         body: [
-          "Two parties decided something, in two different columns. The " +
+          "Two parties decided something, in two different lanes. The " +
           "identity provider decided the evidence held up. The expenses " +
           "application decided this account may submit its own claim.",
           "The [[token]] is what carried the first decision to the second. It " +
@@ -4747,7 +5126,7 @@ var COPY = {
         "The settings are yours now. Ask the expenses application to approve " +
         "a colleague's claim, and run it again."
       ],
-      hint: "Read the top half of the board before the bottom half. It is unchanged.",
+      hint: "The left half of the board is the sign-in you just watched, unchanged. The refusal is further right.",
       settingsMode: "controls",
       run: true,
       expect: "out-denied",
@@ -4756,7 +5135,7 @@ var COPY = {
         body: [
           "Nothing in the sign-in changed. The evidence was checked, the " +
           "token was issued, the [[session]] started — and the run still " +
-          "ended in a refusal, three steps later and one column to the left."
+          "ended in a refusal, three stages later and one lane further up."
         ]
       },
       principle: {
@@ -4784,7 +5163,7 @@ var COPY = {
         "not changed. Add Expense approvers to the groups her account is in, " +
         "ask for the same approval, and run it."
       ],
-      hint: "Watch the token line, and then the decision two rows under it.",
+      hint: "Watch the token leave the identity provider, and then the authorisation check two stages later.",
       settingsMode: "controls",
       run: true,
       expect: "out-allowed",
@@ -4822,16 +5201,16 @@ var COPY = {
           "The [[credential]] she presented did not match, so the expenses " +
           "application never had an identity to decide anything about: no " +
           "token, no session, and nothing to apply a rule to.",
-          "Her groups are still exactly what they were. They made no " +
-          "difference to this run, because nothing got as far as reading them."
+          "Her groups are still exactly what they were. Nothing got as far " +
+          "as reading them, so they made no difference at all."
         ]
       },
       principle: {
         cue: "Where it stops tells you which question failed",
         body: [
-          "A run that stops in the identity provider's column failed the " +
+          "A run that stops in the identity provider's lane failed the " +
           "first question. A run that stops in the expenses application's " +
-          "column answered the first and failed the second.",
+          "lane answered the first and failed the second.",
           "So “access denied” is not one problem. It is two, and they are " +
           "put right in different places by different people."
         ]
@@ -4840,9 +5219,12 @@ var COPY = {
 
     /* S7 GUIDED DIAGNOSIS -------------------------------------------------
        Both kinds have now been demonstrated, with their explanation. The
-       incident is read rather than run: a run would answer the question. */
+       incident is read rather than run: a run would answer the question, and
+       the board is put away for the same reason — an empty board with no run
+       control on it is a promise the state is not keeping. */
     {
       signal: null,
+      hideBoard: true,
       title: "Read the incident",
       body: [
         "A ticket arrives from a colleague in the same team. Which of the two " +
@@ -4952,7 +5334,7 @@ var COPY = {
         body: [
           "Signed in, and refused at the step where the expenses application " +
           "applies its rule. Changing the password would move the stop into " +
-          "the other column; changing her groups would remove it altogether.",
+          "the other lane; changing her groups would remove it altogether.",
           "That is what the diagnosis buys you: not “it is broken”, but " +
           "which of the two questions was answered no, and therefore whose " +
           "fact to go and look at."
@@ -4961,7 +5343,7 @@ var COPY = {
     },
 
     /* S9 THE ARCHITECTURE COMPARISON --------------------------------------
-       Run on the same board, so the difference is one column emptying rather
+       Run on the same board, so the difference is one lane emptying rather
        than a paragraph claiming something. */
     {
       signal: "Where sign-in lives",
@@ -4980,7 +5362,7 @@ var COPY = {
       onExpect: {
         cue: "Same result, one party fewer",
         body: [
-          "The identity provider's column is empty. The expenses application " +
+          "The identity provider's lane is empty. The expenses application " +
           "checked the password itself and read its own list of her groups, " +
           "so it is now the authentication authority for its own users as " +
           "well as the authoriser."
@@ -5009,7 +5391,7 @@ var COPY = {
     /* S10 RECAP -----------------------------------------------------------
        The flow in order with the two decisions marked, the eight words, and
        then what this does not show. The panel carries the two questions and
-       the limits; the column beside it carries the map. Neither repeats the
+       the limits; the panel beside it carries the map. Neither repeats the
        other. */
     {
       signal: null,
@@ -5223,6 +5605,9 @@ var COPY = {
       return label + ". It stopped at step " + step + ", with " + party + ".";
     },
     setting: function (label, value) { return label + ": " + value + "."; },
+    stage: function (at, total) {
+      return "Stage " + at + " of " + total + " drawn.";
+    },
     answered: function (cue, reason) { return cue + ". " + reason; },
     finished: "Complete. Two questions, and two places a flow can stop."
   },
@@ -5297,14 +5682,22 @@ var COPY = {
    A ten-state Guided Technical Apprenticeship. Every learner-facing string is
    in COPY (copy.js); this file decides only what happens when.
 
-   WHY A SWIMLANE AND NOT A LIST
+   WHY A HORIZONTAL SWIMLANE
    The lesson is that two questions are answered in two different places, so
-   the representation needs places. The board is three columns — Maya Patel,
-   the expenses application, the identity provider — and one row per step. A
-   row carrying a message spans from the sender's column to the receiver's; a
-   row where somebody DECIDES something sits inside one column. So "which party
-   checked who she is" and "which party decided what she may do" are answered
-   by where the two decision rows are, not by a sentence claiming it.
+   the representation needs places — and it is a sequence, so it needs time as
+   well. The board gives it both: three LANES, one per party, and one COLUMN
+   per stage, running left to right. A stage card sits in the lane of the
+   party performing it, so "which party checked who she is" and "which party
+   decided what she may do" are answered by where the two check cards are. What
+   moved is drawn as a labelled chip in the lane it ARRIVED in, so the
+   credential going straight from Maya to the identity provider, skipping the
+   lane between them, is a fact about the picture rather than a sentence.
+
+   It was the other way round until a learner reported that step four had no
+   Continue button. It had one; it was nine hundred pixels below the board,
+   which was eight full-width rows tall for one run. Turning the board through
+   ninety degrees costs nothing in meaning and makes one run about three
+   hundred pixels tall, so on a laptop the whole state is on one screen.
 
    The reasoning behind the choice, and the three representations that were
    rejected, are in the header of activity.html.
@@ -5338,7 +5731,15 @@ var COPY = {
 
    NOTHING IS SIMULATED BEYOND THAT. No password is checked and no token is
    issued. A run is a fixed consequence of three settings, which is what makes
-   it reproducible and what the recap says.
+   it reproducible and what the recap says. The pause between stages is there
+   to make the order visible and is not a latency figure.
+
+   NO STATE CAN BECOME IMPOSSIBLE TO LEAVE. A state declares the OUTCOME it is
+   waiting for; a learner has CONTROLS. neededChanges() searches the whole
+   setting space for the run the state accepts and reports the fewest control
+   moves that reach it, so the answer to a run that was not the one being
+   waited for always names a control and a value. It used to be authored per
+   state, and state four authored none — see the note above neededChanges().
 
    Ids are never used to find anything. The shell renames every id at attach
    time so the activity can appear twice on one page; lookups go through
@@ -5372,10 +5773,16 @@ var COPY = {
     var placementLegend = shell.$('[data-hook="placement-legend"]');
     var placementOptions = shell.$('[data-hook="placement-options"]');
     var runButton = shell.$('[data-hook="run"]');
+    var stepButton = shell.$('[data-hook="step-through"]');
+    var board = shell.$('[data-hook="board"]');
+    var scroller = shell.$('[data-hook="scroll"]');
     var boardTitle = shell.$('[data-hook="board-title"]');
     var parties = shell.$('[data-hook="parties"]');
     var flowEmpty = shell.$('[data-hook="flow-empty"]');
     var flow = shell.$('[data-hook="flow"]');
+    var verdict = shell.$('[data-hook="verdict"]');
+    var verdictMark = shell.$('[data-hook="verdict-mark"]');
+    var verdictLine = shell.$('[data-hook="verdict-line"]');
     var keyTerms = shell.$('[data-hook="key-terms"]');
     var keyTermsTitle = shell.$('[data-hook="key-terms-title"]');
     var keyTermsList = shell.$('[data-hook="key-terms-list"]');
@@ -5421,10 +5828,21 @@ var COPY = {
       namespace: shell.namespace
     });
 
-    /** Milliseconds between steps, so the order of the flow is visible. Zero
-        when the reader has asked for reduced motion, in which case the whole
-        board appears at once and reads identically. */
-    var STEP_DELAY = 300;
+    /** How long each stage stays alone on the board before the next arrives.
+        Not one number, because the stages are not one kind of event. A stage
+        that crosses from one party to another is the moment the whole activity
+        is about, and a stage where somebody DECIDES something is the moment
+        the learner is being asked to notice — so both are given longer than a
+        stage that stays inside a lane and produces nothing.
+
+        The old board gave every step 300ms and finished in 2.4 seconds, which
+        was too fast to see the token leave the identity provider. These add up
+        to about six and a half seconds for the nine stages, which is long
+        enough to follow and short enough to watch twice.
+
+        THIS IS NOT A LATENCY MODEL. Nothing here is measured, and the recap
+        says so. The pause exists to make the order visible. */
+    var PACE = { cross: 700, decide: 850, settle: 550 };
 
     /** The settings a run starts from, and the ones Start again returns to. */
     var DEFAULTS = { credential: "current", groups: "staff", action: "submit" };
@@ -5443,6 +5861,19 @@ var COPY = {
     var quizAt = 0;
     var timer = null;
     var choiceButtons = [];
+
+    /* --- what is on the board right now ------------------------------------
+       The stages of a run are worked out once, when the run starts, and then
+       drawn one at a time. Two things follow, and both are deliberate. A
+       setting changed halfway through does not half-apply — the board finishes
+       drawing the run it started, and the control says Run the flow again
+       rather than Replay. And stepping through by hand and watching it play
+       draw exactly the same stages in exactly the same order, which is what
+       lets the tests drive the slow path without waiting for timers. */
+    var drawn = null;         // the stages of the run being drawn, or null
+    var drawnAt = 0;          // how many of them are on the board
+    var drawnContext = null;  // the settings that run was worked out from
+    var ranKey = null;        // the same, once it has finished drawing
 
     /* --- looking things up ------------------------------------------------ */
 
@@ -5497,16 +5928,15 @@ var COPY = {
       };
     }
 
-    function holds(when) {
-      var now = context();
+    function holds(where, when) {
       var all = true;
       Object.keys(when).forEach(function (key) {
-        if (now[key] !== when[key]) { all = false; }
+        if (where[key] !== when[key]) { all = false; }
       });
       return all;
     }
 
-    function outcomeNow() {
+    function outcomeIn(where) {
       var found = null;
       var fallback = null;
       COPY.outcomes.forEach(function (each) {
@@ -5514,9 +5944,96 @@ var COPY = {
           if (each.fallback) { fallback = each; }
           return;
         }
-        if (!found && holds(each.when)) { found = each; }
+        if (!found && holds(where, each.when)) { found = each; }
       });
       return found || fallback;
+    }
+
+    function outcomeNow() { return outcomeIn(context()); }
+
+    /* --- what would satisfy this state -------------------------------------
+       EVERY COMBINATION, ENUMERATED. Three settings of two values and a
+       placement of two: sixteen, and only ever eight of those on a state that
+       does not offer the placement control. Small enough to search exactly,
+       and searching it exactly is the point.
+
+       A state says which OUTCOME it is waiting for. What a learner has in
+       front of them is a set of CONTROLS. Nothing in the data connects the
+       two, so the guidance after a run that was not the one being waited for
+       used to be authored per state — and state four, which needs three
+       settings to line up, authored none of it. A learner who had moved a
+       second control was told their run was wrong and never told which control
+       to move, and there was no route out of the state except guessing. That
+       is what this replaces: the changes are derived, so a state cannot be
+       shipped without them, and `noDeadEnds` in the test suite walks every
+       combination of every run state to prove it. */
+
+    function combinations(current) {
+      var out = [];
+      var free = !!current.placement;
+      COPY.placement.options.forEach(function (place) {
+        if (!free && place.value !== placement) { return; }
+        COPY.settings[0].options.forEach(function (first) {
+          COPY.settings[1].options.forEach(function (second) {
+            COPY.settings[2].options.forEach(function (third) {
+              var combo = { placement: place.value };
+              combo[COPY.settings[0].id] = first.value;
+              combo[COPY.settings[1].id] = second.value;
+              combo[COPY.settings[2].id] = third.value;
+              out.push(combo);
+            });
+          });
+        });
+      });
+      return out;
+    }
+
+    /** Does this combination produce the run the state is waiting for? */
+    function satisfies(current, where) {
+      var ending = outcomeIn(where);
+      if (!ending || ending.id !== current.expect) { return false; }
+      if (current.expectPlacement && where.placement !== current.expectPlacement) {
+        return false;
+      }
+      var ok = true;
+      Object.keys(current.expectSettings || {}).forEach(function (key) {
+        if (where[key] !== current.expectSettings[key]) { ok = false; }
+      });
+      return ok;
+    }
+
+    function differences(from, to) {
+      var out = [];
+      COPY.settings.forEach(function (setting) {
+        if (from[setting.id] !== to[setting.id]) {
+          out.push({
+            label: setting.label,
+            value: optionText(setting, to[setting.id])
+          });
+        }
+      });
+      if (from.placement !== to.placement) {
+        out.push({
+          label: COPY.placement.label,
+          value: optionText(COPY.placement, to.placement)
+        });
+      }
+      return out;
+    }
+
+    /** The fewest control moves from what the learner has set to a run this
+        state accepts. Empty only if no combination satisfies the state, which
+        would be a defect in the state rather than something to phrase around,
+        and which the suite fails on. */
+    function neededChanges(current) {
+      var now = context();
+      var best = null;
+      combinations(current).forEach(function (combo) {
+        if (!satisfies(current, combo)) { return; }
+        var diff = differences(now, combo);
+        if (!best || diff.length < best.length) { best = diff; }
+      });
+      return best || [];
     }
 
     function stopPosition(list, ending) {
@@ -5528,9 +6045,16 @@ var COPY = {
       return at;
     }
 
-    /** What one step produced this time. */
+    /** What one stage produced this time, or nothing if it has nothing to add.
+
+        A stage that never ran returns nothing: the card already says Never
+        happened, in words and in an unfilled dashed outline, and a line under
+        it saying the same thing again is the visible duplication the layer
+        rule exists to stop. So does a stage whose result is entirely carried
+        by the chip beside it — the action carried out is the Allowed chip and
+        the party status line, and does not need a third copy. */
     function lineFor(step, kind) {
-      if (kind === "notRun") { return COPY.notRunLine; }
+      if (kind === "notRun") { return null; }
       if (kind === "stopped") { return step.stopped; }
       if (step.ok) { return step.ok; }
       if (step.id === "step-token") {
@@ -5543,7 +6067,7 @@ var COPY = {
       if (step.kind === "authorisation") {
         return COPY.decisions[placement][settings.action];
       }
-      return COPY.actions[settings.action].done;
+      return null;
     }
 
     /** [{ step, kind, line }] for the current settings. */
@@ -5599,10 +6123,13 @@ var COPY = {
 
       var shown = defined();
       if (content.cue) {
-        var verdict = document.createElement("p");
-        verdict.className = "feedback__verdict";
-        tips.write(verdict, content.cue, shown);
-        node.appendChild(verdict);
+        /* Named cueLine rather than verdict: the board below has a verdict
+           banner of its own, and two things called the same thing in one file
+           is how the wrong one gets written to. */
+        var cueLine = document.createElement("p");
+        cueLine.className = "feedback__verdict";
+        tips.write(cueLine, content.cue, shown);
+        node.appendChild(cueLine);
       }
       content.body.forEach(function (line) {
         var paragraph = document.createElement("p");
@@ -5630,23 +6157,77 @@ var COPY = {
     }
 
     /* --- the parties -------------------------------------------------------
-       The columns of the board, and the state layer: what each party is
-       responsible for, and what is true of it right now. */
+       The LANES of the board, and the state layer: what each party is
+       responsible for, and what is true of it right now. One lane per party,
+       stacked; the stages of a run march across them left to right. So a
+       card's lane says who did it and its column says when, and neither has to
+       be claimed in a sentence.
+
+       THE MARK BESIDE EACH NAME is a quiet outline, not a picture: a person
+       for Maya, a window for the application she is using, a card index for
+       the service that holds the accounts. It is drawn rather than lettered
+       because three lanes of identical grey headings are hard to keep hold of
+       while a chip is moving between them, and it is aria-hidden because the
+       name beside it already says the same thing. Nothing here is a mascot. */
+
+    /* Primitives with numbers on them rather than one long path string, which
+       is both easier to read and the only form scripts/check-copy.py will
+       have: a path of fourteen tokens is a fourteen-word string literal
+       outside COPY as far as that lint is concerned, and it is right not to
+       take my word for which long strings are prose. */
+    var SHAPES = {
+      "act-user": [
+        ["circle", { cx: 12, cy: 8, r: 4 }],
+        ["path", { d: "M4 21a8 8 0 0 1 16 0" }]
+      ],
+      "act-app": [
+        ["rect", { x: 3, y: 5, width: 18, height: 14, rx: 2 }],
+        ["path", { d: "M3 10h18" }]
+      ],
+      "act-idp": [
+        ["rect", { x: 4, y: 4, width: 16, height: 16, rx: 2 }],
+        ["path", { d: "M8 10h8" }],
+        ["path", { d: "M8 14h5" }]
+      ]
+    };
 
     var partyStatus = {};
     var partyCards = {};
+
+    function shapeFor(id) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "party__mark");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      (SHAPES[id] || []).forEach(function (shape) {
+        var node = document.createElementNS(
+          "http://www.w3.org/2000/svg", shape[0]);
+        Object.keys(shape[1]).forEach(function (name) {
+          node.setAttribute(name, String(shape[1][name]));
+        });
+        svg.appendChild(node);
+      });
+      return svg;
+    }
 
     function buildParties() {
       clear(parties);
       partyStatus = {};
       partyCards = {};
       parties.setAttribute("aria-label", COPY.partiesTitle);
-      COPY.actors.forEach(function (each) {
+      COPY.actors.forEach(function (each, at) {
         var item = document.createElement("li");
         item.className = "party";
         item.setAttribute("data-party", each.id);
+        item.setAttribute("data-lane", String(at + 1));
 
-        span(item, "party__name", each.name);
+        var head = document.createElement("p");
+        head.className = "party__head";
+        head.appendChild(shapeFor(each.id));
+        span(head, "party__name", each.name);
+        item.appendChild(head);
+
         span(item, "party__holds", each.holds);
         partyStatus[each.id] = span(item, "party__status", each.resting);
 
@@ -5655,16 +6236,20 @@ var COPY = {
       });
     }
 
-    /* How many of the three columns this state has. Two on the states before
-       the identity provider is introduced: its card is the term "identity
+    /* How many of the three lanes this state has. Two on the states before the
+       identity provider is introduced: its card is the term "identity
        provider" on screen, and a card cannot be on screen two states before
-       anything defines it. The count is also the number of grid tracks, so the
-       two cards fill the board rather than leaving a gap where the third one
+       anything defines it. The count is also the number of lane rows, so the
+       two lanes fill the board rather than leaving a gap where the third one
        will be. */
     function showParties(count) {
       var wanted = typeof count === "number" ? count : COPY.actors.length;
       parties.setAttribute("data-count", String(wanted));
       flow.setAttribute("data-count", String(wanted));
+      /* The grid owns the lane rows, so it is the one that has to know how
+         many there are — otherwise the two lanes leave a third empty row
+         underneath them waiting for a party that has not arrived. */
+      board.setAttribute("data-count", String(wanted));
       COPY.actors.forEach(function (each, at) {
         partyCards[each.id].hidden = at >= wanted;
       });
@@ -5678,11 +6263,11 @@ var COPY = {
       });
     }
 
-    function showStatus(ending) {
+    function showStatus(ending, where) {
       var key = ending.status;
-      if (placement !== AT_IDP && key === "allowed") { key = "localAllowed"; }
+      if (where.placement !== AT_IDP && key === "allowed") { key = "localAllowed"; }
       var lines = COPY.status[key];
-      var done = COPY.actions[settings.action].done;
+      var done = COPY.actions[where.action].done;
       COPY.actors.forEach(function (each) {
         var line = lines[each.id];
         partyStatus[each.id].textContent =
@@ -5723,6 +6308,9 @@ var COPY = {
 
         select.addEventListener("change", function () {
           settings[setting.id] = select.value;
+          /* The run control has to be told: a setting moved means the next
+             press is no longer a replay of what is on the board. */
+          refreshRunControls();
           shell.announce(COPY.announce.setting(
             setting.label, optionText(setting, select.value)));
         });
@@ -5771,6 +6359,7 @@ var COPY = {
           if (!input.checked) { return; }
           placement = option.value;
           clearBoard();
+          refreshRunControls();
           shell.announce(COPY.announce.setting(COPY.placement.label, option.text));
         });
 
@@ -5793,68 +6382,133 @@ var COPY = {
     }
 
     /* --- the board ---------------------------------------------------------
-       One row per step, placed in the column of the party performing it. A row
-       that sends something spans two columns; a row where somebody decides
-       something occupies one, which is how the board answers "who decided
-       this?" without a sentence claiming it. */
+       ONE COLUMN PER STAGE, LEFT TO RIGHT; one lane per party, top to bottom.
+       A stage card sits in the lane of the party performing it and in the
+       column of its number, so the picture answers two questions at once —
+       who did this, and when — and answers them by position rather than by a
+       sentence.
+
+       WHAT MOVES IS DRAWN SEPARATELY FROM WHO MOVED IT. A stage that sends
+       something puts a chip in the RECEIVING lane, in the same column, with an
+       arrow saying which way it travelled. So the credential chip appears in
+       the identity provider's lane with Maya's card two lanes above it and the
+       expenses application's lane untouched between them, and a learner who
+       reads nothing but the chips still sees that the password did not go
+       through the application.
+
+       This replaced a vertical list of eight full-width rows. That list was
+       accurate and unreadable: nine hundred pixels of scrolling for one run,
+       with the two decisions too far apart to compare. Nothing about the model
+       changed here — only where it is drawn. */
 
     function clearBoard() {
       stopClock();
       clear(flow);
+      drawn = null;
+      drawnAt = 0;
+      drawnContext = null;
+      /* Cleared with the board. A run belonging to the state the learner has
+         just left must not leave the control on the next state offering to
+         replay something that is not on it. */
+      ranKey = null;
+      hideVerdict();
       flowEmpty.hidden = false;
       restParties();
     }
 
-    function drawStep(entry, number) {
+    function hideVerdict() {
+      verdict.hidden = true;
+      verdict.removeAttribute("data-result");
+      verdictMark.textContent = "";
+      verdictLine.textContent = "";
+    }
+
+    /** The card for one stage, in its party's lane and its own column. */
+    function drawStage(entry, number, total) {
       var step = entry.step;
       var from = lane(step.actor);
       var to = step.to ? lane(step.to) : 0;
 
-      var row = document.createElement("li");
-      row.className = "flow__step";
-      row.setAttribute("data-from", String(from));
-      if (to) { row.setAttribute("data-to", String(to)); }
-      row.setAttribute("data-state", entry.kind);
-      row.setAttribute("data-kind", step.kind);
+      var card = document.createElement("li");
+      card.className = "stage";
+      card.setAttribute("data-lane", String(from));
+      card.setAttribute("data-column", String(number));
+      card.setAttribute("data-state", entry.kind);
+      card.setAttribute("data-kind", step.kind);
 
       var head = document.createElement("p");
-      head.className = "flow__head";
-      if (to) { head.setAttribute("data-dir", to > from ? "forward" : "back"); }
-
-      span(head, "flow__number", COPY.stepLabel(number));
-      span(head, "flow__actor", actorName(step.actor));
-      if (to) {
-        var arrow = span(head, "flow__arrow", to > from ? "→" : "←");
-        arrow.setAttribute("aria-hidden", "true");
-        var target = document.createElement("span");
-        target.className = "flow__to";
-        span(target, "visually-hidden", COPY.sendsTo + " ");
-        span(target, "flow__to-name", actorName(step.to));
-        head.appendChild(target);
-      }
-      var mark = span(head, "flow__mark", COPY.marks[entry.kind]);
+      head.className = "stage__head";
+      var number_ = span(head, "stage__number", COPY.stepLabel(number));
+      number_.setAttribute("aria-hidden", "true");
+      span(head, "visually-hidden", COPY.stageOf(number, total) + ". ");
+      span(head, "stage__actor", actorName(step.actor));
+      var mark = span(head, "stage__mark", COPY.marks[entry.kind]);
       mark.setAttribute("aria-hidden", "true");
-      span(head, "flow__state", COPY.stepStates[entry.kind]);
-      row.appendChild(head);
+      span(head, "stage__state", COPY.stepStates[entry.kind]);
+      card.appendChild(head);
 
       var what = document.createElement("p");
-      what.className = "flow__what";
+      what.className = "stage__what";
       what.textContent = step.what;
-      row.appendChild(what);
+      card.appendChild(what);
 
       if (COPY.decisionLabels[step.kind]) {
         var decision = document.createElement("p");
-        decision.className = "flow__decision";
-        decision.textContent = COPY.decisionLabels[step.kind];
-        row.appendChild(decision);
+        decision.className = "stage__decision";
+        span(decision, "stage__decision-name", COPY.decisionLabels[step.kind]);
+        span(decision, "stage__decision-question",
+          COPY.decisionQuestions[step.kind]);
+        card.appendChild(decision);
       }
 
-      var line = document.createElement("p");
-      line.className = "flow__result";
-      line.textContent = entry.line;
-      row.appendChild(line);
+      /* Something a stage produces without sending it anywhere — the session
+         — is a badge on the card rather than a chip beside it. It did not
+         travel, so drawing it travelling would be a small lie, and it belongs
+         to the lane that holds it. */
+      if (step.carries && !to && entry.kind === "done") {
+        var badge = document.createElement("p");
+        badge.className = "stage__badge";
+        badge.setAttribute("data-kind", step.kind);
+        badge.textContent = step.carries;
+        card.appendChild(badge);
+      }
 
-      flow.appendChild(row);
+      if (entry.line) {
+        var line = document.createElement("p");
+        line.className = "stage__result";
+        line.textContent = entry.line;
+        card.appendChild(line);
+      }
+
+      flow.appendChild(card);
+
+      if (to && entry.kind !== "notRun") { drawChip(entry, number, from, to); }
+    }
+
+    /** The thing that moved, drawn in the lane it arrived in. */
+    function drawChip(entry, number, from, to) {
+      var step = entry.step;
+      var carries = step.carries;
+      if (step.kind === "result") {
+        carries = COPY.resultCarries[entry.kind === "done" ? "allowed" : "denied"];
+      }
+      if (!carries) { return; }
+
+      var chip = document.createElement("li");
+      chip.className = "chip";
+      chip.setAttribute("data-lane", String(to));
+      chip.setAttribute("data-column", String(number));
+      chip.setAttribute("data-dir", to > from ? "down" : "up");
+      chip.setAttribute("data-kind", step.kind);
+
+      var arrow = span(chip, "chip__arrow", to > from ? "↓" : "↑");
+      arrow.setAttribute("aria-hidden", "true");
+      var label = span(chip, "chip__label", carries);
+      label.setAttribute("aria-hidden", "true");
+      span(chip, "visually-hidden",
+        COPY.chipReading(actorName(step.actor), carries, actorName(step.to)));
+
+      flow.appendChild(chip);
     }
 
     function stopClock() {
@@ -5863,6 +6517,15 @@ var COPY = {
         timer = null;
       }
     }
+
+    /** How long this stage keeps the board to itself. */
+    function paceFor(step) {
+      if (COPY.decisionLabels[step.kind]) { return PACE.decide; }
+      if (step.to && step.to !== step.actor) { return PACE.cross; }
+      return PACE.settle;
+    }
+
+    function playing() { return timer !== null; }
 
     /* THE CONTROL DOES WHAT IT SAYS AT EVERY MOMENT IT IS ON SCREEN,
        including while a run is still filling in. A press then starts the flow
@@ -5878,38 +6541,102 @@ var COPY = {
        so the interrupted chain cannot resume underneath the new one. */
     function runFlow() {
       if (runButton.hidden) { return; }
+      startRun();
+      if (shell.prefersReducedMotion()) {
+        while (drawnAt < drawn.length) { advanceStage(); }
+        finishRun();
+        return;
+      }
+      shell.announce(COPY.announce.running, { immediate: true });
+      advanceStage();
+      schedule();
+    }
 
-      var results = resultsNow();
-      var delay = shell.prefersReducedMotion() ? 0 : STEP_DELAY;
+    /** One stage at a time, on the learner's own press. The same stages in the
+        same order as a played run: this is a different pace, not a different
+        board. */
+    function stepFlow() {
+      if (stepButton.hidden) { return; }
+      stopClock();
+      if (!drawn || drawnAt >= drawn.length) { startRun(); }
+      advanceStage();
+      if (drawnAt >= drawn.length) { finishRun(); }
+      else {
+        shell.announce(COPY.announce.stage(drawnAt, drawn.length), { immediate: true });
+        refreshRunControls();
+      }
+    }
 
+    function startRun() {
       stopClock();
       clear(flow);
-      flowEmpty.hidden = true;
+      hideVerdict();
       restParties();
-
-      if (!delay) {
-        results.forEach(function (entry, at) { drawStep(entry, at + 1); });
-        finishRun(results);
-        return;
+      /* Back to stage one, because that is where the run is about to start. */
+      if (scroller && typeof scroller.scrollLeft === "number") {
+        scroller.scrollLeft = 0;
       }
-
-      shell.announce(COPY.announce.running, { immediate: true });
-      draw(results, 0);
+      flowEmpty.hidden = true;
+      drawnContext = context();
+      drawn = resultsNow();
+      drawnAt = 0;
+      ranKey = null;
     }
 
-    function draw(results, at) {
-      drawStep(results[at], at + 1);
-      if (at + 1 >= results.length) {
-        finishRun(results);
-        return;
-      }
-      timer = window.setTimeout(nextStep(results, at + 1), STEP_DELAY);
+    /** A settings combination as one comparable string, so the run control can
+        tell "press this and you get the same board again" from "press this and
+        you get a different one". */
+    function keyOf(where) {
+      if (!where) { return null; }
+      return [where.placement, where.credential, where.groups,
+              where.action].join("/");
     }
 
-    /** A closure per scheduled step, so the loop variable cannot move under
-        the timer. ES5 has no block scope. */
-    function nextStep(results, at) {
-      return function () { draw(results, at); };
+    function advanceStage() {
+      drawStage(drawn[drawnAt], drawnAt + 1, drawn.length);
+      drawnAt += 1;
+      follow();
+    }
+
+    /* THE BOARD FOLLOWS THE FLOW. Nine columns do not always fit the space
+       they are given, and the two checks the learner is being asked to compare
+       are four columns apart — so a board that stayed where it was would put
+       the authorisation check off the right-hand edge exactly when it matters.
+       Scrolling the container as each stage lands means the learner watches
+       the flow travel instead of hunting for where it went.
+
+       ONLY THE CONTAINER MOVES. scrollIntoView would take every ancestor with
+       it and throw the page around; setting scrollLeft cannot. And it is a
+       no-op when the board already fits, which is the common case on a wide
+       screen — nothing moves unless something would otherwise be out of
+       sight. */
+    function follow() {
+      if (!scroller || typeof scroller.scrollLeft !== "number") { return; }
+      var card = flow.children[flow.children.length - 1];
+      if (!card || typeof card.offsetLeft !== "number") { return; }
+      var room = scroller.clientWidth;
+      if (scroller.scrollWidth <= room) { return; }
+
+      var left = card.offsetLeft - scroller.offsetLeft;
+      var right = left + card.offsetWidth;
+      var margin = card.offsetWidth;
+      if (right > scroller.scrollLeft + room) {
+        scroller.scrollLeft = Math.min(
+          right + margin - room, scroller.scrollWidth - room);
+      } else if (left < scroller.scrollLeft) {
+        scroller.scrollLeft = Math.max(0, left - margin);
+      }
+    }
+
+    function schedule() {
+      if (drawnAt >= drawn.length) { finishRun(); return; }
+      timer = window.setTimeout(tick, paceFor(drawn[drawnAt - 1].step));
+    }
+
+    function tick() {
+      timer = null;
+      advanceStage();
+      schedule();
     }
 
     function finishRun(results) {
@@ -5927,49 +6654,50 @@ var COPY = {
       return found;
     }
 
-    function matches(current, ending) {
-      if (ending.id !== current.expect) { return false; }
-      if (current.expectPlacement && placement !== current.expectPlacement) {
-        return false;
-      }
-      var ok = true;
-      Object.keys(current.expectSettings || {}).forEach(function (key) {
-        if (settings[key] !== current.expectSettings[key]) { ok = false; }
-      });
-      return ok;
-    }
-
-    /* Said when the learner runs something other than the run this step is
-       about. It reports what they actually produced — which the board has
-       already shown — and what the step is waiting for. Nothing is blocked:
-       a run that is not the one asked for is still a true run. */
+    /* Said when the learner produces a run other than the one this state is
+       waiting for. The heading is what happened, in the words the systems
+       would use; the body is the control to move and the value to move it to.
+       Nothing is blocked and nothing is scolded: a run that is not the one
+       being waited for is still a true run, and the board has just shown it. */
     function offTargetCopy(current, ending) {
       var words = COPY.offTarget;
-      var wanted = outcome(current.expect);
-      var body = [words.got(ending.label)];
-      if (current.expectPlacement && placement !== current.expectPlacement) {
-        body.push(words.wantLocal);
-        return { cue: words.cue, body: body };
-      }
-      body.push(words.want(wanted.label));
-      Object.keys(current.expectSettings || {}).forEach(function (key) {
-        if (settings[key] === current.expectSettings[key]) { return; }
-        COPY.settings.forEach(function (setting) {
-          if (setting.id !== key) { return; }
-          body.push(words.wantSetting(
-            setting.label, optionText(setting, current.expectSettings[key])));
-        });
+      var body = neededChanges(current).map(function (each) {
+        return words.change(each.label, each.value);
       });
-      return { cue: words.cue, body: body };
+      body.push(words.then);
+      return { cue: ending.happened, body: body };
+    }
+
+    /* The board finishes drawing the run it started, so everything judged here
+       is judged against the settings that run was drawn from — not against
+       whatever the controls say by the time the last stage lands. */
+    function finishRun() {
+      timer = null;
+      ranKey = keyOf(drawnContext);
+      showVerdict(drawn);
+      refreshRunControls();
+      judge(drawn);
+    }
+
+    /** The one fact the picture is for, named once it has been watched. */
+    function showVerdict(results) {
+      var stopped = stoppedEntry(results);
+      var key = !stopped ? "allowed"
+        : stopped.step.kind === "authentication" ? "refused" : "denied";
+      var words = COPY.verdicts[key];
+      verdict.setAttribute("data-result", key);
+      verdictMark.textContent = words.mark;
+      verdictLine.textContent = words.line;
+      verdict.hidden = false;
     }
 
     function judge(results) {
       var current = state();
-      var ending = outcomeNow();
+      var ending = outcomeIn(drawnContext);
       var stopped = stoppedEntry(results);
 
       produced[ending.id] = true;
-      showStatus(ending);
+      showStatus(ending, drawnContext);
 
       var message = stopped
         ? COPY.announce.stopped(ending.label,
@@ -5982,7 +6710,7 @@ var COPY = {
       var watching = current.expect && !(current.choices && !settled);
 
       if (watching && !matched) {
-        if (matches(current, ending)) {
+        if (satisfies(current, drawnContext)) {
           matched = true;
           block(feedback, current.onExpect, "good");
           if (current.principle) { block(principle, current.principle, null); }
@@ -5991,7 +6719,7 @@ var COPY = {
         } else {
           var off = offTargetCopy(current, ending);
           block(feedback, off, "caution");
-          message += " " + off.body[1];
+          message += " " + off.body[0];
         }
       }
 
@@ -6193,10 +6921,43 @@ var COPY = {
 
     /* --- what is on screen for this state ---------------------------------- */
 
+    function openNow(current) {
+      return !current.opensAfterChoice || settled;
+    }
+
+    /* THE TWO RUN CONTROLS, AND WHAT EACH SAYS AT THIS MOMENT.
+
+       Run the flow becomes Replay the flow once a run has finished and nothing
+       has been changed since, because that is then what the next press does.
+       Move any control and it goes back, because the next press will produce a
+       different board and calling that a replay would be a lie.
+
+       Step through is absent in exactly one situation: the board already shows
+       a complete run of the settings as they stand, so a press would draw
+       nothing. It is there before a run, part-way through one, and again the
+       moment a setting moves — because a moved setting means the next press
+       starts a fresh run at stage one, which is a thing it can do. A control
+       with no job should be gone; a control with a job should be there. */
+    function refreshRunControls() {
+      var current = state();
+      var open = openNow(current);
+      var replay = ranKey !== null && ranKey === keyOf(context());
+      var partway = drawn && drawnAt > 0 && drawnAt < drawn.length;
+      var nothingLeft = drawn && drawnAt >= drawn.length && replay;
+
+      runButton.hidden = !(current.run && open);
+      runButton.textContent = replay ? COPY.replayLabel
+        : current.run === "worked" ? COPY.workedRunLabel : COPY.runLabel;
+
+      stepButton.hidden = !(current.run && open && !nothingLeft);
+      stepButton.textContent =
+        partway ? COPY.nextStageLabel : COPY.stepThroughLabel;
+    }
+
     /** The controls, and nothing that is not doing a job on this state. */
     function syncWorkspace() {
       var current = state();
-      var open = !current.opensAfterChoice || settled;
+      var open = openNow(current);
       var mode = open ? current.settingsMode : null;
 
       scenario.hidden = mode !== "values";
@@ -6207,19 +6968,18 @@ var COPY = {
 
       placementGroup.hidden = !(current.placement && open);
 
-      runButton.hidden = !(current.run && open);
-      runButton.textContent =
-        current.run === "worked" ? COPY.workedRunLabel : COPY.runLabel;
+      refreshRunControls();
 
-      /* The board is the workspace, and an empty one is still the three
-         parties and the space between them — so it is on screen from the
-         first state. The recap is the one state that is not about a run, and
-         it takes the column instead. */
-      var board = !current.recap;
-      boardTitle.hidden = !board;
-      parties.hidden = !board;
-      flow.hidden = !board;
-      flowEmpty.hidden = !board || flow.children.length > 0;
+      /* The board is the workspace, and an empty one is still the lanes and
+         the space between them — so it is on screen from the first state. Two
+         states are not about a run and do not carry it: the recap, and the
+         first diagnosis, where the whole task is to read a ticket and a board
+         inviting a run would offer to answer the question. */
+      var showBoard = !current.recap && !current.hideBoard;
+      board.hidden = !showBoard;
+      flowEmpty.textContent =
+        current.run ? COPY.flowEmptyReady : COPY.flowEmptyWaiting;
+      flowEmpty.hidden = !showBoard || flow.children.length > 0;
     }
 
     function render(options) {
@@ -6338,6 +7098,7 @@ var COPY = {
     });
 
     runButton.addEventListener("click", runFlow);
+    stepButton.addEventListener("click", stepFlow);
 
     /* Finish is the end of the teaching and leads to the note the learner takes
        away, which is the one thing left to do. */
@@ -6532,7 +7293,6 @@ var COPY = {
     lead.textContent = COPY.lead;
     renderObjectives();
     boardTitle.textContent = COPY.flowTitle;
-    flowEmpty.textContent = COPY.flowEmpty;
     settingsLegend.textContent = COPY.settingsLegend;
     buildParties();
     buildSettings();

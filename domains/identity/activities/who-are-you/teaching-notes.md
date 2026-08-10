@@ -48,7 +48,7 @@ than reading past.
 
 Worth knowing before you start: **nothing here is real**. No password is
 checked and no token is issued. A run is a fixed consequence of three settings
-and one placement switch, and the delay between steps exists so the order is
+and one placement switch, and the pause between stages exists so the order is
 visible. It is not a latency figure and should never be presented as one.
 
 ## How to run it from the front
@@ -57,7 +57,7 @@ Ask the prediction question below **before** revealing anything.
 
 Work states one to three together. State three is the worked example and it is
 watched, not predicted: run it, then read down the board out loud, and stop on
-the two rows marked as decisions. Ask which column each of them is in before
+the two cards marked as checks. Ask which lane each of them is in before
 you say anything about it.
 
 Let people work states four to six themselves or in pairs. Bring the room back
@@ -120,7 +120,7 @@ The control that leads into the recap says **Finish**, not Continue.
 | What she asks for | Submit her own claim | allowed for any signed-in member of staff |
 | | Approve a colleague's claim | needs the Expense approvers group |
 | Where the password is checked | At the identity provider | the three-party flow |
-| | In its own table | the identity provider's column is empty |
+| | In its own table | the identity provider's lane is empty |
 
 They are evaluated in flow order, so **breaking two things at once is worth
 demonstrating on purpose**: set the old password *and* ask to approve a claim
@@ -139,7 +139,7 @@ distinguishable from the outside.
    Who decided that Maya may approve a claim?
 4. A colleague says "just give them access". Access to what, decided by whom,
    and recorded where?
-5. In state nine the identity provider's column was empty and everything still
+5. In state nine the identity provider's lane was empty and everything still
    worked. What did the organisation lose, and what did the application gain?
 6. Think of an access problem you have actually seen. Which of the two was it,
    and how long did it take anyone to say so?
@@ -214,23 +214,30 @@ teaches none of them well.
 
 The board is ordinary markup rather than a drawing, so it needs no second
 representation: every row carries its number, the party performing it, the
-party it sends to, what the step is, whether it is a decision and which
+party it sends to, what the stage is, whether it is a check and which
 question that decision answers, whether it happened, and what it produced — all
 as text in reading order. The arrow between two party names is the only
 decoration and is `aria-hidden`.
 
-The three columns are a second, visual statement of which party a row belongs
-to. Below 52rem they collapse to one column and nothing is lost.
+The three lanes are a second, visual statement of which party a card belongs
+to, and the column is a second statement of when it happened. Below 52rem the
+lanes stack into one numbered list and nothing is lost: every card carries its
+stage number and its party in words.
 
 Two columns until state three, three from then on. The identity provider's card
 is the term "identity provider" on screen, and no term in this activity appears
 before the state that defines it.
 
-Every step state is a word in the row. "Did not happen" is drawn additionally
+Every stage state is a word on the card. "Never happened" is drawn additionally
 as an unfilled dashed row, so it is distinguishable from "Stopped here" with no
 colour at all. Forced colours is handled.
 
-The steps are staggered so the order is visible, and become a single instant
+The stages are staggered — about six and a half seconds for the nine, with the
+longest pauses where the flow crosses from one party to another and where
+somebody decides something — so the order is visible. A learner who would
+rather set the pace presses **Step through** instead, which draws one stage per
+press; once a run has finished, the run control offers **Replay the flow**. The
+staggering becomes a single instant
 update when the reader has asked for reduced motion. The run control stays live
 throughout: a press while the board is still filling in starts the flow again
 with whatever the settings say at that moment, which is what its label promises
@@ -251,29 +258,46 @@ that gap is the beginning of the domain's artefact.
 
 ## Reference values a facilitator can verify
 
+The flow is nine stages, left to right: 1 Maya opens the application, 2 the
+application sends her to the identity provider, 3 Maya presents her password to
+the identity provider, 4 the identity provider's **authentication check**,
+5 the token to the application, 6 the session, 7 Maya's access request, 8 the
+application's **authorisation check**, 9 the action. Six of them carry a
+labelled chip in the lane it arrived in; the session is a badge on stage six.
+
 - With the working settings — current password, All staff, submit her own claim
-  — all eight steps read **Happened** and the flow runs to the end. Claim 4471
-  is submitted.
-- State four: set the action to approve. Steps one to six read **Happened**;
-  step seven, the expenses application's authorisation decision, reads
-  **Stopped here**; step eight reads **Did not happen**. The identity provider's
-  card still says it checked the evidence and issued a token.
+  — all nine stages read **Happened**, the flow runs to the end and the verdict
+  reads **Allowed**. Claim 4471 is submitted.
+- State four: set the action to approve. Stages one to seven read **Happened**;
+  stage eight, the expenses application's authorisation check, reads **Stopped
+  here**; stage nine reads **Never happened**. The verdict reads **Denied —
+  Authentication succeeded. Authorisation denied the action.** The identity
+  provider's card still says it checked Maya's password and issued a token.
 - State five: add Expense approvers. The token line changes to
-  `groups All staff, Expense approvers`, the decision at step seven now says the
+  `groups All staff, Expense approvers`, the check at stage eight now says the
   token lists the group, and the run completes.
-- State six: set the password to the one she changed last week. Step three, the
-  identity provider's authentication decision, reads **Stopped here** and steps
-  four to eight read **Did not happen**. Her groups are unchanged and make no
+- State six: set the password to the one she changed last week. Stage four, the
+  identity provider's authentication check, reads **Stopped here** and stages
+  five to nine read **Never happened** — so no Token chip and no Session badge
+  are drawn at all. The verdict reads **Refused — Authentication failed. The
+  authorisation check was never reached.** Her groups are unchanged and make no
   difference.
 - State seven: the answer is authentication. Choosing authorisation is answered
-  with the reason, the control is taken out of play and the question stays open.
-  Nothing is scored.
-- State eight: the answer is authorisation. The settings and the run control
+  with the reason, the control keeps its mark and stays pressable, and the
+  question stays open. Nothing is scored.
+- State eight: the answer is authorisation. The settings and the run controls
   appear only once the classification is settled, and the run the state asks
   for is the state-four one: current password, All staff, approve.
-- State nine: switch the placement. The flow is seven steps rather than eight,
-  the identity provider's column is empty and its card reads "Took no part in
-  this sign-in".
+- State nine: switch the placement. The flow is seven stages rather than nine,
+  the identity provider's lane is empty — no card and no chip arriving — and
+  its card reads "Took no part in this sign-in". The Credential chip now lands
+  in the expenses application's lane instead.
+
+If a learner produces a run the state was not waiting for, the panel names what
+happened and then exactly which control to move and to what: *Set "The groups
+Maya's account is in" to "All staff".* Following it always completes the state,
+from any combination — `scripts/test-who-are-you-run.js` walks all thirty-two
+of them to prove it.
 - The artefact is available only at state ten. It records the runs the learner
   actually produced, the two tickets with the classification they settled on,
   and whatever they typed into the three fields — and nothing else.

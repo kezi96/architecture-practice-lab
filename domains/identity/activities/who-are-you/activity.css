@@ -56,10 +56,25 @@
   align-items: start;
 }
 
+/* THE BOARD IS THE SUBJECT, so on a wide screen it gets the whole width — and
+   it sits BENEATH the row that says what to do with it. The teaching panel,
+   which carries the step out of ten and the control onward, and the key terms
+   beside it are what a learner reads first; the flow is what they then watch.
+   Reading order and visual order agree, and pressing Run still draws into the
+   thing immediately below the control. Everything the state needs fits one
+   screen on a laptop, which is what the complaint that produced this layout
+   was about. */
 @media (min-width: 66rem) {
   [data-activity="who-are-you"] .identity-layout {
     grid-template-columns: minmax(0, 1.6fr) minmax(20rem, 1fr);
+    grid-template-areas:
+      "work  panel"
+      "board board";
   }
+
+  [data-activity="who-are-you"] .board { grid-area: board; }
+  [data-activity="who-are-you"] .identity-workspace { grid-area: work; }
+  [data-activity="who-are-you"] .estate-panel { grid-area: panel; }
 }
 
 [data-activity="who-are-you"] .identity-workspace {
@@ -268,12 +283,25 @@
 }
 
 /* -------------------------------------------------------------------------
-   The board: three parties, and the flow between them
+   The board: three lanes, and the flow across them
    -------------------------------------------------------------------------
-   Both grids use the same three tracks and the same gap, so a step genuinely
-   lines up under the party that performed it. Below 52rem both collapse to a
-   single column, which is the only sensible thing at 320px and loses nothing:
-   every row names its party in words.
+   ONE GRID. The lane cards and the stage cards belong to two different lists,
+   because they are two different lists; both lists are `display: contents`, so
+   their items land on the one grid in `.board__frame` and a stage genuinely
+   lines up with the party that performed it. Column 1 is the lane rail, and
+   every column after it is one stage of the flow, left to right.
+
+   The previous board put the parties across the top and the steps down the
+   page. It was accurate and it scrolled: eight full-width rows for one run,
+   with the two decisions far enough apart that comparing them meant losing
+   sight of one. Turning it through ninety degrees costs nothing in meaning —
+   lane still says who, and column now says when — and one run is now about
+   three hundred pixels tall instead of nine hundred.
+
+   THE SCROLLER IS THE FALLBACK, NOT THE PLAN. At the width this activity
+   actually gets on a laptop the nine columns fit. Narrower than that, the
+   board scrolls inside itself rather than pushing the page sideways, and below
+   52rem it stops being a grid at all and becomes a numbered stack.
    ---------------------------------------------------------------------- */
 
 [data-activity="who-are-you"] .board {
@@ -291,6 +319,19 @@
   color: var(--colour-text-muted);
 }
 
+[data-activity="who-are-you"] .board__scroll {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* activity.js scrolls this as each stage lands, so the smoothing is a
+     property of the container rather than of a call — and it is a property
+     the reader can switch off, below. */
+  scroll-behavior: smooth;
+  /* Room for a focus ring on a card at the very edge of the scroller. */
+  padding: 3px;
+  margin: -3px;
+}
+
 [data-activity="who-are-you"] .board__empty {
   margin: 0;
   padding: var(--space-4);
@@ -300,48 +341,135 @@
   color: var(--colour-text-muted);
 }
 
-[data-activity="who-are-you"] .parties,
-[data-activity="who-are-you"] .flow {
+[data-activity="who-are-you"] .board__frame {
   display: grid;
   gap: var(--space-2);
+  min-width: 0;
+}
+
+[data-activity="who-are-you"] .parties,
+[data-activity="who-are-you"] .flow {
   margin: 0;
   padding: 0;
   list-style: none;
   min-width: 0;
 }
 
-@media (min-width: 52rem) {
-  [data-activity="who-are-you"] .parties,
-  [data-activity="who-are-you"] .flow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* --- the stacked reading, which is also the fallback ---------------------
+   Below the breakpoint there is no room for nine columns and no useful way to
+   make one, so the board becomes what it always was underneath: an ordered
+   list. Every card names its stage number and its party in words, so nothing
+   is lost — the lane was never the only carrier. The lane rail becomes a
+   legend above the list, which is where the live party status wants to be on
+   a narrow screen anyway. */
+[data-activity="who-are-you"] .parties {
+  display: grid;
+  gap: var(--space-2);
+}
 
-  /* Two columns until the identity provider joins the board on state three.
-     The two cards fill the width rather than leaving a gap where the third
-     one will be, and no flow can run while there are only two. */
-  [data-activity="who-are-you"] .parties[data-count="2"],
-  [data-activity="who-are-you"] .flow[data-count="2"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+[data-activity="who-are-you"] .flow {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 52rem) {
+  /* THE ONE GRID. `display: contents` is what lets two lists share it. Where
+     it is not supported the two lists stay stacked, which is the narrow
+     reading and is entirely usable. */
+  @supports (display: contents) {
+    [data-activity="who-are-you"] .board__frame {
+      grid-template-columns: 9.5rem;
+      grid-auto-columns: minmax(10.5rem, 1fr);
+      grid-auto-flow: column;
+      align-items: stretch;
+    }
+
+    [data-activity="who-are-you"] .parties,
+    [data-activity="who-are-you"] .flow {
+      display: contents;
+    }
+
+    [data-activity="who-are-you"] .party[data-lane="1"] { grid-row: 1; }
+    [data-activity="who-are-you"] .party[data-lane="2"] { grid-row: 2; }
+    [data-activity="who-are-you"] .party[data-lane="3"] { grid-row: 3; }
+
+    [data-activity="who-are-you"] .party {
+      grid-column: 1;
+    }
+
+    [data-activity="who-are-you"] .stage[data-lane="1"],
+    [data-activity="who-are-you"] .chip[data-lane="1"] { grid-row: 1; }
+    [data-activity="who-are-you"] .stage[data-lane="2"],
+    [data-activity="who-are-you"] .chip[data-lane="2"] { grid-row: 2; }
+    [data-activity="who-are-you"] .stage[data-lane="3"],
+    [data-activity="who-are-you"] .chip[data-lane="3"] { grid-row: 3; }
+
+    [data-activity="who-are-you"] .stage[data-column="1"],
+    [data-activity="who-are-you"] .chip[data-column="1"] { grid-column: 2; }
+    [data-activity="who-are-you"] .stage[data-column="2"],
+    [data-activity="who-are-you"] .chip[data-column="2"] { grid-column: 3; }
+    [data-activity="who-are-you"] .stage[data-column="3"],
+    [data-activity="who-are-you"] .chip[data-column="3"] { grid-column: 4; }
+    [data-activity="who-are-you"] .stage[data-column="4"],
+    [data-activity="who-are-you"] .chip[data-column="4"] { grid-column: 5; }
+    [data-activity="who-are-you"] .stage[data-column="5"],
+    [data-activity="who-are-you"] .chip[data-column="5"] { grid-column: 6; }
+    [data-activity="who-are-you"] .stage[data-column="6"],
+    [data-activity="who-are-you"] .chip[data-column="6"] { grid-column: 7; }
+    [data-activity="who-are-you"] .stage[data-column="7"],
+    [data-activity="who-are-you"] .chip[data-column="7"] { grid-column: 8; }
+    [data-activity="who-are-you"] .stage[data-column="8"],
+    [data-activity="who-are-you"] .chip[data-column="8"] { grid-column: 9; }
+    [data-activity="who-are-you"] .stage[data-column="9"],
+    [data-activity="who-are-you"] .chip[data-column="9"] { grid-column: 10; }
+
+    [data-activity="who-are-you"] .flow {
+      margin-top: 0;
+    }
   }
 }
 
-/* --- the party cards, which are also the column headers ------------------ */
+/* --- the lane cards, which are also the rail ----------------------------- */
 
 [data-activity="who-are-you"] .party {
   display: grid;
   gap: 0.15rem;
   align-content: start;
+  line-height: 1.35;
   margin: 0;
-  padding: var(--space-3);
+  padding: 0.5rem 0.6rem;
   border: 1px solid var(--colour-border-strong);
-  border-top: 4px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-border-strong);
   border-radius: var(--radius-sm);
   background-color: var(--colour-surface-raised);
   min-width: 0;
 }
 
+[data-activity="who-are-you"] .party__head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+/* A quiet outline, not a picture. Three grey headings are hard to hold on to
+   while something is moving between them; a person, a window and a card index
+   are enough to tell them apart at a glance. It is aria-hidden because the
+   name beside it says the same thing. */
+[data-activity="who-are-you"] .party__mark {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: var(--colour-text-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 [data-activity="who-are-you"] .party__name {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -352,15 +480,22 @@
 
 [data-activity="who-are-you"] .party__status {
   margin-top: 0.2rem;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
-/* --- one step of the flow ------------------------------------------------ */
+/* --- one stage of the flow ----------------------------------------------- */
 
-[data-activity="who-are-you"] .flow__step {
+/* DENSITY IS A READABILITY DECISION HERE, not a cosmetic one. Nine columns of
+   cards only teach anything if a whole run is in front of the learner at once,
+   so the type is tight and the lines are short. The floor is the type size,
+   which is the shared --text-xs and is not reduced below it. */
+[data-activity="who-are-you"] .stage {
+  display: grid;
+  align-content: start;
+  line-height: 1.35;
   margin: 0;
-  padding: var(--space-3);
+  padding: 0.45rem 0.5rem;
   border: 1px solid var(--colour-border);
   border-left: 4px solid var(--colour-border-strong);
   border-radius: var(--radius-sm);
@@ -368,52 +503,15 @@
   min-width: 0;
 }
 
-/* THE COLUMN PLACEMENT. A message spans from the sender's column to the
-   receiver's; a decision occupies the single column of the party that made
-   it. Only at a width where three columns are legible — below that the rows
-   stack, and the party name in each row carries what the column carried. */
-@media (min-width: 52rem) {
-  [data-activity="who-are-you"] .flow__step[data-from="1"] { grid-column: 1; }
-  [data-activity="who-are-you"] .flow__step[data-from="2"] { grid-column: 2; }
-  [data-activity="who-are-you"] .flow__step[data-from="3"] { grid-column: 3; }
-
-  [data-activity="who-are-you"] .flow__step[data-from="1"][data-to="2"],
-  [data-activity="who-are-you"] .flow__step[data-from="2"][data-to="1"] {
-    grid-column: 1 / 3;
-  }
-
-  [data-activity="who-are-you"] .flow__step[data-from="2"][data-to="3"],
-  [data-activity="who-are-you"] .flow__step[data-from="3"][data-to="2"] {
-    grid-column: 2 / 4;
-  }
-
-  [data-activity="who-are-you"] .flow__step[data-from="1"][data-to="3"],
-  [data-activity="who-are-you"] .flow__step[data-from="3"][data-to="1"] {
-    grid-column: 1 / 4;
-  }
-}
-
-[data-activity="who-are-you"] .flow__head {
+[data-activity="who-are-you"] .stage__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem var(--space-2);
+  gap: 0.2rem 0.4rem;
   margin: 0;
 }
 
-/* A message travelling right to left is drawn right to left, so the sending
-   party's name sits over its own column. The reading order in the markup is
-   always sender, then "sends to", then receiver, so a screen reader hears the
-   direction whichever way the row is painted. */
-[data-activity="who-are-you"] .flow__head[data-dir="back"] {
-  flex-direction: row-reverse;
-}
-
-[data-activity="who-are-you"] .flow__head[data-dir="back"] .flow__number {
-  order: 1;
-}
-
-[data-activity="who-are-you"] .flow__number {
+[data-activity="who-are-you"] .stage__number {
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
@@ -422,29 +520,18 @@
   white-space: nowrap;
 }
 
-[data-activity="who-are-you"] .flow__actor,
-[data-activity="who-are-you"] .flow__to-name {
-  font-size: var(--text-sm);
+[data-activity="who-are-you"] .stage__actor {
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
-[data-activity="who-are-you"] .flow__arrow {
-  color: var(--colour-text-muted);
-  font-weight: 700;
-}
-
-[data-activity="who-are-you"] .flow__mark {
+[data-activity="who-are-you"] .stage__mark {
   margin-left: auto;
   font-weight: 700;
   line-height: 1;
 }
 
-[data-activity="who-are-you"] .flow__head[data-dir="back"] .flow__mark {
-  margin-left: 0;
-  margin-right: auto;
-}
-
-[data-activity="who-are-you"] .flow__state {
+[data-activity="who-are-you"] .stage__state {
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
@@ -452,81 +539,242 @@
   white-space: nowrap;
 }
 
-[data-activity="who-are-you"] .flow__what {
-  margin: 0.35rem 0 0;
-  font-size: var(--text-sm);
+[data-activity="who-are-you"] .stage__what {
+  margin: 0.25rem 0 0;
+  font-size: var(--text-xs);
 }
 
-/* A decision is the one thing on this board that is not a message. It is
+/* A check is the one thing on this board that does not move anywhere. It is
    boxed, labelled with the question it answers, and it sits in exactly one
-   column — which is the answer to "who decided this?". */
-[data-activity="who-are-you"] .flow__decision {
-  margin: 0.4rem 0 0;
-  padding: 0.2rem 0.5rem;
+   lane — which is the answer to "who decided this?". */
+[data-activity="who-are-you"] .stage__decision {
+  display: grid;
+  gap: 0.05rem;
+  margin: 0.3rem 0 0;
+  padding: 0.2rem 0.35rem;
   border: 1px dashed var(--colour-border-strong);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--colour-text);
 }
 
-[data-activity="who-are-you"] .flow__result {
-  margin: 0.4rem 0 0;
-  font-size: var(--text-sm);
+[data-activity="who-are-you"] .stage__decision-name {
+  font-weight: 700;
+}
+
+[data-activity="who-are-you"] .stage__decision-question {
+  color: var(--colour-text-muted);
+}
+
+/* What a stage produced and kept. Same vocabulary as a chip, so a learner
+   reads them as the same kind of thing, and square rather than round because
+   this one did not go anywhere. */
+[data-activity="who-are-you"] .stage__badge {
+  justify-self: start;
+  margin: 0.3rem 0 0;
+  padding: 0.2rem 0.45rem;
+  border: 2px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+[data-activity="who-are-you"] .stage__result {
+  margin: 0.3rem 0 0;
+  font-size: var(--text-xs);
   color: var(--colour-text-muted);
   overflow-wrap: anywhere;
 }
 
-[data-activity="who-are-you"] .flow__step[data-kind="authentication"],
-[data-activity="who-are-you"] .flow__step[data-kind="authorisation"] {
+[data-activity="who-are-you"] .stage[data-kind="authentication"],
+[data-activity="who-are-you"] .stage[data-kind="authorisation"] {
   border-width: 2px;
   border-left-width: 6px;
 }
 
-/* --- the three states a step can be in ----------------------------------- */
+/* --- what moved, drawn in the lane it arrived in -------------------------
+   The chip is the point of the whole redraw. It sits in the RECEIVING lane in
+   the same column as the card that sent it, so the credential chip appears in
+   the identity provider's lane with Maya two lanes above and the expenses
+   application untouched between them. A learner who reads nothing but the
+   chips still sees that the password did not go through the application. */
 
-[data-activity="who-are-you"] .flow__step[data-state="done"] {
+[data-activity="who-are-you"] .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  align-self: center;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: 999px;
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: center;
+  min-width: 0;
+}
+
+[data-activity="who-are-you"] .chip__arrow {
+  color: var(--colour-text-muted);
+  line-height: 1;
+}
+
+[data-activity="who-are-you"] .chip__label {
+  overflow-wrap: anywhere;
+}
+
+[data-activity="who-are-you"] .chip[data-kind="credential"] {
+  border-style: dashed;
+}
+
+[data-activity="who-are-you"] .chip[data-kind="evidence"],
+[data-activity="who-are-you"] .chip[data-kind="session"] {
+  border-width: 2px;
+}
+
+/* --- the three states a stage can be in ---------------------------------- */
+
+[data-activity="who-are-you"] .stage[data-state="done"] {
   border-left-color: var(--tone-affirm);
 }
 
-[data-activity="who-are-you"] .flow__step[data-state="stopped"] {
+[data-activity="who-are-you"] .stage[data-state="stopped"] {
   border-left-color: var(--tone-warn);
   border-left-width: 6px;
 }
 
-/* "Did not happen" is not a weaker failure. It is a step that never ran, so
-   the row is drawn as an outline: dashed, unfilled, muted. */
-[data-activity="who-are-you"] .flow__step[data-state="notRun"] {
+/* "Never happened" is not a weaker failure. It is a stage that never ran, so
+   the card is drawn as an outline: dashed, unfilled, muted. */
+[data-activity="who-are-you"] .stage[data-state="notRun"] {
   border-style: dashed;
   border-left-style: dashed;
   border-left-color: var(--colour-border);
   background-color: transparent;
 }
 
-[data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__actor,
-[data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__to-name,
-[data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__what,
-[data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__state,
-[data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__decision,
-[data-activity="who-are-you"] .flow__step[data-state="notRun"] .flow__mark {
+[data-activity="who-are-you"] .stage[data-state="notRun"] .stage__actor,
+[data-activity="who-are-you"] .stage[data-state="notRun"] .stage__what,
+[data-activity="who-are-you"] .stage[data-state="notRun"] .stage__state,
+[data-activity="who-are-you"] .stage[data-state="notRun"] .stage__decision,
+[data-activity="who-are-you"] .stage[data-state="notRun"] .stage__mark {
   color: var(--colour-text-muted);
+}
+
+/* --- arriving ------------------------------------------------------------
+   A stage fades up as it lands and a chip travels the way its arrow points.
+   The motion is what makes the order legible at a glance; the order is also
+   in the numbers, so a reader who never sees the motion loses nothing. Both
+   animations are switched off under reduced motion, further down the file. */
+
+@keyframes wy-stage-in {
+  from { opacity: 0; transform: translateY(0.4rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes wy-chip-down {
+  from { opacity: 0; transform: translateY(-1.6rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes wy-chip-up {
+  from { opacity: 0; transform: translateY(1.6rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+[data-activity="who-are-you"] .stage {
+  animation: wy-stage-in 260ms ease-out both;
+}
+
+[data-activity="who-are-you"] .chip[data-dir="down"] {
+  animation: wy-chip-down 420ms ease-out both;
+}
+
+[data-activity="who-are-you"] .chip[data-dir="up"] {
+  animation: wy-chip-up 420ms ease-out both;
+}
+
+/* NOTHING MOVES FOR A READER WHO HAS ASKED FOR THAT, and nothing is lost by
+   it. The stages still arrive one at a time in the same order — activity.js
+   draws the whole board in one pass under reduced motion, and every stage
+   still carries its number, its party and its result in words. The animation
+   was only ever making the order easier to see, never carrying it. */
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="who-are-you"] .board__scroll {
+    scroll-behavior: auto;
+  }
+
+  [data-activity="who-are-you"] .stage,
+  [data-activity="who-are-you"] .chip[data-dir="down"],
+  [data-activity="who-are-you"] .chip[data-dir="up"] {
+    animation: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   The verdict: the one fact the picture is for
+   -------------------------------------------------------------------------
+   Named only after a run has been watched, and never a second narration of
+   it. The board shows what happened; this says which of the two questions
+   answered no; the teaching panel says why that matters.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-are-you"] .verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 6px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="who-are-you"] .verdict__mark {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+[data-activity="who-are-you"] .verdict__line {
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-are-you"] .verdict[data-result="allowed"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="who-are-you"] .verdict[data-result="denied"],
+[data-activity="who-are-you"] .verdict[data-result="refused"] {
+  border-left-color: var(--tone-warn);
 }
 
 @media (forced-colors: active) {
   [data-activity="who-are-you"] .party,
-  [data-activity="who-are-you"] .flow__step {
+  [data-activity="who-are-you"] .stage,
+  [data-activity="who-are-you"] .chip,
+  [data-activity="who-are-you"] .verdict {
     border: 1px solid CanvasText;
     border-left: 4px solid CanvasText;
   }
 
-  [data-activity="who-are-you"] .flow__step[data-state="stopped"] {
+  [data-activity="who-are-you"] .stage[data-state="stopped"],
+  [data-activity="who-are-you"] .verdict[data-result="denied"],
+  [data-activity="who-are-you"] .verdict[data-result="refused"] {
     border-left: 6px solid Highlight;
   }
 
-  [data-activity="who-are-you"] .flow__step[data-state="notRun"] {
+  [data-activity="who-are-you"] .stage[data-state="notRun"] {
     border: 1px dashed CanvasText;
+  }
+
+  [data-activity="who-are-you"] .party__mark {
+    stroke: CanvasText;
   }
 
   [data-activity="who-are-you"] .note,

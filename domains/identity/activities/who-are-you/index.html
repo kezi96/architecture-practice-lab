@@ -108,15 +108,17 @@
          index.html; scripts/build-standalone.py builds the embeddable copy
          from the same file. Neither generated file is edited by hand.
 
-         THE WORKSPACE IS A THREE-COLUMN SWIMLANE. One column per party —
-         Maya Patel, the expenses application, the identity provider — and one
-         row per step of the flow, filling in as it runs.
+         THE WORKSPACE IS A HORIZONTAL SWIMLANE. One LANE per party — Maya
+         Patel, the expenses application, the identity provider — and one
+         COLUMN per stage of the flow, filling in left to right as it runs.
 
-         A row that carries a message spans from the column of the party that
-         sent it to the column of the party that received it. A row where
-         somebody DECIDES something sits inside one column and nowhere else.
+         A stage card sits in the lane of the party performing it. What that
+         stage sends is drawn as a labelled chip in the lane of the party that
+         RECEIVED it, in the same column, with an arrow saying which way it
+         went. A stage where somebody DECIDES something sends nothing and
+         carries the question it answers instead.
 
-         The third column arrives on state three rather than on state one, and
+         The third lane arrives on state three rather than on state one, and
          for a language reason rather than a layout one: the card is headed
          "Identity provider", and that is one of the eight terms this activity
          teaches. A term is defined where it is first needed and is not used
@@ -127,15 +129,22 @@
          THAT LAST SENTENCE IS THE WHOLE REASON FOR THIS SHAPE. The lesson is
          that "who are you?" and "what may you do?" are answered in two
          different places, so the representation has to have places. Put a
-         decision in a column and the answer to "who decided this?" is where
-         the box is: the authentication row sits in the identity provider's
-         column, the authorisation row sits in the application's, and a learner
-         who has watched one run can see that they are not the same party
-         without being told so.
+         check in a lane and the answer to "who decided this?" is where the box
+         is: the authentication card sits in the identity provider lane, the
+         authorisation card sits in the application lane four columns to the
+         right of it, and a learner who has watched one run can see that they
+         are neither the same party nor the same moment without being told so.
 
          It also makes the architecture comparison in state nine a picture
          rather than a paragraph: check the password in the application's own
-         table and the identity provider's column has nothing in it at all.
+         table and the identity provider's lane has nothing in it at all — no
+         card, and no chip arriving either.
+
+         AND IT MAKES THE ONE MISREAD FACT IN THE SUBJECT VISIBLE. Maya
+         presenting her password is its own stage, from her lane to the
+         identity provider lane, skipping the expenses application lane
+         between them. The password does not travel through the application,
+         and the geometry says so without a sentence having to.
 
          WHAT WAS REJECTED, AND WHY.
            * Follow one order's growing estate diagram. An estate diagram
@@ -150,16 +159,17 @@
            * Pick the pipe's integration workbench. Two lanes and a token
              travelling between them is about direction and waiting. This flow
              has three parties, and nobody is waiting: what matters is which
-             party each step belongs to.
+             party each stage belongs to, and in what order.
 
          The board is ordinary markup rather than a drawing, so it needs no
-         separate text equivalent. Every row carries, as text in reading order:
-         its number, the party performing it, the party it sends to, what the
-         step is, whether it is a decision and which question that decision
-         answers, whether it happened, and what it produced. The arrow between
-         two party names is decoration and is aria-hidden; the words "sends to"
-         sit beside it. On a narrow screen the columns collapse to one and
-         nothing is lost, because the column was never the only carrier.
+         separate text equivalent. Every stage carries, as text in reading
+         order: its number out of the total, the party performing it, whether
+         it happened, what the stage is, whether it is a check and which
+         question that check answers, and what it produced. The chip after it
+         reads as one sentence naming both parties and what moved; the arrow
+         is decoration and is aria-hidden. On a narrow screen the lanes stack
+         and the columns become one numbered list, and nothing is lost,
+         because neither the lane nor the arrow was ever the only carrier.
          ===================================================================== -->
 
     <!-- data-term-tips asks the builders for components/term-tip.js. Eight
@@ -215,6 +225,52 @@
 
         <div class="identity-layout">
 
+          <!-- ============ the board ============
+               THE MAIN VISUAL, and on a wide screen it is the full width of
+               the page with the controls and the teaching panel beneath it.
+               That is a deliberate reversal: it used to be one column of a
+               two-column layout, eight full-width rows tall, and reading one
+               run meant scrolling past the thing you were trying to compare it
+               with.
+
+               ONE GRID, THREE LANE ROWS, ONE COLUMN PER STAGE. The lane cards
+               and the stage cards are children of two different lists, so the
+               list semantics survive; both lists are display: contents, so
+               their items are placed on the one grid and a stage genuinely
+               lines up with the party that performed it. There is a stacked
+               fallback below the breakpoint and another for any engine without
+               display: contents.
+
+               The board is ordinary markup rather than a drawing, so it needs
+               no separate text equivalent. Every stage carries, as text in
+               reading order: its number out of the total, the party performing
+               it, whether it happened, what the stage is, whether it is a
+               check and which question that check answers, and what it
+               produced. What moved is a second item straight after it, reading
+               as one sentence — Maya Patel sends Credential to Identity
+               provider — so the movement is not carried by the arrow. -->
+          <section class="board" data-hook="board" aria-labelledby="wy-board-title">
+            <h3 class="board__title" id="wy-board-title" data-hook="board-title"></h3>
+
+            <div class="board__scroll" data-hook="scroll">
+              <div class="board__frame" data-hook="frame">
+                <ol class="parties" data-hook="parties"></ol>
+                <ol class="flow" data-hook="flow" aria-labelledby="wy-board-title"></ol>
+              </div>
+            </div>
+
+            <p class="board__empty" data-hook="flow-empty"></p>
+
+            <!-- The state layer, and the only place the two words appear
+                 together as a verdict on one run. The picture above shows what
+                 happened; this names it; the panel beside it says why it
+                 matters. None of the three repeats another. -->
+            <p class="verdict" data-hook="verdict" hidden>
+              <span class="verdict__mark" data-hook="verdict-mark"></span>
+              <span class="verdict__line" data-hook="verdict-line"></span>
+            </p>
+          </section>
+
           <!-- ============ the workspace ============ -->
           <div class="identity-workspace">
 
@@ -266,25 +322,19 @@
                 <div class="settings__options" data-hook="placement-options"></div>
               </fieldset>
 
+              <!-- TWO CONTROLS, AND EACH DOES SOMETHING THE OTHER DOES NOT.
+                   Run plays the whole flow at a pace built for watching; Step
+                   through moves it one stage per press, for a learner who
+                   would rather set the pace themselves. Neither is a mode
+                   switch: they draw the same stages in the same order, so a
+                   learner can start one way and finish the other. -->
               <div class="settings__actions">
                 <button class="button button--primary" type="button"
                         data-hook="run" hidden></button>
+                <button class="button" type="button" data-variant="secondary"
+                        data-hook="step-through" hidden></button>
               </div>
             </form>
-
-            <!-- ============ the board ============
-                 The three parties are the columns; the flow rows sit in them.
-                 Both grids use the same three tracks, so a row genuinely
-                 lines up under the party that performed it. -->
-            <section class="board" aria-labelledby="wy-board-title">
-              <h3 class="board__title" id="wy-board-title" data-hook="board-title"></h3>
-
-              <ol class="parties" data-hook="parties"></ol>
-
-              <p class="board__empty" data-hook="flow-empty"></p>
-
-              <ol class="flow" data-hook="flow" aria-labelledby="wy-board-title"></ol>
-            </section>
 
             <!-- ============ key terms ============
                  Only on the two states that introduce something: the board

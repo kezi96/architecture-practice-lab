@@ -101,9 +101,10 @@ var SCENARIO_RULES = {
   outcomesInStepOrder: true
 };
 
-/* The three columns of the board, left to right. The party performing a step
-   decides which column its row sits in, which is how "where the decision
-   happened" is drawn rather than asserted. */
+/* The three lanes of the board, top to bottom. The party performing a stage
+   decides which lane its card sits in, and the stage number decides which
+   column — which is how "where the decision happened" and "when it happened"
+   are drawn rather than asserted. */
 var LANES = ["act-user", "act-app", "act-idp"];
 
 var COPY = {
@@ -154,7 +155,7 @@ var COPY = {
   },
 
   /* --- the three parties -------------------------------------------------
-     The columns of the board. `holds` is what a party is responsible for and
+     The lanes of the board. `holds` is what a party is responsible for and
      never changes; the status line beneath it is what is true right now and
      changes with every run. Two different kinds of statement, so they are two
      lines rather than one. */
@@ -170,43 +171,61 @@ var COPY = {
 
      Holding the third party back is not a workaround. State three is where
      the expenses application turns out not to be able to answer the first
-     question itself, and a third column appearing at exactly that moment is
-     the point being made. */
+     question itself, and a third lane appearing at exactly that moment is the
+     point being made.
+
+     EVERY LINE NAMES ITS ACTOR. "It does not know who this is" was one of
+     these once. It is two pronouns and a demonstrative, and a learner reading
+     the board has to work out which system "it" is and which person "this" is
+     before they can read the fact. Naming both costs six words and removes
+     the puzzle. */
   actors: [
     {
       id: "act-user",
       name: "Maya Patel",
       holds: "A member of the finance team.",
-      resting: "Has not signed in."
+      resting: "Maya has not signed in yet."
     },
     {
       id: "act-app",
       name: "Expenses application",
       holds: "Holds the expense claims, and the rules about who may do what to them.",
-      resting: "It does not know who this is."
+      resting: "The expenses application does not yet know which user is signing in."
     },
     {
       id: "act-idp",
       name: "Identity provider",
       holds: "Holds staff accounts, and the groups each account is in.",
-      resting: "Nothing has been asked of it yet."
+      resting: "The identity provider has not been asked anything yet."
     }
   ],
 
   /* --- the flow ----------------------------------------------------------
-     Eight steps in a fixed order. `actor` performs it, `to` is where the
-     message goes, `kind` says what sort of step it is — and the two kinds that
-     matter are authentication and authorisation, because they are the two
-     decisions this whole activity is about.
+     Nine stages in a fixed order, drawn left to right. `actor` performs the
+     stage and decides which lane it sits in; `to` is the lane the thing moves
+     to; `kind` says what sort of stage it is — and the two kinds that matter
+     are authentication and authorisation, because they are the two decisions
+     this whole activity is about.
 
-     `what` is the step, and never changes. `ok` and `stopped` are what it
-     produced this time, and do.
+     `what` is the stage, and never changes. `ok` and `stopped` are what it
+     produced this time, and do. `carries` is the label on the thing that
+     moves, and it is the reason the board can be read without reading the
+     board: a learner who takes in nothing but the chips sees CREDENTIAL go to
+     the identity provider, TOKEN come back to the expenses application, and
+     ACCESS REQUEST go to the expenses application afterwards.
+
+     WHY MAYA PRESENTING HER PASSWORD IS ITS OWN STAGE. It was implicit once,
+     folded into the identity provider checking it, and that left the single
+     most misread fact in the whole subject to inference: the password does
+     not travel through the expenses application. A stage that goes from
+     Maya's lane to the identity provider lane, skipping the lane in between,
+     says so in the geometry. Nothing else here says it as cheaply.
 
      THE LOCAL LIST is the same errand with the expenses application checking
      the password itself. It is the comparison in state nine, and it is a
      second list rather than a variation of the first because the difference a
-     learner has to see is structural: one column ends up with nothing in
-     it. */
+     learner has to see is structural: the credential chip goes to a different
+     lane, and one lane ends up with nothing in it at all. */
 
   flow: {
     start: "act-user",
@@ -217,30 +236,43 @@ var COPY = {
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Opens the app",
         what: "Opens the expenses application.",
-        ok: "The expenses application has somebody in front of it and no identity for them."
+        ok: null
       },
       {
         id: "step-send",
         actor: "act-app",
         to: "act-idp",
-        kind: "request",
-        what: "Sends her to the identity provider to sign in.",
-        ok: "It stores no password for Maya, so it cannot answer the question itself."
+        kind: "redirect",
+        carries: "Sign in here",
+        what: "Sends Maya to the identity provider.",
+        ok: "It stores no password for Maya."
+      },
+      {
+        id: "step-credential",
+        actor: "act-user",
+        to: "act-idp",
+        kind: "credential",
+        carries: "Credential",
+        what: "Types her password at the identity provider.",
+        ok: "The expenses application never sees it."
       },
       {
         id: "step-check",
         actor: "act-idp",
         kind: "authentication",
-        what: "Checks what she typed against the account it holds for her.",
-        ok: "The password matches the one on her account. The evidence held up.",
-        stopped: "The password does not match the one on her account. Nothing is issued."
+        carries: null,
+        what: "Checks the password against Maya's account.",
+        ok: "It matches. The evidence held up.",
+        stopped: "It does not match. Nothing is issued."
       },
       {
         id: "step-token",
         actor: "act-idp",
         to: "act-app",
         kind: "evidence",
+        carries: "Token",
         what: "Issues a token to the expenses application.",
         ok: null
       },
@@ -248,14 +280,16 @@ var COPY = {
         id: "step-session",
         actor: "act-app",
         kind: "session",
-        what: "Validates the token and starts a session for her.",
-        ok: "It checks the token came from the identity provider it trusts before it reads anything in it."
+        carries: "Session",
+        what: "Validates the token and starts a session.",
+        ok: "It checks where the token came from first."
       },
       {
         id: "step-ask",
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Access request",
         what: "Asks for an action on a claim.",
         ok: null
       },
@@ -263,15 +297,17 @@ var COPY = {
         id: "step-decide",
         actor: "act-app",
         kind: "authorisation",
-        what: "Applies its own rule for that action to the groups in the token.",
+        carries: null,
+        what: "Applies its own rule to the groups in the token.",
         ok: null,
-        stopped: "Approving a claim needs the Expense approvers group. The token does not list it."
+        stopped: "Needs Expense approvers. The token does not list it."
       },
       {
         id: "step-do",
         actor: "act-app",
         to: "act-user",
         kind: "result",
+        carries: null,
         what: "Carries out the action.",
         ok: null
       }
@@ -283,37 +319,42 @@ var COPY = {
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Opens the app",
         what: "Opens the expenses application.",
-        ok: "The expenses application has somebody in front of it and no identity for them."
+        ok: null
       },
       {
         id: "step-local-type",
         actor: "act-user",
         to: "act-app",
         kind: "credential",
-        what: "Types a password into the expenses application's own sign-in form.",
-        ok: "The password goes to the expenses application, and no further."
+        carries: "Credential",
+        what: "Types her password into the application's own form.",
+        ok: "Her password goes here, and no further."
       },
       {
         id: "step-local-check",
         actor: "act-app",
         kind: "authentication",
-        what: "Checks it against the password it stores for her.",
-        ok: "The password matches the one it stores. The evidence held up.",
-        stopped: "The password does not match the one it stores. The sign-in is refused."
+        carries: null,
+        what: "Checks it against the password it stores for Maya.",
+        ok: "It matches. The evidence held up.",
+        stopped: "It does not match. The sign-in is refused."
       },
       {
         id: "step-local-session",
         actor: "act-app",
         kind: "session",
-        what: "Starts a session for her.",
-        ok: "No token, and nothing to validate: it checked the evidence itself a moment ago."
+        carries: "Session",
+        what: "Starts a session for Maya.",
+        ok: "No token to validate: it checked the evidence itself."
       },
       {
         id: "step-local-ask",
         actor: "act-user",
         to: "act-app",
         kind: "request",
+        carries: "Access request",
         what: "Asks for an action on a claim.",
         ok: null
       },
@@ -321,15 +362,17 @@ var COPY = {
         id: "step-local-decide",
         actor: "act-app",
         kind: "authorisation",
-        what: "Applies its own rule for that action to its own list of her groups.",
+        carries: null,
+        what: "Applies its own rule to its own list of Maya's groups.",
         ok: null,
-        stopped: "Approving a claim needs the Expense approvers group. Its own list does not include it."
+        stopped: "Needs Expense approvers. Its own list does not."
       },
       {
         id: "step-local-do",
         actor: "act-app",
         to: "act-user",
         kind: "result",
+        carries: null,
         what: "Carries out the action.",
         ok: null
       }
@@ -353,7 +396,8 @@ var COPY = {
       result: "denied",
       when: { placement: "idp", credential: "old" },
       status: "refused",
-      label: "Sign-in refused at the identity provider"
+      label: "Sign-in refused at the identity provider",
+      happened: "The identity provider refused Maya's password, so she never signed in."
     },
     {
       id: "out-denied",
@@ -361,7 +405,8 @@ var COPY = {
       result: "denied",
       when: { placement: "idp", action: "approve", groups: "staff" },
       status: "denied",
-      label: "Signed in, and the approval refused by the expenses application"
+      label: "Signed in, and the approval refused by the expenses application",
+      happened: "Maya signed in, and the expenses application refused the approval."
     },
     {
       id: "out-allowed",
@@ -369,7 +414,8 @@ var COPY = {
       result: "allowed",
       fallback: true,
       status: "allowed",
-      label: "Signed in, and the action carried out"
+      label: "Signed in, and the action carried out",
+      happened: "Maya signed in, and the expenses application carried out the action."
     },
     {
       id: "out-local-refused",
@@ -377,7 +423,8 @@ var COPY = {
       result: "denied",
       when: { placement: "local", credential: "old" },
       status: "localRefused",
-      label: "Sign-in refused by the expenses application itself"
+      label: "Sign-in refused by the expenses application itself",
+      happened: "The expenses application refused Maya's password, so she never signed in."
     },
     {
       id: "out-local-denied",
@@ -385,7 +432,8 @@ var COPY = {
       result: "denied",
       when: { placement: "local", action: "approve", groups: "staff" },
       status: "localDenied",
-      label: "Signed in locally, and the approval refused"
+      label: "Signed in locally, and the approval refused",
+      happened: "Maya signed in, and the expenses application refused the approval."
     }
   ],
 
@@ -396,32 +444,36 @@ var COPY = {
 
   status: {
     allowed: {
-      "act-user": "Signed in.",
-      "act-app": function (done) { return "Session for Maya Patel. " + done; },
-      "act-idp": "Checked the evidence, and issued a token."
+      "act-user": "Maya is signed in.",
+      "act-app": function (done) {
+        return "Session for Maya Patel. " + done;
+      },
+      "act-idp": "Checked Maya's password, and issued a token."
     },
     refused: {
-      "act-user": "Not signed in.",
-      "act-app": "No session. It never learned who this is.",
-      "act-idp": "Checked the evidence. It did not match the account."
+      "act-user": "Maya is not signed in.",
+      "act-app": "No session. The expenses application never received an identity for Maya.",
+      "act-idp": "Checked Maya's password. It did not match her account."
     },
     denied: {
-      "act-user": "Signed in.",
+      "act-user": "Maya is signed in.",
       "act-app": "Session for Maya Patel. The approval was refused.",
-      "act-idp": "Checked the evidence, and issued a token."
+      "act-idp": "Checked Maya's password, and issued a token."
     },
     localAllowed: {
-      "act-user": "Signed in.",
-      "act-app": function (done) { return "Session for Maya Patel. " + done; },
+      "act-user": "Maya is signed in.",
+      "act-app": function (done) {
+        return "Session for Maya Patel. " + done;
+      },
       "act-idp": "Took no part in this sign-in."
     },
     localRefused: {
-      "act-user": "Not signed in.",
-      "act-app": "No session. It refused the password it was given.",
+      "act-user": "Maya is not signed in.",
+      "act-app": "No session. The expenses application refused the password Maya typed.",
       "act-idp": "Took no part in this sign-in."
     },
     localDenied: {
-      "act-user": "Signed in.",
+      "act-user": "Maya is signed in.",
       "act-app": "Session for Maya Patel. The approval was refused.",
       "act-idp": "Took no part in this sign-in."
     }
@@ -444,7 +496,7 @@ var COPY = {
     },
     {
       id: "groups",
-      label: "The groups her account is in",
+      label: "The groups Maya's account is in",
       options: [
         { value: "staff", text: "All staff" },
         { value: "approvers", text: "All staff, and Expense approvers" }
@@ -452,7 +504,7 @@ var COPY = {
     },
     {
       id: "action",
-      label: "What she asks the expenses application to do",
+      label: "What Maya asks the expenses application to do",
       options: [
         { value: "submit", text: "Submit her own claim" },
         { value: "approve", text: "Approve a colleague's claim" }
@@ -473,7 +525,7 @@ var COPY = {
      learner owns them. A description list, not a form: there is nothing here
      to press, so nothing here can disappoint. See "Affordance honesty" in
      docs/interactive-learning-standard.md. */
-  scenarioTitle: "This run",
+  scenarioTitle: "Settings for this sign-in",
 
   scenarioNote: "Fixed for the worked example. You set these yourself afterwards.",
 
@@ -485,11 +537,11 @@ var COPY = {
 
   actions: {
     submit: {
-      asked: "Maya selects Submit on her own claim 4471.",
+      asked: "Submit her own claim 4471.",
       done: "Claim 4471 submitted."
     },
     approve: {
-      asked: "Maya opens a colleague's claim 4471 and selects Approve.",
+      asked: "Approve a colleague's claim 4471.",
       done: "Claim 4471 approved."
     }
   },
@@ -498,17 +550,17 @@ var COPY = {
      under the local arrangement there is no token to read. */
   decisions: {
     idp: {
-      submit: "Submitting your own claim needs a signed-in member of staff. The token says All staff.",
-      approve: "Approving a claim needs the Expense approvers group. The token lists it."
+      submit: "Needs a signed-in member of staff. The token says so.",
+      approve: "Needs Expense approvers. The token lists it."
     },
     local: {
-      submit: "Submitting your own claim needs a signed-in member of staff. Its own list says All staff.",
-      approve: "Approving a claim needs the Expense approvers group. Its own list includes it."
+      submit: "Needs a signed-in member of staff. Its own list says so.",
+      approve: "Needs Expense approvers. Its own list includes it."
     }
   },
 
   tokenLine: function (groups) {
-    return "The token says: maya.patel signed in, groups " + groups + ".";
+    return "maya.patel, groups " + groups + ".";
   },
 
   groupNames: {
@@ -516,22 +568,40 @@ var COPY = {
     approvers: "All staff, Expense approvers"
   },
 
-  /* --- the board --------------------------------------------------------- */
+  /* --- the board ---------------------------------------------------------
+     THE BOARD IS THE MAIN VISUAL, and it reads left to right. Three lanes,
+     one per party, and one column per stage: so time runs across and the
+     party runs down, and "which party did this" is answered by which lane the
+     card is in rather than by a sentence claiming it.
 
-  flowTitle: "The flow, step by step",
+     The stage number is on every card because a lane is not an order. On a
+     narrow screen the lanes stack and the columns become one list, and the
+     numbers are then the only thing carrying the sequence — which is why they
+     are text rather than a decoration. */
 
-  flowEmpty: "Nothing has run yet.",
+  flowTitle: "Maya signs in, and asks for an action",
 
-  stepLabel: function (number) { return "Step " + number; },
+  /* TWO EMPTY BOARDS, BECAUSE THERE ARE TWO REASONS FOR ONE. On a state that
+     offers a run, saying so is the instruction. On a state that does not, the
+     same sentence would promise a control that is not there. */
+  flowEmptyReady: "Press Run the flow, and watch the board fill in from left to right.",
 
-  /* Words in the row, every time. The mark and the rule beside them are second
-     copies of these, so nothing here rests on colour. "Did not happen" is not a
-     softer way of saying "Stopped here": a step that never ran has told you
-     nothing at all about itself. */
+  flowEmptyWaiting: "Nothing has run yet.",
+
+  stepLabel: function (number) { return "Stage " + number; },
+
+  stageOf: function (number, total) {
+    return "Stage " + number + " of " + total;
+  },
+
+  /* Words on the card, every time. The mark and the rule beside them are
+     second copies of these, so nothing here rests on colour. "Never happened"
+     is not a softer way of saying "Stopped here": a stage that never ran has
+     told you nothing at all about itself. */
   stepStates: {
     done: "Happened",
     stopped: "Stopped here",
-    notRun: "Did not happen"
+    notRun: "Never happened"
   },
 
   marks: {
@@ -540,11 +610,44 @@ var COPY = {
     notRun: "–"
   },
 
-  /* The two steps where somebody decides something say so, in the column of
-     the party that decided. That is the whole reason the board has columns. */
+  /* The two stages where somebody decides something say so, in the lane of
+     the party that decided. That is the whole reason the board has lanes. */
   decisionLabels: {
-    authentication: "Decision: is the evidence good enough?",
-    authorisation: "Decision: may this identity do this?"
+    authentication: "Authentication check",
+    authorisation: "Authorisation check"
+  },
+
+  /* The question each check answers, under its name. Two elements rather than
+     one sentence, because the name is the word the activity is about and the
+     question is what makes it mean something — and because one sentence of
+     fifty characters in a column this narrow is five lines of the card. */
+  decisionQuestions: {
+    authentication: "Is the evidence good enough?",
+    authorisation: "May this identity do this?"
+  },
+
+  /* The banner under the board once a run has finished: the one fact a
+     learner should carry away from the picture, in the two words the activity
+     is about. Named after the run, never before it. */
+  verdicts: {
+    allowed: {
+      mark: "Allowed",
+      line: "Authentication succeeded. Authorisation allowed the action."
+    },
+    denied: {
+      mark: "Denied",
+      line: "Authentication succeeded. Authorisation denied the action."
+    },
+    refused: {
+      mark: "Refused",
+      line: "Authentication failed. The authorisation check was never reached."
+    }
+  },
+
+  /* The label on the thing that moves out of the last stage. */
+  resultCarries: {
+    allowed: "Allowed",
+    denied: "Denied"
   },
 
   /* The mark on an answered classification. The glyph is decoration; the label
@@ -555,24 +658,56 @@ var COPY = {
     rejected: { glyph: "✗", label: "Ruled out by the evidence" }
   },
 
-  sendsTo: "sends to",
-
-  notRunLine: "This step never ran.",
+  /* What a chip reads as, for anybody who cannot see where it landed. One
+     sentence rather than three fragments around the visible parts, because
+     "Maya Patel sends to Credential sends to Identity provider" is what three
+     fragments produce. */
+  chipReading: function (from, what, to) {
+    return from + " sends " + what + " to " + to + ".";
+  },
 
   runLabel: "Run the flow",
 
   workedRunLabel: "Run worked example",
 
-  /* --- a run the current step is not asking for -------------------------- */
+  /* THE SAME CONTROL, AND WHAT IT DOES IS WHAT IT SAYS AT EVERY MOMENT.
+     Before a run it starts one; during a run it starts one again from the
+     top; after a completed run with nothing changed it replays the same run,
+     and says so. Change a setting and it goes back to Run the flow, because
+     the next press will not be a replay. */
+  replayLabel: "Replay the flow",
+
+  /* The second control, for a learner who would rather move the flow one
+     stage at a time than watch it. It is absent once the last stage is drawn,
+     because there is then no next stage for it to move to. */
+  stepThroughLabel: "Step through",
+
+  nextStageLabel: "Next stage",
+
+  /* --- a run other than the one this state is waiting for ------------------
+     TWO SENTENCES, AND NEITHER OF THEM IS ABOUT THE ACTIVITY. What happened,
+     named as systems and people doing things; then the control to move and
+     the value to move it to, named exactly as they are written on the control
+     itself, so the learner can find it by reading rather than by hunting.
+
+     This used to say "Not the run this step is about", and then "This step is
+     about a run that ends: signed in, and the approval refused". That is
+     authoring language: it describes what the lesson wants rather than what
+     the systems did, and — worse — it named no control, so a learner who had
+     moved a second setting was told the run was wrong and never told what to
+     change. State four became impossible to leave that way. The change lines
+     below are computed from the model in activity.js, not authored per state,
+     so a state cannot be shipped without them. */
 
   offTarget: {
-    cue: "Not the run this step is about",
-    got: function (label) { return "That run ended: " + label.toLowerCase() + "."; },
-    want: function (label) { return "This step is about a run that ends: " + label.toLowerCase() + "."; },
-    wantSetting: function (label, value) {
-      return "It is about a run with " + label.toLowerCase() + " set to " + value.toLowerCase() + ".";
+    /* The control and the value are quoted rather than folded into the
+       sentence, for two reasons. They are then findable by eye on the control
+       itself; and "Set what Maya asks the expenses application to do to
+       approve a colleague's claim" is a sentence with two toes stepped on. */
+    change: function (label, value) {
+      return "Set “" + label + "” to “" + value + "”.";
     },
-    wantLocal: "It is about a run with the password checked in the expenses application's own table."
+    then: "Then run the flow again."
   },
 
   /* --- the nutshell definitions ------------------------------------------
@@ -729,13 +864,14 @@ var COPY = {
       body: [
         "The expenses application stores no staff passwords, so it cannot " +
         "answer the first question itself. It relies on the organisation's " +
-        "[[identity-provider|identity provider]] — the third party on the " +
+        "[[identity-provider|identity provider]] — the third lane on the " +
         "board now — which holds staff accounts and the groups each account " +
         "is in.",
-        "In this estate that is a vendor service — Microsoft Entra ID, and " +
-        "Okta is the same category. Nothing below depends on which.",
-        "Run it, then read down the board. Two steps are marked as decisions: " +
-        "notice which column each of them sits in."
+        "Microsoft Entra ID and Okta are both examples of identity providers. " +
+        "The flow below works the same way whichever provider an organisation " +
+        "uses.",
+        "Run it and watch the board fill in from left to right. Two stages " +
+        "are marked as checks: watch which lane each one lands in."
       ],
       settingsMode: "values",
       run: "worked",
@@ -743,7 +879,7 @@ var COPY = {
       onExpect: {
         cue: "Signed in, and the claim went in",
         body: [
-          "Two parties decided something, in two different columns. The " +
+          "Two parties decided something, in two different lanes. The " +
           "identity provider decided the evidence held up. The expenses " +
           "application decided this account may submit its own claim.",
           "The [[token]] is what carried the first decision to the second. It " +
@@ -770,7 +906,7 @@ var COPY = {
         "The settings are yours now. Ask the expenses application to approve " +
         "a colleague's claim, and run it again."
       ],
-      hint: "Read the top half of the board before the bottom half. It is unchanged.",
+      hint: "The left half of the board is the sign-in you just watched, unchanged. The refusal is further right.",
       settingsMode: "controls",
       run: true,
       expect: "out-denied",
@@ -779,7 +915,7 @@ var COPY = {
         body: [
           "Nothing in the sign-in changed. The evidence was checked, the " +
           "token was issued, the [[session]] started — and the run still " +
-          "ended in a refusal, three steps later and one column to the left."
+          "ended in a refusal, three stages later and one lane further up."
         ]
       },
       principle: {
@@ -807,7 +943,7 @@ var COPY = {
         "not changed. Add Expense approvers to the groups her account is in, " +
         "ask for the same approval, and run it."
       ],
-      hint: "Watch the token line, and then the decision two rows under it.",
+      hint: "Watch the token leave the identity provider, and then the authorisation check two stages later.",
       settingsMode: "controls",
       run: true,
       expect: "out-allowed",
@@ -845,16 +981,16 @@ var COPY = {
           "The [[credential]] she presented did not match, so the expenses " +
           "application never had an identity to decide anything about: no " +
           "token, no session, and nothing to apply a rule to.",
-          "Her groups are still exactly what they were. They made no " +
-          "difference to this run, because nothing got as far as reading them."
+          "Her groups are still exactly what they were. Nothing got as far " +
+          "as reading them, so they made no difference at all."
         ]
       },
       principle: {
         cue: "Where it stops tells you which question failed",
         body: [
-          "A run that stops in the identity provider's column failed the " +
+          "A run that stops in the identity provider's lane failed the " +
           "first question. A run that stops in the expenses application's " +
-          "column answered the first and failed the second.",
+          "lane answered the first and failed the second.",
           "So “access denied” is not one problem. It is two, and they are " +
           "put right in different places by different people."
         ]
@@ -863,9 +999,12 @@ var COPY = {
 
     /* S7 GUIDED DIAGNOSIS -------------------------------------------------
        Both kinds have now been demonstrated, with their explanation. The
-       incident is read rather than run: a run would answer the question. */
+       incident is read rather than run: a run would answer the question, and
+       the board is put away for the same reason — an empty board with no run
+       control on it is a promise the state is not keeping. */
     {
       signal: null,
+      hideBoard: true,
       title: "Read the incident",
       body: [
         "A ticket arrives from a colleague in the same team. Which of the two " +
@@ -975,7 +1114,7 @@ var COPY = {
         body: [
           "Signed in, and refused at the step where the expenses application " +
           "applies its rule. Changing the password would move the stop into " +
-          "the other column; changing her groups would remove it altogether.",
+          "the other lane; changing her groups would remove it altogether.",
           "That is what the diagnosis buys you: not “it is broken”, but " +
           "which of the two questions was answered no, and therefore whose " +
           "fact to go and look at."
@@ -984,7 +1123,7 @@ var COPY = {
     },
 
     /* S9 THE ARCHITECTURE COMPARISON --------------------------------------
-       Run on the same board, so the difference is one column emptying rather
+       Run on the same board, so the difference is one lane emptying rather
        than a paragraph claiming something. */
     {
       signal: "Where sign-in lives",
@@ -1003,7 +1142,7 @@ var COPY = {
       onExpect: {
         cue: "Same result, one party fewer",
         body: [
-          "The identity provider's column is empty. The expenses application " +
+          "The identity provider's lane is empty. The expenses application " +
           "checked the password itself and read its own list of her groups, " +
           "so it is now the authentication authority for its own users as " +
           "well as the authoriser."
@@ -1032,7 +1171,7 @@ var COPY = {
     /* S10 RECAP -----------------------------------------------------------
        The flow in order with the two decisions marked, the eight words, and
        then what this does not show. The panel carries the two questions and
-       the limits; the column beside it carries the map. Neither repeats the
+       the limits; the panel beside it carries the map. Neither repeats the
        other. */
     {
       signal: null,
@@ -1246,6 +1385,9 @@ var COPY = {
       return label + ". It stopped at step " + step + ", with " + party + ".";
     },
     setting: function (label, value) { return label + ": " + value + "."; },
+    stage: function (at, total) {
+      return "Stage " + at + " of " + total + " drawn.";
+    },
     answered: function (cue, reason) { return cue + ". " + reason; },
     finished: "Complete. Two questions, and two places a flow can stop."
   },

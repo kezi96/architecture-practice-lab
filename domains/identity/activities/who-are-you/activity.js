@@ -4,14 +4,22 @@
    A ten-state Guided Technical Apprenticeship. Every learner-facing string is
    in COPY (copy.js); this file decides only what happens when.
 
-   WHY A SWIMLANE AND NOT A LIST
+   WHY A HORIZONTAL SWIMLANE
    The lesson is that two questions are answered in two different places, so
-   the representation needs places. The board is three columns — Maya Patel,
-   the expenses application, the identity provider — and one row per step. A
-   row carrying a message spans from the sender's column to the receiver's; a
-   row where somebody DECIDES something sits inside one column. So "which party
-   checked who she is" and "which party decided what she may do" are answered
-   by where the two decision rows are, not by a sentence claiming it.
+   the representation needs places — and it is a sequence, so it needs time as
+   well. The board gives it both: three LANES, one per party, and one COLUMN
+   per stage, running left to right. A stage card sits in the lane of the
+   party performing it, so "which party checked who she is" and "which party
+   decided what she may do" are answered by where the two check cards are. What
+   moved is drawn as a labelled chip in the lane it ARRIVED in, so the
+   credential going straight from Maya to the identity provider, skipping the
+   lane between them, is a fact about the picture rather than a sentence.
+
+   It was the other way round until a learner reported that step four had no
+   Continue button. It had one; it was nine hundred pixels below the board,
+   which was eight full-width rows tall for one run. Turning the board through
+   ninety degrees costs nothing in meaning and makes one run about three
+   hundred pixels tall, so on a laptop the whole state is on one screen.
 
    The reasoning behind the choice, and the three representations that were
    rejected, are in the header of activity.html.
@@ -45,7 +53,15 @@
 
    NOTHING IS SIMULATED BEYOND THAT. No password is checked and no token is
    issued. A run is a fixed consequence of three settings, which is what makes
-   it reproducible and what the recap says.
+   it reproducible and what the recap says. The pause between stages is there
+   to make the order visible and is not a latency figure.
+
+   NO STATE CAN BECOME IMPOSSIBLE TO LEAVE. A state declares the OUTCOME it is
+   waiting for; a learner has CONTROLS. neededChanges() searches the whole
+   setting space for the run the state accepts and reports the fewest control
+   moves that reach it, so the answer to a run that was not the one being
+   waited for always names a control and a value. It used to be authored per
+   state, and state four authored none — see the note above neededChanges().
 
    Ids are never used to find anything. The shell renames every id at attach
    time so the activity can appear twice on one page; lookups go through
@@ -79,10 +95,16 @@
     var placementLegend = shell.$('[data-hook="placement-legend"]');
     var placementOptions = shell.$('[data-hook="placement-options"]');
     var runButton = shell.$('[data-hook="run"]');
+    var stepButton = shell.$('[data-hook="step-through"]');
+    var board = shell.$('[data-hook="board"]');
+    var scroller = shell.$('[data-hook="scroll"]');
     var boardTitle = shell.$('[data-hook="board-title"]');
     var parties = shell.$('[data-hook="parties"]');
     var flowEmpty = shell.$('[data-hook="flow-empty"]');
     var flow = shell.$('[data-hook="flow"]');
+    var verdict = shell.$('[data-hook="verdict"]');
+    var verdictMark = shell.$('[data-hook="verdict-mark"]');
+    var verdictLine = shell.$('[data-hook="verdict-line"]');
     var keyTerms = shell.$('[data-hook="key-terms"]');
     var keyTermsTitle = shell.$('[data-hook="key-terms-title"]');
     var keyTermsList = shell.$('[data-hook="key-terms-list"]');
@@ -128,10 +150,21 @@
       namespace: shell.namespace
     });
 
-    /** Milliseconds between steps, so the order of the flow is visible. Zero
-        when the reader has asked for reduced motion, in which case the whole
-        board appears at once and reads identically. */
-    var STEP_DELAY = 300;
+    /** How long each stage stays alone on the board before the next arrives.
+        Not one number, because the stages are not one kind of event. A stage
+        that crosses from one party to another is the moment the whole activity
+        is about, and a stage where somebody DECIDES something is the moment
+        the learner is being asked to notice — so both are given longer than a
+        stage that stays inside a lane and produces nothing.
+
+        The old board gave every step 300ms and finished in 2.4 seconds, which
+        was too fast to see the token leave the identity provider. These add up
+        to about six and a half seconds for the nine stages, which is long
+        enough to follow and short enough to watch twice.
+
+        THIS IS NOT A LATENCY MODEL. Nothing here is measured, and the recap
+        says so. The pause exists to make the order visible. */
+    var PACE = { cross: 700, decide: 850, settle: 550 };
 
     /** The settings a run starts from, and the ones Start again returns to. */
     var DEFAULTS = { credential: "current", groups: "staff", action: "submit" };
@@ -150,6 +183,19 @@
     var quizAt = 0;
     var timer = null;
     var choiceButtons = [];
+
+    /* --- what is on the board right now ------------------------------------
+       The stages of a run are worked out once, when the run starts, and then
+       drawn one at a time. Two things follow, and both are deliberate. A
+       setting changed halfway through does not half-apply — the board finishes
+       drawing the run it started, and the control says Run the flow again
+       rather than Replay. And stepping through by hand and watching it play
+       draw exactly the same stages in exactly the same order, which is what
+       lets the tests drive the slow path without waiting for timers. */
+    var drawn = null;         // the stages of the run being drawn, or null
+    var drawnAt = 0;          // how many of them are on the board
+    var drawnContext = null;  // the settings that run was worked out from
+    var ranKey = null;        // the same, once it has finished drawing
 
     /* --- looking things up ------------------------------------------------ */
 
@@ -204,16 +250,15 @@
       };
     }
 
-    function holds(when) {
-      var now = context();
+    function holds(where, when) {
       var all = true;
       Object.keys(when).forEach(function (key) {
-        if (now[key] !== when[key]) { all = false; }
+        if (where[key] !== when[key]) { all = false; }
       });
       return all;
     }
 
-    function outcomeNow() {
+    function outcomeIn(where) {
       var found = null;
       var fallback = null;
       COPY.outcomes.forEach(function (each) {
@@ -221,9 +266,96 @@
           if (each.fallback) { fallback = each; }
           return;
         }
-        if (!found && holds(each.when)) { found = each; }
+        if (!found && holds(where, each.when)) { found = each; }
       });
       return found || fallback;
+    }
+
+    function outcomeNow() { return outcomeIn(context()); }
+
+    /* --- what would satisfy this state -------------------------------------
+       EVERY COMBINATION, ENUMERATED. Three settings of two values and a
+       placement of two: sixteen, and only ever eight of those on a state that
+       does not offer the placement control. Small enough to search exactly,
+       and searching it exactly is the point.
+
+       A state says which OUTCOME it is waiting for. What a learner has in
+       front of them is a set of CONTROLS. Nothing in the data connects the
+       two, so the guidance after a run that was not the one being waited for
+       used to be authored per state — and state four, which needs three
+       settings to line up, authored none of it. A learner who had moved a
+       second control was told their run was wrong and never told which control
+       to move, and there was no route out of the state except guessing. That
+       is what this replaces: the changes are derived, so a state cannot be
+       shipped without them, and `noDeadEnds` in the test suite walks every
+       combination of every run state to prove it. */
+
+    function combinations(current) {
+      var out = [];
+      var free = !!current.placement;
+      COPY.placement.options.forEach(function (place) {
+        if (!free && place.value !== placement) { return; }
+        COPY.settings[0].options.forEach(function (first) {
+          COPY.settings[1].options.forEach(function (second) {
+            COPY.settings[2].options.forEach(function (third) {
+              var combo = { placement: place.value };
+              combo[COPY.settings[0].id] = first.value;
+              combo[COPY.settings[1].id] = second.value;
+              combo[COPY.settings[2].id] = third.value;
+              out.push(combo);
+            });
+          });
+        });
+      });
+      return out;
+    }
+
+    /** Does this combination produce the run the state is waiting for? */
+    function satisfies(current, where) {
+      var ending = outcomeIn(where);
+      if (!ending || ending.id !== current.expect) { return false; }
+      if (current.expectPlacement && where.placement !== current.expectPlacement) {
+        return false;
+      }
+      var ok = true;
+      Object.keys(current.expectSettings || {}).forEach(function (key) {
+        if (where[key] !== current.expectSettings[key]) { ok = false; }
+      });
+      return ok;
+    }
+
+    function differences(from, to) {
+      var out = [];
+      COPY.settings.forEach(function (setting) {
+        if (from[setting.id] !== to[setting.id]) {
+          out.push({
+            label: setting.label,
+            value: optionText(setting, to[setting.id])
+          });
+        }
+      });
+      if (from.placement !== to.placement) {
+        out.push({
+          label: COPY.placement.label,
+          value: optionText(COPY.placement, to.placement)
+        });
+      }
+      return out;
+    }
+
+    /** The fewest control moves from what the learner has set to a run this
+        state accepts. Empty only if no combination satisfies the state, which
+        would be a defect in the state rather than something to phrase around,
+        and which the suite fails on. */
+    function neededChanges(current) {
+      var now = context();
+      var best = null;
+      combinations(current).forEach(function (combo) {
+        if (!satisfies(current, combo)) { return; }
+        var diff = differences(now, combo);
+        if (!best || diff.length < best.length) { best = diff; }
+      });
+      return best || [];
     }
 
     function stopPosition(list, ending) {
@@ -235,9 +367,16 @@
       return at;
     }
 
-    /** What one step produced this time. */
+    /** What one stage produced this time, or nothing if it has nothing to add.
+
+        A stage that never ran returns nothing: the card already says Never
+        happened, in words and in an unfilled dashed outline, and a line under
+        it saying the same thing again is the visible duplication the layer
+        rule exists to stop. So does a stage whose result is entirely carried
+        by the chip beside it — the action carried out is the Allowed chip and
+        the party status line, and does not need a third copy. */
     function lineFor(step, kind) {
-      if (kind === "notRun") { return COPY.notRunLine; }
+      if (kind === "notRun") { return null; }
       if (kind === "stopped") { return step.stopped; }
       if (step.ok) { return step.ok; }
       if (step.id === "step-token") {
@@ -250,7 +389,7 @@
       if (step.kind === "authorisation") {
         return COPY.decisions[placement][settings.action];
       }
-      return COPY.actions[settings.action].done;
+      return null;
     }
 
     /** [{ step, kind, line }] for the current settings. */
@@ -306,10 +445,13 @@
 
       var shown = defined();
       if (content.cue) {
-        var verdict = document.createElement("p");
-        verdict.className = "feedback__verdict";
-        tips.write(verdict, content.cue, shown);
-        node.appendChild(verdict);
+        /* Named cueLine rather than verdict: the board below has a verdict
+           banner of its own, and two things called the same thing in one file
+           is how the wrong one gets written to. */
+        var cueLine = document.createElement("p");
+        cueLine.className = "feedback__verdict";
+        tips.write(cueLine, content.cue, shown);
+        node.appendChild(cueLine);
       }
       content.body.forEach(function (line) {
         var paragraph = document.createElement("p");
@@ -337,23 +479,77 @@
     }
 
     /* --- the parties -------------------------------------------------------
-       The columns of the board, and the state layer: what each party is
-       responsible for, and what is true of it right now. */
+       The LANES of the board, and the state layer: what each party is
+       responsible for, and what is true of it right now. One lane per party,
+       stacked; the stages of a run march across them left to right. So a
+       card's lane says who did it and its column says when, and neither has to
+       be claimed in a sentence.
+
+       THE MARK BESIDE EACH NAME is a quiet outline, not a picture: a person
+       for Maya, a window for the application she is using, a card index for
+       the service that holds the accounts. It is drawn rather than lettered
+       because three lanes of identical grey headings are hard to keep hold of
+       while a chip is moving between them, and it is aria-hidden because the
+       name beside it already says the same thing. Nothing here is a mascot. */
+
+    /* Primitives with numbers on them rather than one long path string, which
+       is both easier to read and the only form scripts/check-copy.py will
+       have: a path of fourteen tokens is a fourteen-word string literal
+       outside COPY as far as that lint is concerned, and it is right not to
+       take my word for which long strings are prose. */
+    var SHAPES = {
+      "act-user": [
+        ["circle", { cx: 12, cy: 8, r: 4 }],
+        ["path", { d: "M4 21a8 8 0 0 1 16 0" }]
+      ],
+      "act-app": [
+        ["rect", { x: 3, y: 5, width: 18, height: 14, rx: 2 }],
+        ["path", { d: "M3 10h18" }]
+      ],
+      "act-idp": [
+        ["rect", { x: 4, y: 4, width: 16, height: 16, rx: 2 }],
+        ["path", { d: "M8 10h8" }],
+        ["path", { d: "M8 14h5" }]
+      ]
+    };
 
     var partyStatus = {};
     var partyCards = {};
+
+    function shapeFor(id) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "party__mark");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      (SHAPES[id] || []).forEach(function (shape) {
+        var node = document.createElementNS(
+          "http://www.w3.org/2000/svg", shape[0]);
+        Object.keys(shape[1]).forEach(function (name) {
+          node.setAttribute(name, String(shape[1][name]));
+        });
+        svg.appendChild(node);
+      });
+      return svg;
+    }
 
     function buildParties() {
       clear(parties);
       partyStatus = {};
       partyCards = {};
       parties.setAttribute("aria-label", COPY.partiesTitle);
-      COPY.actors.forEach(function (each) {
+      COPY.actors.forEach(function (each, at) {
         var item = document.createElement("li");
         item.className = "party";
         item.setAttribute("data-party", each.id);
+        item.setAttribute("data-lane", String(at + 1));
 
-        span(item, "party__name", each.name);
+        var head = document.createElement("p");
+        head.className = "party__head";
+        head.appendChild(shapeFor(each.id));
+        span(head, "party__name", each.name);
+        item.appendChild(head);
+
         span(item, "party__holds", each.holds);
         partyStatus[each.id] = span(item, "party__status", each.resting);
 
@@ -362,16 +558,20 @@
       });
     }
 
-    /* How many of the three columns this state has. Two on the states before
-       the identity provider is introduced: its card is the term "identity
+    /* How many of the three lanes this state has. Two on the states before the
+       identity provider is introduced: its card is the term "identity
        provider" on screen, and a card cannot be on screen two states before
-       anything defines it. The count is also the number of grid tracks, so the
-       two cards fill the board rather than leaving a gap where the third one
+       anything defines it. The count is also the number of lane rows, so the
+       two lanes fill the board rather than leaving a gap where the third one
        will be. */
     function showParties(count) {
       var wanted = typeof count === "number" ? count : COPY.actors.length;
       parties.setAttribute("data-count", String(wanted));
       flow.setAttribute("data-count", String(wanted));
+      /* The grid owns the lane rows, so it is the one that has to know how
+         many there are — otherwise the two lanes leave a third empty row
+         underneath them waiting for a party that has not arrived. */
+      board.setAttribute("data-count", String(wanted));
       COPY.actors.forEach(function (each, at) {
         partyCards[each.id].hidden = at >= wanted;
       });
@@ -385,11 +585,11 @@
       });
     }
 
-    function showStatus(ending) {
+    function showStatus(ending, where) {
       var key = ending.status;
-      if (placement !== AT_IDP && key === "allowed") { key = "localAllowed"; }
+      if (where.placement !== AT_IDP && key === "allowed") { key = "localAllowed"; }
       var lines = COPY.status[key];
-      var done = COPY.actions[settings.action].done;
+      var done = COPY.actions[where.action].done;
       COPY.actors.forEach(function (each) {
         var line = lines[each.id];
         partyStatus[each.id].textContent =
@@ -430,6 +630,9 @@
 
         select.addEventListener("change", function () {
           settings[setting.id] = select.value;
+          /* The run control has to be told: a setting moved means the next
+             press is no longer a replay of what is on the board. */
+          refreshRunControls();
           shell.announce(COPY.announce.setting(
             setting.label, optionText(setting, select.value)));
         });
@@ -478,6 +681,7 @@
           if (!input.checked) { return; }
           placement = option.value;
           clearBoard();
+          refreshRunControls();
           shell.announce(COPY.announce.setting(COPY.placement.label, option.text));
         });
 
@@ -500,68 +704,133 @@
     }
 
     /* --- the board ---------------------------------------------------------
-       One row per step, placed in the column of the party performing it. A row
-       that sends something spans two columns; a row where somebody decides
-       something occupies one, which is how the board answers "who decided
-       this?" without a sentence claiming it. */
+       ONE COLUMN PER STAGE, LEFT TO RIGHT; one lane per party, top to bottom.
+       A stage card sits in the lane of the party performing it and in the
+       column of its number, so the picture answers two questions at once —
+       who did this, and when — and answers them by position rather than by a
+       sentence.
+
+       WHAT MOVES IS DRAWN SEPARATELY FROM WHO MOVED IT. A stage that sends
+       something puts a chip in the RECEIVING lane, in the same column, with an
+       arrow saying which way it travelled. So the credential chip appears in
+       the identity provider's lane with Maya's card two lanes above it and the
+       expenses application's lane untouched between them, and a learner who
+       reads nothing but the chips still sees that the password did not go
+       through the application.
+
+       This replaced a vertical list of eight full-width rows. That list was
+       accurate and unreadable: nine hundred pixels of scrolling for one run,
+       with the two decisions too far apart to compare. Nothing about the model
+       changed here — only where it is drawn. */
 
     function clearBoard() {
       stopClock();
       clear(flow);
+      drawn = null;
+      drawnAt = 0;
+      drawnContext = null;
+      /* Cleared with the board. A run belonging to the state the learner has
+         just left must not leave the control on the next state offering to
+         replay something that is not on it. */
+      ranKey = null;
+      hideVerdict();
       flowEmpty.hidden = false;
       restParties();
     }
 
-    function drawStep(entry, number) {
+    function hideVerdict() {
+      verdict.hidden = true;
+      verdict.removeAttribute("data-result");
+      verdictMark.textContent = "";
+      verdictLine.textContent = "";
+    }
+
+    /** The card for one stage, in its party's lane and its own column. */
+    function drawStage(entry, number, total) {
       var step = entry.step;
       var from = lane(step.actor);
       var to = step.to ? lane(step.to) : 0;
 
-      var row = document.createElement("li");
-      row.className = "flow__step";
-      row.setAttribute("data-from", String(from));
-      if (to) { row.setAttribute("data-to", String(to)); }
-      row.setAttribute("data-state", entry.kind);
-      row.setAttribute("data-kind", step.kind);
+      var card = document.createElement("li");
+      card.className = "stage";
+      card.setAttribute("data-lane", String(from));
+      card.setAttribute("data-column", String(number));
+      card.setAttribute("data-state", entry.kind);
+      card.setAttribute("data-kind", step.kind);
 
       var head = document.createElement("p");
-      head.className = "flow__head";
-      if (to) { head.setAttribute("data-dir", to > from ? "forward" : "back"); }
-
-      span(head, "flow__number", COPY.stepLabel(number));
-      span(head, "flow__actor", actorName(step.actor));
-      if (to) {
-        var arrow = span(head, "flow__arrow", to > from ? "→" : "←");
-        arrow.setAttribute("aria-hidden", "true");
-        var target = document.createElement("span");
-        target.className = "flow__to";
-        span(target, "visually-hidden", COPY.sendsTo + " ");
-        span(target, "flow__to-name", actorName(step.to));
-        head.appendChild(target);
-      }
-      var mark = span(head, "flow__mark", COPY.marks[entry.kind]);
+      head.className = "stage__head";
+      var number_ = span(head, "stage__number", COPY.stepLabel(number));
+      number_.setAttribute("aria-hidden", "true");
+      span(head, "visually-hidden", COPY.stageOf(number, total) + ". ");
+      span(head, "stage__actor", actorName(step.actor));
+      var mark = span(head, "stage__mark", COPY.marks[entry.kind]);
       mark.setAttribute("aria-hidden", "true");
-      span(head, "flow__state", COPY.stepStates[entry.kind]);
-      row.appendChild(head);
+      span(head, "stage__state", COPY.stepStates[entry.kind]);
+      card.appendChild(head);
 
       var what = document.createElement("p");
-      what.className = "flow__what";
+      what.className = "stage__what";
       what.textContent = step.what;
-      row.appendChild(what);
+      card.appendChild(what);
 
       if (COPY.decisionLabels[step.kind]) {
         var decision = document.createElement("p");
-        decision.className = "flow__decision";
-        decision.textContent = COPY.decisionLabels[step.kind];
-        row.appendChild(decision);
+        decision.className = "stage__decision";
+        span(decision, "stage__decision-name", COPY.decisionLabels[step.kind]);
+        span(decision, "stage__decision-question",
+          COPY.decisionQuestions[step.kind]);
+        card.appendChild(decision);
       }
 
-      var line = document.createElement("p");
-      line.className = "flow__result";
-      line.textContent = entry.line;
-      row.appendChild(line);
+      /* Something a stage produces without sending it anywhere — the session
+         — is a badge on the card rather than a chip beside it. It did not
+         travel, so drawing it travelling would be a small lie, and it belongs
+         to the lane that holds it. */
+      if (step.carries && !to && entry.kind === "done") {
+        var badge = document.createElement("p");
+        badge.className = "stage__badge";
+        badge.setAttribute("data-kind", step.kind);
+        badge.textContent = step.carries;
+        card.appendChild(badge);
+      }
 
-      flow.appendChild(row);
+      if (entry.line) {
+        var line = document.createElement("p");
+        line.className = "stage__result";
+        line.textContent = entry.line;
+        card.appendChild(line);
+      }
+
+      flow.appendChild(card);
+
+      if (to && entry.kind !== "notRun") { drawChip(entry, number, from, to); }
+    }
+
+    /** The thing that moved, drawn in the lane it arrived in. */
+    function drawChip(entry, number, from, to) {
+      var step = entry.step;
+      var carries = step.carries;
+      if (step.kind === "result") {
+        carries = COPY.resultCarries[entry.kind === "done" ? "allowed" : "denied"];
+      }
+      if (!carries) { return; }
+
+      var chip = document.createElement("li");
+      chip.className = "chip";
+      chip.setAttribute("data-lane", String(to));
+      chip.setAttribute("data-column", String(number));
+      chip.setAttribute("data-dir", to > from ? "down" : "up");
+      chip.setAttribute("data-kind", step.kind);
+
+      var arrow = span(chip, "chip__arrow", to > from ? "↓" : "↑");
+      arrow.setAttribute("aria-hidden", "true");
+      var label = span(chip, "chip__label", carries);
+      label.setAttribute("aria-hidden", "true");
+      span(chip, "visually-hidden",
+        COPY.chipReading(actorName(step.actor), carries, actorName(step.to)));
+
+      flow.appendChild(chip);
     }
 
     function stopClock() {
@@ -570,6 +839,15 @@
         timer = null;
       }
     }
+
+    /** How long this stage keeps the board to itself. */
+    function paceFor(step) {
+      if (COPY.decisionLabels[step.kind]) { return PACE.decide; }
+      if (step.to && step.to !== step.actor) { return PACE.cross; }
+      return PACE.settle;
+    }
+
+    function playing() { return timer !== null; }
 
     /* THE CONTROL DOES WHAT IT SAYS AT EVERY MOMENT IT IS ON SCREEN,
        including while a run is still filling in. A press then starts the flow
@@ -585,38 +863,102 @@
        so the interrupted chain cannot resume underneath the new one. */
     function runFlow() {
       if (runButton.hidden) { return; }
+      startRun();
+      if (shell.prefersReducedMotion()) {
+        while (drawnAt < drawn.length) { advanceStage(); }
+        finishRun();
+        return;
+      }
+      shell.announce(COPY.announce.running, { immediate: true });
+      advanceStage();
+      schedule();
+    }
 
-      var results = resultsNow();
-      var delay = shell.prefersReducedMotion() ? 0 : STEP_DELAY;
+    /** One stage at a time, on the learner's own press. The same stages in the
+        same order as a played run: this is a different pace, not a different
+        board. */
+    function stepFlow() {
+      if (stepButton.hidden) { return; }
+      stopClock();
+      if (!drawn || drawnAt >= drawn.length) { startRun(); }
+      advanceStage();
+      if (drawnAt >= drawn.length) { finishRun(); }
+      else {
+        shell.announce(COPY.announce.stage(drawnAt, drawn.length), { immediate: true });
+        refreshRunControls();
+      }
+    }
 
+    function startRun() {
       stopClock();
       clear(flow);
-      flowEmpty.hidden = true;
+      hideVerdict();
       restParties();
-
-      if (!delay) {
-        results.forEach(function (entry, at) { drawStep(entry, at + 1); });
-        finishRun(results);
-        return;
+      /* Back to stage one, because that is where the run is about to start. */
+      if (scroller && typeof scroller.scrollLeft === "number") {
+        scroller.scrollLeft = 0;
       }
-
-      shell.announce(COPY.announce.running, { immediate: true });
-      draw(results, 0);
+      flowEmpty.hidden = true;
+      drawnContext = context();
+      drawn = resultsNow();
+      drawnAt = 0;
+      ranKey = null;
     }
 
-    function draw(results, at) {
-      drawStep(results[at], at + 1);
-      if (at + 1 >= results.length) {
-        finishRun(results);
-        return;
-      }
-      timer = window.setTimeout(nextStep(results, at + 1), STEP_DELAY);
+    /** A settings combination as one comparable string, so the run control can
+        tell "press this and you get the same board again" from "press this and
+        you get a different one". */
+    function keyOf(where) {
+      if (!where) { return null; }
+      return [where.placement, where.credential, where.groups,
+              where.action].join("/");
     }
 
-    /** A closure per scheduled step, so the loop variable cannot move under
-        the timer. ES5 has no block scope. */
-    function nextStep(results, at) {
-      return function () { draw(results, at); };
+    function advanceStage() {
+      drawStage(drawn[drawnAt], drawnAt + 1, drawn.length);
+      drawnAt += 1;
+      follow();
+    }
+
+    /* THE BOARD FOLLOWS THE FLOW. Nine columns do not always fit the space
+       they are given, and the two checks the learner is being asked to compare
+       are four columns apart — so a board that stayed where it was would put
+       the authorisation check off the right-hand edge exactly when it matters.
+       Scrolling the container as each stage lands means the learner watches
+       the flow travel instead of hunting for where it went.
+
+       ONLY THE CONTAINER MOVES. scrollIntoView would take every ancestor with
+       it and throw the page around; setting scrollLeft cannot. And it is a
+       no-op when the board already fits, which is the common case on a wide
+       screen — nothing moves unless something would otherwise be out of
+       sight. */
+    function follow() {
+      if (!scroller || typeof scroller.scrollLeft !== "number") { return; }
+      var card = flow.children[flow.children.length - 1];
+      if (!card || typeof card.offsetLeft !== "number") { return; }
+      var room = scroller.clientWidth;
+      if (scroller.scrollWidth <= room) { return; }
+
+      var left = card.offsetLeft - scroller.offsetLeft;
+      var right = left + card.offsetWidth;
+      var margin = card.offsetWidth;
+      if (right > scroller.scrollLeft + room) {
+        scroller.scrollLeft = Math.min(
+          right + margin - room, scroller.scrollWidth - room);
+      } else if (left < scroller.scrollLeft) {
+        scroller.scrollLeft = Math.max(0, left - margin);
+      }
+    }
+
+    function schedule() {
+      if (drawnAt >= drawn.length) { finishRun(); return; }
+      timer = window.setTimeout(tick, paceFor(drawn[drawnAt - 1].step));
+    }
+
+    function tick() {
+      timer = null;
+      advanceStage();
+      schedule();
     }
 
     function finishRun(results) {
@@ -634,49 +976,50 @@
       return found;
     }
 
-    function matches(current, ending) {
-      if (ending.id !== current.expect) { return false; }
-      if (current.expectPlacement && placement !== current.expectPlacement) {
-        return false;
-      }
-      var ok = true;
-      Object.keys(current.expectSettings || {}).forEach(function (key) {
-        if (settings[key] !== current.expectSettings[key]) { ok = false; }
-      });
-      return ok;
-    }
-
-    /* Said when the learner runs something other than the run this step is
-       about. It reports what they actually produced — which the board has
-       already shown — and what the step is waiting for. Nothing is blocked:
-       a run that is not the one asked for is still a true run. */
+    /* Said when the learner produces a run other than the one this state is
+       waiting for. The heading is what happened, in the words the systems
+       would use; the body is the control to move and the value to move it to.
+       Nothing is blocked and nothing is scolded: a run that is not the one
+       being waited for is still a true run, and the board has just shown it. */
     function offTargetCopy(current, ending) {
       var words = COPY.offTarget;
-      var wanted = outcome(current.expect);
-      var body = [words.got(ending.label)];
-      if (current.expectPlacement && placement !== current.expectPlacement) {
-        body.push(words.wantLocal);
-        return { cue: words.cue, body: body };
-      }
-      body.push(words.want(wanted.label));
-      Object.keys(current.expectSettings || {}).forEach(function (key) {
-        if (settings[key] === current.expectSettings[key]) { return; }
-        COPY.settings.forEach(function (setting) {
-          if (setting.id !== key) { return; }
-          body.push(words.wantSetting(
-            setting.label, optionText(setting, current.expectSettings[key])));
-        });
+      var body = neededChanges(current).map(function (each) {
+        return words.change(each.label, each.value);
       });
-      return { cue: words.cue, body: body };
+      body.push(words.then);
+      return { cue: ending.happened, body: body };
+    }
+
+    /* The board finishes drawing the run it started, so everything judged here
+       is judged against the settings that run was drawn from — not against
+       whatever the controls say by the time the last stage lands. */
+    function finishRun() {
+      timer = null;
+      ranKey = keyOf(drawnContext);
+      showVerdict(drawn);
+      refreshRunControls();
+      judge(drawn);
+    }
+
+    /** The one fact the picture is for, named once it has been watched. */
+    function showVerdict(results) {
+      var stopped = stoppedEntry(results);
+      var key = !stopped ? "allowed"
+        : stopped.step.kind === "authentication" ? "refused" : "denied";
+      var words = COPY.verdicts[key];
+      verdict.setAttribute("data-result", key);
+      verdictMark.textContent = words.mark;
+      verdictLine.textContent = words.line;
+      verdict.hidden = false;
     }
 
     function judge(results) {
       var current = state();
-      var ending = outcomeNow();
+      var ending = outcomeIn(drawnContext);
       var stopped = stoppedEntry(results);
 
       produced[ending.id] = true;
-      showStatus(ending);
+      showStatus(ending, drawnContext);
 
       var message = stopped
         ? COPY.announce.stopped(ending.label,
@@ -689,7 +1032,7 @@
       var watching = current.expect && !(current.choices && !settled);
 
       if (watching && !matched) {
-        if (matches(current, ending)) {
+        if (satisfies(current, drawnContext)) {
           matched = true;
           block(feedback, current.onExpect, "good");
           if (current.principle) { block(principle, current.principle, null); }
@@ -698,7 +1041,7 @@
         } else {
           var off = offTargetCopy(current, ending);
           block(feedback, off, "caution");
-          message += " " + off.body[1];
+          message += " " + off.body[0];
         }
       }
 
@@ -900,10 +1243,43 @@
 
     /* --- what is on screen for this state ---------------------------------- */
 
+    function openNow(current) {
+      return !current.opensAfterChoice || settled;
+    }
+
+    /* THE TWO RUN CONTROLS, AND WHAT EACH SAYS AT THIS MOMENT.
+
+       Run the flow becomes Replay the flow once a run has finished and nothing
+       has been changed since, because that is then what the next press does.
+       Move any control and it goes back, because the next press will produce a
+       different board and calling that a replay would be a lie.
+
+       Step through is absent in exactly one situation: the board already shows
+       a complete run of the settings as they stand, so a press would draw
+       nothing. It is there before a run, part-way through one, and again the
+       moment a setting moves — because a moved setting means the next press
+       starts a fresh run at stage one, which is a thing it can do. A control
+       with no job should be gone; a control with a job should be there. */
+    function refreshRunControls() {
+      var current = state();
+      var open = openNow(current);
+      var replay = ranKey !== null && ranKey === keyOf(context());
+      var partway = drawn && drawnAt > 0 && drawnAt < drawn.length;
+      var nothingLeft = drawn && drawnAt >= drawn.length && replay;
+
+      runButton.hidden = !(current.run && open);
+      runButton.textContent = replay ? COPY.replayLabel
+        : current.run === "worked" ? COPY.workedRunLabel : COPY.runLabel;
+
+      stepButton.hidden = !(current.run && open && !nothingLeft);
+      stepButton.textContent =
+        partway ? COPY.nextStageLabel : COPY.stepThroughLabel;
+    }
+
     /** The controls, and nothing that is not doing a job on this state. */
     function syncWorkspace() {
       var current = state();
-      var open = !current.opensAfterChoice || settled;
+      var open = openNow(current);
       var mode = open ? current.settingsMode : null;
 
       scenario.hidden = mode !== "values";
@@ -914,19 +1290,18 @@
 
       placementGroup.hidden = !(current.placement && open);
 
-      runButton.hidden = !(current.run && open);
-      runButton.textContent =
-        current.run === "worked" ? COPY.workedRunLabel : COPY.runLabel;
+      refreshRunControls();
 
-      /* The board is the workspace, and an empty one is still the three
-         parties and the space between them — so it is on screen from the
-         first state. The recap is the one state that is not about a run, and
-         it takes the column instead. */
-      var board = !current.recap;
-      boardTitle.hidden = !board;
-      parties.hidden = !board;
-      flow.hidden = !board;
-      flowEmpty.hidden = !board || flow.children.length > 0;
+      /* The board is the workspace, and an empty one is still the lanes and
+         the space between them — so it is on screen from the first state. Two
+         states are not about a run and do not carry it: the recap, and the
+         first diagnosis, where the whole task is to read a ticket and a board
+         inviting a run would offer to answer the question. */
+      var showBoard = !current.recap && !current.hideBoard;
+      board.hidden = !showBoard;
+      flowEmpty.textContent =
+        current.run ? COPY.flowEmptyReady : COPY.flowEmptyWaiting;
+      flowEmpty.hidden = !showBoard || flow.children.length > 0;
     }
 
     function render(options) {
@@ -1045,6 +1420,7 @@
     });
 
     runButton.addEventListener("click", runFlow);
+    stepButton.addEventListener("click", stepFlow);
 
     /* Finish is the end of the teaching and leads to the note the learner takes
        away, which is the one thing left to do. */
@@ -1239,7 +1615,6 @@
     lead.textContent = COPY.lead;
     renderObjectives();
     boardTitle.textContent = COPY.flowTitle;
-    flowEmpty.textContent = COPY.flowEmpty;
     settingsLegend.textContent = COPY.settingsLegend;
     buildParties();
     buildSettings();
