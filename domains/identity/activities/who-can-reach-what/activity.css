@@ -1,0 +1,1018 @@
+/* =========================================================================
+   Who can reach what? — activity-specific styling only.
+
+   The teaching panel, the feedback block, the defined terms and the artefact
+   come from components/activity-kit.css. What is specific here is the map:
+   the four zones and their machines, the reachability summary, the rule list
+   and the three-column attempt table.
+
+   THE MAP IS HTML, NOT A DRAWING. Nothing here is aria-hidden. At narrow
+   widths the zones stack into one column and each attempt's three answers
+   stack into three labelled lines; above 52rem the zones sit two across and
+   the three answers sit in a row. No part of it is display:none at any
+   width, because none of it was ever scaled into a viewBox.
+
+   NOTHING IS CARRIED BY COLOUR.
+     * whether a path exists — the words Path exists or No path in the
+       Network cell of the attempt's own row;
+     * whether the destination permits the identity — the words Permitted or
+       Not permitted in the Identity cell, beside it;
+     * what actually happened — a sentence in the Result cell and another
+       under the map;
+     * whether an attempt got across a zone's edge — the destination zone
+       carries a distinct edge and the attempt's row says so in words;
+     * which machine is the source and which the destination — the words
+       From and To on the machine itself;
+     * whether a rule is switched on — the words On or Off on its row, and
+       aria-pressed on its switch;
+     * a block that asks — the word TASK, and then an edge.
+   ========================================================================= */
+
+[data-activity="who-can-reach-what"] .container {
+  max-width: 78rem;
+}
+
+[data-activity="who-can-reach-what"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .board-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+[data-activity="who-can-reach-what"] .board-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="who-can-reach-what"] .board-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="who-can-reach-what"] .board-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="who-can-reach-what"] .board-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The board
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .board {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="who-can-reach-what"] .board__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="who-can-reach-what"] .board__note {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .estate,
+[data-activity="who-can-reach-what"] .exposure,
+[data-activity="who-can-reach-what"] .rules,
+[data-activity="who-can-reach-what"] .tries {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-can-reach-what"] .estate__title,
+[data-activity="who-can-reach-what"] .exposure__title,
+[data-activity="who-can-reach-what"] .rules__title,
+[data-activity="who-can-reach-what"] .tries__title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+[data-activity="who-can-reach-what"] .estate__lead,
+[data-activity="who-can-reach-what"] .rules__lead,
+[data-activity="who-can-reach-what"] .tries__lead {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The zones and their machines
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .estate__zones {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 52rem) {
+  [data-activity="who-can-reach-what"] .estate__zones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-activity="who-can-reach-what"] .zone {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 2px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="who-can-reach-what"] .zone[data-outside="yes"] {
+  border-style: dashed;
+}
+
+[data-activity="who-can-reach-what"] .zone[data-crossed="yes"] {
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="who-can-reach-what"] .zone[data-crossed="no"] {
+  border-style: double;
+  border-width: 5px;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="who-can-reach-what"] .zone__name {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-activity="who-can-reach-what"] .zone__note {
+  margin: 0.1rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .zone__machines {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+[data-activity="who-can-reach-what"] .machine {
+  min-width: 0;
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-can-reach-what"] .machine[data-role="from"],
+[data-activity="who-can-reach-what"] .machine[data-role="to"] {
+  border-left-width: 5px;
+  border-left-style: double;
+}
+
+[data-activity="who-can-reach-what"] .machine[data-mark],
+[data-activity="who-can-reach-what"] .rule[data-mark],
+[data-activity="who-can-reach-what"] .try[data-mark] {
+  outline: 2px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="who-can-reach-what"] .machine__self,
+[data-activity="who-can-reach-what"] .rule__self,
+[data-activity="who-can-reach-what"] .try__self {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="who-can-reach-what"] .machine__name {
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .machine__listens,
+[data-activity="who-can-reach-what"] .machine__identity {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .machine__listens {
+  font-family: var(--font-mono);
+}
+
+[data-activity="who-can-reach-what"] .machine__role {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="who-can-reach-what"] .machine__badge,
+[data-activity="who-can-reach-what"] .rule__badge,
+[data-activity="who-can-reach-what"] .try__badge {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="who-can-reach-what"] .estate__result {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .estate__result[data-outcome="allowed"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="who-can-reach-what"] .estate__result[data-outcome="refused"],
+[data-activity="who-can-reach-what"] .estate__result[data-outcome="blocked"] {
+  border-left-style: double;
+  border-left-width: 6px;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   What can reach what
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .exposure__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+}
+
+[data-activity="who-can-reach-what"] .exposure__line {
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--colour-border);
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .exposure__line[data-mark] {
+  border-left-color: var(--colour-accent);
+  border-left-width: 5px;
+  background-color: var(--colour-accent-soft);
+}
+
+/* -------------------------------------------------------------------------
+   The rules
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .rules__list,
+[data-activity="who-can-reach-what"] .tries__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="who-can-reach-what"] .rule,
+[data-activity="who-can-reach-what"] .try {
+  min-width: 0;
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="who-can-reach-what"] .rule[data-on="yes"] {
+  border-left-width: 5px;
+  border-left-color: var(--colour-border-strong);
+}
+
+[data-activity="who-can-reach-what"] .rule__line {
+  font-family: var(--font-mono);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="who-can-reach-what"] .rule__state,
+[data-activity="who-can-reach-what"] .try__cell-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .rule__switch,
+[data-activity="who-can-reach-what"] .try__go {
+  min-height: var(--target);
+  margin: 0 var(--space-3) var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  font: inherit;
+  font-size: var(--text-xs);
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="who-can-reach-what"] .rule__switch[aria-pressed="true"],
+[data-activity="who-can-reach-what"] .try__go[aria-pressed="true"] {
+  border-width: 2px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  font-weight: 650;
+}
+
+/* -------------------------------------------------------------------------
+   The three-column attempt table
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .try[data-result="allowed"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="who-can-reach-what"] .try[data-result="refused"] {
+  border-left-style: double;
+  border-left-width: 6px;
+  border-left-color: var(--tone-warn);
+}
+
+[data-activity="who-can-reach-what"] .try[data-result="blocked"] {
+  border-left-style: dotted;
+  border-left-width: 5px;
+  border-left-color: var(--colour-border-strong);
+}
+
+[data-activity="who-can-reach-what"] .try[data-trying="yes"] {
+  outline: 1px dashed var(--colour-border-strong);
+  outline-offset: 2px;
+}
+
+[data-activity="who-can-reach-what"] .try__what {
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .try__pair {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="who-can-reach-what"] .try__cells {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 40rem) {
+  [data-activity="who-can-reach-what"] .try__cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+[data-activity="who-can-reach-what"] .try__cell {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--colour-border);
+}
+
+[data-activity="who-can-reach-what"] .try__cell-value {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .try[data-result="blocked"]
+  .try__cell[data-cell="network"] {
+  border-left-style: dotted;
+  border-left-color: var(--colour-border-strong);
+}
+
+[data-activity="who-can-reach-what"] .try[data-result="refused"]
+  .try__cell[data-cell="result"] {
+  border-left-color: var(--tone-warn);
+}
+
+[data-activity="who-can-reach-what"] .try[data-result="allowed"]
+  .try__cell[data-cell="result"] {
+  border-left-color: var(--tone-affirm);
+}
+
+/* -------------------------------------------------------------------------
+   Hover
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .machine__self:hover,
+[data-activity="who-can-reach-what"] .rule__self:hover,
+[data-activity="who-can-reach-what"] .rule__switch:hover,
+[data-activity="who-can-reach-what"] .try__self:hover,
+[data-activity="who-can-reach-what"] .try__go:hover,
+[data-activity="who-can-reach-what"] .check__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+/* -------------------------------------------------------------------------
+   The readout
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .readout {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-can-reach-what"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="who-can-reach-what"] .readout__fact {
+  display: grid;
+  gap: 0.05rem;
+  margin-top: var(--space-2);
+}
+
+[data-activity="who-can-reach-what"] .readout__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .readout__value {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   A block that asks for something
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .task-block {
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+}
+
+[data-activity="who-can-reach-what"] .task-block__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--colour-accent);
+}
+
+[data-activity="who-can-reach-what"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-can-reach-what"] .tasks__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="who-can-reach-what"] .task {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="who-can-reach-what"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The workspace blocks
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .found,
+[data-activity="who-can-reach-what"] .key-terms,
+[data-activity="who-can-reach-what"] .recap,
+[data-activity="who-can-reach-what"] .retrieval,
+[data-activity="who-can-reach-what"] .own-work {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="who-can-reach-what"] .found,
+[data-activity="who-can-reach-what"] .key-terms,
+[data-activity="who-can-reach-what"] .recap {
+  border: 1px solid var(--colour-border);
+}
+
+[data-activity="who-can-reach-what"] .found__title,
+[data-activity="who-can-reach-what"] .key-terms__title,
+[data-activity="who-can-reach-what"] .recap__title,
+[data-activity="who-can-reach-what"] .retrieval__title,
+[data-activity="who-can-reach-what"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="who-can-reach-what"] .found__lead,
+[data-activity="who-can-reach-what"] .retrieval__lead,
+[data-activity="who-can-reach-what"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .found__list,
+[data-activity="who-can-reach-what"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .found__list > li,
+[data-activity="who-can-reach-what"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="who-can-reach-what"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="who-can-reach-what"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="who-can-reach-what"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="who-can-reach-what"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="who-can-reach-what"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="who-can-reach-what"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The retrieval check
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .retrieval__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .retrieval__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="who-can-reach-what"] .check {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-can-reach-what"] .check__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .check__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="who-can-reach-what"] .check__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="who-can-reach-what"] .check__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="who-can-reach-what"] .check__option[data-state="fits"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="who-can-reach-what"] .check__option[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="who-can-reach-what"] .check__mark {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .check__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .check__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="who-can-reach-what"] .check__why[data-tone="warn"] {
+  border-left-style: dashed;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The learner's own path
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="who-can-reach-what"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="who-can-reach-what"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+[data-activity="who-can-reach-what"] .control__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .control__state[data-filled="yes"] {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="who-can-reach-what"] .own-work__summary {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .own-work__preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--tone-affirm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-can-reach-what"] .own-work__preview-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .own-work__preview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="who-can-reach-what"] .own-work__preview-list > li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="who-can-reach-what"] .own-work__preview-label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .own-work__preview-value {
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .own-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="who-can-reach-what"] .own-work__confirm {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .own-work__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="who-can-reach-what"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="who-can-reach-what"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="who-can-reach-what"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="who-can-reach-what"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="who-can-reach-what"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="who-can-reach-what"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="who-can-reach-what"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="who-can-reach-what"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="who-can-reach-what"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+
+   Nothing here moves on its own. A rule goes on or off when it is pressed
+   and the map is redrawn. The only transitions are the hover tints.
+   ---------------------------------------------------------------------- */
+
+[data-activity="who-can-reach-what"] .machine__self,
+[data-activity="who-can-reach-what"] .rule__self,
+[data-activity="who-can-reach-what"] .rule__switch,
+[data-activity="who-can-reach-what"] .try__self,
+[data-activity="who-can-reach-what"] .try__go,
+[data-activity="who-can-reach-what"] .check__option {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="who-can-reach-what"] .machine__self,
+  [data-activity="who-can-reach-what"] .rule__self,
+  [data-activity="who-can-reach-what"] .rule__switch,
+  [data-activity="who-can-reach-what"] .try__self,
+  [data-activity="who-can-reach-what"] .try__go,
+  [data-activity="who-can-reach-what"] .check__option {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="who-can-reach-what"] .board,
+  [data-activity="who-can-reach-what"] .estate,
+  [data-activity="who-can-reach-what"] .exposure,
+  [data-activity="who-can-reach-what"] .rules,
+  [data-activity="who-can-reach-what"] .tries,
+  [data-activity="who-can-reach-what"] .zone,
+  [data-activity="who-can-reach-what"] .machine,
+  [data-activity="who-can-reach-what"] .rule,
+  [data-activity="who-can-reach-what"] .try,
+  [data-activity="who-can-reach-what"] .check,
+  [data-activity="who-can-reach-what"] .readout,
+  [data-activity="who-can-reach-what"] .principle {
+    border-color: CanvasText;
+  }
+
+  [data-activity="who-can-reach-what"] .machine[data-mark],
+  [data-activity="who-can-reach-what"] .rule[data-mark],
+  [data-activity="who-can-reach-what"] .try[data-mark] {
+    outline-color: Highlight;
+  }
+
+  [data-activity="who-can-reach-what"] .exposure__line[data-mark] {
+    border-left-color: Highlight;
+    background-color: Canvas;
+  }
+
+  [data-activity="who-can-reach-what"] .try__cell {
+    border-left-color: CanvasText;
+  }
+
+  [data-activity="who-can-reach-what"] .machine__badge,
+  [data-activity="who-can-reach-what"] .rule__badge,
+  [data-activity="who-can-reach-what"] .try__badge,
+  [data-activity="who-can-reach-what"] .machine__role,
+  [data-activity="who-can-reach-what"] .readout__source,
+  [data-activity="who-can-reach-what"] .task-block__label {
+    color: Highlight;
+  }
+
+  [data-activity="who-can-reach-what"] .task-block {
+    border-color: CanvasText;
+    border-left-color: Highlight;
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "who-can-reach-what",
+  "title": "Who can reach what?",
+  "domain": "identity",
+  "slug": "who-can-reach-what",
+  "summary": "One invented shop estate, four zones, five machines and six rules that can each be switched on and off. Every attempt on the board carries three answers side by side — whether a network path exists, whether the destination permits the identity, and what actually happened — so a row reading No path and Permitted at the same time settles the difference between reachability and permission without a sentence having to.",
+  "learningObjectives": [
+    "Read a firewall rule as three things at once: a source, a destination and a port, all of which have to match.",
+    "Say what makes an endpoint public and what makes one private, and why private is a fact about the rules rather than about the machine.",
+    "Explain why an identity a destination permits can still be unable to reach it, and why that is two controls doing two different jobs.",
+    "Spot a rule whose source is wider than the destination deserves, and count the machines it exposed it to.",
+    "Configure reachability for a small estate so that the paths that are needed exist and the one that is not does not."
+  ],
+  "topics": [
+    "network reachability as a separate control from identity and permission",
+    "source, destination and port in a firewall rule",
+    "public and private endpoints",
+    "zones, and what crossing between them requires",
+    "over-broad sources and what they expose",
+    "diagnosing an access failure in the right order"
+  ],
+  "interactionTypes": [
+    "a zone map with the machines drawn inside their zones",
+    "the attempt marked on its source and its destination, with the destination's zone saying whether anything crossed",
+    "rules switched on and off, each showing its source, destination and port",
+    "a three-column answer table: network, identity, result",
+    "a reachability summary counting what can reach each destination",
+    "a configuration challenge stated as required paths rather than as a rule list",
+    "selected-item readout beside the map",
+    "worked example run in two paced moves",
+    "unscored retrieval check",
+    "artefact export"
+  ],
+  "estimatedMinutes": 13,
+  "difficulty": "Intermediate",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "Reachability, identity and permission",
+    "description": "Markdown: the rules the learner left switched on, what each of the six attempts does under exactly those rules, the learner's own three lines about a path in an estate they work on, the four questions to ask of any reachability rule, and what the map does not settle. The rule list and the attempt results are the state the learner left the board in and nothing else; a blank line of their own is dropped. The note states on its face that the estate is invented, that no address ranges, routing or product syntax were taught, and that no product or vendor is named.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "Nothing on the map is a drawing and nothing is aria-hidden: the zones, the machines, the rules and the attempt table are ordinary HTML, and every value is text, so the representation and the text equivalent are the same thing. Nothing is withdrawn on a narrow screen either: below 52rem the four zones stack into one column in the same order, below 40rem each attempt's three answers stack into three labelled lines instead of sitting in a row, and no part of the map is display:none at any width. Every control is a real button: every machine, every rule, every attempt, the switch on each offered rule and the try control on each attempt all respond to Enter and Space, so the whole activity is operable from the keyboard, and there is no drag, no hover-only affordance and no pointer requirement anywhere. Selecting a destination marks it on the map AND on its line of the reachability summary in the same breath, so the pairing is available without a pointer. Pressing a control redraws the map and the focus is put back on the control that was pressed. Nothing is carried by colour: each attempt says Path exists or No path, Permitted or Not permitted, and Blocked by the network, Reached then refused or Reached and allowed, all in words in three labelled cells; the machine being called from and the one being called say From and To on themselves; a zone the attempt failed to cross carries a distinct doubled edge and the attempt's own row says so; a rule says On or Off on its row and carries aria-pressed on its switch; a zone the organisation does not run says so under its name and carries a dashed edge; a block that asks is marked with the word TASK before it is an edge. A forced-colours block redraws every border, outline and label with system colour keywords. Nothing on the page is ever a disabled form control: a rule carries a switch only on the steps that offer it, and elsewhere its state is printed as a word and no control is offered. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change and to the continue control when a step is complete. A polite live region carries one message per action: what was selected, which rule was switched and what the attempt now does, and which attempt was made and how it ended. There is no motion to reduce: the map is redrawn rather than animated, and nothing on the page moves on its own.",
+  "modelNotes": "Nothing here is measured and nothing is simulated. The estate, its four zones, its five machines, its four identities, its six rules and its six attempts are all invented for the activity. Three things are computed and everything else on the page falls out of them. A network path from one machine to another exists when some rule that is switched on has a source covering the source machine's zone, this destination, and the port that destination actually listens on — all three, or there is no path; a rule whose source is Anywhere covers every zone including the public internet, which is what makes the shop front a public endpoint and what makes the database exposed when the same source is used on it. Whether the destination permits the caller is a separate question answered from the destination's own permission list and the source machine's identity, and it reads no rule and no port: it is answered whether or not anything arrived, which is what lets a row read No path and Permitted at the same time. The result is then blocked, refused, or allowed, in that order. Six attempts under sixty-four possible rule settings, none of the answers written down, and the challenge is checked against the paths it asks for rather than against a rule list, so more than one arrangement satisfies it. Five simplifications are deliberate. Sources are named zones and never address ranges: the brief rules the arithmetic out and the reading skill is the same. Rules are allow-only and unordered, where a real rule list has denies and precedence. Routing, address translation and load balancers all sit between a source and a destination in a real estate and none of them appears. A machine has one identity, where a real one may present several depending on what it is calling. And the destination's permission list is drawn as a list of identities, which stands in for whatever the destination actually does with a caller — the point being only that it is a separate decision from the network. No product, vendor, platform or rule syntax is named anywhere in the activity.",
+  "scenario": {
+    "type": "reachability-map"
+  }
+}

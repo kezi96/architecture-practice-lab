@@ -74,6 +74,8 @@ REQUIRED_METADATA = (
 #:                       how it updates, and the readers of it
 #:   claim-decision      a token's claims, the gates that validate it, and
 #:                       the actions an application then allows or refuses
+#:   reachability-map    zones, the machines in them, the rules between them,
+#:                       and what each attempt does under those rules
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "request-trace", "pattern-fit", "identity-flow",
@@ -81,7 +83,7 @@ SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "runtime-placement", "integration-topology",
                   "data-freshness", "latency-waterfall", "platform-fit",
                   "incident-evidence", "evidence-view", "api-contract",
-                  "claim-decision", "none")
+                  "claim-decision", "reachability-map", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")

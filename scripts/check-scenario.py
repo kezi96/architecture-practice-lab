@@ -43,6 +43,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           requirements judged against them
       claim-decision      a token's claims, the gates that validate it, and
                           the actions an application then allows or refuses
+      reachability-map    zones, the machines in them, the rules between
+                          them, and what each attempt does under those rules
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -4266,6 +4268,359 @@ def check_claim_decision(text, where, problems):
                    {p["id"] for p in parsed_perms}))
 
 
+# --- reachability-map --------------------------------------------------------
+
+NET_ID_RE = re.compile(r'\bid\s*:\s*"(net-[^"]+)"')
+END_ID_RE = re.compile(r'\bid\s*:\s*"(end-[^"]+)"')
+IDN_ID_RE = re.compile(r'\bid\s*:\s*"(id-[^"]+)"')
+RULE_ID_RE = re.compile(r'\bid\s*:\s*"(rule-[^"]+)"')
+TRY_ID_RE = re.compile(r'\bid\s*:\s*"(try-[^"]+)"')
+
+NODE_ZONE_RE = re.compile(r'\bin\s*:\s*"(net-[^"]+)"')
+LISTENS_RE = re.compile(r"\blistens\s*:\s*(null|\d+)")
+NODE_IDENTITY_RE = re.compile(r'\bidentity\s*:\s*(null|"(id-[^"]*)")')
+RULE_FROM_RE = re.compile(r'\bfrom\s*:\s*"([^"]+)"')
+RULE_TO_RE = re.compile(r'\bto\s*:\s*"(end-[^"]+)"')
+RULE_PORT_RE = re.compile(r"\bport\s*:\s*(\d+)")
+TRY_FROM_RE = re.compile(r'\bfrom\s*:\s*"(end-[^"]+)"')
+TRY_TO_RE = re.compile(r'\bto\s*:\s*"(end-[^"]+)"')
+RULE_IN_LIST_RE = re.compile(r'"(rule-[^"]+)"')
+
+PERMITTED_UNREACHABLE_RE = re.compile(r"requirePermittedButUnreachable\s*:\s*true")
+WRONG_PORT_RE = re.compile(r"requireWrongPort\s*:\s*true")
+WIDE_SOURCE_RE = re.compile(r"requireWideSource\s*:\s*true")
+
+#: The source that covers every zone. Written as a word rather than an address
+#: range, because the brief for this shape rules address arithmetic out.
+ANY_SOURCE = "any"
+
+
+def check_reachability_map(text, where, problems):
+    """Zones, the machines in them, the rules between them, and what is tried.
+
+    For an activity that teaches network reachability as a control separate
+    from identity and from what a destination permits. Every answer is
+    derived from the rules that are switched on, so what this checks is that
+    every reference resolves and that the board can show all three answers.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A machine whose zone is mistyped is in no zone, so no rule can ever
+      cover it as a source and it renders nowhere on the map. A rule to a
+      machine that listens on nothing is a rule to something that is never a
+      destination. An attempt naming a machine nobody declared cannot be
+      answered at all. And a state whose task asks for a path that none of
+      the rules it offers can create can never be completed: the learner
+      switches everything on and off and the Continue control never appears.
+
+    THE SEMANTIC RULES, AND WHY THEY ARE STRUCTURAL
+      Every attempt has to be reachable under SOME setting of the rules the
+      activity declares, or unreachable under some setting — an attempt whose
+      network answer can never move is a row that teaches nothing. The one
+      exception is deliberate and is opted into below.
+
+      And a state's required outcomes have to be achievable from the rules
+      that state offers, checked by trying every combination of them.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Whether the estate is a sensible estate, whether the rule list should
+      have denies and precedence, and whether a wildcard source is a good
+      idea. Those are the activity's own case and its own limits section.
+    """
+    zones = incident_blocks(bracket_region(text, "zones:"), NET_ID_RE)
+    nodes = incident_blocks(bracket_region(text, "nodes:"), END_ID_RE)
+    identities = incident_blocks(bracket_region(text, "identities:"),
+                                 IDN_ID_RE)
+    rules = incident_blocks(bracket_region(text, "rules:"), RULE_ID_RE)
+    attempts = incident_blocks(bracket_region(text, "attempts:"), TRY_ID_RE)
+
+    if not zones:
+        problems.append(
+            f"{where}: declares scenario type 'reachability-map' but defines "
+            f"no net- ids — the declaration or the content is wrong")
+        return None
+    if not nodes:
+        problems.append(
+            f"{where}: defines zones and no end- ids — there would be nothing "
+            f"in them")
+        return None
+
+    known_zones = set()
+    for ident, chunk in zones:
+        if ident in known_zones:
+            problems.append(f"{where}: two zones share the id {ident!r}")
+        known_zones.add(ident)
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+
+    known_identities = {i for i, _ in identities}
+    for ident, chunk in identities:
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+
+    # --- the machines ------------------------------------------------------
+    machines = {}
+    for ident, chunk in nodes:
+        if ident in machines:
+            problems.append(f"{where}: two machines share the id {ident!r}")
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        zone = NODE_ZONE_RE.search(chunk)
+        if not zone:
+            problems.append(
+                f"{where}: {ident} does not say which zone it is in, so no "
+                f"rule could ever cover it as a source")
+            continue
+        if zone.group(1) not in known_zones:
+            problems.append(
+                f"{where}: {ident} is in {zone.group(1)}, which is not a zone")
+            continue
+        listens = LISTENS_RE.search(chunk)
+        if not listens:
+            problems.append(
+                f"{where}: {ident} does not say which port it listens on — "
+                f"write null where it is only ever a source")
+            continue
+        who = NODE_IDENTITY_RE.search(chunk)
+        if not who:
+            problems.append(
+                f"{where}: {ident} does not say which identity it calls as — "
+                f"write null where it never calls anything")
+            continue
+        if who.group(2) and who.group(2) not in known_identities:
+            problems.append(
+                f"{where}: {ident} calls as {who.group(2)}, which no identity "
+                f"declares")
+        machines[ident] = {
+            "in": zone.group(1),
+            "listens": None if listens.group(1) == "null"
+            else int(listens.group(1)),
+            "identity": who.group(2),
+        }
+
+    for zone in sorted(known_zones):
+        if not any(m["in"] == zone for m in machines.values()):
+            problems.append(
+                f"{where}: zone {zone} holds no machine — it would be drawn "
+                f"empty on every state")
+
+    # --- what each destination permits -------------------------------------
+    permits = {}
+    permit_region = bracket_region(text, "permits:", "{", "}")
+    for match in re.finditer(r'"(end-[^"]+)"\s*:\s*\[([^\]]*)\]',
+                             permit_region):
+        if match.group(1) not in machines:
+            problems.append(
+                f"{where}: a permission list is declared for {match.group(1)}, "
+                f"which is not a machine")
+            continue
+        if machines[match.group(1)]["listens"] is None:
+            problems.append(
+                f"{where}: {match.group(1)} has a permission list and listens "
+                f"on nothing — it is never a destination")
+        listed = IDN_ID_RE.findall("id: " + match.group(2)) or \
+            re.findall(r'"(id-[^"]+)"', match.group(2))
+        for named in listed:
+            if named not in known_identities:
+                problems.append(
+                    f"{where}: {match.group(1)} permits {named}, which no "
+                    f"identity declares")
+        permits[match.group(1)] = listed
+    for ident, machine in sorted(machines.items()):
+        if machine["listens"] is not None and ident not in permits:
+            problems.append(
+                f"{where}: {ident} is a destination and has no permission "
+                f"list, so the identity column could not be answered for it")
+
+    # --- the rules ---------------------------------------------------------
+    parsed_rules = {}
+    wrong_port, wide = 0, 0
+    for ident, chunk in rules:
+        if not re.search(r'\bwhat\s*:\s*"', chunk):
+            problems.append(f"{where}: {ident} does not say why it exists")
+        source = RULE_FROM_RE.search(chunk)
+        target = RULE_TO_RE.search(chunk)
+        port = RULE_PORT_RE.search(chunk)
+        if not source or not target or not port:
+            problems.append(
+                f"{where}: {ident} does not declare a source, a destination "
+                f"and a port — a rule is all three")
+            continue
+        if source.group(1) != ANY_SOURCE and source.group(1) not in known_zones:
+            problems.append(
+                f"{where}: {ident} comes from {source.group(1)!r}, which is "
+                f"neither a zone nor {ANY_SOURCE!r}")
+            continue
+        if target.group(1) not in machines:
+            problems.append(
+                f"{where}: {ident} goes to {target.group(1)}, which is not a "
+                f"machine")
+            continue
+        if machines[target.group(1)]["listens"] is None:
+            problems.append(
+                f"{where}: {ident} goes to {target.group(1)}, which listens "
+                f"on nothing — no rule to it can ever create a path")
+            continue
+        parsed_rules[ident] = {"from": source.group(1),
+                               "to": target.group(1),
+                               "port": int(port.group(1))}
+        if int(port.group(1)) != machines[target.group(1)]["listens"]:
+            wrong_port += 1
+        if source.group(1) == ANY_SOURCE:
+            wide += 1
+
+    if not parsed_rules:
+        problems.append(
+            f"{where}: defines machines and no usable rule- ids — nothing "
+            f"could ever reach anything")
+        return None
+
+    # --- the attempts ------------------------------------------------------
+    parsed_tries = {}
+    for ident, chunk in attempts:
+        if not re.search(r'\bwhat\s*:\s*"', chunk):
+            problems.append(f"{where}: {ident} has no what")
+        source = TRY_FROM_RE.search(chunk)
+        target = TRY_TO_RE.search(chunk)
+        if not source or not target:
+            problems.append(
+                f"{where}: {ident} does not name both a source and a "
+                f"destination")
+            continue
+        if source.group(1) not in machines:
+            problems.append(
+                f"{where}: {ident} comes from {source.group(1)}, which is not "
+                f"a machine")
+            continue
+        if target.group(1) not in machines:
+            problems.append(
+                f"{where}: {ident} goes to {target.group(1)}, which is not a "
+                f"machine")
+            continue
+        if machines[target.group(1)]["listens"] is None:
+            problems.append(
+                f"{where}: {ident} goes to {target.group(1)}, which listens "
+                f"on nothing — nothing could ever reach it")
+            continue
+        parsed_tries[ident] = {"from": source.group(1), "to": target.group(1)}
+
+    if not parsed_tries:
+        problems.append(
+            f"{where}: defines rules and no try- ids — nothing on the board "
+            f"would ever be attempted")
+        return None
+
+    def path_exists(fields, live):
+        """Duplicated from activity.js: source zone, destination and port."""
+        for ident in live:
+            rule = parsed_rules.get(ident)
+            if not rule or rule["to"] != fields["to"]:
+                continue
+            if rule["port"] != machines[fields["to"]]["listens"]:
+                continue
+            if rule["from"] == ANY_SOURCE or \
+                    rule["from"] == machines[fields["from"]]["in"]:
+                return True
+        return False
+
+    every = list(parsed_rules)
+
+    # An attempt whose network answer cannot move under any setting is a row
+    # that teaches nothing: it says the same thing on every state.
+    for ident, fields in sorted(parsed_tries.items()):
+        if path_exists(fields, every) == path_exists(fields, []):
+            problems.append(
+                f"{where}: no setting of the rules changes whether {ident} "
+                f"has a path — its Network column can never move")
+
+    def permitted(fields):
+        return machines[fields["from"]]["identity"] in \
+            permits.get(fields["to"], [])
+
+    # THE ROW THE ACTIVITY EXISTS FOR: on some state, as it opens, an attempt
+    # the destination permits has no path to it. Checked per state rather than
+    # across every rule, because a rule that would give it a path may exist
+    # and be switched off — which is the whole point.
+    # Split on the opening brace of a state, whether or not the block
+    # begins on the next line. A checker that only recognised one
+    # formatting would silently check nothing on the other.
+    state_blocks = re.split(r"\n    \{", text)
+    if PERMITTED_UNREACHABLE_RE.search(text):
+        shown = False
+        for block in state_blocks:
+            found = re.search(r"\bon\s*:\s*\[([^\]]*)\]", block)
+            if not found:
+                continue
+            live = [r for r in RULE_IN_LIST_RE.findall(found.group(1))
+                    if r in parsed_rules]
+            if any(permitted(f) and not path_exists(f, live)
+                   for f in parsed_tries.values()):
+                shown = True
+                break
+        if not shown:
+            problems.append(
+                f"{where}: declares requirePermittedButUnreachable and on no "
+                f"state does an attempt its destination permits arrive "
+                f"without a path — identity and reachability could not be "
+                f"told apart on the board")
+
+    if WRONG_PORT_RE.search(text) and not wrong_port:
+        problems.append(
+            f"{where}: declares requireWrongPort and every rule names the "
+            f"port its destination listens on — the port could only ever be "
+            f"described")
+    if WIDE_SOURCE_RE.search(text) and not wide:
+        problems.append(
+            f"{where}: declares requireWideSource and no rule comes from "
+            f"{ANY_SOURCE!r} — over-broad could only ever be described")
+
+    # --- what each state offers, and what it asks for ----------------------
+    for listed in re.findall(r"\bon\s*:\s*\[([^\]]*)\]", text) + \
+            re.findall(r"\boffer\s*:\s*\[([^\]]*)\]", text):
+        for named in RULE_IN_LIST_RE.findall(listed):
+            if named not in parsed_rules:
+                problems.append(
+                    f"{where}: a state names {named}, which is not a usable "
+                    f"rule")
+    for named in set(re.findall(r'\battempt\s*:\s*"(try-[^"]+)"', text)):
+        if named not in parsed_tries:
+            problems.append(
+                f"{where}: a state makes {named}, which is not an attempt")
+
+    # THE ONE THAT MAKES A STATE IMPOSSIBLE TO COMPLETE. A task states the
+    # paths it wants; every combination of the rules that state offers is
+    # tried, and one of them has to satisfy all of them at once.
+    for block in state_blocks:
+        wants = re.findall(r'\battempt\s*:\s*"(try-[^"]+)"\s*,\s*'
+                           r"reach\s*:\s*(true|false)", block)
+        if not wants:
+            continue
+        offer = []
+        found = re.search(r"\boffer\s*:\s*\[([^\]]*)\]", block)
+        if found:
+            offer = [r for r in RULE_IN_LIST_RE.findall(found.group(1))
+                     if r in parsed_rules]
+        wanted = [(t, v == "true") for t, v in wants if t in parsed_tries]
+        met = False
+        for mask in range(1 << len(offer)):
+            live = [offer[at] for at in range(len(offer)) if mask & (1 << at)]
+            if all(path_exists(parsed_tries[t], live) == v
+                   for t, v in wanted):
+                met = True
+                break
+        if not met:
+            problems.append(
+                f"{where}: a state asks for paths that no setting of the "
+                f"rules it offers can produce — that state could never be "
+                f"completed")
+
+    return ("reachability-map",
+            [(i, r["from"], [r["to"]]) for i, r in sorted(parsed_rules.items())],
+            sorted(set(machines) | known_zones | set(parsed_tries)))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -4332,6 +4687,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines fld- or "
             f"chg- ids — declare 'api-contract' so the contract is actually "
             f"checked")
+    if NET_ID_RE.search(text) or RULE_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines net- or "
+            f"rule- ids — declare 'reachability-map' so the estate is "
+            f"actually checked")
     if CLM_ID_RE.search(text) or GATE_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines clm- or "
@@ -4375,6 +4735,7 @@ CHECKERS = {
     "evidence-view": check_evidence_view,
     "api-contract": check_api_contract,
     "claim-decision": check_claim_decision,
+    "reachability-map": check_reachability_map,
     "none": check_none,
 }
 

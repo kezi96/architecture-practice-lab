@@ -2491,6 +2491,204 @@ check("a scanner hiding behind 'none' is caught",
           "none", GOOD_SCANNER)))
 
 
+# --- reachability-map -------------------------------------------------------
+# Three zones, three machines, three rules and three attempts. Deliberately
+# not the shape the activity ships: one zone fewer and no wildcard source.
+
+GOOD_MAP = """
+  map: {
+    zones: [
+      { id: "net-out",  name: "Outside", outside: true, what: "Not ours." },
+      { id: "net-front", name: "Front",  what: "Where the site runs." },
+      { id: "net-back",  name: "Back",   what: "Where the store runs." }
+    ],
+
+    nodes: [
+      { id: "end-browser", name: "Browser", in: "net-out",   listens: null,
+        identity: "id-anon", what: "Somebody's browser." },
+      { id: "end-site",    name: "Site",    in: "net-front", listens: 443,
+        identity: "id-site", what: "The front end." },
+      { id: "end-store",   name: "Store",   in: "net-back",  listens: 5432,
+        identity: null,      what: "Where the data is." }
+    ],
+
+    identities: [
+      { id: "id-anon", name: "anonymous", what: "Nobody signed in." },
+      { id: "id-site", name: "site-account", what: "What the site calls as." }
+    ],
+
+    permits: {
+      "end-site":  ["id-anon"],
+      "end-store": ["id-site"]
+    },
+
+    rules: [
+      { id: "rule-in",    from: "net-out",   to: "end-site",  port: 443,
+        what: "The site has to be reachable." },
+      { id: "rule-store", from: "net-front", to: "end-store", port: 5432,
+        what: "The site has to read the store." },
+      { id: "rule-bad",   from: "net-front", to: "end-store", port: 9999,
+        what: "Somebody remembered the wrong port." },
+      { id: "rule-open",  from: "net-out",   to: "end-store", port: 5432,
+        what: "Written during an incident and never taken out." }
+    ],
+
+    attempts: [
+      { id: "try-in",    from: "end-browser", to: "end-site",  what: "Load it." },
+      { id: "try-read",  from: "end-site",    to: "end-store", what: "Read it." },
+      { id: "try-straight", from: "end-browser", to: "end-store",
+        what: "Connect straight to the store." }
+    ]
+  },
+
+  states: [
+    { on: [], attempt: "try-in", offer: ["rule-in"] },
+    { on: ["rule-in"], attempt: "try-read", offer: ["rule-store", "rule-bad"],
+      tasks: [ { wants: [ { attempt: "try-read", reach: true } ] } ] }
+  ],
+"""
+
+
+print("\n=== reachability-map =================================================")
+
+check("a sound map passes",
+      problems_from("reachability-map", GOOD_MAP) == [],
+      problems_from("reachability-map", GOOD_MAP))
+
+# --- the machines and where they are ----------------------------------------
+# THE ONE THAT PUTS A MACHINE IN NO ZONE, SO NO RULE CAN COVER IT.
+
+check("a machine in a zone nothing declares is caught",
+      any("which is not a zone" in p for p in problems_from(
+          "reachability-map", GOOD_MAP.replace('in: "net-back"',
+                                               'in: "net-side"'))))
+
+check("a machine that does not say what it listens on is caught",
+      any("write null where it is only ever a source" in p
+          for p in problems_from(
+              "reachability-map",
+              GOOD_MAP.replace("listens: null,\n        identity", "identity"))))
+
+check("a machine calling as an identity nothing declares is caught",
+      any("which no identity declares" in p for p in problems_from(
+          "reachability-map", GOOD_MAP.replace('identity: "id-site"',
+                                               'identity: "id-ghost"'))))
+
+check("a zone with nothing in it is caught",
+      any("it would be drawn empty" in p for p in problems_from(
+          "reachability-map",
+          GOOD_MAP.replace('{ id: "net-back",  name: "Back",   what: "Where '
+                           'the store runs." }',
+                           '{ id: "net-back",  name: "Back",   what: "Where '
+                           'the store runs." },\n      { id: "net-spare", '
+                           'name: "Spare", what: "Nothing here." }'))))
+
+# --- the destinations and what they permit ----------------------------------
+
+check("a destination with no permission list is caught",
+      any("the identity column could not be answered" in p
+          for p in problems_from(
+              "reachability-map",
+              GOOD_MAP.replace('"end-store": ["id-site"]', ""))))
+
+check("a permission list naming an identity nothing declares is caught",
+      any("which no identity declares" in p for p in problems_from(
+          "reachability-map", GOOD_MAP.replace('"end-store": ["id-site"]',
+                                               '"end-store": ["id-nobody"]'))))
+
+# --- the rules ---------------------------------------------------------------
+
+check("a rule from something that is neither a zone nor anywhere is caught",
+      any("neither a zone nor" in p for p in problems_from(
+          "reachability-map", GOOD_MAP.replace('from: "net-front", to: '
+                                               '"end-store", port: 5432',
+                                               'from: "everyone",  to: '
+                                               '"end-store", port: 5432'))))
+
+check("a rule to a machine that listens on nothing is caught",
+      any("no rule to it can ever create a path" in p for p in problems_from(
+          "reachability-map", GOOD_MAP.replace('to: "end-site",  port: 443',
+                                               'to: "end-browser", port: 443'))))
+
+check("a rule that does not declare all three parts is caught",
+      any("a rule is all three" in p for p in problems_from(
+          "reachability-map", GOOD_MAP.replace('to: "end-store", port: 5432,\n'
+                                               '        what: "The site has to '
+                                               'read the store."',
+                                               'what: "The site has to read '
+                                               'the store."'))))
+
+# --- the attempts ------------------------------------------------------------
+
+check("an attempt from a machine nothing declares is caught",
+      any("which is not\na machine" in p.replace(" ", " ") or
+          "which is not a machine" in p for p in problems_from(
+              "reachability-map", GOOD_MAP.replace('from: "end-site",    to: '
+                                                   '"end-store"',
+                                                   'from: "end-ghost",   to: '
+                                                   '"end-store"'))))
+
+# THE ONE THAT MAKES A ROW SAY THE SAME THING FOREVER: no rule anywhere in the
+# activity can change whether this attempt has a path.
+check("an attempt whose network answer can never move is caught",
+      any("can never move" in p for p in problems_from(
+          "reachability-map",
+          GOOD_MAP.replace('{ id: "rule-store", from: "net-front", to: '
+                           '"end-store", port: 5432,\n        what: "The site '
+                           'has to read the store." },', ""))))
+
+# THE ONE THAT MAKES A STATE IMPOSSIBLE TO COMPLETE: the task asks for a path
+# and the rules that state offers cannot produce it.
+check("a state asking for a path its own rules cannot produce is caught",
+      any("could never be completed" in p for p in problems_from(
+          "reachability-map",
+          GOOD_MAP.replace('offer: ["rule-store", "rule-bad"]',
+                           'offer: ["rule-bad"]'))))
+
+check("a state naming a rule nothing declares is caught",
+      any("which is not a usable\n    rule" in p or
+          "which is not a usable rule" in p for p in problems_from(
+              "reachability-map", GOOD_MAP.replace('on: ["rule-in"]',
+                                                   'on: ["rule-zzz"]'))))
+
+check("a state making an attempt nothing declares is caught",
+      any("which is not an attempt" in p for p in problems_from(
+          "reachability-map", GOOD_MAP.replace('attempt: "try-read"',
+                                               'attempt: "try-zzz"'))))
+
+# --- the opt-ins -------------------------------------------------------------
+
+check("a permitted-but-unreachable row is enforced when declared",
+      any("requirePermittedButUnreachable" in p for p in problems_from(
+          "reachability-map",
+          "  requirePermittedButUnreachable: true,\n" +
+          GOOD_MAP.replace('{ on: [], attempt: "try-in"',
+                           '{ on: ["rule-in", "rule-store", "rule-open"], '
+                           'attempt: "try-in"')
+          .replace('{ on: ["rule-in"], attempt: "try-read"',
+                   '{ on: ["rule-in", "rule-store", "rule-open"], '
+                   'attempt: "try-read"'))))
+
+check("and it passes when a state actually shows one",
+      not any("requirePermittedButUnreachable" in p for p in problems_from(
+          "reachability-map",
+          "  requirePermittedButUnreachable: true,\n" + GOOD_MAP)))
+
+check("a rule on the wrong port is enforced when declared",
+      any("requireWrongPort" in p for p in problems_from(
+          "reachability-map",
+          "  requireWrongPort: true,\n" +
+          GOOD_MAP.replace("port: 9999", "port: 5432"))))
+
+check("a source of anywhere is enforced when declared",
+      any("requireWideSource" in p for p in problems_from(
+          "reachability-map", "  requireWideSource: true,\n" + GOOD_MAP)))
+
+check("a map hiding behind 'none' is caught",
+      any("declare 'reachability-map'" in p for p in problems_from(
+          "none", GOOD_MAP)))
+
+
 # THE ONE THAT MADE THE FIRST VERSION OF THIS CHECKER WRONG: an id written
 # inside a worked example's copy is not a service, and a metric's id is not
 # where an incident's block ends.
