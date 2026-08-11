@@ -63,10 +63,12 @@ REQUIRED_METADATA = (
 #:   attribute-authority one entity's facts, and which system owns each
 #:   request-trace       ordered stages, and what stops a request at each
 #:   pattern-fit         cases, the patterns offered for each, and which fit
+#:   trust-boundary      parts of an estate, the flows over them, and what
+#:                       protects each leg
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "request-trace", "pattern-fit", "identity-flow",
-                  "deployment-view", "none")
+                  "deployment-view", "trust-boundary", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")

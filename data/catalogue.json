@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 7,
+    "activities": 8,
     "published": 1
   },
   "domains": [
@@ -174,6 +174,56 @@
       "status": "in-preparation",
       "publishedCount": 0,
       "activities": [
+        {
+          "id": "draw-the-boundary",
+          "title": "Draw the boundary",
+          "domain": "identity",
+          "slug": "draw-the-boundary",
+          "summary": "Seven parts of one estate, and a line you place yourself. Move a part across the line and the same three flows meet it in different places — which is how a trust boundary stops being a box drawn around a diagram and becomes a claim about where your assumptions stop holding.",
+          "learningObjectives": [
+            "Place a trust boundary on a small estate using a criterion you can defend: what the organisation operates and can apply controls to.",
+            "Read where a named flow crosses the boundary, and where both of its ends sit on the same side.",
+            "Name what a crossing has to establish — who is calling, on whose behalf, and what they may then do.",
+            "Keep network reachability, identity and the trust boundary apart, given a public endpoint inside the line and a private network that still demands a token.",
+            "Say why inside the line is not a place where checking stops, and why a party outside it can be a trusted colleague.",
+            "Predict how moving one part to a platform somebody else operates changes where evidence has to be presented."
+          ],
+          "topics": [
+            "trust boundaries",
+            "public endpoints and private networks",
+            "authentication and authorisation",
+            "least privilege",
+            "security controls",
+            "third-party and partner integration"
+          ],
+          "interactionTypes": [
+            "boundary canvas with two regions and a drawn line",
+            "moving a system across the boundary",
+            "running a named flow and computing its crossings",
+            "crossing markers placed on the boundary itself",
+            "selected-item readout beside the canvas",
+            "worked example with reducing support",
+            "unscored retrieval check",
+            "artefact export"
+          ],
+          "estimatedMinutes": 13,
+          "difficulty": "Intermediate",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-11",
+          "artefact": {
+            "name": "A trust boundary and its crossings",
+            "description": "Markdown: the boundary the learner ended with as an inside and an outside list, every crossing they read for themselves with the control that protects it, the four questions to ask at any crossing, the four things a boundary does not settle, and three lines about an estate of their own — the system, one crossing named end to end, and what protects it today. Nothing the learner did not produce is in it: a leg the activity selected as a worked example is not recorded, a leg that does not cross is not a crossing, and a blank field is dropped. The note states on its face that the estate is invented and simplified and that nothing in it is measured.",
+            "format": "markdown"
+          },
+          "accessibilityNotes": "The canvas is ordinary markup rather than a drawing, so it needs no separate text equivalent: the two regions are lists with headings, and every card carries, as text in reading order, its name, what kind of thing it is, how it is reachable and a visually hidden sentence saying which side of the boundary it is on, so a reader who cannot see the layout can still answer where a part sits. Every card, every move control, every leg and every crossing is a real button, so the whole canvas is operable from the keyboard and from a tap, with no drag, no hover and no pointer anywhere — moving a part across the line is a labelled button naming its destination rather than a drag, which is the one spatial action that would otherwise have no keyboard equivalent. Nothing is carried by colour: which side a part is on is position plus a sentence, a crossing carries the words Crosses here before it is a chip on the line, a leg carries the words Crosses the boundary or Both ends inside, an unrun leg says Not run yet, the selection marks are the words Selected, Shown for you, Sending end and Receiving end before they are an outline, the kinds of part are drawn with different border styles as well as named in words, and a block that asks for something is marked with the word TASK before it is an edge. A forced-colours block redraws every border, mark and label with system colour keywords and keeps the boundary itself the strongest line on the page. Nothing on the page is ever a disabled form control: a control that has done its work stays pressable so its reason can be read again, and a control with no job on the current state — the move controls, on the states where the boundary is given — is absent rather than inert. The cards wrap rather than scroll and nothing is given a fixed width, so the canvas cannot push the page sideways at 320px or at 400% zoom, and the layout is a single column until 62rem. Focus moves to the panel heading on each state change, to the task list once a worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: what was selected and which side it is on, what moved and where it went, how many legs crossed on the last run, the reason a step completed, and the number of closing lines the note carries. There is no motion to reduce — nothing moves and nothing is staged on a timer; moving a part between the regions is a redraw rather than an animation — so reduced motion removes a hover transition and loses no stage of the reading.",
+          "modelNotes": "Nothing here is simulated and nothing is measured. The estate is fixed data: seven parts and three named flows, each flow an ordered list of legs. Exactly one thing on the page is computed, and it is the thing the activity teaches — a leg crosses the boundary when one of its ends is inside and the other is outside, re-evaluated every time the learner moves a part. The only numbers shown are counts of legs that crossed. The estate is invented and no product or vendor is named. It is deliberately simplified, and the page says so beside it: no networks, no regions, no environments, no protocols and no configuration, and a real estate carries more. The three facts each part declares — who operates it, how it is reachable, and what it makes a caller prove — are kept as separate fields on purpose, because the lesson turns on them disagreeing: a part on a private network still demands a signed token, and a public endpoint sits inside the boundary. The boundary itself is deliberately not a field on any part; it exists only as the learner's placement, because a trust boundary is a claim about a design rather than a property a system owns.",
+          "scenario": {
+            "type": "trust-boundary"
+          },
+          "path": "domains/identity/activities/draw-the-boundary/index.html",
+          "standalone": "domains/identity/activities/draw-the-boundary/standalone.html"
+        },
         {
           "id": "who-are-you",
           "title": "Who are you, and who says so?",

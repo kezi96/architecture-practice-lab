@@ -46,6 +46,7 @@ STEPS = [
     ("test-pick-the-pipe.py", [], None, "teaching shape"),
     ("test-who-are-you.py", [], None, "teaching shape"),
     ("test-read-the-deployment-diagram.py", [], None, "teaching shape"),
+    ("test-draw-the-boundary.py", [], None, "teaching shape"),
 ]
 
 

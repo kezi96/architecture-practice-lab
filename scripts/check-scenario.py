@@ -27,6 +27,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           where a flow can stop without granting access
       deployment-view     nodes, what contains what, what communicates with
                           what, and how many copies are running
+      trust-boundary      the parts of an estate, the ordered flows over
+                          them, and what protects every leg
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -1191,6 +1193,223 @@ def check_deployment_view(text, where, problems):
             sorted(seen))
 
 
+# --- trust-boundary --------------------------------------------------------
+
+SYS_ID_RE = re.compile(r'\bid\s*:\s*"(sys-[^"]+)"')
+FLOW_ID_RE = re.compile(r'\bid\s*:\s*"(flow-[^"]+)"')
+LEG_ID_RE = re.compile(r'\bid\s*:\s*"(leg-[^"]+)"')
+BOUNDARY_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:sys|flow|leg)-[^"]+)"')
+FROM_RE = re.compile(r'\bfrom\s*:\s*"(sys-[^"]+)"')
+TO_RE = re.compile(r'\bto\s*:\s*"(sys-[^"]+)"')
+STATE_INSIDE_RE = re.compile(r'\binside\s*:\s*\[([^\]]*)\]')
+STATE_TARGET_RE = re.compile(r'\btarget\s*:\s*\[([^\]]*)\]')
+REQUIRE_INSIDE_LEG_RE = re.compile(r'requireControlledInsideLeg\s*:\s*true')
+REQUIRE_PRIVATE_RE = re.compile(r'requirePrivateWithIdentity\s*:\s*true')
+REQUIRE_PUBLIC_RE = re.compile(r'requirePublicOperated\s*:\s*true')
+REQUIRE_OUTSIDER_RE = re.compile(r'requireTrustedOutsider\s*:\s*"(sys-[^"]+)"')
+
+
+def boundary_blocks(text):
+    """(id, chunk) for every system, flow and leg, in order."""
+    marks = [(m.start(), m.group(1)) for m in BOUNDARY_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for index, (start, ident) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_trust_boundary(text, where, problems):
+    """The parts of an estate, the flows over them, and what protects each leg.
+
+    For an activity that teaches a learner to PLACE a trust boundary and read
+    what crosses it. Which legs cross is not in the data at all — it is
+    computed from where the learner drew the line — so what this checks is
+    that the data can answer the question honestly whichever way the line is
+    drawn.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A leg whose endpoint id is mistyped resolves to nothing, and "crosses"
+      is then computed from one real side and one absent one: the activity
+      quietly reports a crossing that is an artefact of a typo. A flow whose
+      legs do not join end to end is not a path, and the learner reads three
+      unrelated hops as a journey. A leg with no control produces an empty
+      answer to the one question the activity asks — what protects this? — and
+      a leg with no `raises` produces a crossing that raises nothing.
+
+    THE SEMANTIC RULE, AND WHY IT IS STRUCTURAL
+      EVERY leg carries a control, including the legs that never cross. A
+      schema that let an internal leg omit one would encode the misreading the
+      activity exists to remove: that being inside a boundary is itself a
+      protection. The opt-in below turns that from a convention into a
+      failure.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Where the boundary "should" go. That is the learner's judgement and the
+      activity's teaching, not a property of the estate. Nor is it checked
+      that every system appears in a flow: a part that no flow touches is a
+      legitimate thing to draw on an estate, and is often the interesting one.
+    """
+    blocks = boundary_blocks(text)
+    sys_blocks = [(i, c) for i, c in blocks if i.startswith("sys-")]
+    flow_blocks = [(i, c) for i, c in blocks if i.startswith("flow-")]
+    leg_blocks = [(i, c) for i, c in blocks if i.startswith("leg-")]
+
+    if not sys_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'trust-boundary' but defines no "
+            f"sys- ids — the declaration or the content is wrong")
+        return None
+    if not leg_blocks:
+        problems.append(
+            f"{where}: declares 'trust-boundary' and defines no leg- ids — an "
+            f"estate with nothing crossing it teaches nothing")
+        return None
+
+    # --- the parts ---------------------------------------------------------
+    seen, kind_of, operator_of, reach_of = set(), {}, {}, {}
+    for ident, chunk in sys_blocks:
+        if ident in seen:
+            problems.append(f"{where}: two systems share the id {ident!r}")
+        seen.add(ident)
+        for field in ("name", "kind", "operator", "reach", "identity"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(
+                    f"{where}: {ident} has no {field} — the three facts a "
+                    f"part declares are what keep reachability, identity and "
+                    f"the boundary apart")
+        kind = re.search(r'\bkind\s*:\s*"([^"]+)"', chunk)
+        kind_of[ident] = kind.group(1) if kind else "?"
+        operator = re.search(r'\boperator\s*:\s*"([^"]*)"', chunk)
+        operator_of[ident] = operator.group(1) if operator else ""
+        reach = re.search(r'\breach\s*:\s*"([^"]*)"', chunk)
+        reach_of[ident] = reach.group(1) if reach else ""
+
+    # --- the legs ----------------------------------------------------------
+    legs, ends = [], {}
+    for ident, chunk in leg_blocks:
+        if ident in ends:
+            problems.append(f"{where}: two legs share the id {ident!r}")
+        start = FROM_RE.search(chunk)
+        finish = TO_RE.search(chunk)
+        if not start or not finish:
+            problems.append(
+                f"{where}: {ident} does not name both of its ends")
+            continue
+        ends[ident] = (start.group(1), finish.group(1))
+        legs.append(ident)
+        for side in ends[ident]:
+            if side not in seen:
+                problems.append(
+                    f"{where}: {ident} reaches {side!r}, which no system "
+                    f"declares — a crossing computed against an absent side "
+                    f"is an artefact of a typo")
+        if ends[ident][0] == ends[ident][1]:
+            problems.append(
+                f"{where}: {ident} runs from a part to itself, which can "
+                f"never cross anything")
+        # THE RULE THAT MATTERS. Every leg, crossing or not.
+        for field in ("action", "control", "raises", "abuse"):
+            if not re.search(rf'\b{field}\s*:', chunk):
+                problems.append(
+                    f"{where}: {ident} declares no {field} — every leg "
+                    f"carries one, including the legs that never cross, "
+                    f"because a leg without a control would teach that being "
+                    f"inside a boundary is itself a protection")
+
+    # --- the flows join up -------------------------------------------------
+    # Sliced flow to flow rather than id to id: a flow's chunk has to contain
+    # its own legs, and boundary_blocks stops at the first of them.
+    flow_marks = [(m.start(), m.group(1)) for m in FLOW_ID_RE.finditer(text)]
+    flow_spans = []
+    for at, (start, ident) in enumerate(flow_marks):
+        end = flow_marks[at + 1][0] if at + 1 < len(flow_marks) else len(text)
+        flow_spans.append((ident, text[start:end]))
+
+    for ident, chunk in flow_spans:
+        mine = LEG_ID_RE.findall(chunk)
+        if not mine:
+            problems.append(f"{where}: {ident} has no legs")
+            continue
+        if not re.search(r'\bname\s*:\s*"', chunk):
+            problems.append(
+                f"{where}: {ident} has no name — a flow the panel cannot "
+                f"name is a flow the learner cannot be asked to run")
+        for first, second in zip(mine, mine[1:]):
+            if first not in ends or second not in ends:
+                continue
+            if ends[first][1] != ends[second][0]:
+                problems.append(
+                    f"{where}: in {ident}, {first} ends at "
+                    f"{ends[first][1]!r} and {second} starts at "
+                    f"{ends[second][0]!r} — the legs do not join, so this is "
+                    f"not one path")
+
+    # --- the boundaries each state names -----------------------------------
+    for match in list(STATE_INSIDE_RE.finditer(text)) + \
+            list(STATE_TARGET_RE.finditer(text)):
+        for ident in STRING_IN_LIST_RE.findall(match.group(1)):
+            if ident not in seen:
+                problems.append(
+                    f"{where}: a state places {ident!r} on one side of the "
+                    f"boundary, and no system declares it")
+
+    # --- the opt-ins, which are this activity's teaching held as data ------
+    inside_targets = [set(STRING_IN_LIST_RE.findall(m.group(1)))
+                      for m in STATE_TARGET_RE.finditer(text)]
+
+    if REQUIRE_INSIDE_LEG_RE.search(text):
+        controlled_inside = False
+        for target in inside_targets:
+            for ident in legs:
+                start, finish = ends[ident]
+                if start in target and finish in target:
+                    controlled_inside = True
+        if not controlled_inside:
+            problems.append(
+                f"{where}: declares requireControlledInsideLeg and no state "
+                f"asks for a boundary with a leg wholly inside it — the "
+                f"activity cannot show that inside is not a free pass")
+
+    if REQUIRE_PRIVATE_RE.search(text):
+        if not any("private" in reach_of[i].lower() for i in seen):
+            problems.append(
+                f"{where}: declares requirePrivateWithIdentity and no part "
+                f"is on a private network — reachability and identity cannot "
+                f"be shown to disagree")
+
+    if REQUIRE_PUBLIC_RE.search(text):
+        public_inside = False
+        for target in inside_targets:
+            for ident in target:
+                if "public" in reach_of.get(ident, "").lower():
+                    public_inside = True
+        if not public_inside:
+            problems.append(
+                f"{where}: declares requirePublicOperated and no state puts a "
+                f"public endpoint inside the boundary — the line would read "
+                f"as the edge of the network")
+
+    outsider = REQUIRE_OUTSIDER_RE.search(text)
+    if outsider:
+        who = outsider.group(1)
+        if who not in seen:
+            problems.append(
+                f"{where}: requireTrustedOutsider names {who!r}, which no "
+                f"system declares")
+        elif any(who in target for target in inside_targets):
+            problems.append(
+                f"{where}: requireTrustedOutsider names {who!r} and a state "
+                f"asks for it inside the boundary — the party that shows "
+                f"'outside' is not 'untrusted' has to stay outside")
+
+    return ("trust-boundary",
+            [(i, kind_of.get(i, "?"),
+              [f for f, t in [ends[l] for l in legs] if t == i]) for i in
+             sorted(seen)],
+            sorted(seen))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -1218,6 +1437,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines act- or "
             f"step- ids — declare 'identity-flow' so the flow is actually "
             f"checked")
+    if FLOW_ID_RE.search(text) or LEG_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines flow- or "
+            f"leg- ids — declare 'trust-boundary' so the estate is actually "
+            f"checked")
     if (NODE_ID_RE.search(text) or CONN_ID_RE.search(text)
             or INST_ID_RE.search(text)):
         problems.append(
@@ -1235,6 +1459,7 @@ CHECKERS = {
     "pattern-fit": check_pattern_fit,
     "identity-flow": check_identity_flow,
     "deployment-view": check_deployment_view,
+    "trust-boundary": check_trust_boundary,
     "none": check_none,
 }
 

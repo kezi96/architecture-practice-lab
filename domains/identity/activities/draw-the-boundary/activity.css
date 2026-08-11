@@ -1,0 +1,1037 @@
+/* =========================================================================
+   Draw the boundary — activity-specific styling only.
+
+   The teaching panel, the feedback block, the defined terms and the artefact
+   are styled by components/activity-kit.css, because they are shared. What is
+   specific here is the canvas, the line, the crossings, the flow, the readout
+   and the retrieval check.
+
+   THE LINE IS THE SUBJECT, SO THE LINE IS THE STRONGEST MARK ON THE PAGE.
+   `.boundary` is a dashed enclosure in the domain accent; the region above it
+   has no enclosure at all. That difference is the whole picture: one side is
+   a place with an edge you drew, the other is everything else.
+
+   NOTHING IS CARRIED BY COLOUR.
+     * which side a part is on — it is DRAWN in that region, which is
+       position, and every card carries the sentence as well;
+     * where a flow crosses — a chip on the line carrying the words "Crosses
+       here", and the leg row carrying "Crosses the boundary";
+     * whether a leg has been run — the words "Not run yet" until it has;
+     * what the selection has touched — the words Selected, Shown for you,
+       Sending end, Receiving end, and then a heavier outline;
+     * a block that asks for something — the word TASK, and then an edge.
+   Remove every colour from this page and the same reading is available.
+
+   NOTHING IS EVER WIDER THAN ITS SPACE. The cards wrap; nothing is given a
+   fixed width; every grid child may shrink.
+   ========================================================================= */
+
+[data-activity="draw-the-boundary"] .container {
+  max-width: 76rem;
+}
+
+/* `[hidden]` is a user-agent rule and ANY author `display` beats it. Several
+   things here are hidden by attribute and several of them are grids, flex
+   rows or `.button`s, so state it once for all of them. The attribute is
+   repeated to take this to (0,3,0), which no rule in this file can lose to
+   whatever order it is written in. */
+[data-activity="draw-the-boundary"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout: the canvas beside the panel, stacked when there is no room
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .boundary-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+[data-activity="draw-the-boundary"] .boundary-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="draw-the-boundary"] .boundary-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="draw-the-boundary"] .boundary-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="draw-the-boundary"] .boundary-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The canvas
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .canvas {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+  min-width: 0;
+}
+
+[data-activity="draw-the-boundary"] .canvas__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="draw-the-boundary"] .canvas__note {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The two regions
+   -------------------------------------------------------------------------
+   Outside has no enclosure, because it is not a place — it is everything the
+   line does not contain. Inside is drawn by the line itself, below.
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .zone__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .zone__systems {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-the-boundary"] .zone__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .zone--outside {
+  padding-bottom: var(--space-4);
+}
+
+/* THE LINE. A dashed enclosure in the domain accent, and the only thing on
+   the page drawn that way. */
+[data-activity="draw-the-boundary"] .boundary {
+  position: relative;
+  padding: var(--space-3);
+  border: 3px dashed var(--colour-accent);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface);
+}
+
+/* -------------------------------------------------------------------------
+   The crossings, drawn across the line
+   -------------------------------------------------------------------------
+   A crossing happens AT the boundary, so the chip sits on it: pulled up by
+   half its own height so the dashed edge runs behind it, and filled with the
+   canvas colour so the line appears interrupted at exactly the point the
+   flow goes through. If the pull-up is ever lost, the chips sit at the top
+   inside the line, which is still the right place.
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .crossings {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-3) - 1.1rem) 0 var(--space-3);
+  padding: 0;
+}
+
+[data-activity="draw-the-boundary"] .crossing__self {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+  min-height: 2.2rem;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-the-boundary"] .crossing__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-the-boundary"] .crossing__self:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="draw-the-boundary"] .crossing__word {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-the-boundary"] .crossing__leg {
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .crossing[data-mark] > .crossing__self {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-the-boundary"] .crossings__note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   One part of the estate
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .system {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 12rem;
+  max-width: 18rem;
+  min-width: 0;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+/* The kind of thing a part is, as a second carrier beside the word on the
+   card: a person is dashed, a third party doubled, and what the organisation
+   runs is plain. */
+[data-activity="draw-the-boundary"] .system[data-kind="person"] {
+  border-style: dashed;
+}
+
+[data-activity="draw-the-boundary"] .system[data-kind="partner"] {
+  border-style: double;
+  border-width: 3px;
+}
+
+[data-activity="draw-the-boundary"] .system[data-kind="store"] {
+  border-left-width: 5px;
+}
+
+[data-activity="draw-the-boundary"] .system__self {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-the-boundary"] .system__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-the-boundary"] .system__self:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="draw-the-boundary"] .system__name {
+  font-weight: 650;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+[data-activity="draw-the-boundary"] .system__kind,
+[data-activity="draw-the-boundary"] .system__reach {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .system__kind {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-activity="draw-the-boundary"] .system__badge {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-the-boundary"] .system[data-mark] {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-the-boundary"] .system[data-mark="worked"] {
+  outline-style: double;
+  outline-width: 4px;
+}
+
+[data-activity="draw-the-boundary"] .system[data-mark="end"] {
+  outline-width: 2px;
+  outline-style: dashed;
+}
+
+/* The move control. Present only where the state asks for a boundary, and it
+   names its destination rather than saying "move". */
+[data-activity="draw-the-boundary"] .system__move {
+  align-self: stretch;
+  min-height: var(--target);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--colour-border);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: var(--colour-accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+[data-activity="draw-the-boundary"] .system__move:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-the-boundary"] .system__move:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: -3px;
+}
+
+/* -------------------------------------------------------------------------
+   The flow
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .flow {
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="draw-the-boundary"] .flow__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+}
+
+[data-activity="draw-the-boundary"] .flow__actions {
+  margin-bottom: var(--space-3);
+}
+
+[data-activity="draw-the-boundary"] .flow__legs {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  counter-reset: leg;
+}
+
+[data-activity="draw-the-boundary"] .leg__self {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-the-boundary"] .leg__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-the-boundary"] .leg__self:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="draw-the-boundary"] .leg__order {
+  font-size: var(--text-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .leg__ends {
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .leg__action {
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .leg__verdict {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+/* A crossing leg is marked by its word first and by a heavier left edge
+   second. The two legs that do not cross keep the plain edge, so the row
+   reads the same way the canvas does. */
+[data-activity="draw-the-boundary"] .leg__verdict[data-verdict="crosses"] {
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-the-boundary"] .leg[data-verdict="crosses"] > .leg__self {
+  border-left-style: double;
+  border-left-width: 7px;
+  border-left-color: var(--colour-accent);
+}
+
+[data-activity="draw-the-boundary"] .leg[data-mark] > .leg__self {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-the-boundary"] .leg[data-mark="worked"] > .leg__self {
+  outline-style: double;
+  outline-width: 4px;
+}
+
+/* -------------------------------------------------------------------------
+   The readout — the layer that identifies what is selected
+   -------------------------------------------------------------------------
+   In the teaching panel, level with the canvas rather than under it, so
+   looking at a card and reading what it demands is one movement of the eye.
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .readout {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-the-boundary"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-the-boundary"] .readout__verdict {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .readout__verdict[data-verdict="crosses"] {
+  border-left-style: double;
+  border-left-width: 6px;
+  border-left-color: var(--colour-accent);
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .readout__fact {
+  display: grid;
+  gap: 0.05rem;
+  margin-top: var(--space-2);
+}
+
+[data-activity="draw-the-boundary"] .readout__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .readout__value {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   A block that asks for something
+   -------------------------------------------------------------------------
+   The panel is mostly explanation. One treatment marks every block in this
+   activity that asks — the panel's task list, the retrieval check and the
+   learner's own three lines — and nothing else wears it. The word TASK is
+   the carrier; the edge is a second copy of it. Deliberately not a tone: an
+   amber or a red would read as something having gone wrong.
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .task-block {
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+}
+
+[data-activity="draw-the-boundary"] .task-block__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-the-boundary"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-the-boundary"] .tasks__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-the-boundary"] .task {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="draw-the-boundary"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The blocks in the workspace column
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .found,
+[data-activity="draw-the-boundary"] .key-terms,
+[data-activity="draw-the-boundary"] .recap,
+[data-activity="draw-the-boundary"] .retrieval,
+[data-activity="draw-the-boundary"] .own-work {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+/* The three that only ever explain: a quiet grouping and no more. The two
+   that ask take their border from the task treatment instead. */
+[data-activity="draw-the-boundary"] .found,
+[data-activity="draw-the-boundary"] .key-terms,
+[data-activity="draw-the-boundary"] .recap {
+  border: 1px solid var(--colour-border);
+}
+
+[data-activity="draw-the-boundary"] .found__title,
+[data-activity="draw-the-boundary"] .key-terms__title,
+[data-activity="draw-the-boundary"] .recap__title,
+[data-activity="draw-the-boundary"] .retrieval__title,
+[data-activity="draw-the-boundary"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="draw-the-boundary"] .found__lead,
+[data-activity="draw-the-boundary"] .retrieval__lead,
+[data-activity="draw-the-boundary"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .found__list,
+[data-activity="draw-the-boundary"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .found__list > li,
+[data-activity="draw-the-boundary"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-the-boundary"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="draw-the-boundary"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="draw-the-boundary"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="draw-the-boundary"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="draw-the-boundary"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="draw-the-boundary"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The retrieval check
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .retrieval__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .retrieval__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-the-boundary"] .check {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-the-boundary"] .check__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .check__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="draw-the-boundary"] .check__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="draw-the-boundary"] .check__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-the-boundary"] .check__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="draw-the-boundary"] .check__option[data-state="fits"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="draw-the-boundary"] .check__option[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="draw-the-boundary"] .check__mark {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .check__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .check__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="draw-the-boundary"] .check__why[data-tone="warn"] {
+  border-left-style: dashed;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The learner's own estate
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="draw-the-boundary"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="draw-the-boundary"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-the-boundary"] .control__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .control__state[data-filled="yes"] {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="draw-the-boundary"] .own-work__summary {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .own-work__preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--tone-affirm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-the-boundary"] .own-work__preview-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .own-work__preview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-the-boundary"] .own-work__preview-list > li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-the-boundary"] .own-work__preview-label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .own-work__preview-value {
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .own-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="draw-the-boundary"] .own-work__confirm {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .own-work__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-the-boundary"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="draw-the-boundary"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="draw-the-boundary"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-the-boundary"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* -------------------------------------------------------------------------
+   The objectives box
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="draw-the-boundary"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="draw-the-boundary"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-the-boundary"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-the-boundary"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------
+   There is no motion in this activity: nothing moves, nothing is staged on a
+   timer, and every state of the canvas is drawn the instant it is asked for.
+   Moving a part between the regions is a redraw, not an animation, so a
+   learner who has turned motion off sees exactly the same sequence. The only
+   thing that changes over time is a hover tint, and that is what is turned
+   off here.
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-the-boundary"] .system__self,
+[data-activity="draw-the-boundary"] .system__move,
+[data-activity="draw-the-boundary"] .leg__self,
+[data-activity="draw-the-boundary"] .crossing__self,
+[data-activity="draw-the-boundary"] .check__option {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="draw-the-boundary"] .system__self,
+  [data-activity="draw-the-boundary"] .system__move,
+  [data-activity="draw-the-boundary"] .leg__self,
+  [data-activity="draw-the-boundary"] .crossing__self,
+  [data-activity="draw-the-boundary"] .check__option {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   -------------------------------------------------------------------------
+   Custom properties are not honoured here, so anything a tint was carrying is
+   redrawn with system colour keywords. The words are untouched, because they
+   were never a tint in the first place.
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="draw-the-boundary"] .canvas,
+  [data-activity="draw-the-boundary"] .system,
+  [data-activity="draw-the-boundary"] .leg__self,
+  [data-activity="draw-the-boundary"] .check,
+  [data-activity="draw-the-boundary"] .readout,
+  [data-activity="draw-the-boundary"] .principle {
+    border-color: CanvasText;
+  }
+
+  /* The line stays the strongest mark on the page. */
+  [data-activity="draw-the-boundary"] .boundary,
+  [data-activity="draw-the-boundary"] .crossing__self {
+    border-color: Highlight;
+  }
+
+  [data-activity="draw-the-boundary"] .system[data-mark],
+  [data-activity="draw-the-boundary"] .leg[data-mark] > .leg__self,
+  [data-activity="draw-the-boundary"] .crossing[data-mark] > .crossing__self {
+    outline-color: Highlight;
+  }
+
+  [data-activity="draw-the-boundary"] .system__badge,
+  [data-activity="draw-the-boundary"] .system__move,
+  [data-activity="draw-the-boundary"] .crossing__word,
+  [data-activity="draw-the-boundary"] .readout__source,
+  [data-activity="draw-the-boundary"] .task-block__label {
+    color: Highlight;
+  }
+
+  [data-activity="draw-the-boundary"] .task-block {
+    border-color: CanvasText;
+    border-left-color: Highlight;
+  }
+}

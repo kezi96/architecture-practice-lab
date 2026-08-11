@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/identity/activities/draw-the-boundary. Rebuild with scripts/check-all.py --fix. -->
+
+  <title>Draw the boundary — Architecture Practice Lab</title>
+  <meta name="description" content="Seven parts of one estate, and a line you place yourself. Move a part across the line and the same three flows meet it in different places — which is how a trust boundary stops being a box drawn around a diagram and becomes a claim about where your assumptions stop holding.">
+  <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://utman5454.github.io/architecture-practice-lab/domains/identity/activities/draw-the-boundary/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Architecture Practice Lab">
+  <meta property="og:title" content="Draw the boundary">
+  <meta property="og:description" content="Seven parts of one estate, and a line you place yourself. Move a part across the line and the same three flows meet it in different places — which is how a trust boundary stops being a box drawn around a diagram and becomes a claim about where your assumptions stop holding.">
+  <meta property="og:url" content="https://utman5454.github.io/architecture-practice-lab/domains/identity/activities/draw-the-boundary/">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Draw the boundary">
+  <meta name="twitter:description" content="Seven parts of one estate, and a line you place yourself. Move a part across the line and the same three flows meet it in different places — which is how a trust boundary stops being a box drawn around a diagram and becomes a claim about where your assumptions stop holding.">
+
+  <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="../../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../../assets/css/domains.css">
+  <link rel="stylesheet" href="../../../../assets/css/site.css">
+  <link rel="stylesheet" href="../../../../components/activity-shell.css">
+  <link rel="stylesheet" href="../../../../components/activity-kit.css">
+  <link rel="stylesheet" href="activity.css">
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../components/activity-shell.js" defer></script>
+  <script src="../../../../components/activity-fullscreen.js" defer></script>
+  <script src="../../../../components/copy-activity.js" defer></script>
+  <script src="../../../../components/artefact-export.js" defer></script>
+  <script src="../../../../components/term-tip.js" defer></script>
+  <script src="copy.js" defer></script>
+  <script src="activity.js" defer></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+
+      <a class="brand" href="../../../../index.html" aria-label="Architecture Practice Lab, home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="2"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+          <rect x="9" y="9" width="14" height="14" rx="1"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+        </svg>
+        <span>
+          <span class="brand__name">Architecture Practice Lab</span>
+          <span class="brand__tagline">Practise the method. Take the artefact to work.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="site-nav" hidden>
+        <svg class="nav-toggle__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="../../../../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/systems/index.html">Systems</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/integration/index.html">Integration</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/identity/index.html" aria-current="page">Identity</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/data/index.html">Data</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/runtime/index.html">Runtime</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/platforms/index.html">Platforms</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/reliability/index.html">Reliability</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/decisions/index.html">Decisions</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/discovery/index.html">Discovery</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="../../../../index.html">Home</a></li>
+        <li><a href="../../../../index.html#domains">Domains</a></li>
+        <li><a href="../../../../domains/identity/index.html">Identity and Security</a></li>
+        <li aria-current="page">Draw the boundary</li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- =====================================================================
+         Draw the boundary — the contents of <main> and nothing else.
+
+         scripts/build-pages.py wraps this in the shared chrome to make
+         index.html; scripts/build-standalone.py builds the embeddable copy
+         from the same file. Neither generated file is edited by hand.
+
+         THE WORKSPACE IS A BOUNDARY CANVAS: two regions, an actual drawn line
+         between them, and the systems sitting on one side or the other. Which
+         side a system is on IS its membership rather than a picture of it, so
+         moving a card between regions redraws the boundary.
+
+         WHY TWO REGIONS AND A LINE, AND NOT SOMETHING ELSE.
+         The thing this activity teaches is a LINE — where the assumptions
+         stop holding — and the only question worth asking of a line is what
+         crosses it. A representation with two sides and a frontier answers
+         "does this leg cross?" by POSITION, before any sentence does, and it
+         makes the one manipulation that matters — moving a part from one side
+         to the other — a physical act with a countable consequence.
+
+         WHAT WAS REJECTED, AND WHY.
+           * Read the deployment diagram's nested boxes. Nesting answers "what
+             runs inside what". A trust boundary is not containment: the Admin
+             console is inside the line and reachable from the internet, and
+             nesting has no way to say that. Two things drawn as nested boxes
+             would teach the boundary as a location.
+           * Follow one order's estate diagram and Read the address's staged
+             trace. Both answer "what happens next". Here the ordering of the
+             legs is given and uninteresting; what changes is which of them
+             meets the line, and a trace has no line.
+           * Pick the pipe's workbench and Who are you's swimlanes. Both put
+             the emphasis on the exchange between two parties. The exchange
+             here is fixed — the same three legs run every time — and the
+             variable is the boundary, which neither representation has.
+           * Drawn connector lines between the cards. A line from a card in
+             one region to a card in the other has to be routed, and at 320px
+             it has to be routed badly. The crossing is drawn where it
+             actually happens instead: ON the boundary, as a control sitting
+             across the line, which is both truthful and free of geometry.
+
+         THE THREE LAYERS, KEPT APART.
+           the canvas    SHOWS the arrangement: which side each part is on,
+                         and where the current flow meets the line
+           the readout   IDENTIFIES what is selected: a part and its three
+                         separate facts, or a leg and what protects it
+           the panel     NAMES the principle, once the learner has seen it
+         None of the three restates another. The second and third are drawn
+         in the same column, beside the first, so reading what was selected
+         never means scrolling away from it.
+
+         NO SEPARATE TEXT EQUIVALENT IS NEEDED, because the canvas is ordinary
+         markup rather than a drawing. Every card carries, as text in reading
+         order: its name, what kind of thing it is, how it is reachable, and a
+         sentence saying which side of the boundary it is on. Every crossing
+         carries the words "Crosses here" before it is a chip on a line.
+
+         NOTHING IS EVER DISABLED. Every card and every leg is selectable from
+         the first state to the last. The move controls are the one thing that
+         comes and goes, and only because a state where the boundary is given
+         has no move to make — a control with no job is absent rather than
+         inert.
+         ===================================================================== -->
+
+    <div data-activity="draw-the-boundary" data-term-tips
+         data-reset-message="Cleared. Back to the first step, with no boundary drawn.">
+
+    <section class="section" aria-labelledby="db-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--colour-accent)">
+          Identity and Security
+        </p>
+        <h1 id="db-heading">Draw the boundary</h1>
+        <p class="hero__lead" data-hook="lead"></p>
+
+        <aside class="objectives" data-hook="objectives"
+               aria-labelledby="db-objectives-title" hidden>
+          <h2 class="objectives__title" id="db-objectives-title"
+              data-hook="objectives-title"></h2>
+          <p class="objectives__lead" data-hook="objectives-lead"></p>
+          <ul class="objectives__list" data-hook="objectives-list"></ul>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="db-workspace-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="db-workspace-heading" class="visually-hidden">The boundary canvas</h2>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The canvas is drawn in your browser, so it cannot work with
+              JavaScript switched off.
+            </p>
+          </div>
+        </noscript>
+
+        <div class="boundary-layout">
+
+          <div class="boundary-workspace">
+
+            <!-- ============ the canvas ============ -->
+            <section class="canvas" data-hook="canvas"
+                     aria-labelledby="db-canvas-title">
+              <h3 class="canvas__title" id="db-canvas-title"
+                  data-hook="canvas-title"></h3>
+              <p class="canvas__note" data-hook="canvas-note"></p>
+
+              <!-- Outside first, because the flows in this activity all begin
+                   out here and reading order should follow them in. -->
+              <div class="zone zone--outside" aria-labelledby="db-outside-title">
+                <h4 class="zone__title" id="db-outside-title"
+                    data-hook="outside-title"></h4>
+                <ul class="zone__systems" data-hook="outside"
+                    aria-labelledby="db-outside-title"></ul>
+                <p class="zone__empty" data-hook="outside-empty" hidden></p>
+              </div>
+
+              <!-- THE LINE ITSELF. Its border is the boundary; the crossings
+                   sit across that border, which is where they happen. -->
+              <div class="boundary" data-hook="boundary"
+                   aria-labelledby="db-inside-title">
+
+                <ul class="crossings" data-hook="crossings"
+                    aria-labelledby="db-crossings-title"></ul>
+                <h4 class="crossings__title visually-hidden" id="db-crossings-title"
+                    data-hook="crossings-title"></h4>
+                <p class="crossings__note" data-hook="crossings-note"></p>
+
+                <div class="zone zone--inside">
+                  <h4 class="zone__title" id="db-inside-title"
+                      data-hook="inside-title"></h4>
+                  <ul class="zone__systems" data-hook="inside"
+                      aria-labelledby="db-inside-title"></ul>
+                  <p class="zone__empty" data-hook="inside-empty" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <!-- ============ the flow ============
+                 One row per leg, in order. A row says what happens and says
+                 nothing about whether it crosses until the learner has run
+                 it: the crossing is the consequence of an action, not a
+                 label waiting on the page. -->
+            <section class="flow" data-hook="flow" hidden
+                     aria-labelledby="db-flow-title">
+              <h3 class="flow__title" id="db-flow-title" data-hook="flow-title"></h3>
+              <div class="flow__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="run"></button>
+              </div>
+              <ol class="flow__legs" data-hook="legs"
+                  aria-labelledby="db-flow-title"></ol>
+            </section>
+
+            <!-- ============ the crossings the learner read ============
+                 Their own work, and the only crossings the note reports. A
+                 crossing the activity selected for them never appears here. -->
+            <section class="found" data-hook="found" hidden
+                     aria-labelledby="db-found-title">
+              <h3 class="found__title" id="db-found-title"
+                  data-hook="found-title"></h3>
+              <p class="found__lead" data-hook="found-lead"></p>
+              <ul class="found__list" data-hook="found-list"></ul>
+            </section>
+
+            <!-- ============ key terms ============
+                 Only on the states that introduce something. THE PRIMARY
+                 DEFINITION LIVES HERE, visibly, never behind a hover. -->
+            <section class="key-terms" data-hook="key-terms" hidden
+                     aria-labelledby="db-key-terms-title">
+              <h3 class="key-terms__title" id="db-key-terms-title"
+                  data-hook="key-terms-title"></h3>
+              <div class="key-terms__list" data-hook="key-terms-list"></div>
+            </section>
+
+            <!-- ============ the recap ============ -->
+            <section class="recap" data-hook="recap" hidden
+                     aria-labelledby="db-recap-ask-title">
+              <h3 class="recap__title" id="db-recap-ask-title"
+                  data-hook="recap-ask-title"></h3>
+              <ul class="recap__list" data-hook="recap-ask"></ul>
+              <h3 class="recap__title recap__title--limits" id="db-recap-limits-title"
+                  data-hook="recap-limits-title"></h3>
+              <ul class="recap__list recap__list--limits" data-hook="recap-limits"
+                  aria-labelledby="db-recap-limits-title"></ul>
+            </section>
+
+            <!-- ============ the retrieval check ============
+                 Four unscored items on the recap. It asks, so it wears the
+                 task treatment. -->
+            <section class="retrieval task-block" data-hook="retrieval" hidden
+                     aria-labelledby="db-retrieval-title">
+              <p class="task-block__label" data-hook="retrieval-label"></p>
+              <h3 class="retrieval__title" id="db-retrieval-title"
+                  data-hook="retrieval-title"></h3>
+              <p class="retrieval__lead" data-hook="retrieval-lead"></p>
+              <p class="retrieval__progress" data-hook="retrieval-progress"></p>
+              <ol class="retrieval__list" data-hook="retrieval-list"></ol>
+            </section>
+
+            <!-- ============ the learner's own estate ============
+                 It asks, so it wears the same treatment. The fields answer
+                 while they are typed into: a word beside each, a count under
+                 them, and the note's own lines below that. -->
+            <section class="own-work task-block" data-hook="own-work" hidden
+                     aria-labelledby="db-own-title">
+              <p class="task-block__label" data-hook="own-label"></p>
+              <h3 class="own-work__title" id="db-own-title" data-hook="own-title"></h3>
+              <p class="own-work__lead" data-hook="own-lead"></p>
+              <div class="own-work__fields" data-hook="own-fields"></div>
+              <p class="own-work__summary" data-hook="own-summary"></p>
+
+              <div class="own-work__preview" data-hook="own-preview" hidden
+                   aria-labelledby="db-own-preview-title">
+                <h4 class="own-work__preview-title" id="db-own-preview-title"
+                    data-hook="own-preview-title"></h4>
+                <ul class="own-work__preview-list"
+                    data-hook="own-preview-list"></ul>
+              </div>
+
+              <div class="own-work__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="own-go"></button>
+              </div>
+              <p class="own-work__confirm" data-hook="own-confirm" hidden></p>
+              <p class="own-work__note" data-hook="own-note"></p>
+            </section>
+
+          </div>
+
+          <!-- ============ the teaching panel ============ -->
+          <aside class="estate-panel" aria-labelledby="db-panel-title">
+
+            <p class="estate-panel__signal" data-hook="signal" hidden>
+              <strong>Concept</strong>
+              <span class="estate-panel__signal-sep" aria-hidden="true">·</span>
+              <span data-hook="signal-text"></span>
+            </p>
+
+            <h3 class="estate-panel__title" id="db-panel-title"
+                data-hook="panel-title" tabindex="-1"></h3>
+
+            <div class="estate-panel__body prose" data-hook="panel-body"></div>
+
+            <p class="prose" data-hook="hint" hidden></p>
+
+            <!-- ============ the readout ============
+                 The layer that IDENTIFIES, beside the canvas rather than
+                 under it, so looking at a card and reading what it demands
+                 is one movement of the eye. -->
+            <section class="readout" data-hook="readout"
+                     aria-labelledby="db-readout-title">
+              <h4 class="readout__title" id="db-readout-title"
+                  data-hook="readout-title"></h4>
+              <p class="readout__empty" data-hook="readout-empty"></p>
+              <div class="readout__body" data-hook="readout-body" hidden></div>
+            </section>
+
+            <!-- ============ the one place that asks ============
+                 The panel is mostly explanation, so the block that wants
+                 something is marked. The same `task-block` treatment marks
+                 the retrieval check and the learner's own three lines, and
+                 nothing that only explains wears it. -->
+            <section class="tasks task-block" data-hook="tasks" hidden
+                     aria-labelledby="db-tasks-title">
+              <!-- The marker and the labelling heading are one element.
+                   tabindex="-1" so the activity can send the learner here
+                   when a demonstration has just finished. -->
+              <h4 class="tasks__title task-block__label" id="db-tasks-title"
+                  data-hook="tasks-title" tabindex="-1"></h4>
+              <ol class="tasks__list" data-hook="tasks-list"></ol>
+            </section>
+
+            <div class="feedback" data-hook="feedback" hidden></div>
+
+            <div class="principle" data-hook="principle" hidden></div>
+
+            <div class="prose" data-hook="closing" hidden></div>
+
+            <p class="estate-panel__next" data-hook="next-lead" hidden></p>
+
+            <div class="estate-panel__actions" data-hook="actions">
+              <button class="button button--primary" type="button"
+                      data-hook="advance"></button>
+            </div>
+
+            <p class="estate-panel__progress" data-hook="progress"></p>
+
+          </aside>
+
+        </div>
+
+        <!-- Announced, not shown: everything it says is already in the
+             readout beside it. -->
+        <p class="activity__status visually-hidden" data-activity-status
+           role="status"></p>
+
+        <div class="activity__actions activity__actions--quiet">
+          <button type="button" data-variant="secondary" data-activity-reset>
+            Start again
+          </button>
+        </div>
+
+        <!-- ============ the artefact ============ -->
+        <div class="artefact" data-artefact-export data-phase="pending">
+          <h3 class="artefact__title">Take this away</h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note>
+            Markdown, so it pastes into a repository, a wiki or a ticket.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    </div>
+
+    <!-- Utility controls, last inside <main> so they do not sit in a section
+         that starts hidden: somebody reusing this should not have to work
+         through the activity to expand or copy it. Full screen travels into an
+         exported copy; Copy and Download do not. Both blocks are generated —
+         see scripts/aplbuild.py. -->
+    <div class="section" data-activity-utilities>
+      <div class="container">
+        <div class="activity-utilities">
+        <div class="activity-utilities__viewing" data-activity-fullscreen>
+          <button type="button" data-fullscreen-toggle aria-pressed="false">
+            Full screen
+          </button>
+        </div>
+        <div class="activity-utilities__trainer" data-activity-export>
+          <button type="button" data-copy-activity="standalone.html">
+            Copy activity HTML
+          </button>
+          <!-- A plain link, deliberately. The browser fetches the committed
+               artefact itself, so this needs no script, keeps working with
+               scripting unavailable, and cannot drift from what Copy puts on
+               the clipboard, because there is no second code path. -->
+          <a class="activity-utilities__download" href="standalone.html"
+             download="draw-the-boundary.html" data-download-activity>
+            Download activity HTML
+          </a>
+          <p class="activity-utilities__note" data-copy-activity-note>
+            Reusing this elsewhere? Take the activity as one self-contained
+            block of HTML, on the clipboard or as a file. Either way it is
+            scoped so it will not disturb the page you put it into.
+          </p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+
+        <div>
+          <h2>Architecture Practice Lab</h2>
+          <p class="text-muted">Practise technical architecture in the browser. Every activity is self-contained, openly licensed, and ends with something you can take to work.</p>
+        </div>
+
+        <div>
+          <h2>Domains</h2>
+          <ul>
+            <li><a href="../../../../domains/systems/index.html">Systems and Landscapes</a></li>
+            <li><a href="../../../../domains/integration/index.html">Integration and Interfaces</a></li>
+            <li><a href="../../../../domains/identity/index.html">Identity and Security</a></li>
+            <li><a href="../../../../domains/data/index.html">Data and Ownership</a></li>
+            <li><a href="../../../../domains/runtime/index.html">Runtime and Infrastructure</a></li>
+            <li><a href="../../../../domains/platforms/index.html">Platforms and Vendors</a></li>
+            <li><a href="../../../../domains/reliability/index.html">Reliability and Operations</a></li>
+            <li><a href="../../../../domains/decisions/index.html">Decisions and Evolution</a></li>
+            <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/utman5454/architecture-practice-lab">Repository</a></li>
+            <li><a href="../../../../docs/authoring-an-activity.md">Authoring an activity</a></li>
+            <li><a href="../../../../docs/accessibility.md">Accessibility</a></li>
+            <li><a href="https://github.com/utman5454/architecture-practice-lab/blob/main/LICENSE">MIT licence</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>&copy; <span data-current-year>2026</span> Architecture Practice Lab. Released under the MIT licence.</p>
+        <p>Built as plain HTML, CSS and JavaScript. No accounts, no trackers, no network requests.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
