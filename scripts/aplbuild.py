@@ -77,7 +77,7 @@ SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "request-trace", "pattern-fit", "identity-flow",
                   "deployment-view", "trust-boundary", "message-delivery",
                   "runtime-placement", "integration-topology",
-                  "data-freshness", "none")
+                  "data-freshness", "latency-waterfall", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")

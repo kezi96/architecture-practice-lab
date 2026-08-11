@@ -37,6 +37,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           requirements a wire over one of them has to carry
       data-freshness      places holding one value, what each reads from and
                           how it updates, and the readers of it
+      latency-waterfall   segments in a call tree, the timeout each caller
+                          waits, and the recorded requests drawn through them
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -2354,6 +2356,299 @@ def check_data_freshness(text, where, problems):
             sorted(places | seen_changes | readers))
 
 
+# --- latency-waterfall -----------------------------------------------------
+
+SEG_ID_RE = re.compile(r'\bid\s*:\s*"(seg-[^"]+)"')
+READING_ID_RE = re.compile(r'\bid\s*:\s*"(read-[^"]+)"')
+LATENCY_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:seg|read)-[^"]+)"')
+CALLS_RE = re.compile(r'\bcalls\s*:\s*\[([^\]]*)\]')
+SEG_IN_LIST_RE = re.compile(r'"(seg-[^"]+)"')
+TIMEOUT_RE = re.compile(r'\btimeout\s*:\s*(\d+)')
+SELF_MAP_RE = re.compile(r'\bself\s*:\s*\{([^}]*)\}')
+SELF_ENTRY_RE = re.compile(r'"(seg-[^"]+)"\s*:\s*(\d+)')
+SUSPECT_RE = re.compile(r'\bsuspect\s*:\s*"(seg-[^"]+)"')
+MISSES_RE = re.compile(r"\bmisses\s*:\s*\{([^}]*)\}")
+STATE_READING_RE = re.compile(r'\breading\s*:\s*"([^"]+)"')
+STATE_READINGS_RE = re.compile(r'\breadings\s*:\s*\[([^\]]*)\]')
+STATE_ADDED_RE = re.compile(r'\badded\s*:\s*\{([^}]*)\}')
+SEG_OFFER_RE = re.compile(r'\boffer\s*:\s*\[([^\]]*)\]')
+STRING_IN_ANY_LIST_RE = re.compile(r'"([^"]+)"')
+REQ_EXTERNAL_RE = re.compile(r'requireExternalSegment\s*:\s*true')
+REQ_NESTED_RE = re.compile(r'requireNestedSegment\s*:\s*true')
+REQ_TIMEOUT_READING_RE = re.compile(r'requireTimeoutReading\s*:\s*true')
+
+
+def latency_blocks(text):
+    """(id, chunk) for every segment and every reading, in order."""
+    marks = [(m.start(), m.group(1)) for m in LATENCY_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for at, (start, ident) in enumerate(marks):
+        end = marks[at + 1][0] if at + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_latency_waterfall(text, where, problems):
+    """Segments in a call tree, and the recorded requests drawn through it.
+
+    For an activity that teaches latency diagnosis by walking a call tree
+    once and deriving every number on the page from that walk. What this
+    checks is that the walk terminates, that it covers every segment, and
+    that each drawn request has a time for all of them.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A `calls` entry naming nothing is a bar the waterfall never draws, and
+      a segment nothing calls is a row with no start time — neither throws.
+      A CYCLE recurses until the tab stops, which no other checker here has
+      a reason to look for. A reading that omits a segment gives that segment
+      `undefined` milliseconds, and every figure downstream of it becomes
+      NaN on screen rather than absent. A segment with two callers has two
+      start times and the drawing silently picks one.
+
+    THE SEMANTIC RULE, AND WHY IT IS STRUCTURAL
+      Exactly one segment is the root: nothing calls it, and the customer
+      waits for it. Every other segment declares the timeout its caller
+      waits, because "slow or broken" is decided against that number and a
+      call with no timeout would wait for ever without saying so.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      The arithmetic. What each request adds up to, which segment holds most
+      of it and whether a call is abandoned are what the activity computes,
+      and its headless tests derive all of it a second time. Nor is any
+      suspect judged: which component deserves investigating first is the
+      teaching, not the graph.
+    """
+    blocks = latency_blocks(text)
+    seg_blocks = [(i, c) for i, c in blocks if i.startswith("seg-")]
+    read_blocks = [(i, c) for i, c in blocks if i.startswith("read-")]
+
+    if not seg_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'latency-waterfall' but defines "
+            f"no seg- ids — the declaration or the content is wrong")
+        return None
+    if not read_blocks:
+        problems.append(
+            f"{where}: defines segments and no read- ids — there would be no "
+            f"request to draw through them")
+        return None
+
+    # --- the segments ------------------------------------------------------
+    segments, calls_of, timeout_of, external = [], {}, {}, set()
+    for ident, chunk in seg_blocks:
+        if ident in segments:
+            problems.append(f"{where}: two segments share the id {ident!r}")
+        segments.append(ident)
+        for field in ("name", "what", "work"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        found = CALLS_RE.search(chunk)
+        if not found:
+            problems.append(
+                f"{where}: {ident} declares no calls — write calls: [] for a "
+                f"segment at the end of the path, so the omission is a "
+                f"statement rather than an oversight")
+            calls_of[ident] = []
+        else:
+            calls_of[ident] = SEG_IN_LIST_RE.findall(found.group(1))
+        timeout = TIMEOUT_RE.search(chunk)
+        if timeout:
+            timeout_of[ident] = int(timeout.group(1))
+        if re.search(r'\brole\s*:\s*"external"', chunk):
+            external.add(ident)
+
+    known = set(segments)
+    called_by = {}
+    for ident in segments:
+        for at, child in enumerate(calls_of[ident]):
+            if child not in known:
+                problems.append(
+                    f"{where}: {ident} calls {child}, which no segment "
+                    f"defines — that call could never be drawn")
+                continue
+            if child == ident:
+                problems.append(f"{where}: {ident} calls itself")
+            if child in called_by:
+                problems.append(
+                    f"{where}: {child} is called by both {called_by[child]} "
+                    f"and {ident} — a waterfall row has one start time")
+            else:
+                called_by[child] = ident
+
+    # A cycle is the failure that would not terminate, and it is looked for
+    # whatever the roots turn out to be: a clean loop leaves NO segment
+    # uncalled, so a root count on its own would report the wrong fault.
+    looped, open_now, shut = [], set(), set()
+
+    def visit(ident):
+        if ident in open_now:
+            looped.append(ident)
+            return True
+        if ident in shut:
+            return False
+        open_now.add(ident)
+        for child in calls_of.get(ident, []):
+            if child in known and visit(child):
+                return True
+        open_now.discard(ident)
+        shut.add(ident)
+        return False
+
+    for ident in segments:
+        if ident not in shut and visit(ident):
+            problems.append(
+                f"{where}: the call tree loops back to {looped[0]} — walking "
+                f"it would not terminate")
+            break
+
+    roots = [i for i in segments if i not in called_by]
+    if len(roots) != 1:
+        problems.append(
+            f"{where}: {len(roots)} segments are called by nothing "
+            f"({', '.join(sorted(roots)) or 'none'}) — a request has one "
+            f"root, which is what the customer waits for")
+
+    # Reachability from the root catches the orphan a root count cannot.
+    if len(roots) == 1 and not looped:
+        seen, stack = set(), [roots[0]]
+        while stack:
+            here = stack.pop()
+            seen.add(here)
+            stack.extend(c for c in calls_of[here] if c in known
+                         and c not in seen)
+        for ident in sorted(known - seen):
+            problems.append(
+                f"{where}: {ident} is never reached from {roots[0]} — it "
+                f"would be a row with no start time")
+
+    for ident in sorted(known - set(roots)):
+        if ident not in timeout_of:
+            problems.append(
+                f"{where}: {ident} declares no timeout — nothing could say "
+                f"whether its caller stops waiting for it")
+        elif timeout_of[ident] <= 0:
+            problems.append(
+                f"{where}: {ident} has a timeout of {timeout_of[ident]} — a "
+                f"caller that waits no time at all can never succeed")
+    for ident in roots:
+        if ident in timeout_of:
+            problems.append(
+                f"{where}: {ident} is the root and declares a timeout — "
+                f"nothing calls it, so nothing could give up waiting")
+
+    # --- the readings ------------------------------------------------------
+    readings, suspects = [], {}
+    for ident, chunk in read_blocks:
+        if ident in readings:
+            problems.append(f"{where}: two readings share the id {ident!r}")
+        readings.append(ident)
+        if not re.search(r'\bname\s*:\s*"', chunk):
+            problems.append(f"{where}: {ident} has no name")
+        found = SELF_MAP_RE.search(chunk)
+        if not found:
+            problems.append(
+                f"{where}: {ident} declares no self times — every segment "
+                f"would be drawn with no duration at all")
+            continue
+        timings = dict((s, int(v)) for s, v in
+                       SELF_ENTRY_RE.findall(found.group(1)))
+        for missing in sorted(known - set(timings)):
+            problems.append(
+                f"{where}: {ident} gives no time for {missing} — that "
+                f"segment would be drawn from an undefined number")
+        for extra in sorted(set(timings) - known):
+            problems.append(
+                f"{where}: {ident} gives a time for {extra}, which no "
+                f"segment defines")
+        suspect = SUSPECT_RE.search(chunk)
+        if suspect:
+            suspects[ident] = suspect.group(1)
+            if suspect.group(1) not in known:
+                problems.append(
+                    f"{where}: {ident} names {suspect.group(1)} as its first "
+                    f"suspect, which no segment defines")
+            if not re.search(r'\bwhy\s*:\s*"', chunk):
+                problems.append(
+                    f"{where}: {ident} names a first suspect and no why — "
+                    f"the learner would be told they were right and nothing "
+                    f"else")
+            misses = MISSES_RE.search(chunk)
+            if not misses:
+                problems.append(
+                    f"{where}: {ident} names a first suspect and declares no "
+                    f"misses — every other choice would be answered with "
+                    f"silence")
+            else:
+                # Only inside the misses braces: the reading's own self map
+                # names every segment too, and would look like an answer.
+                answered = set(re.findall(r'"(seg-[^"]+)"\s*:',
+                                          misses.group(1)))
+                for quiet in sorted(known - answered - {suspect.group(1)}):
+                    problems.append(
+                        f"{where}: {ident} does not say why {quiet} is not "
+                        f"the first place to look")
+
+    # --- what the states point at -------------------------------------------
+    known_readings = set(readings)
+    for named in sorted(set(STATE_READING_RE.findall(text))):
+        if named.startswith("read-") and named not in known_readings:
+            problems.append(
+                f"{where}: a state draws {named}, which no reading defines")
+    for block in STATE_READINGS_RE.findall(text):
+        # Only id-shaped strings: the declaration of the readings themselves
+        # is written `readings: [` too, and it is full of prose.
+        for named in STRING_IN_ANY_LIST_RE.findall(block):
+            if named.startswith("read-") and named not in known_readings:
+                problems.append(
+                    f"{where}: a state offers {named}, which no reading "
+                    f"defines")
+    for block in STATE_ADDED_RE.findall(text):
+        for named, _ in SELF_ENTRY_RE.findall(block):
+            if named not in known:
+                problems.append(
+                    f"{where}: a state adds delay to {named}, which no "
+                    f"segment defines")
+    for block in SEG_OFFER_RE.findall(text):
+        for named in SEG_IN_LIST_RE.findall(block):
+            if named not in known:
+                problems.append(
+                    f"{where}: a state offers {named} to be slowed, which no "
+                    f"segment defines")
+
+    # --- the opt-ins ---------------------------------------------------------
+    if REQ_EXTERNAL_RE.search(text) and not external:
+        problems.append(
+            f"{where}: declares requireExternalSegment and no segment says "
+            f"role: \"external\" — \"we cannot make it faster\" could only be "
+            f"asserted")
+    if REQ_NESTED_RE.search(text):
+        nested = [i for i in known if i in called_by and calls_of[i]]
+        if not nested:
+            problems.append(
+                f"{where}: declares requireNestedSegment and no segment both "
+                f"is called and calls — a parent's bar containing its "
+                f"children could never be shown")
+    if REQ_TIMEOUT_READING_RE.search(text):
+        crossed = False
+        for ident, chunk in read_blocks:
+            found = SELF_MAP_RE.search(chunk)
+            if not found:
+                continue
+            for seg, value in SELF_ENTRY_RE.findall(found.group(1)):
+                if seg in timeout_of and int(value) > timeout_of[seg]:
+                    crossed = True
+        if not crossed:
+            problems.append(
+                f"{where}: declares requireTimeoutReading and no reading has "
+                f"a call that misses its timeout — slow and broken could "
+                f"never be told apart from the drawing")
+
+    return ("latency-waterfall",
+            [(i, "external" if i in external else "own", calls_of[i])
+             for i in segments],
+            sorted(known | known_readings))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -2405,6 +2700,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines if- ids — "
             f"declare 'integration-topology' so the wires are actually "
             f"checked")
+    if SEG_ID_RE.search(text) or READING_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines seg- or "
+            f"read- ids — declare 'latency-waterfall' so the call tree is "
+            f"actually checked")
     if (NODE_ID_RE.search(text) or CONN_ID_RE.search(text)
             or INST_ID_RE.search(text)):
         problems.append(
@@ -2427,6 +2727,7 @@ CHECKERS = {
     "runtime-placement": check_runtime_placement,
     "integration-topology": check_integration_topology,
     "data-freshness": check_data_freshness,
+    "latency-waterfall": check_latency_waterfall,
     "none": check_none,
 }
 

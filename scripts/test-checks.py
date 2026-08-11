@@ -1384,6 +1384,165 @@ check("and a satisfied one passes",
                     "  requireChainedReplica: true,\n" + GOOD_FRESHNESS) == [])
 
 
+# --- latency-waterfall -----------------------------------------------------
+# A root, a middle segment that both is called and calls, a leaf somebody else
+# runs, and two recorded requests through them. Deliberately not the shape any
+# activity ships: it exists to be broken one field at a time.
+
+GOOD_WATERFALL = """
+  segments: [
+    { id: "seg-web",  name: "Front end", what: "Builds it.", work: "Renders.", calls: ["seg-api"] },
+    { id: "seg-api",  name: "API",       what: "Orders.",    work: "Validates.", timeout: 9000, calls: ["seg-pay"] },
+    { id: "seg-pay",  name: "Payments",  role: "external", what: "Takes cards.", work: "Authorises.", timeout: 3000, calls: [] }
+  ],
+
+  readings: [
+    { id: "read-typical", name: "Typical", self: { "seg-web": 40, "seg-api": 60, "seg-pay": 300 } },
+    { id: "read-bad", name: "Complaint", suspect: "seg-pay",
+      why: "It took 4,800 ms.",
+      misses: { "seg-web": "Its bar contains everything.", "seg-api": "It waited." },
+      self: { "seg-web": 40, "seg-api": 60, "seg-pay": 4800 } }
+  ],
+"""
+
+
+print("\n=== latency-waterfall ===============================================")
+
+check("a sound waterfall graph passes",
+      problems_from("latency-waterfall", GOOD_WATERFALL) == [],
+      problems_from("latency-waterfall", GOOD_WATERFALL))
+
+# --- the call tree that cannot be drawn ------------------------------------
+
+check("a call naming nothing is caught",
+      any("which no segment defines" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('calls: ["seg-api"]', 'calls: ["seg-apo"]'))))
+
+# THE ONE THAT WOULD STOP THE TAB.
+check("a call tree that loops is caught",
+      any("would not terminate" in p or "one start time" in p
+          for p in problems_from(
+              "latency-waterfall",
+              GOOD_WATERFALL.replace('timeout: 3000, calls: []',
+                                     'timeout: 3000, calls: ["seg-web"]'))))
+
+check("a segment two callers both call is caught",
+      any("has one start time" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('timeout: 3000, calls: []',
+                                 'timeout: 3000, calls: ["seg-api"]'))))
+
+check("a segment nothing reaches is caught",
+      any("never reached" in p or "called by nothing" in p
+          for p in problems_from(
+              "latency-waterfall",
+              GOOD_WATERFALL.replace('calls: ["seg-api"] }', "calls: [] }"))))
+
+check("a segment that omits calls entirely is caught",
+      any("write calls: [] " in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace(', calls: ["seg-api"] }', " }"))))
+
+check("a call with no timeout is caught",
+      any("declares no timeout" in p for p in problems_from(
+          "latency-waterfall", GOOD_WATERFALL.replace("timeout: 3000, ", ""))))
+
+check("a timeout of nothing at all is caught",
+      any("can never succeed" in p for p in problems_from(
+          "latency-waterfall", GOOD_WATERFALL.replace("timeout: 3000",
+                                                      "timeout: 0"))))
+
+check("a root that declares a timeout is caught",
+      any("nothing could give up waiting" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('what: "Builds it."',
+                                 'timeout: 500, what: "Builds it."'))))
+
+# --- the readings that would draw from nothing -----------------------------
+
+check("a reading that omits a segment is caught",
+      any("gives no time for" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('"seg-api": 60, "seg-pay": 300',
+                                 '"seg-pay": 300'))))
+
+check("a reading timing a segment nobody defines is caught",
+      any("which no segment defines" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('"seg-pay": 300', '"seg-pay": 300, "seg-x": 5'))))
+
+check("a reading with no self times at all is caught",
+      any("no duration at all" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace(
+              'self: { "seg-web": 40, "seg-api": 60, "seg-pay": 300 } }', "}"))))
+
+check("a first suspect nobody defines is caught",
+      any("as its first suspect" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('suspect: "seg-pay"', 'suspect: "seg-nope"'))))
+
+check("a first suspect with no reason is caught",
+      any("names a first suspect and no why" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('why: "It took 4,800 ms.",', ""))))
+
+check("a choice the reading never answers is caught",
+      any("is not the first place to look" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL.replace('"seg-api": "It waited." ', ""))))
+
+check("a state drawing a reading nobody defines is caught",
+      any("a state draws" in p for p in problems_from(
+          "latency-waterfall", GOOD_WATERFALL + '\n  reading: "read-nine",')))
+
+check("a state offering a segment nobody defines is caught",
+      any("to be slowed" in p for p in problems_from(
+          "latency-waterfall", GOOD_WATERFALL + '\n  offer: ["seg-nobody"],')))
+
+check("a state preloading delay on a segment nobody defines is caught",
+      any("adds delay to" in p for p in problems_from(
+          "latency-waterfall",
+          GOOD_WATERFALL + '\n  added: { "seg-nobody": 400 },')))
+
+# --- the opt-out that has to be true ---------------------------------------
+
+check("an activity declaring no graph cannot hide segments",
+      any("declare 'latency-waterfall'" in p for p in problems_from(
+          "none", '{ id: "seg-web", name: "Front end" }')))
+
+# --- the opt-in constraints -------------------------------------------------
+
+check("an external segment is enforced when it is declared",
+      any("requireExternalSegment" in p for p in problems_from(
+          "latency-waterfall",
+          "  requireExternalSegment: true,\n" +
+          GOOD_WATERFALL.replace('role: "external", ', ""))))
+
+check("and a satisfied one passes",
+      problems_from("latency-waterfall",
+                    "  requireExternalSegment: true,\n" + GOOD_WATERFALL) == [])
+
+check("a segment that both is called and calls is enforced when declared",
+      any("requireNestedSegment" in p for p in problems_from(
+          "latency-waterfall",
+          "  requireNestedSegment: true,\n" +
+          GOOD_WATERFALL.replace('timeout: 9000, calls: ["seg-pay"]',
+                                 'timeout: 9000, calls: []')
+          .replace('calls: ["seg-api"]', 'calls: ["seg-api", "seg-pay"]'))))
+
+check("a reading that crosses a timeout is enforced when declared",
+      any("requireTimeoutReading" in p for p in problems_from(
+          "latency-waterfall",
+          "  requireTimeoutReading: true,\n" +
+          GOOD_WATERFALL.replace('"seg-pay": 4800', '"seg-pay": 800'))))
+
+check("and a satisfied one passes",
+      problems_from("latency-waterfall",
+                    "  requireTimeoutReading: true,\n" + GOOD_WATERFALL) == [])
+
+
 print("\n" + "=" * 68)
 print(f"  {PASSES} passed, {FAILURES} failed\n")
 sys.exit(1 if FAILURES else 0)

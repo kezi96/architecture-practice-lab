@@ -1,0 +1,49 @@
+{
+  "id": "it-got-slow-not-broken",
+  "title": "It got slow, not broken",
+  "domain": "reliability",
+  "slug": "it-got-slow-not-broken",
+  "summary": "One checkout request through five systems, drawn as a latency waterfall. Slow one dependency and watch the customer's wait grow, push another past its caller's timeout and watch the same request turn into an error, then diagnose three real complaints from their waterfalls alone.",
+  "learningObjectives": [
+    "Read a latency waterfall: when each step started, how long it lasted, and how the steps add up to the response time.",
+    "Tell a step's own work from the time it spends waiting for something it calls.",
+    "Identify the largest contributor to end-to-end response time, and say why the longest bar is not it.",
+    "Explain what turns a slow response into a failed one, and why a larger delay can produce a faster failure.",
+    "Distinguish a typical request from one at the 95th percentile, and say what an average hides.",
+    "Choose which component to investigate first from the evidence in one trace."
+  ],
+  "topics": [
+    "latency and end-to-end response time",
+    "call trees and nested waits",
+    "bottleneck identification",
+    "timeouts and the boundary between slow and failed",
+    "percentiles and the slow tail",
+    "diagnosing from a trace"
+  ],
+  "interactionTypes": [
+    "latency waterfall with nested bars",
+    "injecting delay into a named dependency and watching the total move",
+    "timeout markers, and a wait that is visibly cut short",
+    "switching between recorded requests, including one at the 95th percentile",
+    "naming a first suspect on three recorded complaints",
+    "selected-item readout beside the drawing",
+    "worked example with reducing support",
+    "unscored retrieval check",
+    "artefact export"
+  ],
+  "estimatedMinutes": 14,
+  "difficulty": "Intermediate",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "Where the time goes",
+    "description": "Markdown: every complaint the learner named a first suspect for, with the step they chose and what the waterfall shows about it; the four questions to ask of a slow request; the four things a waterfall does not settle; and three lines about a slow request of their own. Nothing the learner did not produce is in it: a complaint they never diagnosed is absent, changing a choice rewrites its line, and a blank field is dropped. The note states on its face that the checkout is invented, that the times are declared rather than measured, and that nothing in it is a benchmark.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "The waterfall is drawn twice and aria-hidden both times; the list of where the time went says everything either drawing says, in call order, and each row carries the step's contribution in milliseconds, its share of the total, how long its bar covers, what happened to it and any delay the learner added — which is what the drawing adds. The drawing is NOT withdrawn on a narrow screen: below 48rem the stylesheet shows a second layout with no left gutter and each system's name above its own bar, so a 320px screen gets a usable waterfall rather than a caption. Every control is a real button: the delay options, the request switch, the step rows and the first-suspect controls all respond to Enter and Space, so the whole activity is operable from the keyboard, and there is no drag, no hover-only affordance and no pointer requirement anywhere. Pressing a control rebuilds the rows, and the focus is put back on the control that was pressed. Nothing is carried by colour: a step's own work is a solid bar inside a lighter one and also a figure and a percentage in words on its row; a wait that was cut short has a dashed bar edge, a timeout marker and the words \"Order API stopped waiting after 3,000 ms\"; a step that never ran has a dotted rule instead of a bar and the words \"Not called\"; the outcome is a sentence saying what the customer got; a block that asks is marked with the word TASK before it is an edge. A forced-colours block redraws every border, stroke, fill and label with system colour keywords. Nothing on the page is ever a disabled form control: the delay bench is absent on steps that hand over nothing, the request switch is absent when a step draws one request, and the first-suspect control exists only where a diagnosis is being asked for. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: what was added and what the customer now waits, which request is drawn, what was selected, and which step was named as a first suspect. There is no motion to reduce: a bar is a duration drawn at full length, and nothing on the page moves on its own.",
+  "modelNotes": "Nothing here is measured, and every millisecond is declared rather than observed. The request is fixed data: five segments in a call tree, five recorded readings of that request, and a caller timeout on each call. One thing is computed, and everything on the page falls out of it — a segment's elapsed time is its own work for the reading being drawn, plus its delay from the learner, plus each call it makes in order; a call that does not answer inside its caller's timeout costs the caller exactly the timeout, ends the caller's remaining work and is the last thing the caller does. A segment's contribution is its own work, or the timeout its caller waited, or nothing at all when the caller gave up before reaching it, and the contributions sum to the end-to-end response time. Four simplifications are deliberate and are named in the recap and the teaching notes. Each system's own work is drawn before the calls it makes rather than spread around them, which keeps the nesting readable and is not how a real trace looks. Every request runs alone: there is no queueing, no contention, no capacity and no load, so nothing here can say what happens when a hundred customers press the button together. There are no retries, no circuit breakers and no partial degradation; a call either answers or is abandoned at the timeout. And the slow reading is ONE recorded request that happens to sit at the 95th percentile of the day, so its segments may legitimately be added up — a set of per-segment 95th percentiles may not be, and the activity never presents one. The checkout, the five systems and every number are invented, and no product or vendor is named.",
+  "scenario": {
+    "type": "latency-waterfall"
+  }
+}

@@ -1,0 +1,1098 @@
+/* =========================================================================
+   It got slow, not broken — activity-specific styling only.
+
+   The teaching panel, the feedback block, the defined terms and the artefact
+   come from components/activity-kit.css. What is specific here is the
+   request: the waterfall, what the customer got, and where the time went.
+
+   THE DRAWING IS NOT HIDDEN ON A NARROW SCREEN. Two SVGs are rendered from
+   the same geometry and this stylesheet shows exactly one. Below 48rem the
+   narrow layout is the drawing: no left gutter, each system's name above its
+   own bar, a taller lane. A waterfall is rows and horizontal extents, which
+   is a shape that re-lays out; it does not have to be thrown away at 320
+   pixels the way a twelve-hour timeline does.
+
+   NOTHING IS CARRIED BY COLOUR.
+     * a step's own work — a solid bar inside a lighter bar, and the
+       milliseconds and the share in words on its row;
+     * a wait that was cut short — a dashed bar edge, a timeout marker, and
+       the words "Order API stopped waiting after 3,000 ms";
+     * a step that never ran — a dotted rule instead of a bar, and the words
+       "Not called";
+     * the outcome — the sentence saying what the customer got;
+     * a block that asks — the word TASK, and then an edge.
+   ========================================================================= */
+
+[data-activity="it-got-slow-not-broken"] .container {
+  max-width: 78rem;
+}
+
+[data-activity="it-got-slow-not-broken"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .board-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+[data-activity="it-got-slow-not-broken"] .board-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="it-got-slow-not-broken"] .board-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="it-got-slow-not-broken"] .board-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .board-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The board
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .board {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="it-got-slow-not-broken"] .board__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="it-got-slow-not-broken"] .board__note {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   Which recorded request is drawn
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .switcher {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .switcher__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .switcher__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-activity="it-got-slow-not-broken"] .switcher__option {
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+[data-activity="it-got-slow-not-broken"] .switcher__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="it-got-slow-not-broken"] .switcher__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="it-got-slow-not-broken"] .switcher__option[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  font-weight: 700;
+}
+
+[data-activity="it-got-slow-not-broken"] .switcher__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+/* -------------------------------------------------------------------------
+   The waterfall
+   -------------------------------------------------------------------------
+   Two drawings, one shown. The narrow one is the default, because a
+   stylesheet that has not loaded its media queries should leave the smaller
+   layout on screen rather than the one that needs 760 pixels.
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .waterfall {
+  margin-bottom: var(--space-4);
+  padding: var(--space-2);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__wide {
+  display: none;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__narrow {
+  display: block;
+}
+
+@media (min-width: 48rem) {
+  [data-activity="it-got-slow-not-broken"] .waterfall__wide {
+    display: block;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .waterfall__narrow {
+    display: none;
+  }
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__tick {
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__axis {
+  fill: var(--colour-text-muted);
+  font-size: 11px;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__name {
+  fill: var(--colour-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__time {
+  fill: var(--colour-text-muted);
+  font-size: 11px;
+}
+
+/* The bar covers everything a step waited for; the solid part inside it is
+   the step's own work. Reading those two apart is the whole diagnosis. */
+[data-activity="it-got-slow-not-broken"] .waterfall__span {
+  fill: var(--colour-surface-raised);
+  stroke: var(--colour-border-strong);
+  stroke-width: 1;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__own {
+  fill: var(--colour-accent-soft);
+  stroke: var(--colour-border-strong);
+  stroke-width: 1;
+}
+
+[data-activity="it-got-slow-not-broken"] [data-state="cut"] .waterfall__span,
+[data-activity="it-got-slow-not-broken"] [data-state="cut"] .waterfall__own {
+  stroke-dasharray: 4 3;
+  stroke-width: 2;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__absent {
+  stroke: var(--colour-border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+[data-activity="it-got-slow-not-broken"] .waterfall__timeout {
+  stroke: var(--colour-text);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+
+[data-activity="it-got-slow-not-broken"] [data-lane][data-mark] .waterfall__span,
+[data-activity="it-got-slow-not-broken"] [data-lane][data-mark] .waterfall__own {
+  stroke: var(--colour-accent);
+  stroke-width: 2.5;
+}
+
+[data-activity="it-got-slow-not-broken"] [data-lane][data-mark] .waterfall__name {
+  fill: var(--colour-accent);
+}
+
+/* -------------------------------------------------------------------------
+   What the customer got
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .outcome {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .outcome__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .outcome__total {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-activity="it-got-slow-not-broken"] .outcome__spoken {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .outcome__what {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"]
+  .outcome__what[data-outcome="failed"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-warn);
+}
+
+[data-activity="it-got-slow-not-broken"] .outcome__largest {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+}
+
+/* -------------------------------------------------------------------------
+   Where the time went
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .steps__title,
+[data-activity="it-got-slow-not-broken"] .bench__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .steps__list,
+[data-activity="it-got-slow-not-broken"] .bench__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .step,
+[data-activity="it-got-slow-not-broken"] .slow {
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+/* The list is a call tree, so the rows are stepped the way the drawing is. */
+[data-activity="it-got-slow-not-broken"] .step[data-depth="1"] {
+  margin-left: var(--space-3);
+}
+
+[data-activity="it-got-slow-not-broken"] .step[data-depth="2"] {
+  margin-left: var(--space-5);
+}
+
+[data-activity="it-got-slow-not-broken"] .step[data-state="cut"] {
+  border-left-width: 6px;
+  border-left-style: double;
+  border-left-color: var(--tone-warn);
+}
+
+[data-activity="it-got-slow-not-broken"] .step[data-state="absent"] {
+  border-left-style: dotted;
+  border-left-color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .step[data-mark] {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="it-got-slow-not-broken"] .step[data-mark="worked"] {
+  outline-style: double;
+  outline-width: 4px;
+}
+
+[data-activity="it-got-slow-not-broken"] .step__self {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="it-got-slow-not-broken"] .step__self:hover,
+[data-activity="it-got-slow-not-broken"] .step__pick:hover,
+[data-activity="it-got-slow-not-broken"] .slow__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="it-got-slow-not-broken"] .step__self:focus-visible,
+[data-activity="it-got-slow-not-broken"] .step__pick:focus-visible,
+[data-activity="it-got-slow-not-broken"] .slow__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="it-got-slow-not-broken"] .step__name {
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .step__share {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-activity="it-got-slow-not-broken"] .step__role,
+[data-activity="it-got-slow-not-broken"] .step__span,
+[data-activity="it-got-slow-not-broken"] .step__timeout {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .step__state,
+[data-activity="it-got-slow-not-broken"] .step__added {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"]
+  .step[data-state="cut"] .step__state {
+  color: var(--tone-warn-text);
+}
+
+[data-activity="it-got-slow-not-broken"] .step__added {
+  color: var(--colour-accent);
+}
+
+[data-activity="it-got-slow-not-broken"] .step__badge {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="it-got-slow-not-broken"] .step__pick {
+  justify-self: start;
+  min-height: var(--target);
+  margin: 0 var(--space-3) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: var(--colour-accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-activity="it-got-slow-not-broken"] .step__pick[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+}
+
+/* -------------------------------------------------------------------------
+   The delay bench
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .bench {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="it-got-slow-not-broken"] .slow {
+  padding: var(--space-3);
+}
+
+[data-activity="it-got-slow-not-broken"] .slow__name {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .slow__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-activity="it-got-slow-not-broken"] .slow__option {
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="it-got-slow-not-broken"] .slow__option[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------------------
+   The readout
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .readout {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__fact {
+  display: grid;
+  gap: 0.05rem;
+  margin-top: var(--space-2);
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__value {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .readout__list > li {
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   A block that asks for something
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .task-block {
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+}
+
+[data-activity="it-got-slow-not-broken"] .task-block__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--colour-accent);
+}
+
+[data-activity="it-got-slow-not-broken"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .tasks__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .task {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="it-got-slow-not-broken"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The workspace blocks
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .found,
+[data-activity="it-got-slow-not-broken"] .key-terms,
+[data-activity="it-got-slow-not-broken"] .recap,
+[data-activity="it-got-slow-not-broken"] .retrieval,
+[data-activity="it-got-slow-not-broken"] .own-work {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="it-got-slow-not-broken"] .found,
+[data-activity="it-got-slow-not-broken"] .key-terms,
+[data-activity="it-got-slow-not-broken"] .recap {
+  border: 1px solid var(--colour-border);
+}
+
+[data-activity="it-got-slow-not-broken"] .found__title,
+[data-activity="it-got-slow-not-broken"] .key-terms__title,
+[data-activity="it-got-slow-not-broken"] .recap__title,
+[data-activity="it-got-slow-not-broken"] .retrieval__title,
+[data-activity="it-got-slow-not-broken"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="it-got-slow-not-broken"] .found__lead,
+[data-activity="it-got-slow-not-broken"] .retrieval__lead,
+[data-activity="it-got-slow-not-broken"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .found__list,
+[data-activity="it-got-slow-not-broken"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .found__list > li,
+[data-activity="it-got-slow-not-broken"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="it-got-slow-not-broken"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="it-got-slow-not-broken"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="it-got-slow-not-broken"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="it-got-slow-not-broken"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The retrieval check
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .retrieval__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .retrieval__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .check {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .check__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="it-got-slow-not-broken"] .check__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="it-got-slow-not-broken"] .check__option[data-state="fits"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__option[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__mark {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="it-got-slow-not-broken"] .check__why[data-tone="warn"] {
+  border-left-style: dashed;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The learner's own request
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+[data-activity="it-got-slow-not-broken"] .control__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .control__state[data-filled="yes"] {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__summary {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--tone-affirm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__preview-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__preview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__preview-list > li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__preview-label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__preview-value {
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__confirm {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .own-work__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="it-got-slow-not-broken"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="it-got-slow-not-broken"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="it-got-slow-not-broken"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="it-got-slow-not-broken"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="it-got-slow-not-broken"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="it-got-slow-not-broken"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="it-got-slow-not-broken"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="it-got-slow-not-broken"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="it-got-slow-not-broken"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------
+   Nothing here moves on its own. A bar is a duration drawn at full length;
+   animating it would be a second, slower telling of a number that is already
+   on the row. The only thing that changes over time is a hover tint.
+   ---------------------------------------------------------------------- */
+
+[data-activity="it-got-slow-not-broken"] .step__self,
+[data-activity="it-got-slow-not-broken"] .step__pick,
+[data-activity="it-got-slow-not-broken"] .slow__option,
+[data-activity="it-got-slow-not-broken"] .switcher__option,
+[data-activity="it-got-slow-not-broken"] .check__option {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="it-got-slow-not-broken"] .step__self,
+  [data-activity="it-got-slow-not-broken"] .step__pick,
+  [data-activity="it-got-slow-not-broken"] .slow__option,
+  [data-activity="it-got-slow-not-broken"] .switcher__option,
+  [data-activity="it-got-slow-not-broken"] .check__option {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="it-got-slow-not-broken"] .board,
+  [data-activity="it-got-slow-not-broken"] .switcher,
+  [data-activity="it-got-slow-not-broken"] .waterfall,
+  [data-activity="it-got-slow-not-broken"] .outcome,
+  [data-activity="it-got-slow-not-broken"] .step,
+  [data-activity="it-got-slow-not-broken"] .slow,
+  [data-activity="it-got-slow-not-broken"] .check,
+  [data-activity="it-got-slow-not-broken"] .readout,
+  [data-activity="it-got-slow-not-broken"] .principle {
+    border-color: CanvasText;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .step[data-mark] {
+    outline-color: Highlight;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .waterfall__span,
+  [data-activity="it-got-slow-not-broken"] .waterfall__tick {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .waterfall__own {
+    fill: Highlight;
+    stroke: CanvasText;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .waterfall__absent,
+  [data-activity="it-got-slow-not-broken"] .waterfall__timeout {
+    stroke: CanvasText;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .waterfall__name,
+  [data-activity="it-got-slow-not-broken"] .waterfall__axis,
+  [data-activity="it-got-slow-not-broken"] .waterfall__time {
+    fill: CanvasText;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .step__pick,
+  [data-activity="it-got-slow-not-broken"] .step__added,
+  [data-activity="it-got-slow-not-broken"] .step__badge,
+  [data-activity="it-got-slow-not-broken"] .readout__source,
+  [data-activity="it-got-slow-not-broken"] .task-block__label {
+    color: Highlight;
+  }
+
+  [data-activity="it-got-slow-not-broken"] .task-block {
+    border-color: CanvasText;
+    border-left-color: Highlight;
+  }
+}
