@@ -54,6 +54,7 @@ STEPS = [
     ("test-it-got-slow-not-broken.py", [], None, "teaching shape"),
     ("test-inside-or-outside-the-platform.py", [], None, "teaching shape"),
     ("test-when-it-breaks-at-2am.py", [], None, "teaching shape"),
+    ("test-draw-what-you-found.py", [], None, "teaching shape"),
 ]
 
 

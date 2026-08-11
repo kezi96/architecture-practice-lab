@@ -1,0 +1,1121 @@
+/* =========================================================================
+   Draw what you found — activity-specific styling only.
+
+   The teaching panel, the feedback block, the defined terms and the artefact
+   come from components/activity-kit.css. What is specific here is the
+   evidence board: the view, its claims list, the four bins and the notes
+   that move between them.
+
+   THIS IS THE ACTIVITY THAT DRAWS. The subject is an architecture view and
+   the thing taught is a notation, so the four connector styles are what the
+   stylesheet mostly is:
+
+     fact         solid, and the heaviest line on the page
+     assumption   dashed
+     decision     dash-dot, the drafting convention for something planned
+     open         dotted, and the connector carries a question mark
+
+   Each one is also a word in the claims list below the drawing, and the
+   list is never hidden at any width.
+
+   THE VIEW IS RE-LAID OUT AT NARROW WIDTHS, NOT WITHDRAWN. The drawing is
+   an SVG with a viewBox; the script rebuilds it in one column below the
+   breakpoint so nothing shrinks into illegibility, and the box it sits in
+   never scrolls sideways.
+
+   NOTHING IS CARRIED BY COLOUR.
+     * what a connection is drawn as — its line style, its number, and the
+       word Fact, Assumption, Decided not built or Not known on its row in
+       the claims list;
+     * whether a note is filed where its source puts it — the sentence in
+       the panel and in the readout, plus a doubled edge on the card;
+     * a note that is filed and puts nothing on the view — the words Filed,
+       and nothing on the view;
+     * a block that asks — the word TASK, and then an edge.
+   ========================================================================= */
+
+[data-activity="draw-what-you-found"] .container {
+  max-width: 78rem;
+}
+
+[data-activity="draw-what-you-found"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .board-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+[data-activity="draw-what-you-found"] .board-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="draw-what-you-found"] .board-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="draw-what-you-found"] .board-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="draw-what-you-found"] .board-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The board
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .board {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="draw-what-you-found"] .board__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="draw-what-you-found"] .board__note {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The question the view answers
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .question {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-what-you-found"] .question__label {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .question__text {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+/* -------------------------------------------------------------------------
+   The view
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .view {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  overflow: hidden;
+}
+
+[data-activity="draw-what-you-found"] .view__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 34rem;
+}
+
+[data-activity="draw-what-you-found"] .view[data-empty="yes"] .view__canvas {
+  display: none;
+}
+
+[data-activity="draw-what-you-found"] .view__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .node__box {
+  fill: var(--colour-surface-raised);
+  stroke: var(--colour-border-strong);
+  stroke-width: 1.5;
+}
+
+[data-activity="draw-what-you-found"] .node__name {
+  fill: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .edge__line {
+  stroke: var(--colour-text);
+  stroke-width: 2;
+}
+
+[data-activity="draw-what-you-found"] .edge__head {
+  fill: var(--colour-text);
+}
+
+[data-activity="draw-what-you-found"]
+  .edge[data-status="assumption"] .edge__line {
+  stroke-dasharray: 9 6;
+}
+
+[data-activity="draw-what-you-found"]
+  .edge[data-status="decision"] .edge__line {
+  stroke-dasharray: 14 5 3 5;
+}
+
+[data-activity="draw-what-you-found"] .edge[data-status="open"] .edge__line {
+  stroke-dasharray: 2 6;
+}
+
+[data-activity="draw-what-you-found"]
+  .edge[data-status="open"] .edge__head,
+[data-activity="draw-what-you-found"]
+  .edge[data-status="decision"] .edge__head {
+  fill: var(--colour-surface);
+  stroke: var(--colour-text);
+  stroke-width: 1.5;
+}
+
+[data-activity="draw-what-you-found"] .edge__badge {
+  fill: var(--colour-surface);
+  stroke: var(--colour-text);
+  stroke-width: 1.5;
+}
+
+[data-activity="draw-what-you-found"] .edge__number {
+  fill: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+[data-activity="draw-what-you-found"] .edge[data-mark] .edge__badge {
+  stroke: var(--colour-accent);
+  stroke-width: 3;
+}
+
+/* -------------------------------------------------------------------------
+   The claims list — the text equivalent, and what the note is built from
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .claims {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+}
+
+[data-activity="draw-what-you-found"] .claims__title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+[data-activity="draw-what-you-found"] .claims__lead {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .claims__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-what-you-found"] .claim {
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="draw-what-you-found"] .claim[data-status="assumption"] {
+  border-left-style: dashed;
+}
+
+[data-activity="draw-what-you-found"] .claim[data-status="decision"] {
+  border-left-style: double;
+  border-left-width: 5px;
+}
+
+[data-activity="draw-what-you-found"] .claim[data-status="open"] {
+  border-left-style: dotted;
+}
+
+[data-activity="draw-what-you-found"] .claim[data-mark] {
+  outline: 2px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-what-you-found"] .claim__self {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="draw-what-you-found"] .claim__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-what-you-found"] .claim__number {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-activity="draw-what-you-found"] .claim__badge {
+  grid-column: 2;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+/* -------------------------------------------------------------------------
+   The bins
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .bins__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 52rem) {
+  [data-activity="draw-what-you-found"] .bins__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-activity="draw-what-you-found"] .bin {
+  min-width: 0;
+  padding-bottom: var(--space-2);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-what-you-found"] .bin[data-mark] {
+  outline: 2px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-what-you-found"] .bin__self {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="draw-what-you-found"] .bin__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-what-you-found"] .bin__name {
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .bin__what {
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .bin__badge,
+[data-activity="draw-what-you-found"] .card__badge {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-what-you-found"] .bin__cards {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-3);
+}
+
+[data-activity="draw-what-you-found"] .bin__empty {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The tray, and a note
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .tray {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="draw-what-you-found"] .tray__title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+[data-activity="draw-what-you-found"] .tray__lead {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .tray__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-what-you-found"] .card {
+  min-width: 0;
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="draw-what-you-found"] .card[data-status="assumption"] {
+  border-left-style: dashed;
+}
+
+[data-activity="draw-what-you-found"] .card[data-status="decision"] {
+  border-left-style: double;
+  border-left-width: 5px;
+}
+
+[data-activity="draw-what-you-found"] .card[data-status="open"] {
+  border-left-style: dotted;
+}
+
+[data-activity="draw-what-you-found"] .card[data-sound="no"] {
+  border-bottom: 3px dashed var(--tone-warn);
+}
+
+[data-activity="draw-what-you-found"] .card[data-mark] {
+  outline: 2px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-what-you-found"] .card__self {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="draw-what-you-found"] .card__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-what-you-found"] .card__claim {
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .card__source {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .card__state,
+[data-activity="draw-what-you-found"] .card__status {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .card__moves {
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+[data-activity="draw-what-you-found"] .card__moves-label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .card__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-activity="draw-what-you-found"] .card__option {
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="draw-what-you-found"] .card__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-what-you-found"] .card__option[aria-pressed="true"] {
+  border-width: 2px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  font-weight: 650;
+}
+
+/* -------------------------------------------------------------------------
+   The readout
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .readout {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-what-you-found"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-what-you-found"] .readout__fact {
+  display: grid;
+  gap: 0.05rem;
+  margin-top: var(--space-2);
+}
+
+[data-activity="draw-what-you-found"] .readout__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .readout__value {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-what-you-found"] .readout__list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .readout__list > li {
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   A block that asks for something
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .task-block {
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+}
+
+[data-activity="draw-what-you-found"] .task-block__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--colour-accent);
+}
+
+[data-activity="draw-what-you-found"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-what-you-found"] .tasks__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-what-you-found"] .task {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="draw-what-you-found"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The workspace blocks
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .found,
+[data-activity="draw-what-you-found"] .key-terms,
+[data-activity="draw-what-you-found"] .recap,
+[data-activity="draw-what-you-found"] .retrieval,
+[data-activity="draw-what-you-found"] .own-work {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="draw-what-you-found"] .found,
+[data-activity="draw-what-you-found"] .key-terms,
+[data-activity="draw-what-you-found"] .recap {
+  border: 1px solid var(--colour-border);
+}
+
+[data-activity="draw-what-you-found"] .found__title,
+[data-activity="draw-what-you-found"] .key-terms__title,
+[data-activity="draw-what-you-found"] .recap__title,
+[data-activity="draw-what-you-found"] .retrieval__title,
+[data-activity="draw-what-you-found"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="draw-what-you-found"] .found__lead,
+[data-activity="draw-what-you-found"] .retrieval__lead,
+[data-activity="draw-what-you-found"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .found__list,
+[data-activity="draw-what-you-found"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .found__list > li,
+[data-activity="draw-what-you-found"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-what-you-found"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="draw-what-you-found"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="draw-what-you-found"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="draw-what-you-found"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="draw-what-you-found"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="draw-what-you-found"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The retrieval check
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .retrieval__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .retrieval__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-what-you-found"] .check {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-what-you-found"] .check__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .check__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="draw-what-you-found"] .check__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="draw-what-you-found"] .check__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="draw-what-you-found"] .check__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="draw-what-you-found"] .check__option[data-state="fits"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="draw-what-you-found"] .check__option[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="draw-what-you-found"] .check__mark {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .check__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .check__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="draw-what-you-found"] .check__why[data-tone="warn"] {
+  border-left-style: dashed;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The learner's own request
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="draw-what-you-found"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="draw-what-you-found"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+[data-activity="draw-what-you-found"] .control__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .control__state[data-filled="yes"] {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="draw-what-you-found"] .own-work__summary {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .own-work__preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--tone-affirm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-what-you-found"] .own-work__preview-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .own-work__preview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="draw-what-you-found"] .own-work__preview-list > li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="draw-what-you-found"] .own-work__preview-label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .own-work__preview-value {
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .own-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="draw-what-you-found"] .own-work__confirm {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .own-work__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="draw-what-you-found"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="draw-what-you-found"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="draw-what-you-found"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="draw-what-you-found"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="draw-what-you-found"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="draw-what-you-found"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="draw-what-you-found"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="draw-what-you-found"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="draw-what-you-found"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+
+   Nothing here moves on its own. A note moves when it is moved, and the view
+   is redrawn rather than animated. The only transitions are the hover tints.
+   ---------------------------------------------------------------------- */
+
+[data-activity="draw-what-you-found"] .bin__self,
+[data-activity="draw-what-you-found"] .card__self,
+[data-activity="draw-what-you-found"] .card__option,
+[data-activity="draw-what-you-found"] .claim__self,
+[data-activity="draw-what-you-found"] .check__option {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="draw-what-you-found"] .bin__self,
+  [data-activity="draw-what-you-found"] .card__self,
+  [data-activity="draw-what-you-found"] .card__option,
+  [data-activity="draw-what-you-found"] .claim__self,
+  [data-activity="draw-what-you-found"] .check__option {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="draw-what-you-found"] .board,
+  [data-activity="draw-what-you-found"] .question,
+  [data-activity="draw-what-you-found"] .view,
+  [data-activity="draw-what-you-found"] .bin,
+  [data-activity="draw-what-you-found"] .card,
+  [data-activity="draw-what-you-found"] .claim,
+  [data-activity="draw-what-you-found"] .check,
+  [data-activity="draw-what-you-found"] .readout,
+  [data-activity="draw-what-you-found"] .principle {
+    border-color: CanvasText;
+  }
+
+  [data-activity="draw-what-you-found"] .node__box {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  [data-activity="draw-what-you-found"] .node__name,
+  [data-activity="draw-what-you-found"] .edge__number {
+    fill: CanvasText;
+  }
+
+  [data-activity="draw-what-you-found"] .edge__line {
+    stroke: CanvasText;
+  }
+
+  [data-activity="draw-what-you-found"] .edge__head,
+  [data-activity="draw-what-you-found"] .edge__badge {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  [data-activity="draw-what-you-found"] .edge[data-mark] .edge__badge {
+    stroke: Highlight;
+  }
+
+  [data-activity="draw-what-you-found"] .bin[data-mark],
+  [data-activity="draw-what-you-found"] .card[data-mark],
+  [data-activity="draw-what-you-found"] .claim[data-mark] {
+    outline-color: Highlight;
+  }
+
+  [data-activity="draw-what-you-found"] .card__badge,
+  [data-activity="draw-what-you-found"] .bin__badge,
+  [data-activity="draw-what-you-found"] .claim__badge,
+  [data-activity="draw-what-you-found"] .readout__source,
+  [data-activity="draw-what-you-found"] .task-block__label {
+    color: Highlight;
+  }
+
+  [data-activity="draw-what-you-found"] .task-block {
+    border-color: CanvasText;
+    border-left-color: Highlight;
+  }
+}

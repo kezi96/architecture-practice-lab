@@ -1898,6 +1898,177 @@ check("a console hiding behind 'none' is caught",
       any("declare 'incident-evidence'" in p for p in problems_from(
           "none", GOOD_INCIDENT)))
 
+
+# --- evidence-view ----------------------------------------------------------
+# Four bins, one estate of three systems, three connections and four notes:
+# one checked, one remembered, one chosen, one that puts nothing on the view.
+# Deliberately not the shape any activity ships.
+
+GOOD_VIEW = """
+  board: {
+    bins: [
+      { id: "bin-fact",       name: "Fact",       what: "Open it.",   origin: "checked" },
+      { id: "bin-assumption", name: "Assumption", what: "They said.", origin: "remembered" },
+      { id: "bin-decision",   name: "Decision",   what: "Agreed.",    origin: "chosen" },
+      { id: "bin-open",       name: "Open",       what: "Nobody.",    origin: "unknown" }
+    ],
+
+    estates: [
+      {
+        id: "est-one",
+        name: "The estate",
+        question: "How does it work?",
+        nodes: [
+          { id: "node-a", name: "A", what: "The front.", col: 0, row: 0 },
+          { id: "node-b", name: "B", what: "The middle.", col: 1, row: 0 },
+          { id: "node-c", name: "C", what: "The back.", col: 0, row: 1 }
+        ],
+        edges: [
+          { id: "edge-ab", from: "node-a", to: "node-b" },
+          { id: "edge-bc", from: "node-b", to: "node-c" },
+          { id: "edge-ac", from: "node-a", to: "node-c" }
+        ],
+        cards: [
+          { id: "card-one",   claim: "A calls B.",  source: "The config.",  origin: "checked",    supports: "edge-ab", detail: "HTTPS" },
+          { id: "card-two",   claim: "B writes C.", source: "They said.",   origin: "remembered", supports: "edge-bc", detail: "Nightly" },
+          { id: "card-three", claim: "A will C.",   source: "The log.",     origin: "chosen",     supports: "edge-ac", detail: "Events" },
+          { id: "card-four",  claim: "No storing.", source: "The clause.",  origin: "checked",    supports: null,      detail: null }
+        ]
+      }
+    ]
+  },
+
+  statuses: { fact: "Fact", assumption: "Assumption", decision: "Decided", open: "Not known" },
+  statusWhy: { fact: "Solid.", assumption: "Dashed.", decision: "Agreed.", open: "A question." },
+
+  mismatch: {
+    checked:    { assumption: "Open it.",   decision: "Nobody chose.", open: "Answered." },
+    remembered: { fact: "Nobody looked.",   decision: "Nobody chose.", open: "There is an answer." },
+    chosen:     { fact: "Not built.",       assumption: "Not a guess.", open: "Settled." },
+    unknown:    { fact: "No source.",       assumption: "No answer.",   decision: "Nobody decided." }
+  },
+"""
+
+
+print("\n=== evidence-view ====================================================")
+
+check("a sound evidence board passes",
+      problems_from("evidence-view", GOOD_VIEW) == [],
+      problems_from("evidence-view", GOOD_VIEW))
+
+# --- two notes claiming one connection -------------------------------------
+# THE ONE THAT IS INVISIBLE: one note is filed and never appears.
+
+check("two notes supporting the same connection are caught",
+      any("would be filed and never appear" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('supports: "edge-bc"',
+                                             'supports: "edge-ab"'))))
+
+check("a note supporting a connection nothing declares is caught",
+      any("does not declare" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('supports: "edge-ac"',
+                                             'supports: "edge-zz"'))))
+
+check("a connection joining a system nothing declares is caught",
+      any("run a line from nowhere" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('to: "node-c" }',
+                                             'to: "node-z" }', 1))))
+
+check("a connection nothing supports is caught",
+      any("could never be drawn" in p for p in problems_from(
+          "evidence-view",
+          GOOD_VIEW.replace('supports: "edge-ac", detail: "Events"',
+                            "supports: null, detail: null"))))
+
+# --- two systems in one cell ------------------------------------------------
+# A connector routed through a gutter assumes the cells either side are one
+# body's; two systems in one cell puts a line through a box.
+
+check("two systems in the same cell are caught",
+      any("drawn on top of one another" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace(
+              'name: "C", what: "The back.", col: 0, row: 1',
+              'name: "C", what: "The back.", col: 0, row: 0'))))
+
+check("a system with no place in the grid is caught",
+      any("undefined coordinate" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace(", col: 1, row: 0", "", 1))))
+
+# --- the fields nothing defaults -------------------------------------------
+
+check("a note that does not say where it came from is caught",
+      any("worked out from nothing" in p for p in problems_from(
+          "evidence-view",
+          GOOD_VIEW.replace('origin: "remembered", ', "", 1))))
+
+check("an origin the derivation has no rule for is caught",
+      any("it must be one of" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('origin: "chosen",     supports',
+                                             'origin: "hunch",      supports'))))
+
+check("a note that does not say what it puts on the view is caught",
+      any("declare an edge id, or null" in p for p in problems_from(
+          "evidence-view",
+          GOOD_VIEW.replace('supports: "edge-ab", detail: "HTTPS"',
+                            'detail: "HTTPS"'))))
+
+check("a note that draws a connection with no detail is caught",
+      any("would read as blank" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace(', detail: "Nightly"', ""))))
+
+check("an origin with no bin to file it in is caught",
+      any("could never be filed where its source puts it"
+          in p for p in problems_from(
+              "evidence-view",
+              GOOD_VIEW.replace(
+                  '{ id: "bin-decision",   name: "Decision",   '
+                  'what: "Agreed.",    origin: "chosen" },', ""))))
+
+check("an estate with nothing anybody checked is caught",
+      any("not a view of anything" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('origin: "checked"',
+                                             'origin: "remembered"'))))
+
+# --- the words every notation and every mis-filing needs --------------------
+
+check("a notation with no word written for it is caught",
+      any("no word is written for it" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('open: "Not known" ', "", 1))))
+
+check("and one with no reason written for it is caught",
+      any("says why it is drawn that way" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('open: "A question." ', "", 1))))
+
+check("a mis-filing nothing explains is caught",
+      any("nothing says why that does not hold" in p for p in problems_from(
+          "evidence-view", GOOD_VIEW.replace('decision: "Nobody chose.", '
+                                             'open: "Answered."',
+                                             'open: "Answered."'))))
+
+# --- the opt-ins -----------------------------------------------------------
+
+check("a constraint note is enforced when declared",
+      any("requireConstraintCard" in p for p in problems_from(
+          "evidence-view",
+          "  requireConstraintCard: true,\n" +
+          GOOD_VIEW.replace("supports: null,      detail: null",
+                            'supports: "edge-ac", detail: "Events"')
+          .replace('supports: "edge-ac", detail: "Events" }\n', ""))))
+
+check("an open question is enforced when declared",
+      any("requireOpenCard" in p for p in problems_from(
+          "evidence-view",
+          "  requireOpenCard: true,\n" + GOOD_VIEW)))
+
+check("a second estate is enforced when declared",
+      any("requireSecondEstate" in p for p in problems_from(
+          "evidence-view",
+          "  requireSecondEstate: true,\n" + GOOD_VIEW)))
+
+check("a board hiding behind 'none' is caught",
+      any("declare 'evidence-view'" in p for p in problems_from(
+          "none", GOOD_VIEW)))
+
 # THE ONE THAT MADE THE FIRST VERSION OF THIS CHECKER WRONG: an id written
 # inside a worked example's copy is not a service, and a metric's id is not
 # where an incident's block ends.

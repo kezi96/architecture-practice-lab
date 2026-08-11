@@ -3281,6 +3281,293 @@ def check_incident_evidence(text, where, problems):
             sorted(known | incident_ids | metric_ids | trace_ids))
 
 
+# --- evidence-view ----------------------------------------------------------
+
+BIN_ID_RE = re.compile(r'\bid\s*:\s*"(bin-[^"]+)"')
+EST_ID_RE = re.compile(r'\bid\s*:\s*"(est-[^"]+)"')
+VNODE_ID_RE = re.compile(r'\bid\s*:\s*"(node-[^"]+)"')
+VEDGE_ID_RE = re.compile(r'\bid\s*:\s*"(edge-[^"]+)"')
+CARD_ID_RE = re.compile(r'\bid\s*:\s*"(card-[^"]+)"')
+
+ORIGIN_RE = re.compile(r'\borigin\s*:\s*"([^"]+)"')
+SUPPORTS_RE = re.compile(r'\bsupports\s*:\s*(?:"(edge-[^"]+)"|null)')
+SUPPORTS_NULL_RE = re.compile(r"\bsupports\s*:\s*null")
+EDGE_FROM_RE = re.compile(r'\bfrom\s*:\s*"(node-[^"]+)"')
+EDGE_TO_RE = re.compile(r'\bto\s*:\s*"(node-[^"]+)"')
+COL_RE = re.compile(r"\bcol\s*:\s*(\d+)")
+ROW_RE = re.compile(r"\brow\s*:\s*(\d+)")
+
+CONSTRAINT_CARD_RE = re.compile(r"requireConstraintCard\s*:\s*true")
+OPEN_CARD_RE = re.compile(r"requireOpenCard\s*:\s*true")
+SECOND_ESTATE_RE = re.compile(r"requireSecondEstate\s*:\s*true")
+
+#: Where a claim came from, and what each one makes it. A fifth origin would
+#: need a rule in the derivation; an origin outside this map is drawn as
+#: `undefined` and quietly takes no branch at all.
+VIEW_ORIGINS = {
+    "checked": "fact",
+    "remembered": "assumption",
+    "chosen": "decision",
+    "unknown": "open",
+}
+
+
+def check_evidence_view(text, where, problems):
+    """Evidence sorted by its source, and a view drawn from what was sorted.
+
+    For an activity that teaches that an architecture view is a set of claims.
+    Nothing declares what a claim IS — each card declares where it came from
+    and the classification follows — so what this checks is that the chain
+    from a card to a connection to two systems resolves at every link, and
+    that each notation the derivation can reach has a word and a reason.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      Two cards supporting the same connection is the sharp one: the view
+      draws whichever the derivation reached last, the other card is filed
+      and invisible, and nothing on screen looks wrong. A card supporting a
+      connection nothing declares throws inside the drawing, and a connection
+      whose endpoints are not declared systems draws a line from nowhere. An
+      origin outside the four is not a default; it classifies as `undefined`,
+      so the card can never be filed anywhere that satisfies its own step.
+
+    THE SEMANTIC RULES, AND WHY THEY ARE STRUCTURAL
+      A bin exists for each of the four origins, or a card exists that cannot
+      be filed correctly at all. Two systems on the same estate never share a
+      cell, because a connector routed through a gutter assumes the cells
+      either side of it are somebody's and only one body's. And every estate
+      declares at least one checked card, because a view with no fact on it
+      is not a view of anything.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Whether the invented sources are convincing. They are the activity's
+      own case; the rename test and the teaching notes are what keep them
+      honest.
+    """
+    board = bracket_region(text, "bins:")
+    bins = incident_blocks(board, BIN_ID_RE)
+    estates = incident_blocks(bracket_region(text, "estates:"), EST_ID_RE)
+
+    if not bins:
+        problems.append(
+            f"{where}: declares scenario type 'evidence-view' but defines no "
+            f"bin- ids — the declaration or the content is wrong")
+        return None
+    if not estates:
+        problems.append(
+            f"{where}: defines bins and no est- ids — there would be nothing "
+            f"to sort")
+        return None
+
+    # --- the bins ----------------------------------------------------------
+    bin_ids, bin_origins = set(), set()
+    for ident, chunk in bins:
+        if ident in bin_ids:
+            problems.append(f"{where}: two bins share the id {ident!r}")
+        bin_ids.add(ident)
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        origin = ORIGIN_RE.search(chunk)
+        if not origin:
+            problems.append(
+                f"{where}: {ident} does not say which origin it is for — a "
+                f"card filed in it would be classified as nothing")
+        elif origin.group(1) not in VIEW_ORIGINS:
+            problems.append(
+                f"{where}: {ident} is for origin {origin.group(1)!r}; it must "
+                f"be one of {', '.join(sorted(VIEW_ORIGINS))}")
+        else:
+            bin_origins.add(origin.group(1))
+
+    # --- the estates -------------------------------------------------------
+    estate_ids, all_names = set(), set(bin_ids)
+    for ident, chunk in estates:
+        if ident in estate_ids:
+            problems.append(f"{where}: two estates share the id {ident!r}")
+        estate_ids.add(ident)
+        for field in ("name", "question"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+
+        nodes = incident_blocks(bracket_region(chunk, "nodes:"), VNODE_ID_RE)
+        edges = incident_blocks(bracket_region(chunk, "edges:"), VEDGE_ID_RE)
+        cards = incident_blocks(bracket_region(chunk, "cards:"), CARD_ID_RE)
+
+        if len(nodes) < 2:
+            problems.append(
+                f"{where}: {ident} declares {len(nodes)} systems — a view "
+                f"needs at least two for a connection to join")
+        if not edges:
+            problems.append(f"{where}: {ident} declares no connections")
+        if not cards:
+            problems.append(f"{where}: {ident} declares no evidence")
+
+        # Two systems in one cell would put a connector through a node.
+        cells, node_ids = {}, set()
+        for node_id, node in nodes:
+            if node_id in node_ids:
+                problems.append(f"{where}: two systems share the id {node_id!r}")
+            node_ids.add(node_id)
+            for field in ("name", "what"):
+                if not re.search(rf'\b{field}\s*:\s*"', node):
+                    problems.append(f"{where}: {node_id} has no {field}")
+            col, row = COL_RE.search(node), ROW_RE.search(node)
+            if not col or not row:
+                problems.append(
+                    f"{where}: {node_id} does not say where it sits — the "
+                    f"drawing would place it at an undefined coordinate")
+                continue
+            cell = (col.group(1), row.group(1))
+            if cell in cells:
+                problems.append(
+                    f"{where}: {node_id} and {cells[cell]} are both at column "
+                    f"{cell[0]} row {cell[1]} — they would be drawn on top of "
+                    f"one another and a connector would cross a system")
+            cells[cell] = node_id
+        all_names |= node_ids
+
+        edge_ids = set()
+        for edge_id, edge in edges:
+            if edge_id in edge_ids:
+                problems.append(
+                    f"{where}: two connections share the id {edge_id!r}")
+            edge_ids.add(edge_id)
+            ends = [EDGE_FROM_RE.search(edge), EDGE_TO_RE.search(edge)]
+            if not all(ends):
+                problems.append(
+                    f"{where}: {edge_id} does not declare both ends")
+                continue
+            first, second = ends[0].group(1), ends[1].group(1)
+            for end in (first, second):
+                if end not in node_ids:
+                    problems.append(
+                        f"{where}: {edge_id} joins {end}, which {ident} does "
+                        f"not declare — the drawing would run a line from "
+                        f"nowhere")
+            if first == second:
+                problems.append(
+                    f"{where}: {edge_id} joins {first} to itself")
+        all_names |= edge_ids
+
+        card_ids, claimed, origins = set(), {}, set()
+        for card_id, card in cards:
+            if card_id in card_ids:
+                problems.append(f"{where}: two notes share the id {card_id!r}")
+            card_ids.add(card_id)
+            for field in ("claim", "source"):
+                if not re.search(rf'\b{field}\s*:\s*"', card):
+                    problems.append(f"{where}: {card_id} has no {field}")
+            origin = ORIGIN_RE.search(card)
+            if not origin:
+                problems.append(
+                    f"{where}: {card_id} does not say where the claim came "
+                    f"from — what it is would be worked out from nothing")
+            elif origin.group(1) not in VIEW_ORIGINS:
+                problems.append(
+                    f"{where}: {card_id} came from {origin.group(1)!r}; it "
+                    f"must be one of {', '.join(sorted(VIEW_ORIGINS))}")
+            else:
+                origins.add(origin.group(1))
+            supports = SUPPORTS_RE.search(card)
+            if not supports:
+                problems.append(
+                    f"{where}: {card_id} does not say what it puts on the "
+                    f"view — declare an edge id, or null for a constraint")
+                continue
+            if supports.group(1) is None:
+                continue
+            target = supports.group(1)
+            if target not in edge_ids:
+                problems.append(
+                    f"{where}: {card_id} supports {target}, which {ident} "
+                    f"does not declare")
+            elif target in claimed:
+                problems.append(
+                    f"{where}: {card_id} and {claimed[target]} both support "
+                    f"{target} — one of them would be filed and never appear")
+            else:
+                claimed[target] = card_id
+            if not re.search(r'\bdetail\s*:\s*"', card):
+                problems.append(
+                    f"{where}: {card_id} puts a connection on the view and "
+                    f"declares no detail — the claim would read as blank")
+        all_names |= card_ids
+
+        if "checked" not in origins:
+            problems.append(
+                f"{where}: {ident} has no checked note — a view with nothing "
+                f"anybody looked at is not a view of anything")
+        for unused in sorted(edge_ids - set(claimed)):
+            problems.append(
+                f"{where}: nothing supports {unused}, so it could never be "
+                f"drawn — remove it or write the note that puts it there")
+
+    # --- a bin for every origin any card can have ---------------------------
+    for origin in sorted(VIEW_ORIGINS):
+        if origin in bin_origins:
+            continue
+        if re.search(rf'\borigin\s*:\s*"{origin}"', bracket_region(
+                text, "estates:")):
+            problems.append(
+                f"{where}: a note came from {origin!r} and no bin is for it — "
+                f"that note could never be filed where its source puts it")
+
+    # --- every notation the derivation can reach has words ------------------
+    at = text.find("statuses: {")
+    said = set(SENTENCE_KEY_RE.findall(text[at:text.find("}", at)])) \
+        if at != -1 else set()
+    at = text.find("statusWhy: {")
+    meant = set(SENTENCE_KEY_RE.findall(text[at:text.find("}", at)])) \
+        if at != -1 else set()
+    for kind in sorted(set(VIEW_ORIGINS.values())):
+        if kind not in said:
+            problems.append(
+                f"{where}: a connection can be drawn as {kind!r} and no word "
+                f"is written for it")
+        if kind not in meant:
+            problems.append(
+                f"{where}: a connection can be drawn as {kind!r} and nothing "
+                f"says why it is drawn that way")
+
+    # --- every mismatch the learner can produce has a sentence --------------
+    for origin, right in sorted(VIEW_ORIGINS.items()):
+        opens = re.search(rf"\n\s*{origin}\s*:\s*\{{", text)
+        at = opens.start() if opens else -1
+        if at == -1:
+            problems.append(
+                f"{where}: nothing explains a note from {origin!r} filed in "
+                f"the wrong bin")
+            continue
+        wrote = set(SENTENCE_KEY_RE.findall(text[at:text.find("}", at)]))
+        for wrong in sorted(set(VIEW_ORIGINS.values()) - {right}):
+            if wrong not in wrote:
+                problems.append(
+                    f"{where}: a note from {origin!r} can be filed as "
+                    f"{wrong!r} and nothing says why that does not hold")
+
+    # --- the opt-ins ---------------------------------------------------------
+    body = bracket_region(text, "estates:")
+    if CONSTRAINT_CARD_RE.search(text) and not SUPPORTS_NULL_RE.search(body):
+        problems.append(
+            f"{where}: declares requireConstraintCard and every note puts "
+            f"something on a view — a checked fact that belongs in the note "
+            f"could only be described")
+    if OPEN_CARD_RE.search(text) and not re.search(
+            r'\borigin\s*:\s*"unknown"', body):
+        problems.append(
+            f"{where}: declares requireOpenCard and nothing came from a "
+            f"question nobody could answer — uncertainty could only be "
+            f"described")
+    if SECOND_ESTATE_RE.search(text) and len(estate_ids) < 2:
+        problems.append(
+            f"{where}: declares requireSecondEstate and there is one estate — "
+            f"the challenge would repeat the estate that was worked")
+
+    return ("evidence-view",
+            [(i, "estate", []) for i in sorted(estate_ids)],
+            sorted(all_names | estate_ids))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -3342,6 +3629,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines seg- or "
             f"read- ids — declare 'latency-waterfall' so the call tree is "
             f"actually checked")
+    if BIN_ID_RE.search(text) or EST_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines bin- or "
+            f"est- ids — declare 'evidence-view' so the board is actually "
+            f"checked")
     if SVC_ID_RE.search(text) or INC_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines svc- or "
@@ -3372,6 +3664,7 @@ CHECKERS = {
     "latency-waterfall": check_latency_waterfall,
     "platform-fit": check_platform_fit,
     "incident-evidence": check_incident_evidence,
+    "evidence-view": check_evidence_view,
     "none": check_none,
 }
 

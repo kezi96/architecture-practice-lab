@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 15,
+    "activities": 16,
     "published": 1
   },
   "domains": [
@@ -853,7 +853,59 @@
       "accent": "#AF562C",
       "status": "in-preparation",
       "publishedCount": 0,
-      "activities": []
+      "activities": [
+        {
+          "id": "draw-what-you-found",
+          "title": "Draw what you found",
+          "domain": "decisions",
+          "slug": "draw-what-you-found",
+          "summary": "A week of discovery notes and an empty architecture view. File each note by where the claim came from — a file somebody can open, somebody's memory, a decision nobody has built, or a question nobody could answer — and watch the view draw each one in a different notation, including the true fact that belongs in the note rather than on the drawing.",
+          "learningObjectives": [
+            "Tell a fact from an assumption by where the claim came from, rather than by how certain the person sounded.",
+            "Tell a decision from both, and draw it as agreed rather than as built.",
+            "Put only the elements the view's question needs on it, and keep a checked constraint in the note beside it.",
+            "Annotate what nobody could answer as an open question, instead of guessing or leaving a gap.",
+            "Read an architecture view as a set of claims, each with a source or without one.",
+            "Export a small view with its assumptions, its open questions and one recorded decision."
+          ],
+          "topics": [
+            "architecture views and the question they answer",
+            "fact, assumption, decision and constraint",
+            "evidence and its source",
+            "annotating uncertainty",
+            "the minimum elements a view needs",
+            "recording a decision and its reason"
+          ],
+          "interactionTypes": [
+            "evidence cards filed into bins by their source",
+            "an architecture view that is drawn from what has been filed",
+            "four connector notations, each named in words in the claims list",
+            "a checked fact that puts nothing on the view",
+            "a numbered claims list that is both the text equivalent and the export",
+            "selected-item readout beside the view",
+            "worked example run in two paced moves",
+            "unscored retrieval check",
+            "artefact export"
+          ],
+          "estimatedMinutes": 14,
+          "difficulty": "Intermediate",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-11",
+          "artefact": {
+            "name": "Architecture view, with its claims",
+            "description": "Markdown: every claim the learner put on a view, in the words the view carries — the two systems, what the connection is, and whether it is a fact, an assumption, a decision not yet built or an open question; the checked constraints deliberately kept off the views, with their sources; the learner's own three lines for a view of a system they work on; the four questions to ask of any line; and what the board does not settle. Nothing the learner did not produce is in it: the two notes filed for them in the worked example are absent, a note filed somewhere its source does not support it is absent, and a blank line of their own is dropped. The note states on its face that the estates are invented and that four line styles are not a modelling standard.",
+            "format": "markdown"
+          },
+          "accessibilityNotes": "The view is an SVG and is aria-hidden, because it is a second view of the claims list directly below it rather than a source of any: every connector carries a number, and the numbered claims list carries the same number, both systems, what the connection is and what it is drawn as, in words. The list is a representation in its own right and is never hidden at any width. The view is NOT withdrawn on a narrow screen: below 560px the script rebuilds it in one column with every connector running down its own lane in the left channel, which is clear of every node by construction, so a 320px screen gets a readable drawing rather than a miniature; the box it sits in never scrolls sideways. Every control is a real button: the bins, every note, the filing options and every row of the claims list all respond to Enter and Space, so the whole activity is operable from the keyboard, and there is no drag, no hover-only affordance and no pointer requirement anywhere — deliberately, because dragging boxes into a prettier arrangement is the habit this activity argues against. Pressing a control rebuilds the board and the focus is put back on the control that was pressed. Nothing is carried by colour: a connector's status is a line style AND its number AND the word Fact, Assumption, Decided not built or Not known on its row; a note filed where its source does not support it carries a doubled lower edge and a sentence in the panel saying which source will not hold it up; a note that is filed and puts nothing on the view says so in words. A forced-colours block redraws every border, box, stroke, arrowhead and label with system colour keywords. Nothing on the page is ever a disabled form control: a bin that is not open on this step is absent rather than greyed, and the tray disappears when everything in it has been filed. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: which bin, note or connection was selected and what it says, and what was filed where. There is no motion: the view is redrawn rather than animated, and nothing on the page moves on its own.",
+          "modelNotes": "Nothing here is measured and nothing is simulated. Both estates, all eight systems, every source and every claim are invented for the activity. One thing is computed, and everything on the board falls out of it: no card declares whether it is a fact, it declares where the claim came from, and what it is follows — a source somebody can open today is a fact, somebody's account that nobody checked is an assumption, a choice somebody made is a decision, and something nobody could answer is an open question. The view is drawn from where the LEARNER filed each note, not from where it belonged, so filing a remembered claim in the fact bin really does draw a solid line; the sentence explaining why a filing does not hold is looked up by the pair of origin and bin, and is never authored against a card. Five simplifications are deliberate. Real discovery notes do not arrive labelled with their provenance, and working out where a claim came from is most of the job; here every note states its source, so the classification can be practised on its own. A source that could be opened today is treated as settled, where in practice a checked fact decays and nobody re-checks it. Both estates are small enough to fit on one view, which real estates are not — a real system needs several views, each answering its own question. The four line styles are enough to be honest and are not a modelling standard; no notation is taught. And the board has no opinion about whether the recorded decision was a good one. No product, vendor or modelling tool is named anywhere in the activity.",
+          "scenario": {
+            "type": "evidence-view"
+          },
+          "path": "domains/decisions/activities/draw-what-you-found/index.html",
+          "standalone": "domains/decisions/activities/draw-what-you-found/standalone.html"
+        }
+      ]
     },
     {
       "slug": "discovery",
