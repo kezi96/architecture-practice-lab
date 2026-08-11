@@ -72,6 +72,12 @@ class TextNode {
   walk() {}
 }
 
+/* The element focused most recently, anywhere. The stub cannot un-focus what
+   it focused before, so "which one is focused" is not answerable from the
+   flags alone — and where the focus WENT is the whole question when a control
+   the learner just pressed is taken off the page. */
+let LAST_FOCUS = null;
+
 class Element {
   constructor(tagName) {
     this.tagName = String(tagName).toUpperCase();
@@ -167,8 +173,23 @@ class Element {
   }
 
   click() { this.dispatch("click"); }
-  focus() { this.focused = true; this.dispatch("focus"); }
+  focus() {
+    this.focused = true;
+    LAST_FOCUS = this;
+    this.dispatch("focus");
+  }
   blur() { this.focused = false; this.dispatch("blur"); }
+
+  /* Recorded rather than performed. Whether a thing was brought on screen is
+     a property of the activity worth holding in place — a demonstration that
+     draws the reading below the fold and leaves the learner looking at where
+     the control used to be is the defect this exists to catch — and the
+     alignment matters, because the nearest edge is what puts the first
+     control at the bottom of the window with the rest of the question under
+     it. */
+  scrollIntoView(options) {
+    this.scrolledIntoView = options && options.block ? options.block : "auto";
+  }
 
   matches(selector) {
     let match = /^\[([a-zA-Z0-9-]+)(?:="([^"]*)")?\]$/.exec(selector);
@@ -442,6 +463,71 @@ function makeInstance(namespaceToken, options) {
 
     /* --- the rest ---------------------------------------------------- */
 
+    /* --- which blocks are asking for something ------------------------ */
+
+    /** Every block wearing the task treatment and on screen, by hook. */
+    asking: () => root.querySelectorAll(".task-block")
+      .filter((block) => block.hidden === false)
+      .map((block) => block.getAttribute("data-hook")),
+    /** Every block wearing it, drawn or not — the markup's own claim. */
+    askingMarkup: () => root.querySelectorAll(".task-block")
+      .map((block) => block.getAttribute("data-hook")),
+    /** The word each visible one is marked with. */
+    askingLabels: () => root.querySelectorAll(".task-block")
+      .filter((block) => block.hidden === false)
+      .map((block) => {
+        const label = block.querySelector(".task-block__label");
+        return label ? label.shownText : null;
+      }),
+    /** Whether the answer controls sit inside the block that asks. */
+    choicesInsideTask: function () {
+      let at = root.querySelector('[data-hook="choices"]');
+      while (at) {
+        if (at.matches && at.matches(".task-block")) { return true; }
+        at = at.parentNode;
+      }
+      return false;
+    },
+
+    /* --- where the learner was sent ----------------------------------- */
+
+    /** What the page focused last, named by its hook. */
+    lastFocusHook: () => (LAST_FOCUS === null ? null
+      : (LAST_FOCUS.getAttribute("data-hook") ||
+         LAST_FOCUS.getAttribute("data-choice") || LAST_FOCUS.className)),
+    /** How the question was brought on screen, if it was. */
+    scrolledChoice: () => {
+      const first = root.querySelector("[data-choice]");
+      return first ? (first.scrolledIntoView || null) : null;
+    },
+
+    /* --- what the step narrowed to ----------------------------------- */
+
+    focusOff: () => root.querySelectorAll('[data-focus="off"]')
+      .map((n) => n.getAttribute("data-node")),
+    focusOn: () => root.querySelectorAll('[data-focus="on"]')
+      .map((n) => n.getAttribute("data-node")),
+    focusNoteShown: () =>
+      root.querySelector('[data-hook="focus-note"]').hidden === false,
+    linksShown: () =>
+      root.querySelector('[data-hook="links-block"]').hidden === false,
+
+    /* --- the three lines of the learner's own --------------------------- */
+
+    ownSummary: () =>
+      root.querySelector('[data-hook="own-summary"]').textContent,
+    ownFieldStates: () => root.querySelectorAll("[data-own-state]")
+      .map((n) => n.textContent),
+    ownPreviewShown: () =>
+      root.querySelector('[data-hook="own-preview"]').hidden === false,
+    ownPreviewLines: () =>
+      root.querySelector('[data-hook="own-preview-list"]').children
+        .map((item) => item.textContent),
+    ownConfirm: () => root.querySelector('[data-hook="own-confirm"]').shownText,
+    goToNote: function () {
+      root.querySelector('[data-hook="own-go"]').click();
+    },
+
     emphasisOffered: () =>
       root.querySelector('[data-hook="emphasis"]').hidden === false,
     setEmphasis: function (value) {
@@ -563,8 +649,14 @@ function snapshot(page) {
     principleHidden: page.hook("principle").hidden,
     emphasisHidden: page.hook("emphasis").hidden,
     emphasis: page.emphasisNow(),
+    focusOff: page.focusOff(),
+    focusNoteHidden: page.hook("focus-note").hidden,
+    linksBlockHidden: page.hook("links-block").hidden,
     readingHidden: page.hook("reading").hidden,
     reading: page.readingLines(),
+    ownSummary: page.ownSummary(),
+    ownPreview: page.ownPreviewLines(),
+    ownConfirmHidden: page.hook("own-confirm").hidden,
     recapHidden: page.hook("recap").hidden,
     ownHidden: page.hook("own-work").hidden,
     own: ["system", "where", "unknown"].map((id) => {
@@ -786,8 +878,13 @@ console.log("\n=== A component drawn in two places =============================
 
 console.log("\n=== Tracing a connection ==========================================");
 
+/* On the state that teaches connections, because that is where the list is.
+   The states about containment put it away — three controls answering a
+   question nobody asked was part of what made the page feel dense — so this
+   walks to the one that draws it. What is under test is unchanged: every
+   connection in the view, both of its ends, and where each end runs. */
 {
-  const page = walkTo(fresh(), 2);
+  const page = walkTo(fresh(), 4);
   const view = viewOf("production");
 
   view.connections.forEach((edge) => {
@@ -831,6 +928,88 @@ console.log("\n=== Tracing a connection ========================================
     page.readout().indexOf("Managed database service") !== -1 &&
     page.readout().indexOf("Bookings database runs in Managed database " +
       "service") !== -1, page.readout());
+}
+
+console.log("\n=== One step at a time ============================================");
+
+/* The review this came from: too much on screen at once, and no guidance
+   about where to look. A state may narrow the view to the boxes it is about.
+   What matters is that narrowing is an emphasis and never a removal — the
+   box is still drawn, still says everything it said, and still answers. */
+
+{
+  const page = walkTo(fresh(), 2);   // the containment path
+
+  check("a state about two paths quietens the boxes on neither of them",
+    page.focusOff().length > 0 && page.focusOn().length > 0,
+    page.focusOff().join(","));
+  check("and says so, so the quiet is not read as an absence",
+    page.focusNoteShown() === true);
+
+  // Everything on either path, and everything containing it.
+  const wanted = ["node-a-prod", "node-a-web-vm", "node-a-site",
+    "node-a-app-vm", "node-a-report-box", "node-a-report"];
+  check("what it keeps is the two paths, whole",
+    JSON.stringify(page.focusOn().slice().sort()) ===
+      JSON.stringify(wanted.slice().sort()), page.focusOn().join(","));
+  check("so no chain has a link missing from it",
+    wanted.every((id) => page.focusOn().indexOf(id) !== -1));
+
+  // APL-INT-06, and the reason this is an emphasis rather than a filter.
+  check("every box is still drawn, whichever side of the step it is on",
+    page.boxes().length === 12, String(page.boxes().length));
+  const quiet = page.focusOff()[0];
+  check("a quietened box still says what kind of thing it is",
+    /Runtime|Software|Environment/.test(page.boxText(quiet)),
+    page.boxText(quiet));
+  page.select(quiet);
+  check("and still answers when it is selected",
+    page.readoutShown() === true &&
+    page.readout().indexOf(page.root
+      .querySelector('[data-node="' + quiet + '"]')
+      .querySelector(".node__name").textContent) !== -1,
+    page.readout());
+  check("nothing is disabled to achieve any of it",
+    page.disabledControls().length === 0);
+}
+
+{
+  // Where reading the whole view IS the reading, nothing is quietened.
+  const whole = [0, 5, 7, 8];
+  const narrowed = [2, 3, 6];
+  const page = fresh();
+  const off = [];
+  for (let at = 0; at < 10; at += 1) {
+    off.push(page.focusOff().length);
+    if (at < 9) { step(page, at); }
+  }
+  check("the opening view, the whole-system state, the statements and the " +
+    "challenge quieten nothing",
+    whole.every((at) => off[at] === 0), off.join(","));
+  check("and the three states about one part of the view do",
+    narrowed.every((at) => off[at] > 0), off.join(","));
+  check("the recap has no view to narrow", off[9] === 0);
+}
+
+{
+  // The connection list, which is the one thing a step puts away entirely.
+  const page = fresh();
+  const shown = [];
+  for (let at = 0; at < 10; at += 1) {
+    shown.push(page.linksShown());
+    if (at < 9) { step(page, at); }
+  }
+  check("connections are listed where one is worth following, and not on " +
+    "the states about containment",
+    shown.join(",") === "true,false,false,false,true,false,false,true,true," +
+      "false", shown.join(","));
+
+  const containment = walkTo(fresh(), 2);
+  check("a state that puts the list away holds no connection controls at all",
+    containment.linkIds().length === 0, containment.linkIds().join(","));
+  check("and the state that teaches them holds every one",
+    walkTo(fresh(), 4).linkIds().length ===
+      viewOf("production").connections.length);
 }
 
 console.log("\n=== The worked examples look like worked examples ==================");
@@ -1009,6 +1188,253 @@ console.log("\n=== The instance count, and what it is not ======================
       === false, page.shown("principle"));
 }
 
+console.log("\n=== Is anything wanted of me here? ================================");
+
+/* The review this came from: the panel reads as explanation, so the paragraph
+   that suddenly wants something got read past. One treatment now marks every
+   block in the activity that asks for something, and the test worth having is
+   not that it looks right — it is that it appears in exactly the places where
+   the learner has to act, and in none of the others. A marker on a state that
+   wants nothing is worse than no marker at all, because it is the second one
+   that teaches the learner to ignore the first. */
+
+{
+  const page = fresh();
+  const asked = [];
+  for (let at = 0; at < 10; at += 1) {
+    asked.push(page.asking().join("+") || "-");
+    if (at < 9) { step(page, at); }
+  }
+
+  // Arrival at each state, before any demonstration on it has been run.
+  check("nothing asks on the two states that only explain",
+    asked[0] === "-" && asked[1] === "-",
+    asked.join(" | "));
+  check("nor on the three states whose demonstration has not run yet",
+    asked[2] === "-" && asked[4] === "-" && asked[6] === "-",
+    asked.join(" | "));
+  check("the two guided states ask as soon as they are reached",
+    asked[3] === "tasks" && asked[5] === "tasks", asked.join(" | "));
+  check("the six statements are the asking block on their own state",
+    asked[7] === "statements", asked.join(" | "));
+  check("so is the challenge, which has no demonstration to wait for",
+    asked[8] === "tasks", asked.join(" | "));
+  check("and the recap asks for the learner's own three lines",
+    asked[9] === "own-work", asked.join(" | "));
+  check("never more than one block asks at once",
+    asked.every((each) => each.split("+").length === 1), asked.join(" | "));
+}
+
+{
+  // The other half: a demonstration is explanation until it has finished,
+  // and then the state asks. Both halves on the three states that have one.
+  [2, 4, 6].forEach((at) => {
+    const page = walkTo(fresh(), at);
+    check("state " + (at + 1) + " asks nothing while the demonstration is "
+      + "still to run", page.asking().length === 0, page.asking().join("+"));
+    page.advance();
+    check("and asks the moment it has run",
+      page.asking().join("+") === "tasks", page.asking().join("+"));
+  });
+}
+
+{
+  const page = walkTo(fresh(), 6);
+  page.advance();
+
+  // APL-ACC-01. The treatment must not be a colour and nothing else.
+  check("the block that asks says so in a word",
+    page.askingLabels().join("") === DATA.COPY.tasks.title,
+    page.askingLabels().join(","));
+  check("and the answer controls are inside it, not beside it",
+    page.choicesInsideTask() === true);
+  check("the instruction is short enough to be read at a glance",
+    page.tasks()[0].text.split(" ").length <= 8, page.tasks()[0].text);
+
+  const many = walkTo(fresh(), 5);
+  check("a state with several readings says so in the same place",
+    many.askingLabels().join("") === DATA.COPY.tasks.titleMany &&
+    many.tasks().length === 4, many.askingLabels().join(","));
+}
+
+{
+  // Only three blocks in the whole activity may wear it, and each is a place
+  // the learner acts: the panel's reading, the six statements, and the three
+  // closing lines. Read off the markup, so a fourth cannot be added quietly.
+  const page = fresh();
+  // Sorted, because two of the three are in the workspace column and one is
+  // in the panel, and which column comes first is a layout decision.
+  check("exactly three blocks in the activity are marked as asking",
+    page.askingMarkup().slice().sort().join(",") ===
+      "own-work,statements,tasks", page.askingMarkup().join(","));
+  check("and every one of them carries the marker word",
+    page.root.querySelectorAll(".task-block")
+      .every((block) => block.querySelector(".task-block__label") !== null));
+
+  // The blocks that only ever explain, named so that moving one into the
+  // marked set has to be deliberate.
+  ["key-terms", "reading", "recap", "readout", "principle", "objectives"]
+    .forEach((hook) => {
+      const block = page.root.querySelector('[data-hook="' + hook + '"]') ||
+        page.root.querySelector("." + hook);
+      check(hook + " explains and is not marked as asking",
+        block !== null && (block.className || "").indexOf("task-block") === -1,
+        String(block && block.className));
+    });
+}
+
+console.log("\n=== Step seven, walked as a learner ===============================");
+
+/* THE BLOCKER THIS HOLDS SHUT. Nothing in the state machine was wrong, which
+   is why every test above it passed while a learner could not get off the
+   step. Pressing the demonstration did three things at once: it hid the
+   control that had just been pressed, taking the keyboard focus to the body
+   with it; it grew the readout in the same column from 74px to 481px; and it
+   drew the question underneath that. The learner was left looking at the
+   place where the control used to be, with the question 390px below the
+   fold and the focus nowhere.
+
+   So this walks the step the way a learner does, and checks the five things
+   a learner needs: that it starts incomplete, that the action they are told
+   to take is one they can reach, that it is acknowledged, that the way
+   onward appears, and that it leads to step eight. */
+
+{
+  const page = walkTo(fresh(), 6);
+
+  check("step seven is the step about copies, where the count says it is",
+    page.hook("progress").textContent === "Step 7 of 10." &&
+    page.hook("panel-title").textContent === "How many copies are running?",
+    page.hook("progress").textContent);
+  check("it starts incomplete: nothing to answer with, and no way onward",
+    page.tasksShown() === false && page.choiceIds().length === 0 &&
+    page.hook("principle").hidden === true);
+  check("the one control offered is the demonstration, and it says so",
+    page.advanceVisible() && page.advanceLabel() === "Read both copies");
+  check("and the component it is about is drawn in two places",
+    page.boxesFor("node-a-booking").length === 2);
+
+  page.advance();
+
+  check("the demonstration leaves exactly one reading to do",
+    page.tasksShown() === true && page.tasks().length === 1 &&
+    page.tasks()[0].done === "no", JSON.stringify(page.tasks()));
+  check("the panel says what that reading is",
+    page.tasks()[0].text.indexOf("two instances") !== -1,
+    page.tasks()[0].text);
+  check("three readings are offered to answer it with",
+    page.choiceIds().length === 3, page.choiceIds().join(","));
+  check("and there is no way onward until it is answered",
+    page.advanceVisible() === false);
+
+  // The two halves of the blocker, each one enough on its own to strand a
+  // learner on this step.
+  check("the focus is not dropped when the pressed control is taken away",
+    page.lastFocusHook() === "tasks-title", String(page.lastFocusHook()));
+  check("and the question is brought on screen whole rather than edge-on",
+    page.scrolledChoice() === "center", String(page.scrolledChoice()));
+
+  page.choose("choice-copies");
+
+  check("answering is acknowledged in the task list",
+    page.tasks()[0].done === "yes");
+  check("and on the control that was pressed",
+    page.root.querySelector('[data-choice="choice-copies"]')
+      .getAttribute("data-state") === "correct");
+  check("and in the feedback, with the reason",
+    page.hook("feedback").hidden === false &&
+    page.shown("feedback").indexOf("Placement, and only placement") !== -1,
+    page.shown("feedback"));
+  check("and in the live region, for a learner who cannot see any of it",
+    page.announcements.join(" | ")
+      .indexOf("Placement, and only placement") !== -1);
+
+  // APL-TEC-07. The conceptual point of the step, unchanged by any of this.
+  check("the principle is a count of drawn copies and nothing more",
+    page.hook("principle").hidden === false &&
+    page.shown("principle").indexOf("two instances") !== -1 &&
+    /stays up|failover|resilien|availability|spare|load/i
+      .test(page.shown("principle")) === false, page.shown("principle"));
+
+  check("the way onward appears, names the next step and takes the focus",
+    page.advanceVisible() === true && page.advanceLabel() === "Continue" &&
+    page.hook("next-lead").hidden === false &&
+    page.lastFocusHook() === "advance",
+    page.advanceLabel() + " / " + page.lastFocusHook());
+
+  page.advance();
+  check("and step eight is reached",
+    page.hook("progress").textContent === "Step 8 of 10." &&
+    page.hook("panel-title").textContent === "What this view does not settle",
+    page.hook("progress").textContent);
+  check("with its own reading, and nothing left over from step seven",
+    page.statementIds().length === 6 && page.choiceIds().length === 0 &&
+    page.tasksShown() === false);
+}
+
+{
+  // The same step, answered wrongly first. Nothing is put beyond use and the
+  // step does not settle on a reading the view cannot support.
+  const page = walkTo(fresh(), 6);
+  page.advance();
+
+  page.choose("choice-one-stops");
+  check("a reading the view cannot support does not complete the step",
+    page.tasks()[0].done === "no" && page.advanceVisible() === false);
+  check("the control stays pressable and all three stay offered",
+    page.root.querySelector('[data-choice="choice-one-stops"]').disabled
+      !== true && page.choiceIds().length === 3);
+
+  page.choose("choice-shared");
+  check("nor does the other one", page.advanceVisible() === false);
+
+  page.choose("choice-copies");
+  check("and the reading that fits still completes it afterwards",
+    page.tasks()[0].done === "yes" && page.advanceVisible() === true);
+}
+
+{
+  // Reset from step seven, and the walk back to it.
+  const page = walkTo(fresh(), 6);
+  page.advance();
+  page.choose("choice-copies");
+  page.reset();
+
+  check("a reset from step seven returns the opening step, with nothing left",
+    page.hook("progress").textContent === "Step 1 of 10." &&
+    page.marks().every((each) => each.mark === null) &&
+    page.choiceIds().length === 0 && page.tasksShown() === false &&
+    page.hook("principle").hidden === true);
+
+  walkTo(page, 6);
+  check("walking back to step seven finds it incomplete again",
+    page.hook("progress").textContent === "Step 7 of 10." &&
+    page.advanceLabel() === "Read both copies" &&
+    page.choiceIds().length === 0 && page.hook("principle").hidden === true);
+
+  page.advance();
+  page.choose("choice-copies");
+  check("and it can be completed a second time",
+    page.advanceVisible() && page.advanceLabel() === "Continue");
+  page.advance();
+  check("reaching step eight again",
+    page.hook("progress").textContent === "Step 8 of 10.");
+}
+
+{
+  // The other two demonstrations. Their reading is a selection on the view,
+  // which has not moved — so the focus is the whole fix there, and scrolling
+  // the panel would take the boxes off screen instead.
+  [2, 4].forEach((at) => {
+    const page = walkTo(fresh(), at);
+    page.advance();
+    check("the reading is focused after the demonstration on step " + (at + 1),
+      page.lastFocusHook() === "tasks-title", String(page.lastFocusHook()));
+    check("and nothing in the panel is scrolled on step " + (at + 1),
+      page.scrolledChoice() === null, String(page.scrolledChoice()));
+  });
+}
+
 console.log("\n=== What the view does not settle =================================");
 
 {
@@ -1144,6 +1570,91 @@ console.log("\n=== The recap, and the note taken away ==========================
     filled.markdown);
   check("and a field still blank stays out",
     filled.markdown.indexOf("One component of it") === -1);
+}
+
+console.log("\n=== The three lines answer while they are typed ====================");
+
+/* The other half of the review: the last task took what was typed and showed
+   nothing for it, so it read as inert. Three answers now, at three distances
+   — beside the field, under the fields, and the note's own lines below that —
+   and none of them is a control the learner has to find before the typing
+   counts. */
+
+{
+  const page = walkTo(fresh(), 9);
+
+  check("before anything is typed, each field says it is not in the note",
+    page.ownFieldStates().join(",") ===
+      [DATA.COPY.ownWork.fieldEmpty, DATA.COPY.ownWork.fieldEmpty,
+        DATA.COPY.ownWork.fieldEmpty].join(","),
+    page.ownFieldStates().join(","));
+  check("the count is truthful and says where the lines go",
+    page.ownSummary() === DATA.COPY.ownWork.lineCount(0, 3),
+    page.ownSummary());
+  check("and nothing is previewed, because there is nothing to preview",
+    page.ownPreviewShown() === false);
+
+  page.type("system", "Claims platform");
+  check("typing one line marks that field and only that field",
+    page.ownFieldStates().join(",") ===
+      [DATA.COPY.ownWork.fieldSaved, DATA.COPY.ownWork.fieldEmpty,
+        DATA.COPY.ownWork.fieldEmpty].join(","),
+    page.ownFieldStates().join(","));
+  check("the count follows it",
+    page.ownSummary() === DATA.COPY.ownWork.lineCount(1, 3),
+    page.ownSummary());
+  check("and the line itself is drawn, with the label it will carry",
+    page.ownPreviewShown() === true &&
+    page.ownPreviewLines().length === 1 &&
+    page.ownPreviewLines()[0].indexOf("Claims platform") !== -1 &&
+    page.ownPreviewLines()[0].indexOf("A system you work on") !== -1,
+    page.ownPreviewLines().join(" | "));
+
+  // The preview is the note's own content, so the two cannot disagree.
+  check("what is previewed is what the note carries, with nothing pressed",
+    page.artefact().markdown
+      .indexOf("**A system you work on** Claims platform") !== -1);
+
+  page.type("system", "");
+  check("clearing a line takes it back out of both",
+    page.ownPreviewShown() === false &&
+    page.ownSummary() === DATA.COPY.ownWork.lineCount(0, 3) &&
+    page.artefact().markdown.indexOf("A system you work on") === -1);
+
+  // APL-ACC-04. A live region that spoke on every keystroke would be unusable.
+  const before = page.announcements.length;
+  page.type("where", "The API, in a container");
+  page.type("where", "The API, in a container on the app server");
+  check("the live region speaks when the count changes and not per keystroke",
+    page.announcements.length - before === 1,
+    page.announcements.slice(before).join(" | "));
+}
+
+{
+  const page = walkTo(fresh(), 9);
+  page.type("system", "Claims platform");
+  page.type("unknown", "which network it sits on");
+
+  check("nothing is confirmed before the control is pressed",
+    page.hook("own-confirm").hidden === true);
+  page.goToNote();
+  check("pressing it says how many of the learner's lines are in the note",
+    page.ownConfirm() === DATA.COPY.ownWork.confirmed(2), page.ownConfirm());
+  check("and it puts them in front of the note rather than saving anything",
+    page.root.querySelector("[data-artefact-copy]").focused === true);
+  check("what the note carries is unchanged by pressing it",
+    page.artefact().markdown.indexOf("**A system you work on** Claims " +
+      "platform") !== -1 &&
+    page.artefact().markdown.indexOf("which network it sits on") !== -1);
+
+  const empty = walkTo(fresh(), 9);
+  empty.goToNote();
+  check("pressed with nothing written, it says so without pretending",
+    empty.ownConfirm() === DATA.COPY.ownWork.confirmed(0),
+    empty.ownConfirm());
+  check("and the readings the learner made are still in the note",
+    empty.artefact().markdown.indexOf("Booking website, inside Web server") !==
+      -1);
 }
 
 console.log("\n=== The note before the end =======================================");

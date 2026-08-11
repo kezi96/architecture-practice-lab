@@ -164,7 +164,19 @@
            the readout     IDENTIFIES what is selected: its name, its kind,
                            its runtime and its path outwards
            the panel       NAMES the principle, once the learner has seen it
-         None of the three restates another.
+         None of the three restates another. The second and the third are
+         drawn in the same column, beside the first, so that reading what was
+         selected never means scrolling away from the thing that was selected.
+
+         EACH STEP NARROWS THE VIEW TO WHAT THE STEP IS ABOUT. A state may
+         name a handful of boxes; everything outside them and their chains is
+         drawn quietly — a lighter edge, a flat surface and the name in the
+         muted text colour, which is a token that meets 4.5:1 on both
+         surfaces. NOTHING IS FADED OUT OF LEGIBILITY AND NOTHING IS TAKEN
+         AWAY: a quietened box carries the same words, keeps the same border
+         style for its kind, and answers a click exactly as it did. The
+         connection list is the one thing a step can put away entirely, and
+         only on steps where no reading asked for is a connection.
 
          NO SEPARATE TEXT EQUIVALENT IS NEEDED, because the x-ray is ordinary
          markup rather than a drawing. Every box carries, as text in reading
@@ -251,6 +263,23 @@
               <h3 class="xray__title" id="rd-view-title" data-hook="view-title"></h3>
               <p class="xray__note" data-hook="view-note"></p>
 
+              <!-- The key. Three items, because there are three kinds of box
+                   and the edge each one is drawn with is the second carrier of
+                   that fact. It is a key to a drawing convention, not a second
+                   description of the view: it names no box and says nothing
+                   about this estate. Its heading is for a screen reader, which
+                   reaches the list without the visual grouping that makes it
+                   obvious on screen. -->
+              <h4 class="visually-hidden" id="rd-key-title"
+                  data-hook="key-title"></h4>
+              <ul class="xray__key" data-hook="key"
+                  aria-labelledby="rd-key-title"></ul>
+
+              <!-- Present only on a state that narrows the view, and it says
+                   the one thing a learner has to know about the narrowing:
+                   that it took nothing away. -->
+              <p class="xray__focus" data-hook="focus-note" hidden></p>
+
               <div class="xray__scroll" data-hook="scroll">
                 <ol class="xray__nodes xray__nodes--root" data-hook="nodes"
                     aria-labelledby="rd-view-title"></ol>
@@ -274,31 +303,31 @@
 
               <!-- What communicates with what. Software to software, always:
                    the schema refuses anything else, so a connection here can
-                   never quietly become a second way of drawing containment. -->
-              <h4 class="links__title" id="rd-links-title" data-hook="links-title"></h4>
-              <ol class="links" data-hook="links" aria-labelledby="rd-links-title"></ol>
-              <p class="links__empty" data-hook="links-empty" hidden></p>
-            </section>
+                   never quietly become a second way of drawing containment.
 
-            <!-- ============ the readout ============
-                 The layer that IDENTIFIES. It says what is selected, what
-                 kind of thing it is, which runtime holds it and the whole
-                 chain out to the environment — and nothing about why any of
-                 that matters, which is the panel's job. -->
-            <section class="readout" data-hook="readout"
-                     aria-labelledby="rd-readout-title">
-              <h3 class="readout__title" id="rd-readout-title"
-                  data-hook="readout-title"></h3>
-              <p class="readout__empty" data-hook="readout-empty"></p>
-              <div class="readout__body" data-hook="readout-body" hidden></div>
+                   ON SCREEN ONLY WHERE THE STEP IS ABOUT A CONNECTION. On a
+                   step about containment it is three more controls to scan
+                   past, and scanning past something is the cost this activity
+                   was reviewed for. Nothing is lost: no reading asked for on
+                   those steps is a connection, and the list is back the moment
+                   one is. -->
+              <div class="links-block" data-hook="links-block" hidden>
+                <h4 class="links__title" id="rd-links-title" data-hook="links-title"></h4>
+                <ol class="links" data-hook="links" aria-labelledby="rd-links-title"></ol>
+                <p class="links__empty" data-hook="links-empty" hidden></p>
+              </div>
             </section>
 
             <!-- ============ the six statements ============
                  One state owns these. Each is settled by pressing one of two
                  controls, and both controls stay pressable afterwards so that
                  reading the other reason is possible. Nothing is counted. -->
-            <section class="statements" data-hook="statements" hidden
+            <section class="statements task-block" data-hook="statements" hidden
                      aria-labelledby="rd-statements-title">
+              <!-- The same marker as the panel's, because this is the same
+                   kind of moment: the reading on this state happens here
+                   rather than in the panel. -->
+              <p class="task-block__label" data-hook="statements-label"></p>
               <h3 class="statements__title" id="rd-statements-title"
                   data-hook="statements-title"></h3>
               <p class="statements__lead" data-hook="statements-lead"></p>
@@ -349,12 +378,39 @@
                  Step three of the product's promise: adapt it to your own
                  problem. Three fields, and whatever is typed into them is
                  what the exported note carries. Nothing here is checked or
-                 scored; an empty field is simply left out. -->
-            <section class="own-work" data-hook="own-work" hidden
+                 scored; an empty field is simply left out.
+
+                 IT ANSWERS WHILE IT IS BEING TYPED INTO. A field that took
+                 what was typed and showed nothing for it read as inert, which
+                 is the last impression this activity used to leave. Three
+                 things fix it, and none of them is a sentence of reassurance:
+                 each field says whether it is in the note, a running count
+                 says how many lines are, and the note's own lines are drawn
+                 underneath as they are written. The control below is not what
+                 saves them — they are saved already — it is the way to the
+                 note they are in, and it says what it will find there. -->
+            <section class="own-work task-block" data-hook="own-work" hidden
                      aria-labelledby="rd-own-title">
+              <p class="task-block__label" data-hook="own-label"></p>
               <h3 class="own-work__title" id="rd-own-title" data-hook="own-title"></h3>
               <p class="own-work__lead" data-hook="own-lead"></p>
               <div class="own-work__fields" data-hook="own-fields"></div>
+              <p class="own-work__summary" data-hook="own-summary"></p>
+
+              <div class="own-work__preview" data-hook="own-preview" hidden
+                   aria-labelledby="rd-own-preview-title">
+                <h4 class="own-work__preview-title" id="rd-own-preview-title"
+                    data-hook="own-preview-title"></h4>
+                <ul class="own-work__preview-list"
+                    data-hook="own-preview-list"></ul>
+              </div>
+
+              <div class="own-work__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="own-go"></button>
+              </div>
+              <p class="own-work__confirm" data-hook="own-confirm" hidden></p>
+              <p class="own-work__note" data-hook="own-note"></p>
             </section>
 
           </div>
@@ -375,17 +431,62 @@
 
             <p class="prose" data-hook="hint" hidden></p>
 
-            <!-- What this state is waiting for, one line each, with a word
-                 saying whether it is done. It appears only once any worked
-                 example on this state has been shown, so no unaided reading
-                 is ever asked for before a worked one. -->
-            <section class="tasks" data-hook="tasks" hidden
-                     aria-labelledby="rd-tasks-title">
-              <h4 class="tasks__title" id="rd-tasks-title" data-hook="tasks-title"></h4>
-              <ol class="tasks__list" data-hook="tasks-list"></ol>
+            <!-- ============ the readout ============
+                 The layer that IDENTIFIES. It says what is selected, what
+                 kind of thing it is, which runtime holds it and the whole
+                 chain out to the environment — and nothing about why any of
+                 that matters, which is the panel's own job below it.
+
+                 IT LIVES IN THE PANEL, BESIDE THE VIEW. It used to sit under
+                 the x-ray, which put the answer to "what did I just select?"
+                 below the thing that was selected: on a wide screen the
+                 learner scrolled down to read it and back up to look again.
+                 Here the two are side by side, and the eye travels sideways
+                 instead. It sits above the task list because it is the reply
+                 to the last thing the learner did, and the task list is the
+                 standing instruction. -->
+            <section class="readout" data-hook="readout"
+                     aria-labelledby="rd-readout-title">
+              <h4 class="readout__title" id="rd-readout-title"
+                  data-hook="readout-title"></h4>
+              <p class="readout__empty" data-hook="readout-empty"></p>
+              <div class="readout__body" data-hook="readout-body" hidden></div>
             </section>
 
-            <div class="estate-panel__choices" data-hook="choices"></div>
+            <!-- ============ the one place that asks for something ============
+                 What this state is waiting for, one line each, with a word
+                 saying whether it is done. It appears only once any worked
+                 example on this state has been shown, so no unaided reading
+                 is ever asked for before a worked one.
+
+                 THE TASK BLOCK IS THE ONE THING IN THE PANEL THAT ASKS. The
+                 panel is mostly explanation, and the review that produced
+                 this found the moment it stops explaining and starts asking
+                 too easy to read past. So one treatment, `task-block`, marks
+                 every place in this activity where the learner has to act —
+                 here, the six statements and the three closing lines — and
+                 nothing else may wear it. The word TASK carries it first; the
+                 accent edge is the second copy of that word, and no block
+                 that only explains is allowed to keep one.
+
+                 THE ANSWER CONTROLS ARE INSIDE IT, not beside it. An
+                 instruction in a marked box with its controls outside is two
+                 things to notice instead of one. -->
+            <section class="tasks task-block" data-hook="tasks" hidden
+                     aria-labelledby="rd-tasks-title">
+              <!-- The marker and the labelling heading are the same element:
+                   two labels saying the same word above one instruction is
+                   what this change exists to remove.
+
+                   tabindex="-1" so the activity can send the learner here.
+                   It is never in the tab order; it is only a place to land
+                   when a demonstration has just finished and the reading it
+                   set up is what happens next. -->
+              <h4 class="tasks__title task-block__label" id="rd-tasks-title"
+                  data-hook="tasks-title" tabindex="-1"></h4>
+              <ol class="tasks__list" data-hook="tasks-list"></ol>
+              <div class="estate-panel__choices" data-hook="choices"></div>
+            </section>
 
             <div class="feedback" data-hook="feedback" hidden></div>
 
@@ -401,11 +502,13 @@
                  answer whether there is more. -->
             <p class="estate-panel__next" data-hook="next-lead" hidden></p>
 
+            <!-- One control, and only where there is somewhere to go. The
+                 route out of the last state is not here: it belongs beside
+                 the three lines the learner has just written, which is what
+                 that route is for. -->
             <div class="estate-panel__actions" data-hook="actions">
               <button class="button button--primary" type="button"
                       data-hook="advance"></button>
-              <button class="button button--primary" type="button"
-                      data-hook="finish" hidden></button>
             </div>
 
             <p class="estate-panel__progress" data-hook="progress"></p>

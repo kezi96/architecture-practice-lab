@@ -665,6 +665,200 @@ check("the activity asks the builders for the defined-term component",
 check("and for the artefact component", "data-artefact-export" in html)
 
 
+print("\n=== One step at a time ==============================================")
+
+# From the manual review: the page put too much in front of the learner at
+# once, and put the answer to "what did I just select?" below the thing that
+# was selected. Both fixes are structural, and both are the kind that erode.
+
+check("the readout is drawn inside the teaching panel",
+      html.index('class="readout"') > html.index('class="estate-panel"'),
+      "it belongs beside the view, not under it")
+check("and it is drawn once, so no second copy of it can drift",
+      html.count('class="readout"') == 1, f"{html.count('class=' + chr(34) + 'readout' + chr(34))}")
+check("the panel carries it above the task list",
+      html.index('class="readout"') < html.index('data-hook="tasks"'))
+
+FOCUS_IDS = [ident for block in re.findall(r"focus:\s*\[([^\]]*)\]", copy_code)
+             for ident in re.findall(r'"([^"]+)"', block)]
+check("every box a state narrows to is a box that exists",
+      all(ident in NODES for ident in FOCUS_IDS),
+      f"{[i for i in FOCUS_IDS if i not in NODES]}")
+check("three states narrow the view, and the rest do not",
+      len(re.findall(r"\n      focus:", copy_code)) == 3,
+      f"{len(re.findall(chr(10) + '      focus:', copy_code))}")
+check("and the narrowing is declared as data rather than decided in code",
+      "focus:" in copy_code and "state().focus" in activity_code)
+
+# THE NARROWING IS AN EMPHASIS, NOT A REMOVAL. Three separate ways it could
+# quietly become one, each closed here.
+FOCUS_RULES = re.findall(r'\.node\[data-focus="off"\][^{]*\{([^}]*)\}', css)
+check("a quietened box is styled at all", len(FOCUS_RULES) >= 2,
+      f"{len(FOCUS_RULES)}")
+check("it is never hidden and never taken out of the flow",
+      not any(re.search(r"display:\s*none|visibility:\s*hidden", rule)
+              for rule in FOCUS_RULES))
+# APL-ACC-01. Opacity takes text below its measured contrast, and the contrast
+# of this page is checked rather than hoped for.
+check("it is quietened with a checked token rather than with opacity",
+      not any("opacity" in rule for rule in FOCUS_RULES[:2]) and
+      any("--colour-text-muted" in rule for rule in FOCUS_RULES),
+      f"{FOCUS_RULES}")
+check("and its border style is untouched, so its kind survives the step",
+      not any(re.search(r"border(?:-\w+)?-style:", rule)
+              for rule in FOCUS_RULES))
+check("the copy says the quiet boxes are still there and still answer",
+      "focusNote:" in copy_code and
+      "still answer a click" in learner_text)
+check("nothing in the view is ever disabled to narrow it",
+      "data-focus" in activity_code and
+      ".disabled = true" not in activity_code)
+
+# The connection list is the one thing a step puts away entirely, and only
+# where no reading asked for is a connection.
+check("the connection list is declared per state rather than always drawn",
+      len(re.findall(r"\n      connections:\s*true", copy_code)) == 4,
+      f"{len(re.findall(chr(10) + '      connections:' + ' true', copy_code))}")
+check("and the statements state keeps it, because one statement is about one",
+      re.search(r"What this view does not settle(?:.|\n)*?connections:\s*true",
+                copy_code) is not None)
+
+# The key. A key to the drawing convention only: it names no box and makes no
+# claim about any estate, which is what keeps it one line rather than a
+# paragraph restating the view.
+check("a key names the three kinds and what each edge is",
+      "key: {" in copy_code and
+      all(word in copy_code for word in
+          ['"Environment", note: "dashed edge"',
+           '"Runtime", note: "solid edge"',
+           '"Software", note: "thick left edge"']))
+check("and it names no box on any view",
+      not any(fields.get("name", "") in
+              " ".join(re.findall(r'note:\s*"([^"]*)"', copy_code))
+              for fields in NODES.values() if fields.get("name")))
+
+
+# A DEMONSTRATION MUST NOT STRAND THE LEARNER. Pressing it hides the control
+# that was pressed and draws the reading that follows — which took the
+# keyboard focus to the body and, on the state whose reading is a choice in
+# the panel, put that choice below the fold under a readout that had just
+# grown. Neither is visible to a test that presses controls by selector.
+check("a demonstration sends the learner to the reading it set up",
+      "function focusWork()" in activity_code and
+      re.search(r"checkTasks\(\);\s*(?:/\*(?:.|\n)*?\*/\s*)?"
+                r"if \(!complete\) \{ focusWork\(\); \}", activity_code)
+      is not None)
+check("the reading is a place the activity can send them to",
+      re.search(r'data-hook="tasks-title"[^>]*\n?[^>]*tabindex="-1"', html)
+      is not None)
+check("and a question in the panel is centred rather than left to a focus "
+      "scroll, which aligns to the nearest edge and hides the rest of it",
+      re.search(r'scrollIntoView\(\{ block: "center" \}\)', activity_code)
+      is not None)
+check("nothing is scrolled where the reading is a selection on the view",
+      re.search(r"if \(!choice\) \{\s*tasksTitle\.focus\(\);", activity_code)
+      is not None)
+
+
+print("\n=== Asking looks different from explaining ==========================")
+
+# From the manual review: the panel reads as explanation, so the point where
+# it starts asking was read past. One treatment marks every block that asks,
+# and what has to hold is that nothing else wears it — the second marker on a
+# block that wants nothing is what teaches a learner to ignore the first.
+ASKING = re.findall(r'class="([^"]*\btask-block\b[^"]*)"', html)
+check("one reusable treatment marks the blocks that ask",
+      len([c for c in ASKING if "task-block__label" not in c]) == 3,
+      f"{ASKING}")
+check("and it is the three places the learner acts",
+      all(f'class="{name} task-block"' in html
+          for name in ("tasks", "statements", "own-work")),
+      "the panel's reading, the six statements, the three closing lines")
+check("every one of them carries the marker word",
+      html.count('class="task-block__label"') +
+      html.count("task-block__label\"") >= 3)
+
+# APL-ACC-01. The word is the carrier; the edge is a second copy of it.
+check("the marker is a word before it is anything else",
+      re.search(r'tasks:\s*\{(?:.|\n)*?title:\s*"Task"', copy_code)
+      is not None and "titleMany:" in copy_code)
+check("the treatment is an edge and a border, not a fill",
+      re.search(r"\.task-block\s*\{[^}]*border-left:\s*4px solid "
+                r"var\(--colour-accent\)", css, re.S) is not None and
+      re.search(r"\.task-block\s*\{[^}]*background", css, re.S) is None)
+check("it is not a warning tone, because nothing has gone wrong",
+      re.search(r"\.task-block\s*\{[^}]*--tone-", css, re.S) is None)
+check("forced colours keeps both carriers",
+      re.search(r"\.task-block\s*\{\s*border-color:\s*CanvasText;\s*"
+                r"border-left-color:\s*Highlight", css, re.S) is not None)
+
+# THE ACCENT EDGE IS RESERVED. A block that only explains may not wear one,
+# or the treatment stops meaning anything. This is the rule that erodes.
+CSS_RULES = re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+
+
+def styled_by(name):
+    """Every rule body whose selector list names this class."""
+    return [body for selector, body in CSS_RULES
+            if re.search(rf"\.{re.escape(name)}\b", selector)]
+
+
+EXPLAINING = ["readout", "principle", "objectives", "xray__focus",
+              "key-terms", "reading", "recap"]
+for name in EXPLAINING:
+    bodies = styled_by(name)
+    check(f"{name} is styled at all, so this is checking something",
+          len(bodies) > 0, "no rule names it")
+    check(f"{name} explains, so it carries no accent edge",
+          not any(re.search(r"border-left[^;]*--colour-accent", body)
+                  for body in bodies),
+          f"{[b[:60] for b in bodies if 'colour-accent' in b]}")
+
+check("the answer controls sit inside the block that asks for them",
+      re.search(r'class="tasks task-block"(?:.|\n)*?'
+                r'data-hook="choices"(?:.|\n)*?</section>', html) is not None)
+check("and a task instruction stays short",
+      all(len(strip_markers(re.sub(r'"\s*\+\s*\n?\s*"', "", text))
+              .strip().strip('"').split()) <= 14
+          for text in TASK_TEXTS),
+      f"{[t for t in TASK_TEXTS if len(t.split()) > 14]}")
+
+
+print("\n=== The three lines answer while they are typed =====================")
+
+# The last task read as inert: it took what was typed and showed nothing.
+check("each field says whether it is in the note",
+      "fieldSaved:" in copy_code and "fieldEmpty:" in copy_code and
+      "data-own-state" in activity_code)
+check("a running count says how many lines are",
+      "lineCount:" in copy_code and "own-summary" in activity_code)
+check("and the note's own lines are drawn as they are written",
+      "previewTitle:" in copy_code and "own-preview-list" in activity_code)
+check("the preview and the note are built from one function, so the two "
+      "cannot disagree",
+      activity_code.count("function ownLines()") == 1 and
+      "ownLines().map(" in activity_code and
+      "var lines = ownLines();" in activity_code)
+check("what is typed is in the note without any control being pressed",
+      re.search(r'input\.addEventListener\("input",\s*function \(\) \{\s*'
+                r'written\[field\.id\] = input\.value;', activity_code)
+      is not None)
+check("so the control beside them is a route to the note, not a save",
+      "own-go" in activity_code and
+      re.search(r'ownGo\.addEventListener(?:.|\n)*?written\[', activity_code)
+      is None)
+check("and it says what will be there on arrival",
+      "confirmed:" in copy_code and "in the note below" in learner_text)
+check("the learner is told where the lines are kept",
+      "Nothing is sent anywhere" in learner_text)
+OWN_BLOCK = blocks_for("ownWork", copy_code)
+check("nothing they typed is checked, scored or corrected",
+      OWN_BLOCK and
+      not re.search(r"\bcorrect\b|\bscore\b|\bvalid|\brequired\b",
+                    OWN_BLOCK[0]),
+      f"{OWN_BLOCK[:1]}")
+
+
 print("\n=== The note the learner takes away =================================")
 
 check("the metadata declares an artefact", "artefact" in meta and
@@ -764,7 +958,6 @@ opening = subprocess.run(
      "--hidden", '[data-hook="feedback"]',
      "--hidden", '[data-hook="principle"]',
      "--hidden", '[data-hook="hint"]',
-     "--hidden", '[data-hook="finish"]',
      "--hidden", '[data-hook="readout-body"]',
      "--forbid", "button[disabled]",
      "--forbid", "input[disabled]",

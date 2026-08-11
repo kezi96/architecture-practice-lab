@@ -61,11 +61,15 @@
       var xray = shell.$('[data-hook="xray"]');
       var viewTitle = shell.$('[data-hook="view-title"]');
       var viewNote = shell.$('[data-hook="view-note"]');
+      var keyTitle = shell.$('[data-hook="key-title"]');
+      var keyList = shell.$('[data-hook="key"]');
+      var focusNote = shell.$('[data-hook="focus-note"]');
       var nodesRoot = shell.$('[data-hook="nodes"]');
       var emphasisGroup = shell.$('[data-hook="emphasis"]');
       var emphasisLegend = shell.$('[data-hook="emphasis-legend"]');
       var emphasisOptions = shell.$('[data-hook="emphasis-options"]');
       var emphasisNote = shell.$('[data-hook="emphasis-note"]');
+      var linksBlock = shell.$('[data-hook="links-block"]');
       var linksTitle = shell.$('[data-hook="links-title"]');
       var links = shell.$('[data-hook="links"]');
       var linksEmpty = shell.$('[data-hook="links-empty"]');
@@ -76,6 +80,7 @@
       var readoutBody = shell.$('[data-hook="readout-body"]');
 
       var statements = shell.$('[data-hook="statements"]');
+      var statementsLabel = shell.$('[data-hook="statements-label"]');
       var statementsTitle = shell.$('[data-hook="statements-title"]');
       var statementsLead = shell.$('[data-hook="statements-lead"]');
       var statementsProgress = shell.$('[data-hook="statements-progress"]');
@@ -97,9 +102,17 @@
       var recapLimits = shell.$('[data-hook="recap-limits"]');
 
       var ownWork = shell.$('[data-hook="own-work"]');
+      var ownLabel = shell.$('[data-hook="own-label"]');
       var ownTitle = shell.$('[data-hook="own-title"]');
       var ownLead = shell.$('[data-hook="own-lead"]');
       var ownFields = shell.$('[data-hook="own-fields"]');
+      var ownSummary = shell.$('[data-hook="own-summary"]');
+      var ownPreview = shell.$('[data-hook="own-preview"]');
+      var ownPreviewTitle = shell.$('[data-hook="own-preview-title"]');
+      var ownPreviewList = shell.$('[data-hook="own-preview-list"]');
+      var ownGo = shell.$('[data-hook="own-go"]');
+      var ownConfirm = shell.$('[data-hook="own-confirm"]');
+      var ownNote = shell.$('[data-hook="own-note"]');
 
       var signal = shell.$('[data-hook="signal"]');
       var signalText = shell.$('[data-hook="signal-text"]');
@@ -115,7 +128,6 @@
       var closing = shell.$('[data-hook="closing"]');
       var nextLead = shell.$('[data-hook="next-lead"]');
       var advance = shell.$('[data-hook="advance"]');
-      var finishButton = shell.$('[data-hook="finish"]');
       var progress = shell.$('[data-hook="progress"]');
 
       var artefactLead = shell.$('[data-hook="artefact-lead"]');
@@ -230,6 +242,7 @@
       var located = {};           // node id -> [lines the learner read]
       var traced = {};            // connection id -> {a, b}
       var written = {};           // own-work field id -> what was typed
+      var counted = 0;            // own-work lines the live region last said
       var complete = false;       // every reading on this state is done
 
       function state() { return COPY.states[index]; }
@@ -379,6 +392,25 @@
         return list;
       }
 
+      /* The key to the drawing convention. Built once: it is the same for
+         every view, because it describes the drawing and not the estate. The
+         swatch is decoration — the word beside it and the word inside every
+         box are what carry the kind. */
+      function buildKey() {
+        keyTitle.textContent = COPY.key.title;
+        clear(keyList);
+        COPY.key.items.forEach(function (item) {
+          var row = document.createElement("li");
+          row.className = "xray__key-item";
+          var swatch = span(row, "xray__key-swatch", "");
+          swatch.setAttribute("data-key-kind", item.kind);
+          swatch.setAttribute("aria-hidden", "true");
+          span(row, "xray__key-label", item.label);
+          span(row, "xray__key-note", item.note);
+          keyList.appendChild(row);
+        });
+      }
+
       function drawView() {
         clear(nodesRoot);
         viewTitle.textContent = COPY.viewTitles[here().view.id];
@@ -387,11 +419,59 @@
           nodesRoot.appendChild(boxFor(root, null, 0, 0));
         });
         nodesRoot.setAttribute("data-emphasis", emphasis);
+        drawFocus();
         drawLinks();
+      }
+
+      /* --- what this step is about -----------------------------------------
+         The boxes a state names, plus everything that contains one of them,
+         because a containment chain with a link missing is not a chain. Every
+         other box is drawn quietly: a lighter edge, a flat surface and the
+         muted text colour, which is a token that meets 4.5:1 on both
+         surfaces. It is never faded to unreadable, never re-labelled, and
+         never made unselectable — the only thing that changes is how loudly
+         it asks to be looked at. A state that declares nothing is a state
+         where reading the whole view is the point. */
+
+      function focusSet() {
+        var wanted = state().focus;
+        if (!wanted || !wanted.length) { return null; }
+        var set = {};
+        wanted.forEach(function (id) {
+          set[id] = true;
+          placements(id).forEach(function (place) {
+            place.chain.forEach(function (each) { set[each.id] = true; });
+          });
+        });
+        return set;
+      }
+
+      function drawFocus() {
+        var set = focusSet();
+        focusNote.textContent = set ? COPY.focusNote : "";
+        focusNote.hidden = !set;
+        shell.$$("[data-node]").forEach(function (item) {
+          if (!set) {
+            item.removeAttribute("data-focus");
+            return;
+          }
+          item.setAttribute("data-focus",
+            set[item.getAttribute("data-node")] ? "on" : "off");
+        });
       }
 
       function drawLinks() {
         clear(links);
+        /* Emptied as well as put away, for the same reason the view is on a
+           state that draws none: a hidden list of controls is still text a
+           curious reader can reach. */
+        if (!state().connections) {
+          linksBlock.hidden = true;
+          linksTitle.textContent = "";
+          linksEmpty.hidden = true;
+          return;
+        }
+        linksBlock.hidden = false;
         var list = here().view.connections;
         linksTitle.textContent = COPY.linksTitle;
         linksEmpty.textContent = COPY.linksEmpty;
@@ -769,7 +849,8 @@
           clear(tasksList);
           return;
         }
-        tasksTitle.textContent = COPY.tasks.title;
+        tasksTitle.textContent =
+          list.length > 1 ? COPY.tasks.titleMany : COPY.tasks.title;
         clear(tasksList);
         list.forEach(function (task) {
           var item = document.createElement("li");
@@ -893,6 +974,7 @@
           clear(statementsList);
           return;
         }
+        statementsLabel.textContent = COPY.tasks.title;
         statementsTitle.textContent = COPY.tasks.statementsTitle;
         statementsLead.textContent = COPY.tasks.statementsLead;
         clear(statementsList);
@@ -1013,9 +1095,35 @@
         recap.hidden = false;
       }
 
+      /* --- the learner's own system -----------------------------------------
+         Three fields that answer while they are being typed into. Nothing
+         here is saved by a control: what is typed is in the note already, so
+         the acknowledgement has to say that rather than pretend to perform
+         it. Three of them, in the order a doubt arrives: a word beside the
+         field, a count under all three, and the note's own lines below that.
+
+         The one control is the route to the note, not the thing that fills
+         it, and it says what will be there on arrival. */
+
+      /** The lines the exported note will carry from these fields, tidied.
+          One place, so the preview on screen and the note cannot disagree. */
+      function ownLines() {
+        var lines = [];
+        COPY.ownWork.fields.forEach(function (field) {
+          var value = (written[field.id] || "").replace(/\s+/g, " ").trim();
+          if (!value) { return; }
+          lines.push({ label: field.label, value: value });
+        });
+        return lines;
+      }
+
       function buildOwnWork() {
+        ownLabel.textContent = COPY.tasks.title;
         ownTitle.textContent = COPY.ownWork.title;
         ownLead.textContent = COPY.ownWork.lead;
+        ownPreviewTitle.textContent = COPY.ownWork.previewTitle;
+        ownNote.textContent = COPY.ownWork.note;
+        ownGo.textContent = COPY.ownWork.action;
         clear(ownFields);
         COPY.ownWork.fields.forEach(function (field) {
           var wrapper = document.createElement("div");
@@ -1033,19 +1141,68 @@
           label.setAttribute("for", input.id);
           input.addEventListener("input", function () {
             written[field.id] = input.value;
+            drawOwnWork();
           });
+
+          var mark = document.createElement("span");
+          mark.className = "control__state";
+          mark.setAttribute("data-own-state", field.id);
 
           wrapper.appendChild(label);
           wrapper.appendChild(input);
+          wrapper.appendChild(mark);
           ownFields.appendChild(wrapper);
         });
+      }
+
+      /** Redrawn on every keystroke, announced only when the count changes:
+          a live region that spoke on every character would be unusable. */
+      function drawOwnWork(quiet) {
+        var lines = ownLines();
+        var total = COPY.ownWork.fields.length;
+
+        shell.$$("[data-own-state]", ownFields).forEach(function (mark) {
+          var filled = Boolean(
+            (written[mark.getAttribute("data-own-state")] || "").trim());
+          mark.textContent = filled
+            ? COPY.ownWork.fieldSaved : COPY.ownWork.fieldEmpty;
+          mark.setAttribute("data-filled", filled ? "yes" : "no");
+        });
+
+        ownSummary.textContent = COPY.ownWork.lineCount(lines.length, total);
+
+        clear(ownPreviewList);
+        lines.forEach(function (line) {
+          var item = document.createElement("li");
+          span(item, "own-work__preview-label", line.label);
+          span(item, "own-work__preview-value", line.value);
+          ownPreviewList.appendChild(item);
+        });
+        ownPreview.hidden = lines.length === 0;
+
+        if (!quiet && lines.length !== counted) {
+          shell.announce(COPY.ownWork.lineCount(lines.length, total));
+        }
+        counted = lines.length;
       }
 
       function syncOwnWork() {
         shell.$$("[data-own]", ownFields).forEach(function (input) {
           input.value = written[input.getAttribute("data-own")] || "";
         });
+        drawOwnWork(true);
       }
+
+      /* Not a save. The lines are in the note already; this says how many of
+         them are there and puts the learner in front of it. */
+      ownGo.addEventListener("click", function () {
+        var said = COPY.ownWork.confirmed(ownLines().length);
+        ownConfirm.textContent = said;
+        ownConfirm.hidden = false;
+        shell.announce(said, { immediate: true });
+        var copyButton = shell.$("[data-artefact-copy]");
+        if (copyButton) { copyButton.focus(); }
+      });
 
       /* --- rendering one state ------------------------------------------------ */
 
@@ -1104,6 +1261,9 @@
           clear(links);
           viewTitle.textContent = "";
           viewNote.textContent = "";
+          focusNote.textContent = "";
+          focusNote.hidden = true;
+          linksBlock.hidden = true;
           linksTitle.textContent = "";
           linksEmpty.hidden = true;
         }
@@ -1131,6 +1291,7 @@
         if (current.recap) { renderRecap(); }
         ownWork.hidden = !current.ownWork;
         if (current.ownWork) { syncOwnWork(); }
+        else { ownConfirm.hidden = true; }
 
         if (current.closing) {
           taught(closing, current.closing);
@@ -1149,9 +1310,6 @@
           advance.textContent = current.workedAction;
         }
 
-        finishButton.hidden = !finished();
-        finishButton.textContent = COPY.finishLabel;
-
         progress.textContent = COPY.progress(index + 1, COPY.states.length);
         markArtefactPhase();
 
@@ -1169,6 +1327,34 @@
       }
 
       /* --- advancing ----------------------------------------------------------- */
+
+      /* Where the learner has to act, once a demonstration has finished.
+         Pressing the demonstration hides the control that was pressed, which
+         takes the keyboard focus to nowhere, and draws the readout, the
+         reason and the reading all at once — so the reading can end up below
+         the fold with nothing on screen having changed where the learner was
+         looking. Both are the same defect: the page moved on and the learner
+         was not taken with it.
+
+         WHERE THE READING IS A SELECTION ON THE VIEW, an ordinary focus is
+         the whole fix: the view has not moved, and scrolling the panel would
+         take the boxes off screen instead.
+
+         WHERE THE READING IS A CHOICE IN THE PANEL, focus alone is not
+         enough. A focus scroll aligns to the nearest edge, which puts the
+         first control at the bottom of the window and leaves the rest of the
+         question under it. So the focus goes to the task, which is the
+         sentence to read first, and the question is centred, which is the
+         only alignment that puts all of it on screen. */
+      function focusWork() {
+        var choice = state().choices ? shell.$("[data-choice]") : null;
+        if (!choice) {
+          tasksTitle.focus();
+          return;
+        }
+        tasksTitle.focus({ preventScroll: true });
+        choice.scrollIntoView({ block: "center" });
+      }
 
       /* The worked example. It selects something on the learner's behalf and
          says so, on the box and in the readout, so that a demonstration is
@@ -1191,6 +1377,9 @@
         } else {
           advance.hidden = true;
           checkTasks();
+          /* Unless the demonstration itself finished the state, in which
+             case offerNext has already taken the focus to the way onward. */
+          if (!complete) { focusWork(); }
         }
       }
 
@@ -1216,13 +1405,6 @@
         }
       });
 
-      /* Finish is the end of the teaching and leads to the note the learner
-         takes away, which is the one thing left to do. */
-      finishButton.addEventListener("click", function () {
-        var copyButton = shell.$("[data-artefact-copy]");
-        if (copyButton) { copyButton.focus(); }
-      });
-
       /* --- the artefact ---------------------------------------------------------
          What the learner did: the components they located, the connections
          they traced, how they settled the six statements, and whatever they
@@ -1239,13 +1421,9 @@
       }
 
       function ownSection() {
-        var lines = [];
-        COPY.ownWork.fields.forEach(function (field) {
-          var value = (written[field.id] || "").replace(/\s+/g, " ").trim();
-          if (!value) { return; }
-          lines.push("- **" + field.label + "** " + value);
+        return ownLines().map(function (line) {
+          return "- **" + line.label + "** " + line.value;
         });
-        return lines;
       }
 
       ArtefactExport.register(shell.root, function () {
@@ -1298,12 +1476,16 @@
         located = {};
         traced = {};
         written = {};
+        counted = 0;
+        ownConfirm.hidden = true;
+        ownConfirm.textContent = "";
         syncOwnWork();
         render({ silent: true });
       });
 
       lead.textContent = COPY.lead;
       renderObjectives();
+      buildKey();
       buildEmphasis();
       buildOwnWork();
 

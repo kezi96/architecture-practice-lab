@@ -58,6 +58,13 @@ State nine is a second view and is meant to be done alone, in silence, with
 no help offered. If somebody asks for a hint, the honest answer is that
 everything needed is on the screen.
 
+One thing to say out loud the first time it happens: on states three, four and
+seven the view is drawn quietly except for the boxes that step is about, and a
+line above it says so. Nothing has been removed — every box still says what it
+is and still answers a click — and the connection list comes and goes for the
+same reason. Somebody will ask; answering it once saves it being asked three
+times.
+
 ## The prediction question
 
 Show the production view, before state one is started, and ask:
@@ -74,7 +81,7 @@ and twelve boxes in total.
 
 | State | What happens | What it establishes |
 | --- | --- | --- |
-| 1 | The production view, nothing asked | Eleven boxes, three kinds |
+| 1 | The production view, nothing asked | Twelve boxes, three kinds |
 | 2 | Three boxes in a test environment, one path read out | Nesting means runs inside |
 | 3 | The Booking website read out, then a job four boxes deep | The path is the whole chain |
 | 4 | The two boxes with "database" in the name | Software or the runtime holding it |
@@ -186,6 +193,19 @@ keywords.
 Nothing on the page is ever a disabled form control. A control that has done
 its job stays pressable, so a learner can re-read a reason; a control with no
 job on the current state is absent rather than inert.
+
+Where a step narrows the view, the quiet is made of the muted text colour on a
+flat surface — a token pairing checked at 4.5:1 in both themes — and not of
+opacity, which would take the text below its measured contrast. A quietened
+box keeps its words, its border style and its behaviour, and forced colours
+turns it back into an ordinary box.
+
+What is selected is read out in the panel beside the view rather than under
+it, so nobody has to scroll away from a box to find out what it is. The three
+closing fields answer as they are typed: a word beside each field, a count
+beneath them, and the note's own lines below that. Nothing there has to be
+saved, and the live region says the count once per change rather than once per
+keystroke.
 
 The view scrolls inside its own frame, so four levels of nesting cannot push
 the page sideways at 320px. There is no motion to reduce.

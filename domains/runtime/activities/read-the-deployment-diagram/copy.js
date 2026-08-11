@@ -284,6 +284,26 @@ var COPY = {
     return "Instance " + at + " of " + total;
   },
 
+  /* The key to the drawing convention, and nothing else. It names no box on
+     any view and makes no claim about this estate, so it stays true of all
+     three views and does not have to be read twice. The word on each box is
+     still the first carrier of its kind; this says what the edge around it
+     is doing. */
+  key: {
+    title: "How the three kinds are drawn",
+    items: [
+      { kind: "environment", label: "Environment", note: "dashed edge" },
+      { kind: "host", label: "Runtime", note: "solid edge" },
+      { kind: "software", label: "Software", note: "thick left edge" }
+    ]
+  },
+
+  /* On a state that narrows the view. It says the one thing the narrowing
+     could otherwise be mistaken for: that something was taken away. */
+  focusNote:
+    "This step is about the boxes drawn in full. The quieter ones are still " +
+    "there, and still answer a click.",
+
   /* What the selection has put on a box. Words, every time: the heavier
      outline beside them is a second copy of the same fact. */
   badges: {
@@ -312,8 +332,7 @@ var COPY = {
 
   emphasis: {
     legend: "Emphasise",
-    note: "Quietens one group so the other stands out. The word on each box " +
-      "does not change.",
+    note: "No box changes what it says.",
     options: [
       { value: "none", label: "Nothing" },
       { value: "host", label: "Runtimes" },
@@ -376,7 +395,12 @@ var COPY = {
      it is done. Nothing here is scored and nothing is timed. */
 
   tasks: {
-    title: "To read on this view",
+    /* The marker on every block in this activity that asks for something,
+       and the only word that carries it. The accent edge beside it is a
+       second copy of this word, not a substitute for it, and no block that
+       only explains is allowed to wear either. */
+    title: "Task",
+    titleMany: "Tasks",
     todo: "To read",
     done: "Read",
     statementsTitle: "Six statements about this view",
@@ -492,7 +516,23 @@ var COPY = {
   /* --- the ten states -----------------------------------------------------
      `signal` names the concept a state introduces, rendered as CONCEPT · x.
      Six of the ten carry one; the collecting state, the challenge and the
-     recap do not, which is what keeps the marker worth reading. */
+     recap do not, which is what keeps the marker worth reading.
+
+     TWO DECLARATIONS CONTROL HOW MUCH IS IN FRONT OF THE LEARNER AT ONCE.
+
+       focus        the boxes this step is about. Everything that contains
+                    one of them is added automatically, because a chain with
+                    a link missing is not a chain; everything else is drawn
+                    quietly. Absent means the whole view is the point, which
+                    is true of the opening state, the state that asks how
+                    many places the system is in, the six statements and the
+                    challenge — on each of those, scanning the whole view IS
+                    the reading.
+       connections  whether the connection list is on screen. On a state
+                    about containment it is three controls that answer a
+                    question nobody asked, so it is put away; it is back
+                    wherever a connection is worth following, and on the
+                    statements, one of which is about one. */
 
   states: [
 
@@ -503,6 +543,7 @@ var COPY = {
       signal: null,
       title: "One system, several places to look",
       view: "production",
+      connections: true,
       body: [
         "This is one booking system, deployed to one place. Twelve boxes, " +
         "and they are not all the same kind of thing.",
@@ -559,6 +600,12 @@ var COPY = {
       title: "Where does the Booking website run?",
       view: "production",
       keyTerms: ["container", "managed service"],
+      /* The two paths this state reads, and nothing else. The chains bring
+         in the Web server, the Application server and Production; the
+         database service and the two Booking service containers are drawn
+         quietly, because neither is on either path. The runtime-inside-a-
+         runtime lesson survives it: the Report builder container is one. */
+      focus: ["node-a-site", "node-a-report"],
       body: [
         "Back to production. Two of the [[runtime|runtimes]] here are " +
         "[[virtual machine|virtual machines]], three are [[container|" +
@@ -611,6 +658,10 @@ var COPY = {
       view: "production",
       keyTerms: ["host", "database"],
       emphasis: true,
+      /* The two boxes the question is about. Both are named in the tasks, so
+         drawing them in full gives nothing away — what it removes is the
+         other nine boxes, which have nothing to do with the word. */
+      focus: ["node-a-db-svc", "node-a-db"],
       body: [
         "Two boxes on this view have the word [[database]] in their name, and " +
         "they are not the same kind of thing.",
@@ -664,6 +715,7 @@ var COPY = {
       title: "Which two things are joined?",
       view: "production",
       emphasis: true,
+      connections: true,
       body: [
         "Under the view is a list of the connections it draws. Selecting one " +
         "marks both ends where they are deployed."
@@ -797,6 +849,11 @@ var COPY = {
       view: "production",
       emphasis: true,
       keyTerms: ["instance"],
+      /* The component and the two containers holding it. The website, the
+         database and the report builder have no part in a question about
+         copies, and drawing them quietly leaves five boxes to look at
+         instead of twelve. */
+      focus: ["node-a-booking"],
       body: [
         "In the test view, the Booking service was drawn once. Here it is " +
         "drawn twice, inside two [[container|containers]].",
@@ -823,7 +880,7 @@ var COPY = {
         {
           id: "task-instances",
           kind: "choice",
-          text: "Say what those two instances tell you about this system."
+          text: "Say what those two instances show."
         }
       ],
       /* The answer that fits is second here and third on state nine, so that
@@ -886,6 +943,9 @@ var COPY = {
       title: "What this view does not settle",
       view: "production",
       emphasis: true,
+      /* One of the six statements is about a connection, so the list has to
+         be reachable to settle it. */
+      connections: true,
       body: [
         "A [[deployment|deployment view]] is a claim about where things are " +
         "deployed. Most questions about a system are about something else.",
@@ -915,6 +975,9 @@ var COPY = {
       view: "claims",
       emphasis: true,
       collect: true,
+      /* No focus declared, and the whole view on screen. Deciding which part
+         of a view to look at is the reading being tested. */
+      connections: true,
       body: [
         "A different system in the same environment. Nothing new in it: seven " +
         "runtimes, five pieces of software, four connections.",
@@ -1218,13 +1281,42 @@ var COPY = {
   ownWork: {
     title: "Now one of yours",
     lead:
-      "Three lines about a system you actually work on. Whatever you write " +
-      "here is what the note carries.",
+      "Three lines about a system you actually work on. They go into the " +
+      "note as you type them; nothing here is checked.",
     fields: [
       { id: "system", label: "A system you work on" },
       { id: "where", label: "One component of it, and the runtime it runs in" },
       { id: "unknown", label: "Something its deployment diagram does not tell you" }
-    ]
+    ],
+
+    /* Beside each field, so the answer to "did that do anything?" is in the
+       same place as the typing. Two words, and a word rather than a tick. */
+    fieldEmpty: "Not written",
+    fieldSaved: "In the note",
+
+    lineCount: function (done, total) {
+      return done + " of " + total + " lines will go in the note.";
+    },
+
+    /* The lines themselves, redrawn as they are written. Showing the note's
+       own content is the only acknowledgement that cannot be wrong. */
+    previewTitle: "What the note will carry from here",
+
+    action: "Go to the note",
+
+    confirmed: function (done) {
+      if (!done) {
+        return "Nothing of your own is in the note. What you read off the " +
+          "views still is.";
+      }
+      return done === 1
+        ? "One line of yours is in the note below."
+        : done + " lines of yours are in the note below.";
+    },
+
+    note:
+      "Kept in this page and nowhere else. Nothing is sent anywhere, and " +
+      "Start again clears it."
   },
 
   /* --- announcements ------------------------------------------------------ */
