@@ -70,11 +70,14 @@ REQUIRED_METADATA = (
 #:   runtime-placement   runtime zones, components, and what each needs
 #:   integration-topology systems, the interfaces they publish, and the
 #:                       requirements a wire over one of them has to carry
+#:   data-freshness      places holding one value, what each reads from and
+#:                       how it updates, and the readers of it
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "request-trace", "pattern-fit", "identity-flow",
                   "deployment-view", "trust-boundary", "message-delivery",
-                  "runtime-placement", "integration-topology", "none")
+                  "runtime-placement", "integration-topology",
+                  "data-freshness", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")

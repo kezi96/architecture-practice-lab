@@ -9,6 +9,11 @@ Thumbs.db
 .idea/
 .vscode/
 
+# scripts/browser-smoke.py writes this beside the page it is loading and
+# removes it again. It exists only while a smoke test is in flight, and is
+# ignored so that a commit made while one is running cannot pick it up.
+__apl-smoke.tmp.html
+
 # Scratch and audit for one run of the automated build/review loop. The loop's
 # durable outputs — REVIEW.md and REVIEW.json — are committed on purpose.
 loop/.run/

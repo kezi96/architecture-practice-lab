@@ -1,0 +1,49 @@
+{
+  "id": "same-data-four-places",
+  "title": "Same data, four places",
+  "domain": "data",
+  "slug": "same-data-four-places",
+  "summary": "One order status, held in four places, over one working day. Move the clock and watch the copies fall behind at four different rates, then decide which of them each reader should be looking at.",
+  "learningObjectives": [
+    "Tell the authoritative value from the copies of it, without treating the copies as faults.",
+    "Read a lineage: where a copy takes its value from, and what each step costs in time.",
+    "Describe freshness as an age rather than as right or wrong.",
+    "Explain why a copy of a copy carries both delays, and predict the window in which two readers disagree.",
+    "Choose where a reader should read from its own tolerance rather than from which copy is freshest.",
+    "Recognise a reader that needs a value to hold still while it is read, and why the authoritative source is the wrong place for it."
+  ],
+  "topics": [
+    "authoritative source and copies",
+    "data lineage",
+    "freshness and lag",
+    "replicas and refresh rules",
+    "snapshots",
+    "choosing a source from the consumer's need"
+  ],
+  "interactionTypes": [
+    "freshness timeline over one working day",
+    "a clock the learner moves, with every value on the page derived from it",
+    "values evaluated through a lineage chain rather than authored per moment",
+    "recording a change at the authoritative source and watching it spread",
+    "pointing readers at places and judging the choice across the whole day",
+    "selected-item readout beside the timeline",
+    "worked example with reducing support",
+    "unscored retrieval check",
+    "artefact export"
+  ],
+  "estimatedMinutes": 13,
+  "difficulty": "Intermediate",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "Freshness, decided from the reader",
+    "description": "Markdown: every reader the learner pointed at a place and then read for themselves, with how old that reader can afford its value to be and what the choice gives it; the four questions to ask of any value you read; the four things freshness does not settle; and three lines about a value of their own. Nothing the learner did not produce is in it: a reader pointed somewhere as a worked example is not recorded unless they read it, a reader pointed somewhere else drops out again until the new choice is read, and a blank field is dropped. The note states on its face that the order is invented, that the delays are declared rather than measured, and that nothing in it is a benchmark.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "The timeline is aria-hidden and carries no controls; the list of what each place holds at the current moment says everything it says about that moment, in reading order, and each row also carries when that place last took a value and when it will next take one — which is what the drawing adds. Below 48rem the timeline is not rendered at all, because a twelve-hour drawing scaled into 320 pixels is a picture nobody can read; the lists are then the whole representation, the clock still moves, and nothing is lost. The clock is a labelled range input with a visible time beneath it and an aria-valuetext carrying the time in hours and minutes rather than a raw number, together with two step buttons for people who would rather not drag; every other control is a real button, so the activity is operable from the keyboard and from a tap with no drag, no hover and no pointer anywhere. Pointing a reader at a place rebuilds its row, and the focus is put back on the control that was pressed. Nothing is carried by colour: a place row states the value it holds and how far behind it is in spelled-out words, a reader row says Fresh enough all day, Too far behind or Moves while it is read, a change that has not happened yet is marked with a dashed edge and the words Has not happened yet, and a block that asks for something is marked with the word TASK before it is an edge. A forced-colours block redraws every border, stroke, fill and label with system colour keywords. Nothing on the page is ever a disabled form control: the bench is absent on steps that hand over nothing, the list of changes disappears when there is nothing recorded and nothing to record, and a reader with no place has a row that says so rather than an empty one. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: where the clock has moved to, what was recorded, what was selected, and where a reader now points. There is no motion to reduce: time is the variable being taught, so the learner holds it, and nothing on the page moves on its own.",
+  "modelNotes": "Nothing here is measured, and the delays are declared rather than observed. The estate is fixed data: four places holding one field, three changes at the authoritative source, and five readers each declaring how old a value it can afford and whether it needs one that holds still. One thing is computed, and everything on the page falls out of it — what a place holds at a time is derived by walking its lineage back to the source, applying each step's rule in turn: the source holds the last recorded change at or before the time; an event replica holds what its upstream held two minutes earlier; a polled copy holds what its upstream held at the last quarter hour; a snapshot holds what its upstream held at the last nightly load. How far behind a place is, is the time since the source moved away from the value that place still holds. Whether a reader is soundly placed is judged against the WORST that gets across the whole window rather than the reading at the current moment, because pointing a reader somewhere is a decision about every moment. Two simplifications are deliberate and are named in the recap and the teaching notes. Nothing ever fails: a replica that has silently stopped updating looks exactly like a fresh one and is not modelled. And nothing has two writers, so consistency between competing writers, replication protocols, consistency models and change-data-capture products are all absent. The order, the field and the four places are invented, and no product or vendor is named.",
+  "scenario": {
+    "type": "data-freshness"
+  }
+}

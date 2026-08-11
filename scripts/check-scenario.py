@@ -35,6 +35,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           what each component needs
       integration-topology systems, the interfaces they publish, and the
                           requirements a wire over one of them has to carry
+      data-freshness      places holding one value, what each reads from and
+                          how it updates, and the readers of it
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -2076,6 +2078,282 @@ def check_integration_topology(text, where, problems):
             sorted(systems | interfaces | requirements))
 
 
+# --- data-freshness --------------------------------------------------------
+
+PLACE_ID_RE = re.compile(r'\bid\s*:\s*"(place-[^"]+)"')
+CHANGE_ID_RE = re.compile(r'\bid\s*:\s*"(chg-[^"]+)"')
+CONSUMER_ID_RE = re.compile(r'\bid\s*:\s*"(con-[^"]+)"')
+FRESH_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:place|chg|con)-[^"]+)"')
+FROM_PLACE_RE = re.compile(r'\bfrom\s*:\s*"(place-[^"]+)"')
+RULE_KIND_RE = re.compile(r'\brule\s*:\s*\{\s*kind\s*:\s*"([^"]+)"')
+MAX_AGE_RE = re.compile(r'\bmaxAge\s*:\s*(\d+)')
+NEEDS_STABLE_RE = re.compile(r'\bneedsStable\s*:\s*true')
+STABLE_RE = re.compile(r'\bstable\s*:\s*true')
+CHANGE_AT_RE = re.compile(r'\bat\s*:\s*(\d+)')
+STATE_CLOCK_RE = re.compile(r'\bclock\s*:\s*(\d+)')
+STATE_RECORDED_RE = re.compile(r'\brecorded\s*:\s*\[([^\]]*)\]')
+STATE_OFFER_RE = re.compile(r'\boffer\s*:\s*\[([^\]]*)\]')
+STATE_ATTACH_RE = re.compile(r'\battach\s*:\s*\{([^}]*)\}')
+WINDOW_RE = re.compile(r'\bwindow\s*:\s*\{\s*from\s*:\s*(\d+)\s*,\s*'
+                       r'to\s*:\s*(\d+)\s*,\s*step\s*:\s*(\d+)')
+REQ_SNAPSHOT_RE = re.compile(r'requireSnapshotPlace\s*:\s*true')
+REQ_POLL_RE = re.compile(r'requirePollPlace\s*:\s*true')
+REQ_CHAINED_RE = re.compile(r'requireChainedReplica\s*:\s*true')
+
+#: How a place takes a value. A kind outside this set is a typo, and a typo
+#: here is a place whose value can never be worked out at all.
+FRESH_RULES = ("source", "event", "poll", "snapshot")
+
+
+def freshness_blocks(text):
+    """(id, chunk) for every place, change and reader, in order."""
+    marks = [(m.start(), m.group(1)) for m in FRESH_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for at, (start, ident) in enumerate(marks):
+        end = marks[at + 1][0] if at + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_data_freshness(text, where, problems):
+    """Places holding one value, what each reads from, and who reads them.
+
+    For an activity that teaches freshness by evaluating a value through a
+    chain. Every number on the page is derived by walking a place's lineage
+    back to the source, so what this checks is that the walk terminates, that
+    it terminates somewhere that actually sets the value, and that the
+    readers it feeds can be satisfied at all.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A `from` that names nothing walks off the end of the chain: the value
+      is undefined and the page renders a blank where a status should be. A
+      CYCLE is worse — two places reading each other recurse until the tab
+      stops, which no other checker in this file has a reason to look for.
+      Two changes carrying the same value make "how far behind is this copy"
+      ambiguous, because the copy's value no longer identifies which change
+      it came from, and the number quietly becomes wrong rather than absent.
+      A reader whose tolerance no place can meet is a state that can never be
+      completed, with nothing on screen saying why.
+
+    THE SEMANTIC RULE, AND WHY IT IS STRUCTURAL
+      Exactly one place sets the value. A chain with two sources is not a
+      lineage, and a chain with none never reaches anything authoritative —
+      in both cases the activity would be teaching from a diagram that cannot
+      be read the way it says it should be.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Which place any reader should be pointed at. That is the learner's
+      judgement and the activity's teaching. Nor is the arithmetic of the
+      delays checked: how far behind a copy gets is what the activity
+      computes and what its own headless tests derive a second time.
+    """
+    blocks = freshness_blocks(text)
+    place_blocks = [(i, c) for i, c in blocks if i.startswith("place-")]
+    change_blocks = [(i, c) for i, c in blocks if i.startswith("chg-")]
+    reader_blocks = [(i, c) for i, c in blocks if i.startswith("con-")]
+
+    if not place_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'data-freshness' but defines no "
+            f"place- ids — the declaration or the content is wrong")
+        return None
+    if not change_blocks:
+        problems.append(
+            f"{where}: defines places and no chg- ids — a value that never "
+            f"changes can never be shown to go out of date")
+        return None
+
+    # --- the places --------------------------------------------------------
+    places, upstream, rule_of, stable = set(), {}, {}, set()
+    for ident, chunk in place_blocks:
+        if ident in places:
+            problems.append(f"{where}: two places share the id {ident!r}")
+        places.add(ident)
+        for field in ("name", "kind", "what", "how"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        rule = RULE_KIND_RE.search(chunk)
+        if not rule:
+            problems.append(
+                f"{where}: {ident} declares no rule — nothing could work out "
+                f"what it holds at any moment")
+        elif rule.group(1) not in FRESH_RULES:
+            problems.append(
+                f"{where}: {ident} updates by {rule.group(1)!r}; it must be "
+                f"one of {', '.join(FRESH_RULES)}")
+        else:
+            rule_of[ident] = rule.group(1)
+        reads = FROM_PLACE_RE.search(chunk)
+        if reads:
+            upstream[ident] = reads.group(1)
+        if STABLE_RE.search(chunk):
+            stable.add(ident)
+
+    sources = [i for i in places if rule_of.get(i) == "source"]
+    if len(sources) != 1:
+        problems.append(
+            f"{where}: {len(sources)} places set the value "
+            f"({', '.join(sorted(sources)) or 'none'}) — a lineage has one "
+            f"authoritative end, and this one could not be read the way the "
+            f"activity says it should be")
+
+    for ident in sorted(places):
+        if rule_of.get(ident) == "source":
+            if ident in upstream:
+                problems.append(
+                    f"{where}: {ident} sets the value and also reads from "
+                    f"{upstream[ident]!r} — one of the two is wrong")
+            continue
+        if ident not in upstream:
+            problems.append(
+                f"{where}: {ident} does not say what it reads from, so what "
+                f"it holds cannot be worked out")
+        elif upstream[ident] not in places:
+            problems.append(
+                f"{where}: {ident} reads from {upstream[ident]!r}, which is "
+                f"not a place — the chain walks off its own end")
+
+    # THE ONE THAT WOULD STOP THE TAB.
+    for ident in sorted(places):
+        walked, at = set(), ident
+        while at in upstream:
+            at = upstream[at]
+            if at == ident:
+                problems.append(
+                    f"{where}: the lineage of {ident} is a cycle — working "
+                    f"out what it holds would never finish")
+                break
+            if at in walked:
+                break
+            walked.add(at)
+
+    # --- the changes -------------------------------------------------------
+    values, times, seen_changes = [], [], set()
+    for ident, chunk in change_blocks:
+        if ident in seen_changes:
+            problems.append(f"{where}: two changes share the id {ident!r}")
+        seen_changes.add(ident)
+        for field in ("value", "why"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        value = re.search(r'\bvalue\s*:\s*"([^"]*)"', chunk)
+        if value:
+            values.append(value.group(1))
+        at = CHANGE_AT_RE.search(chunk)
+        if not at:
+            problems.append(f"{where}: {ident} does not say when it happened")
+        else:
+            times.append(int(at.group(1)))
+
+    # A copy's value is what identifies which change it came from, so two
+    # changes carrying the same value make "how far behind" ambiguous.
+    for value in sorted({v for v in values if values.count(v) > 1}):
+        problems.append(
+            f"{where}: two changes both set {value!r} — a copy holding it "
+            f"could have come from either, and how far behind it is would be "
+            f"a guess")
+    if times != sorted(times):
+        problems.append(
+            f"{where}: the changes are not in time order, and the activity "
+            f"applies them in the order they are declared")
+
+    window = WINDOW_RE.search(text)
+    if window:
+        start, finish, step = (int(window.group(1)), int(window.group(2)),
+                               int(window.group(3)))
+        if finish <= start:
+            problems.append(f"{where}: the window ends before it starts")
+        for at in times:
+            if at % step == 0 and start <= at <= finish:
+                problems.append(
+                    f"{where}: a change happens at minute {at}, which the "
+                    f"clock can stop on exactly — at that instant a copy "
+                    f"holding the older value would be reported as no time "
+                    f"behind, which is a rounding artefact rather than a fact")
+        for match in STATE_CLOCK_RE.finditer(text):
+            at = int(match.group(1))
+            if not start <= at <= finish:
+                problems.append(
+                    f"{where}: a state puts the clock at minute {at}, outside "
+                    f"the window it can be moved in")
+
+    # --- the readers -------------------------------------------------------
+    readers, wants_stable = set(), set()
+    for ident, chunk in reader_blocks:
+        if ident in readers:
+            problems.append(f"{where}: two readers share the id {ident!r}")
+        readers.add(ident)
+        for field in ("name", "what", "why", "harm"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        if not MAX_AGE_RE.search(chunk):
+            problems.append(
+                f"{where}: {ident} does not say how old a value it can afford "
+                f"— nothing could judge where it should read from")
+        if NEEDS_STABLE_RE.search(chunk):
+            wants_stable.add(ident)
+            if not re.search(r'\bharmMoving\s*:\s*"', chunk):
+                problems.append(
+                    f"{where}: {ident} needs a value that holds still and "
+                    f"says nothing about what happens when it does not")
+
+    if wants_stable and not stable:
+        problems.append(
+            f"{where}: {', '.join(sorted(wants_stable))} need a value that "
+            f"holds still and no place declares that it does — those readers "
+            f"could never be placed, and the state would never complete")
+
+    # --- what the states name ----------------------------------------------
+    for match in STATE_RECORDED_RE.finditer(text):
+        for ident in STRING_IN_LIST_RE.findall(match.group(1)):
+            if ident not in seen_changes:
+                problems.append(
+                    f"{where}: a state records {ident!r}, which no change "
+                    f"declares")
+    for match in re.finditer(r'\bofferRecord\s*:\s*\[([^\]]*)\]', text):
+        for ident in STRING_IN_LIST_RE.findall(match.group(1)):
+            if ident not in seen_changes:
+                problems.append(
+                    f"{where}: a state offers to record {ident!r}, which no "
+                    f"change declares")
+    for match in STATE_OFFER_RE.finditer(text):
+        for ident in STRING_IN_LIST_RE.findall(match.group(1)):
+            if ident not in readers:
+                problems.append(
+                    f"{where}: a state offers {ident!r}, and no reader "
+                    f"declares it")
+    for match in STATE_ATTACH_RE.finditer(text):
+        for ident in re.findall(r'"((?:con|place)-[^"]+)"', match.group(1)):
+            if ident not in readers and ident not in places:
+                problems.append(
+                    f"{where}: a state points {ident!r} somewhere, and "
+                    f"nothing declares it")
+
+    # --- the opt-ins, which are this activity's teaching held as data ------
+    if REQ_SNAPSHOT_RE.search(text) and "snapshot" not in rule_of.values():
+        problems.append(
+            f"{where}: declares requireSnapshotPlace and no place is loaded "
+            f"once and left alone — freshest could never be shown to be the "
+            f"wrong answer")
+    if REQ_POLL_RE.search(text) and "poll" not in rule_of.values():
+        problems.append(
+            f"{where}: declares requirePollPlace and no place refreshes on a "
+            f"timer — a lag closing could only be asserted")
+    if REQ_CHAINED_RE.search(text):
+        chained = [i for i in places
+                   if i in upstream and rule_of.get(upstream[i]) != "source"]
+        if not chained:
+            problems.append(
+                f"{where}: declares requireChainedReplica and every copy "
+                f"reads the source directly — lineage would be a label rather "
+                f"than a chain")
+
+    return ("data-freshness",
+            [(i, rule_of.get(i, "?"),
+              [upstream[i]] if i in upstream else []) for i in sorted(places)],
+            sorted(places | seen_changes | readers))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -2118,6 +2396,10 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines flow- or "
             f"leg- ids — declare 'trust-boundary' so the estate is actually "
             f"checked")
+    if PLACE_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines place- ids — "
+            f"declare 'data-freshness' so the lineage is actually checked")
     if IFACE_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines if- ids — "
@@ -2144,6 +2426,7 @@ CHECKERS = {
     "message-delivery": check_message_delivery,
     "runtime-placement": check_runtime_placement,
     "integration-topology": check_integration_topology,
+    "data-freshness": check_data_freshness,
     "none": check_none,
 }
 

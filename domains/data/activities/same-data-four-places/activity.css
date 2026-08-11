@@ -1,0 +1,1115 @@
+/* =========================================================================
+   Same data, four places — activity-specific styling only.
+
+   The teaching panel, the feedback block, the defined terms and the artefact
+   come from components/activity-kit.css. What is specific here is the day:
+   the timeline, the clock, what each place holds at this moment, and what
+   each reader would see.
+
+   THE DRAWING IS A SECOND VIEW, NOT THE ONLY ONE. It is aria-hidden, it
+   carries no controls, and below 48rem it is not drawn at all — a twelve-hour
+   timeline squeezed into 320 pixels is a picture nobody can read, and the
+   list of what each place holds says everything about the current moment
+   while the clock still moves it.
+
+   NOTHING IS CARRIED BY COLOUR.
+     * what a place holds — the value in words on its row;
+     * how far behind it is — a spelled-out duration, and a heavier left
+       edge on the rows that are behind;
+     * whether a reader is sound — the words Fresh enough / Too far behind /
+       Moves while it is read;
+     * where the clock is — a marked line on the drawing and the time in
+       words beneath it;
+     * a block that asks — the word TASK, and then an edge.
+   ========================================================================= */
+
+[data-activity="same-data-four-places"] .container {
+  max-width: 78rem;
+}
+
+[data-activity="same-data-four-places"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .board-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+[data-activity="same-data-four-places"] .board-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="same-data-four-places"] .board-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="same-data-four-places"] .board-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="same-data-four-places"] .board-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The board
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .board {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="same-data-four-places"] .board__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="same-data-four-places"] .board__note {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The timeline
+   -------------------------------------------------------------------------
+   Absent below 48rem on purpose. See the header.
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .timeline {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  [data-activity="same-data-four-places"] .timeline {
+    display: block;
+    margin-bottom: var(--space-4);
+    padding: var(--space-2);
+    border: 1px solid var(--colour-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--colour-surface);
+  }
+}
+
+[data-activity="same-data-four-places"] .timeline svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+[data-activity="same-data-four-places"] .timeline__tick {
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+
+[data-activity="same-data-four-places"] .timeline__hour {
+  fill: var(--colour-text-muted);
+  font-size: 11px;
+}
+
+[data-activity="same-data-four-places"] .timeline__name {
+  fill: var(--colour-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* Four tints, in order, so a run of slices reads as a sequence. Each slice
+   carries its value in words wherever it is wide enough, and the list below
+   carries all of them at every width. */
+[data-activity="same-data-four-places"] .timeline__slice {
+  fill: var(--colour-surface-raised);
+  stroke: var(--colour-border-strong);
+  stroke-width: 1;
+}
+
+[data-activity="same-data-four-places"] .timeline__slice[data-step="1"] {
+  fill: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .timeline__slice[data-step="2"] {
+  fill: var(--colour-accent-soft);
+}
+
+[data-activity="same-data-four-places"] .timeline__slice[data-step="3"] {
+  fill: var(--colour-page);
+}
+
+[data-activity="same-data-four-places"] [data-lane][data-mark] .timeline__slice {
+  stroke: var(--colour-accent);
+  stroke-width: 2.5;
+}
+
+[data-activity="same-data-four-places"] [data-lane][data-mark] .timeline__name {
+  fill: var(--colour-accent);
+}
+
+[data-activity="same-data-four-places"] .timeline__value {
+  fill: var(--colour-text);
+  font-size: 11px;
+}
+
+[data-activity="same-data-four-places"] .timeline__now {
+  stroke: var(--colour-text);
+  stroke-width: 2.5;
+}
+
+[data-activity="same-data-four-places"] .timeline__head {
+  fill: var(--colour-text);
+}
+
+/* -------------------------------------------------------------------------
+   The clock
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .clock {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .clock__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .clock__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-activity="same-data-four-places"] .clock__range {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: var(--target);
+  accent-color: var(--colour-accent);
+}
+
+[data-activity="same-data-four-places"] .clock__range:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 3px;
+}
+
+[data-activity="same-data-four-places"] .clock__step {
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: var(--colour-accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-activity="same-data-four-places"] .clock__step:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="same-data-four-places"] .clock__step:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="same-data-four-places"] .clock__now {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------------------
+   What has been recorded at the source
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .changes__title,
+[data-activity="same-data-four-places"] .moment__title,
+[data-activity="same-data-four-places"] .readers__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .changes {
+  margin-bottom: var(--space-4);
+}
+
+[data-activity="same-data-four-places"] .changes__list,
+[data-activity="same-data-four-places"] .moment__list,
+[data-activity="same-data-four-places"] .readers__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="same-data-four-places"] .change {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: start;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .change[data-recorded="no"] {
+  border-left-style: dashed;
+}
+
+[data-activity="same-data-four-places"] .change__when {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .change__record {
+  margin-top: var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: var(--colour-accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-activity="same-data-four-places"] .change__record:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="same-data-four-places"] .change__record:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   What each place holds now
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .moment {
+  margin-bottom: var(--space-4);
+}
+
+[data-activity="same-data-four-places"] .spot,
+[data-activity="same-data-four-places"] .reader {
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .spot[data-behind="yes"] {
+  border-left-width: 6px;
+  border-left-style: double;
+  border-left-color: var(--tone-caution);
+}
+
+[data-activity="same-data-four-places"] .reader[data-sound="no"] {
+  border-left-width: 6px;
+  border-left-style: double;
+  border-left-color: var(--tone-warn);
+}
+
+[data-activity="same-data-four-places"] .reader[data-sound="yes"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="same-data-four-places"] .spot[data-mark],
+[data-activity="same-data-four-places"] .reader[data-mark] {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="same-data-four-places"] .spot[data-mark="worked"],
+[data-activity="same-data-four-places"] .reader[data-mark="worked"] {
+  outline-style: double;
+  outline-width: 4px;
+}
+
+[data-activity="same-data-four-places"] .spot__self,
+[data-activity="same-data-four-places"] .reader__self {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="same-data-four-places"] .spot__self:hover,
+[data-activity="same-data-four-places"] .reader__self:hover,
+[data-activity="same-data-four-places"] .reader__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="same-data-four-places"] .spot__self:focus-visible,
+[data-activity="same-data-four-places"] .reader__self:focus-visible,
+[data-activity="same-data-four-places"] .reader__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="same-data-four-places"] .spot__name,
+[data-activity="same-data-four-places"] .reader__name {
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .spot__holds {
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .spot__behind {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .spot[data-behind="yes"] .spot__behind {
+  color: var(--tone-caution-text);
+}
+
+[data-activity="same-data-four-places"] .spot__when,
+[data-activity="same-data-four-places"] .reader__need,
+[data-activity="same-data-four-places"] .reader__option-how {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .spot__badge,
+[data-activity="same-data-four-places"] .reader__badge {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+/* -------------------------------------------------------------------------
+   The readers
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .readers {
+  margin-bottom: var(--space-2);
+}
+
+[data-activity="same-data-four-places"] .reader__reads {
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .reader__verdict {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .reader[data-sound="yes"] .reader__verdict {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="same-data-four-places"] .reader[data-sound="no"] .reader__verdict {
+  color: var(--tone-warn-text);
+}
+
+[data-activity="same-data-four-places"] .reader__label {
+  margin: 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .reader__options {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 var(--space-3) var(--space-3);
+}
+
+[data-activity="same-data-four-places"] .reader__option {
+  display: grid;
+  gap: 0.1rem;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="same-data-four-places"] .reader__option[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="same-data-four-places"] .reader__option-name {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+/* -------------------------------------------------------------------------
+   The bench
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .bench {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="same-data-four-places"] .bench__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+}
+
+[data-activity="same-data-four-places"] .bench__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The readout
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .readout {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="same-data-four-places"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="same-data-four-places"] .readout__fact {
+  display: grid;
+  gap: 0.05rem;
+  margin-top: var(--space-2);
+}
+
+[data-activity="same-data-four-places"] .readout__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .readout__value {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="same-data-four-places"] .readout__list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .readout__list > li {
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   A block that asks for something
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .task-block {
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+}
+
+[data-activity="same-data-four-places"] .task-block__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--colour-accent);
+}
+
+[data-activity="same-data-four-places"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .tasks__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="same-data-four-places"] .task {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="same-data-four-places"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The workspace blocks
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .found,
+[data-activity="same-data-four-places"] .key-terms,
+[data-activity="same-data-four-places"] .recap,
+[data-activity="same-data-four-places"] .retrieval,
+[data-activity="same-data-four-places"] .own-work {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="same-data-four-places"] .found,
+[data-activity="same-data-four-places"] .key-terms,
+[data-activity="same-data-four-places"] .recap {
+  border: 1px solid var(--colour-border);
+}
+
+[data-activity="same-data-four-places"] .found__title,
+[data-activity="same-data-four-places"] .key-terms__title,
+[data-activity="same-data-four-places"] .recap__title,
+[data-activity="same-data-four-places"] .retrieval__title,
+[data-activity="same-data-four-places"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="same-data-four-places"] .found__lead,
+[data-activity="same-data-four-places"] .retrieval__lead,
+[data-activity="same-data-four-places"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .found__list,
+[data-activity="same-data-four-places"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .found__list > li,
+[data-activity="same-data-four-places"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="same-data-four-places"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="same-data-four-places"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="same-data-four-places"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="same-data-four-places"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="same-data-four-places"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="same-data-four-places"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The retrieval check
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .retrieval__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .retrieval__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="same-data-four-places"] .check {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .check__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="same-data-four-places"] .check__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="same-data-four-places"] .check__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="same-data-four-places"] .check__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="same-data-four-places"] .check__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="same-data-four-places"] .check__option[data-state="fits"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="same-data-four-places"] .check__option[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="same-data-four-places"] .check__mark {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .check__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .check__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="same-data-four-places"] .check__why[data-tone="warn"] {
+  border-left-style: dashed;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The learner's own value
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="same-data-four-places"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="same-data-four-places"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="same-data-four-places"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+[data-activity="same-data-four-places"] .control__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .control__state[data-filled="yes"] {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="same-data-four-places"] .own-work__summary {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .own-work__preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--tone-affirm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .own-work__preview-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .own-work__preview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="same-data-four-places"] .own-work__preview-list > li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="same-data-four-places"] .own-work__preview-label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .own-work__preview-value {
+  font-weight: 650;
+}
+
+[data-activity="same-data-four-places"] .own-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="same-data-four-places"] .own-work__confirm {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="same-data-four-places"] .own-work__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="same-data-four-places"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="same-data-four-places"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="same-data-four-places"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="same-data-four-places"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="same-data-four-places"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="same-data-four-places"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="same-data-four-places"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="same-data-four-places"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="same-data-four-places"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------
+   Nothing here moves on its own. Time is the variable being taught, so the
+   learner holds it: the clock only moves when it is moved, and every redraw
+   is a redraw rather than an animation. The only thing that changes over
+   time is a hover tint.
+   ---------------------------------------------------------------------- */
+
+[data-activity="same-data-four-places"] .spot__self,
+[data-activity="same-data-four-places"] .reader__self,
+[data-activity="same-data-four-places"] .reader__option,
+[data-activity="same-data-four-places"] .clock__step,
+[data-activity="same-data-four-places"] .change__record,
+[data-activity="same-data-four-places"] .check__option {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="same-data-four-places"] .spot__self,
+  [data-activity="same-data-four-places"] .reader__self,
+  [data-activity="same-data-four-places"] .reader__option,
+  [data-activity="same-data-four-places"] .clock__step,
+  [data-activity="same-data-four-places"] .change__record,
+  [data-activity="same-data-four-places"] .check__option {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="same-data-four-places"] .board,
+  [data-activity="same-data-four-places"] .clock,
+  [data-activity="same-data-four-places"] .change,
+  [data-activity="same-data-four-places"] .spot,
+  [data-activity="same-data-four-places"] .reader,
+  [data-activity="same-data-four-places"] .check,
+  [data-activity="same-data-four-places"] .readout,
+  [data-activity="same-data-four-places"] .principle {
+    border-color: CanvasText;
+  }
+
+  [data-activity="same-data-four-places"] .spot[data-mark],
+  [data-activity="same-data-four-places"] .reader[data-mark] {
+    outline-color: Highlight;
+  }
+
+  [data-activity="same-data-four-places"] .timeline__slice,
+  [data-activity="same-data-four-places"] .timeline__tick {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  [data-activity="same-data-four-places"] .timeline__now {
+    stroke: Highlight;
+  }
+
+  [data-activity="same-data-four-places"] .timeline__head {
+    fill: Highlight;
+  }
+
+  [data-activity="same-data-four-places"] .timeline__name,
+  [data-activity="same-data-four-places"] .timeline__hour,
+  [data-activity="same-data-four-places"] .timeline__value {
+    fill: CanvasText;
+  }
+
+  [data-activity="same-data-four-places"] .clock__step,
+  [data-activity="same-data-four-places"] .change__record,
+  [data-activity="same-data-four-places"] .spot__badge,
+  [data-activity="same-data-four-places"] .reader__badge,
+  [data-activity="same-data-four-places"] .readout__source,
+  [data-activity="same-data-four-places"] .task-block__label {
+    color: Highlight;
+  }
+
+  [data-activity="same-data-four-places"] .task-block {
+    border-color: CanvasText;
+    border-left-color: Highlight;
+  }
+}

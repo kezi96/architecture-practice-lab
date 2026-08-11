@@ -1215,6 +1215,175 @@ check("a shared interface is enforced when it is declared",
           "  requireSharedInterface: true,\n" + GOOD_TOPOLOGY)))
 
 
+# --- data-freshness --------------------------------------------------------
+# A source, a replica on a delay, a cache reading that replica, and a nightly
+# snapshot. Two changes, and two readers with different tolerances.
+# Deliberately not the shape any activity ships: it exists to be broken one
+# field at a time.
+
+GOOD_FRESHNESS = """
+  window: { from: 480, to: 1200, step: 5 },
+  initial: "Placed",
+
+  places: [
+    { id: "place-source", name: "Store",     kind: "source",   what: "Sets it.",  how: "At once.",     rule: { kind: "source" } },
+    { id: "place-index",  name: "Index",     kind: "replica",  from: "place-source", what: "Searches.", how: "Two minutes.", rule: { kind: "event", delay: 2 } },
+    { id: "place-cache",  name: "Cache",     kind: "replica",  from: "place-index",  what: "Serves.",   how: "Quarter hour.", rule: { kind: "poll", every: 15, offset: 0 } },
+    { id: "place-store",  name: "Warehouse", kind: "snapshot", from: "place-source", stable: true, what: "Reports.", how: "Nightly.", rule: { kind: "snapshot", at: 120 } }
+  ],
+
+  changes: [
+    { id: "chg-one", at: 557, value: "Picked",     why: "Off the shelf." },
+    { id: "chg-two", at: 787, value: "Despatched", why: "On the van." }
+  ],
+
+  consumers: [
+    { id: "con-page",   name: "Page",   what: "A customer waits.", maxAge: 15,   why: "They refresh.", harm: "It says the wrong thing." },
+    { id: "con-report", name: "Report", what: "A day is counted.", maxAge: 1440, needsStable: true, why: "It adds up.", harm: "Too old.", harmMoving: "Two answers." }
+  ],
+"""
+
+
+print("\n=== data-freshness ==================================================")
+
+check("a sound freshness graph passes",
+      problems_from("data-freshness", GOOD_FRESHNESS) == [],
+      problems_from("data-freshness", GOOD_FRESHNESS))
+
+# --- the chain that walks off its own end --------------------------------
+
+check("a place reading something nobody defined is caught",
+      any("walks off its own end" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('from: "place-index"', 'from: "place-indx"'))))
+
+check("a copy that does not say what it reads from is caught",
+      any("does not say what it reads from" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('kind: "replica",  from: "place-source",',
+                                 'kind: "replica",'))))
+
+# THE ONE THAT WOULD STOP THE TAB.
+check("a lineage that is a cycle is caught",
+      any("is a cycle" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('from: "place-source", what: "Searches."',
+                                 'from: "place-cache", what: "Searches."'))))
+
+check("a place that sets the value and also reads from something is caught",
+      any("one of the two is wrong" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('kind: "source",   what: "Sets it."',
+                                 'kind: "source", from: "place-index", what: "Sets it."'))))
+
+check("two places setting the value is caught",
+      any("a lineage has one authoritative end" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('rule: { kind: "event", delay: 2 }',
+                                 'rule: { kind: "source" }'))))
+
+check("no place setting the value is caught",
+      any("a lineage has one authoritative end" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('rule: { kind: "source" } }',
+                                 'rule: { kind: "poll", every: 5, offset: 0 } }'))))
+
+check("a rule nobody recognises is caught",
+      any("it must be one of" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('rule: { kind: "event", delay: 2 }',
+                                 'rule: { kind: "magic", delay: 2 }'))))
+
+check("a place with no rule at all is caught",
+      any("declares no rule" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace(', rule: { kind: "poll", every: 15, offset: 0 } }',
+                                 " }"))))
+
+# --- the changes that make an age a guess --------------------------------
+
+check("two changes carrying the same value are caught",
+      any("would be a guess" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace('value: "Despatched"', 'value: "Picked"'))))
+
+check("changes declared out of time order are caught",
+      any("not in time order" in p for p in problems_from(
+          "data-freshness", GOOD_FRESHNESS.replace("at: 557,", "at: 957,"))))
+
+check("a change on a minute the clock can stop on is caught",
+      any("rounding artefact" in p for p in problems_from(
+          "data-freshness", GOOD_FRESHNESS.replace("at: 787,", "at: 785,"))))
+
+check("a state putting the clock outside the window is caught",
+      any("outside the window" in p for p in problems_from(
+          "data-freshness", GOOD_FRESHNESS + "\n  clock: 60,")))
+
+check("a state recording a change nobody declared is caught",
+      any("a state records" in p for p in problems_from(
+          "data-freshness", GOOD_FRESHNESS + '\n  recorded: ["chg-nine"],')))
+
+check("a state offering a reader nobody declared is caught",
+      any("a state offers" in p for p in problems_from(
+          "data-freshness", GOOD_FRESHNESS + '\n  offer: ["con-nobody"],')))
+
+# --- the readers that could never be placed -------------------------------
+
+check("a reader with no tolerance is caught",
+      any("how old a value it can afford" in p for p in problems_from(
+          "data-freshness", GOOD_FRESHNESS.replace("maxAge: 15,", ""))))
+
+check("a reader needing a value that holds still, where none does, is caught",
+      any("could never be placed" in p for p in problems_from(
+          "data-freshness", GOOD_FRESHNESS.replace("stable: true, ", ""))))
+
+check("and one that needs it without saying what moving costs is caught",
+      any("says nothing about what happens" in p for p in problems_from(
+          "data-freshness",
+          GOOD_FRESHNESS.replace(' harmMoving: "Two answers."', ""))))
+
+# --- the opt-out that has to be true --------------------------------------
+
+check("an activity declaring no graph cannot hide places",
+      any("declare 'data-freshness'" in p for p in problems_from(
+          "none", '{ id: "place-source", name: "Store" }')))
+
+# --- the opt-in constraints ------------------------------------------------
+# Absent means not wanted, not forgotten. A freshness activity may truthfully
+# have no snapshot, no timer and no chained copy. One that TEACHES those asks
+# here.
+
+check("a snapshot is enforced when it is declared",
+      any("requireSnapshotPlace" in p for p in problems_from(
+          "data-freshness",
+          "  requireSnapshotPlace: true,\n" +
+          GOOD_FRESHNESS.replace('rule: { kind: "snapshot", at: 120 }',
+                                 'rule: { kind: "poll", every: 60, offset: 0 }')
+          .replace("stable: true, ", ""))))
+
+check("and a satisfied one passes",
+      problems_from("data-freshness",
+                    "  requireSnapshotPlace: true,\n" + GOOD_FRESHNESS) == [])
+
+check("a copy on a timer is enforced when it is declared",
+      any("requirePollPlace" in p for p in problems_from(
+          "data-freshness",
+          "  requirePollPlace: true,\n" +
+          GOOD_FRESHNESS.replace('rule: { kind: "poll", every: 15, offset: 0 }',
+                                 'rule: { kind: "event", delay: 4 }'))))
+
+check("a copy of a copy is enforced when it is declared",
+      any("requireChainedReplica" in p for p in problems_from(
+          "data-freshness",
+          "  requireChainedReplica: true,\n" +
+          GOOD_FRESHNESS.replace('from: "place-index",  what: "Serves."',
+                                 'from: "place-source", what: "Serves."'))))
+
+check("and a satisfied one passes",
+      problems_from("data-freshness",
+                    "  requireChainedReplica: true,\n" + GOOD_FRESHNESS) == [])
+
+
 print("\n" + "=" * 68)
 print(f"  {PASSES} passed, {FAILURES} failed\n")
 sys.exit(1 if FAILURES else 0)

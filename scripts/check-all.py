@@ -50,6 +50,7 @@ STEPS = [
     ("test-the-message-that-arrived-twice.py", [], None, "teaching shape"),
     ("test-where-does-it-run.py", [], None, "teaching shape"),
     ("test-wire-them-up.py", [], None, "teaching shape"),
+    ("test-same-data-four-places.py", [], None, "teaching shape"),
 ]
 
 
