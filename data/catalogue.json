@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 16,
+    "activities": 17,
     "published": 1
   },
   "domains": [
@@ -158,6 +158,57 @@
           },
           "path": "domains/integration/activities/pick-the-pipe/index.html",
           "standalone": "domains/integration/activities/pick-the-pipe/standalone.html"
+        },
+        {
+          "id": "read-the-api-contract",
+          "title": "Read the API contract",
+          "domain": "integration",
+          "slug": "read-the-api-contract",
+          "summary": "One small order API, its two operations, and the three systems that call it. Build a request field by field and read what the order service answers, match four situations to their response class, then propose six changes and watch which consumers survive each one — because whether a change is breaking is a fact about the callers, not about the change.",
+          "learningObjectives": [
+            "Read an operation off a contract: its method, its address, what goes in the request and what comes back.",
+            "Tell a required field from an optional one, and say what an API does when a required one is missing.",
+            "Interpret 2xx, 4xx and 5xx by who can fix the situation, and tell two 4xx codes apart.",
+            "Match a response field to the system that reads it, and a request field to the system that sends it.",
+            "Work out whether a proposed change breaks a consumer from what that consumer sends and reads.",
+            "Name the change that can ship without asking anybody for a release."
+          ],
+          "topics": [
+            "API contracts and endpoints",
+            "methods, addresses and path parameters",
+            "request and response schemas",
+            "required and optional fields",
+            "response classes and what they ask a caller to do",
+            "breaking and compatible contract changes"
+          ],
+          "interactionTypes": [
+            "a contract beside the exchange it governs, with selection marking both",
+            "building a request by including and leaving out declared fields",
+            "a derived response: the success code, or a 400 naming the missing field",
+            "four situations matched to a response class",
+            "proposed changes applied against three named consumers",
+            "selected-item readout beside the contract",
+            "worked example run in two paced moves",
+            "unscored retrieval check",
+            "artefact export"
+          ],
+          "estimatedMinutes": 13,
+          "difficulty": "Intermediate",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-11",
+          "artefact": {
+            "name": "Reading an API contract",
+            "description": "Markdown: every proposed change the learner applied, with which of the three consumers it broke and which it did not; the learner's own three lines about an API they actually depend on; the four questions to ask of any contract; and what the inspector does not settle. Nothing the learner did not produce is in it: a change they never applied is absent, and a blank line of their own is dropped. The note states on its face that the API is invented, that no contract format was taught, and that no product or vendor is named.",
+            "format": "markdown"
+          },
+          "accessibilityNotes": "Nothing on the inspector is a drawing and nothing is aria-hidden: the contract, the exchange and the consumer rows are ordinary HTML, and every value is text, so the representation and the text equivalent are the same thing. Nothing is withdrawn on a narrow screen either: below 44rem the contract's request and response sides stack into one column and the exchange's key and value stack within each line, and no part of the inspector is display:none at any width. Every control is a real button: the two operations, every field, every include control, every consumer, every proposed change, the apply controls and the three class options on each situation all respond to Enter and Space, so the whole activity is operable from the keyboard, and there is no drag, no hover-only affordance and no pointer requirement anywhere. Selecting a contract field marks it on the contract AND on the matching line of the exchange in the same breath, so the pairing is available without a pointer. Pressing a control rebuilds the inspector and the focus is put back on the control that was pressed. Nothing is carried by colour: a required field says required beside its type and carries a doubled left edge; a field in the request says In the request or Left out on its own control and carries aria-pressed; the answer is a status code and a sentence saying what the order service did; a consumer says Still works or Breaks in words on its row; a situation's answer is the code and its explanation appearing under it; a block that asks is marked with the word TASK before it is an edge. A forced-colours block redraws every border, outline and label with system colour keywords. Nothing on the page is ever a disabled form control: the proposed changes and the four situations are absent on the steps that do not use them, and a path parameter has no include control at all because it cannot be left out. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: what was selected, what went into or out of the request and what the order service now answers, which class was chosen for a situation, and which change was applied and how many consumers it breaks. There is no motion to reduce: the exchange is redrawn rather than animated, and nothing on the page moves on its own.",
+          "modelNotes": "Nothing here is measured and nothing is simulated. The API, its two operations, its nine fields, its four situations and its three consumers are all invented for the activity. Two things are computed and everything else on the page falls out of them. The answer to a request is derived: if a required field of the current operation is missing, the order service answers 400 and names the first such field in contract order; otherwise it answers the operation's declared success code with the response body. And whether a consumer survives a change is derived from the pair of what that consumer sends and reads and what kind of change it is. A change to a field the consumer's own operation does not carry cannot reach it at all; after that, adding an optional field breaks nobody; making a request field required breaks anybody not already sending it; renaming a request field breaks anybody sending the old name; renaming, removing or un-promising a response field breaks anybody reading it. Three consumers and six changes give eighteen verdicts, none of them written down, which is what makes 'this change is breaking' visibly a fact about the callers rather than about the change. A situation's response class comes from who can fix it — nobody, the caller, or the API's owner — while the exact code is declared, because 400 and 404 are both the caller's problem and are not the same answer. Five simplifications are deliberate. A real API has consumers nobody knows about, and the three here are all visible. A real contract is written in a format with its own rules; none is shown, because the brief rules the format out and the reading skill is the objective. Response bodies here are four fields; real ones nest. Versioning is absent, and is the usual answer when a breaking change is genuinely needed. And a consumer is treated as reading fields by name, which is what makes adding safe — the retrieval check says so explicitly rather than letting the rule pass as universal. No product, vendor, framework or contract format is named anywhere in the activity.",
+          "scenario": {
+            "type": "api-contract"
+          },
+          "path": "domains/integration/activities/read-the-api-contract/index.html",
+          "standalone": "domains/integration/activities/read-the-api-contract/standalone.html"
         },
         {
           "id": "the-message-that-arrived-twice",

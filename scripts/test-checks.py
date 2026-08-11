@@ -2069,6 +2069,223 @@ check("a board hiding behind 'none' is caught",
       any("declare 'evidence-view'" in p for p in problems_from(
           "none", GOOD_VIEW)))
 
+
+# --- api-contract -----------------------------------------------------------
+# One operation, four fields, two consumers and three changes: one that breaks
+# nobody, one that breaks on the request side and one on the response side.
+# Deliberately not the shape the activity ships.
+
+GOOD_API = """
+  contract: {
+    fields: [
+      { id: "fld-id",   name: "id",   in: "request",  type: "string", required: true,  what: "Which one." },
+      { id: "fld-note", name: "note", in: "request",  type: "string", required: false, what: "A message." },
+      { id: "fld-out",  name: "out",  in: "response", type: "string", required: true,  what: "The answer." },
+      { id: "fld-when", name: "when", in: "response", type: "string", required: true,  what: "The time." }
+    ],
+
+    operations: [
+      { id: "op-one", method: "POST", path: "/things", summary: "Make one.", success: "201",
+        request: ["fld-id", "fld-note"], response: ["fld-out", "fld-when"] }
+    ],
+
+    samples: {
+      "fld-id": "1", "fld-note": "hi", "fld-out": "done", "fld-when": "now"
+    },
+
+    consumers: [
+      { id: "con-a", name: "A", what: "Calls it.",  uses: "op-one", sends: ["fld-id", "fld-note"], reads: ["fld-out"] },
+      { id: "con-b", name: "B", what: "Calls it too.", uses: "op-one", sends: ["fld-id"], reads: ["fld-out", "fld-when"] }
+    ],
+
+    changes: [
+      { id: "chg-add",    kind: "addOptionalResponse",  target: "fld-out",  name: "extra", what: "Add one." },
+      { id: "chg-need",   kind: "makeRequiredRequest",  target: "fld-note", name: "note",  what: "Require it." },
+      { id: "chg-rename", kind: "renameResponse",       target: "fld-when", name: "at",    what: "Rename it." }
+    ],
+
+    situations: [
+      { id: "sit-ok",   text: "It worked.",  cause: "nobody", code: "201", why: "Made." },
+      { id: "sit-bad",  text: "No id.",      cause: "caller", code: "400", why: "Missing." },
+      { id: "sit-down", text: "No database.", cause: "owner", code: "500", why: "Failed." }
+    ]
+  },
+
+  breakWhy: {
+    addOptionalResponse: "Nobody asks for it.",
+    makeRequiredRequest: { broken: "Not sent today.", safe: "Already sent." },
+    renameResponse: { broken: "Reads the old name.", safe: "Does not read it." }
+  },
+"""
+
+
+print("\n=== api-contract =====================================================")
+
+check("a sound contract passes",
+      problems_from("api-contract", GOOD_API) == [],
+      problems_from("api-contract", GOOD_API))
+
+# --- a consumer reading a field its own operation never returns -------------
+# THE ONE THAT MAKES EVERY CHANGE LOOK BREAKING FOR A FIELD NOBODY SAW.
+
+check("a consumer reading a field its operation does not return is caught",
+      any("does not return" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('reads: ["fld-out"] }',
+                                           'reads: ["fld-id"] }', 1))))
+
+check("a consumer sending a field its operation does not accept is caught",
+      any("does not accept" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('sends: ["fld-id"], reads',
+                                           'sends: ["fld-out"], reads'))))
+
+check("a consumer calling an operation nothing declares is caught",
+      any("which no operation declares" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('uses: "op-one", sends: ["fld-id"],'
+                                           ' reads: ["fld-out", "fld-when"]',
+                                           'uses: "op-two", sends: [], '
+                                           'reads: ["fld-out"]'))))
+
+# --- the fields nothing defaults -------------------------------------------
+
+check("a field that does not say whether it is required is caught",
+      any("decided by nothing" in p for p in problems_from(
+          "api-contract", GOOD_API.replace("required: false, ", "", 1))))
+
+check("a field on a side the drawing has no rule for is caught",
+      any("it must be one of" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('in: "response", type: "string", '
+                                           'required: true,  what: "The '
+                                           'answer."',
+                                           'in: "header",   type: "string", '
+                                           'required: true,  what: "The '
+                                           'answer."'))))
+
+check("a field with no value in the example exchange is caught",
+      any("draw it as nothing" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('"fld-when": "now"', ""))))
+
+check("an operation returning a request field is caught",
+      any("declared as a request field" in p for p in problems_from(
+          "api-contract",
+          GOOD_API.replace('response: ["fld-out", "fld-when"] }',
+                           'response: ["fld-out", "fld-note"] }', 1))))
+
+check("an operation with no required request field is caught",
+      any("could never be reached from it" in p for p in problems_from(
+          "api-contract", GOOD_API.replace("required: true,  what: "
+                                           '"Which one."',
+                                           'required: false, what: '
+                                           '"Which one."'))))
+
+# --- the changes -----------------------------------------------------------
+
+check("a change of a kind the rules do not know is caught",
+      any("it must be one of" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('kind: "renameResponse"',
+                                           'kind: "narrowType"'))))
+
+check("a change targeting a field nothing declares is caught",
+      any("which no field declares" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('target: "fld-when"',
+                                           'target: "fld-gone"'))))
+
+check("a change kind nothing explains is caught",
+      any("nothing says what that does to a consumer" in p
+          for p in problems_from(
+              "api-contract",
+              GOOD_API.replace('renameResponse: { broken: "Reads the old '
+                               'name.", safe: "Does not read it." }', ""))))
+
+check("a contract where nothing breaks anybody is caught",
+      any("could only ever be described" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('kind: "makeRequiredRequest"',
+                                           'kind: "addOptionalRequest"')
+          .replace('kind: "renameResponse"', 'kind: "addOptionalResponse"'))))
+
+# --- the situations ---------------------------------------------------------
+
+check("a situation whose code does not match its cause is caught",
+      any("would not match the code" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('cause: "owner", code: "500"',
+                                           'cause: "owner", code: "400"'))))
+
+check("a situation that does not say who can fix it is caught",
+      any("worked out from nothing" in p for p in problems_from(
+          "api-contract", GOOD_API.replace('cause: "caller", ', "", 1))))
+
+# --- the opt-ins ------------------------------------------------------------
+
+check("a compatible change is enforced when declared",
+      any("requireSafeChange" in p for p in problems_from(
+          "api-contract",
+          "  requireSafeChange: true,\n" +
+          GOOD_API.replace('kind: "addOptionalResponse",  target: "fld-out"',
+                           'kind: "removeResponse",       target: "fld-out"'))))
+
+check("a break on the request side is enforced when declared",
+      any("requireRequestBreak" in p for p in problems_from(
+          "api-contract",
+          "  requireRequestBreak: true,\n" +
+          GOOD_API.replace('kind: "makeRequiredRequest",  target: "fld-note"',
+                           'kind: "addOptionalRequest",   target: "fld-note"'))))
+
+check("a field only one consumer reads is enforced when declared",
+      any("requireLoneReader" in p for p in problems_from(
+          "api-contract",
+          "  requireLoneReader: true,\n" +
+          GOOD_API.replace('reads: ["fld-out"] }',
+                           'reads: ["fld-out", "fld-when"] }', 1)))
+      )
+
+# THE ONE THE ACTIVITY'S FIRST DRAFT GOT WRONG: a change to a field the
+# consumer's own operation does not carry cannot reach it. Here the only
+# change requires a field that op-two never accepts, and con-b calls op-two.
+# With the reach rule, nothing breaks and the checker says so; without it,
+# con-b would be counted as broken and this message would never appear.
+TWO_OPERATIONS = """
+  contract: {
+    fields: [
+      { id: "fld-id",   name: "id",   in: "request",  type: "string", required: true,  what: "Which one." },
+      { id: "fld-note", name: "note", in: "request",  type: "string", required: false, what: "A message." },
+      { id: "fld-out",  name: "out",  in: "response", type: "string", required: true,  what: "The answer." }
+    ],
+
+    operations: [
+      { id: "op-one", method: "POST", path: "/things", summary: "Make one.", success: "201",
+        request: ["fld-id", "fld-note"], response: ["fld-out"] },
+      { id: "op-two", method: "GET",  path: "/things", summary: "Read one.", success: "200",
+        request: ["fld-id"], response: ["fld-out"] }
+    ],
+
+    samples: { "fld-id": "1", "fld-note": "hi", "fld-out": "done" },
+
+    consumers: [
+      { id: "con-a", name: "A", what: "Writes.", uses: "op-one", sends: ["fld-id", "fld-note"], reads: ["fld-out"] },
+      { id: "con-b", name: "B", what: "Reads.",  uses: "op-two", sends: ["fld-id"],             reads: ["fld-out"] }
+    ],
+
+    changes: [
+      { id: "chg-need", kind: "makeRequiredRequest", target: "fld-note", name: "note", what: "Require it." }
+    ],
+
+    situations: [
+      { id: "sit-ok", text: "It worked.", cause: "nobody", code: "201", why: "Made." }
+    ]
+  },
+
+  breakWhy: { makeRequiredRequest: { broken: "Not sent.", safe: "Sent." } },
+"""
+
+check("a change to a field a consumer's operation does not carry is not "
+      "counted against it",
+      any("no change breaks any consumer" in p for p in problems_from(
+          "api-contract", TWO_OPERATIONS)),
+      problems_from("api-contract", TWO_OPERATIONS))
+
+check("a contract hiding behind 'none' is caught",
+      any("declare 'api-contract'" in p for p in problems_from(
+          "none", GOOD_API)))
+
 # THE ONE THAT MADE THE FIRST VERSION OF THIS CHECKER WRONG: an id written
 # inside a worked example's copy is not a service, and a metric's id is not
 # where an incident's block ends.

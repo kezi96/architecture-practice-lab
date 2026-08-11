@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/integration/activities/read-the-api-contract. Rebuild with scripts/check-all.py --fix. -->
+
+  <title>Read the API contract — Architecture Practice Lab</title>
+  <meta name="description" content="One small order API, its two operations, and the three systems that call it. Build a request field by field and read what the order service answers, match four situations to their response class, then propose six changes and watch which consumers survive each one — because whether a change is breaking is a fact about the callers, not about the change.">
+  <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://utman5454.github.io/architecture-practice-lab/domains/integration/activities/read-the-api-contract/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Architecture Practice Lab">
+  <meta property="og:title" content="Read the API contract">
+  <meta property="og:description" content="One small order API, its two operations, and the three systems that call it. Build a request field by field and read what the order service answers, match four situations to their response class, then propose six changes and watch which consumers survive each one — because whether a change is breaking is a fact about the callers, not about the change.">
+  <meta property="og:url" content="https://utman5454.github.io/architecture-practice-lab/domains/integration/activities/read-the-api-contract/">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Read the API contract">
+  <meta name="twitter:description" content="One small order API, its two operations, and the three systems that call it. Build a request field by field and read what the order service answers, match four situations to their response class, then propose six changes and watch which consumers survive each one — because whether a change is breaking is a fact about the callers, not about the change.">
+
+  <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="../../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../../assets/css/domains.css">
+  <link rel="stylesheet" href="../../../../assets/css/site.css">
+  <link rel="stylesheet" href="../../../../components/activity-shell.css">
+  <link rel="stylesheet" href="../../../../components/activity-kit.css">
+  <link rel="stylesheet" href="activity.css">
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../components/activity-shell.js" defer></script>
+  <script src="../../../../components/activity-fullscreen.js" defer></script>
+  <script src="../../../../components/copy-activity.js" defer></script>
+  <script src="../../../../components/artefact-export.js" defer></script>
+  <script src="../../../../components/term-tip.js" defer></script>
+  <script src="copy.js" defer></script>
+  <script src="activity.js" defer></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+
+      <a class="brand" href="../../../../index.html" aria-label="Architecture Practice Lab, home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="2"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+          <rect x="9" y="9" width="14" height="14" rx="1"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+        </svg>
+        <span>
+          <span class="brand__name">Architecture Practice Lab</span>
+          <span class="brand__tagline">Practise the method. Take the artefact to work.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="site-nav" hidden>
+        <svg class="nav-toggle__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="../../../../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/systems/index.html">Systems</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/integration/index.html" aria-current="page">Integration</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/identity/index.html">Identity</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/data/index.html">Data</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/runtime/index.html">Runtime</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/platforms/index.html">Platforms</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/reliability/index.html">Reliability</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/decisions/index.html">Decisions</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/discovery/index.html">Discovery</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="../../../../index.html">Home</a></li>
+        <li><a href="../../../../index.html#domains">Domains</a></li>
+        <li><a href="../../../../domains/integration/index.html">Integration and Interfaces</a></li>
+        <li aria-current="page">Read the API contract</li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- =====================================================================
+         Read the API contract — the contents of <main> only.
+
+         scripts/build-pages.py wraps this in the shared chrome to make
+         index.html; scripts/build-standalone.py builds the embeddable copy.
+
+         THE WORKSPACE IS A CONTRACT BESIDE THE EXCHANGE IT GOVERNS. The
+         contract lists the fields; the exchange shows the request as the
+         learner has built it and what the order service answers. Selecting
+         a field marks it on both, which is the whole point of putting them
+         side by side: a contract read on its own is a list of nouns.
+
+         BUILT FROM ORDINARY HTML, NOT AN SVG. Every field is a control the
+         learner presses and every value is text, so a drawing would have
+         meant inventing hit targets and a text equivalent for something
+         that is already text. There is no aria-hidden content here at all.
+
+         THE THIRD PANE IS THE CONSUMERS, AND IT IS WHY THE ACTIVITY WORKS.
+         Whether a change breaks anything is a fact about who calls the API,
+         so the three callers are on the board with what each one sends and
+         reads, and every verdict is derived from that pair rather than
+         written against the change.
+
+         WHAT WAS REJECTED, AND WHY.
+           * A raw contract document to scroll. That teaches a format, and
+             the brief rules the format out. The fields are a list of
+             controls; nothing here is written in any contract syntax.
+           * A free-text request editor. Typing JSON tests typing. The
+             learner includes and leaves out declared fields, which is the
+             decision the lesson is about.
+           * Wire them up's topology board. That activity chooses a
+             mechanism between two systems. This one reads a published
+             promise and asks who depends on which part of it, which is a
+             list-and-consequence shape rather than a graph.
+           * A diff view of the changed contract. The change is one line;
+             showing it twice would be the third telling of a sentence the
+             consumer rows already answer.
+
+         THE THREE LAYERS, KEPT APART.
+           the contract   SHOWS what is promised, and marks what is selected
+           the exchange   STATES what was sent and what came back
+           the panel      NAMES the principle, once the learner has met it
+         ===================================================================== -->
+
+    <div data-activity="read-the-api-contract" data-term-tips
+         data-reset-message="Cleared. Back to the first step, with the complete request.">
+
+    <section class="section" aria-labelledby="ac-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--colour-accent)">
+          Integration and Interfaces
+        </p>
+        <h1 id="ac-heading">Read the API contract</h1>
+        <p class="hero__lead" data-hook="lead"></p>
+
+        <aside class="objectives" data-hook="objectives"
+               aria-labelledby="ac-objectives-title" hidden>
+          <h2 class="objectives__title" id="ac-objectives-title"
+              data-hook="objectives-title"></h2>
+          <p class="objectives__lead" data-hook="objectives-lead"></p>
+          <ul class="objectives__list" data-hook="objectives-list"></ul>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="ac-workspace-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="ac-workspace-heading" class="visually-hidden">
+            The contract inspector
+          </h2>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The inspector is built in your browser, so it cannot work with
+              JavaScript switched off.
+            </p>
+          </div>
+        </noscript>
+
+        <div class="board-layout">
+
+          <div class="board-workspace">
+
+            <section class="board" data-hook="board"
+                     aria-labelledby="ac-board-title">
+              <h3 class="board__title" id="ac-board-title"
+                  data-hook="board-title"></h3>
+              <p class="board__note" data-hook="board-note"></p>
+
+              <!-- ---------------- the contract ---------------- -->
+              <section class="contract" data-hook="contract"
+                       aria-labelledby="ac-contract-title">
+                <h4 class="contract__title" id="ac-contract-title"
+                    data-hook="contract-title"></h4>
+                <ul class="contract__ops" data-hook="ops"></ul>
+                <div class="contract__side">
+                  <h5 class="contract__side-title" data-hook="request-title"></h5>
+                  <ul class="contract__fields" data-hook="request-fields"></ul>
+                </div>
+                <div class="contract__side">
+                  <h5 class="contract__side-title" data-hook="response-title"></h5>
+                  <ul class="contract__fields" data-hook="response-fields"></ul>
+                </div>
+              </section>
+
+              <!-- ---------------- the exchange ---------------- -->
+              <section class="exchange" data-hook="exchange"
+                       aria-labelledby="ac-exchange-title">
+                <h4 class="exchange__title" id="ac-exchange-title"
+                    data-hook="exchange-title"></h4>
+                <p class="exchange__lead" data-hook="exchange-lead"></p>
+                <p class="exchange__line" data-hook="exchange-line"></p>
+                <ul class="wire" data-hook="wire-request"></ul>
+                <p class="exchange__status" data-hook="exchange-status"></p>
+                <ul class="wire wire--response" data-hook="wire-response"></ul>
+              </section>
+
+              <!-- ---------------- the four situations ---------------- -->
+              <section class="situations task-block" data-hook="situations" hidden
+                       aria-labelledby="ac-situations-title">
+                <p class="task-block__label" data-hook="situations-label"></p>
+                <h4 class="situations__title" id="ac-situations-title"
+                    data-hook="situations-title"></h4>
+                <p class="situations__lead" data-hook="situations-lead"></p>
+                <ol class="situations__list" data-hook="situations-list"></ol>
+              </section>
+
+              <!-- ---------------- the consumers ---------------- -->
+              <section class="consumers" data-hook="consumers"
+                       aria-labelledby="ac-consumers-title">
+                <h4 class="consumers__title" id="ac-consumers-title"
+                    data-hook="consumers-title"></h4>
+                <ul class="consumers__list" data-hook="consumers-list"></ul>
+              </section>
+
+              <!-- ---------------- the proposed changes ---------------- -->
+              <section class="changes task-block" data-hook="changes" hidden
+                       aria-labelledby="ac-changes-title">
+                <p class="task-block__label" data-hook="changes-label"></p>
+                <h4 class="changes__title" id="ac-changes-title"
+                    data-hook="changes-title"></h4>
+                <p class="changes__lead" data-hook="changes-lead"></p>
+                <p class="changes__state" data-hook="changes-state"></p>
+                <ul class="changes__list" data-hook="changes-list"></ul>
+              </section>
+            </section>
+
+            <section class="found" data-hook="found" hidden
+                     aria-labelledby="ac-found-title">
+              <h3 class="found__title" id="ac-found-title"
+                  data-hook="found-title"></h3>
+              <p class="found__lead" data-hook="found-lead"></p>
+              <ul class="found__list" data-hook="found-list"></ul>
+            </section>
+
+            <section class="key-terms" data-hook="key-terms" hidden
+                     aria-labelledby="ac-key-terms-title">
+              <h3 class="key-terms__title" id="ac-key-terms-title"
+                  data-hook="key-terms-title"></h3>
+              <div class="key-terms__list" data-hook="key-terms-list"></div>
+            </section>
+
+            <section class="recap" data-hook="recap" hidden
+                     aria-labelledby="ac-recap-ask-title">
+              <h3 class="recap__title" id="ac-recap-ask-title"
+                  data-hook="recap-ask-title"></h3>
+              <ul class="recap__list" data-hook="recap-ask"></ul>
+              <h3 class="recap__title recap__title--limits" id="ac-recap-limits-title"
+                  data-hook="recap-limits-title"></h3>
+              <ul class="recap__list recap__list--limits" data-hook="recap-limits"
+                  aria-labelledby="ac-recap-limits-title"></ul>
+            </section>
+
+            <section class="retrieval task-block" data-hook="retrieval" hidden
+                     aria-labelledby="ac-retrieval-title">
+              <p class="task-block__label" data-hook="retrieval-label"></p>
+              <h3 class="retrieval__title" id="ac-retrieval-title"
+                  data-hook="retrieval-title"></h3>
+              <p class="retrieval__lead" data-hook="retrieval-lead"></p>
+              <p class="retrieval__progress" data-hook="retrieval-progress"></p>
+              <ol class="retrieval__list" data-hook="retrieval-list"></ol>
+            </section>
+
+            <section class="own-work task-block" data-hook="own-work" hidden
+                     aria-labelledby="ac-own-title">
+              <p class="task-block__label" data-hook="own-label"></p>
+              <h3 class="own-work__title" id="ac-own-title" data-hook="own-title"></h3>
+              <p class="own-work__lead" data-hook="own-lead"></p>
+              <div class="own-work__fields" data-hook="own-fields"></div>
+              <p class="own-work__summary" data-hook="own-summary"></p>
+
+              <div class="own-work__preview" data-hook="own-preview" hidden
+                   aria-labelledby="ac-own-preview-title">
+                <h4 class="own-work__preview-title" id="ac-own-preview-title"
+                    data-hook="own-preview-title"></h4>
+                <ul class="own-work__preview-list"
+                    data-hook="own-preview-list"></ul>
+              </div>
+
+              <div class="own-work__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="own-go"></button>
+              </div>
+              <p class="own-work__confirm" data-hook="own-confirm" hidden></p>
+              <p class="own-work__note" data-hook="own-note"></p>
+            </section>
+
+          </div>
+
+          <!-- ============ the teaching panel ============ -->
+          <aside class="estate-panel" aria-labelledby="ac-panel-title">
+
+            <p class="estate-panel__signal" data-hook="signal" hidden>
+              <strong>Concept</strong>
+              <span class="estate-panel__signal-sep" aria-hidden="true">·</span>
+              <span data-hook="signal-text"></span>
+            </p>
+
+            <h3 class="estate-panel__title" id="ac-panel-title"
+                data-hook="panel-title" tabindex="-1"></h3>
+
+            <div class="estate-panel__body prose" data-hook="panel-body"></div>
+
+            <p class="prose" data-hook="hint" hidden></p>
+
+            <section class="readout" data-hook="readout"
+                     aria-labelledby="ac-readout-title">
+              <h4 class="readout__title" id="ac-readout-title"
+                  data-hook="readout-title"></h4>
+              <p class="readout__empty" data-hook="readout-empty"></p>
+              <div class="readout__body" data-hook="readout-body" hidden></div>
+            </section>
+
+            <section class="tasks task-block" data-hook="tasks" hidden
+                     aria-labelledby="ac-tasks-title">
+              <h4 class="tasks__title task-block__label" id="ac-tasks-title"
+                  data-hook="tasks-title" tabindex="-1"></h4>
+              <ol class="tasks__list" data-hook="tasks-list"></ol>
+            </section>
+
+            <div class="feedback" data-hook="feedback" hidden></div>
+            <div class="principle" data-hook="principle" hidden></div>
+            <div class="prose" data-hook="closing" hidden></div>
+
+            <p class="estate-panel__next" data-hook="next-lead" hidden></p>
+
+            <div class="estate-panel__actions" data-hook="actions">
+              <button class="button button--primary" type="button"
+                      data-hook="advance"></button>
+            </div>
+
+            <p class="estate-panel__progress" data-hook="progress"></p>
+
+          </aside>
+
+        </div>
+
+        <p class="activity__status visually-hidden" data-activity-status
+           role="status"></p>
+
+        <div class="activity__actions activity__actions--quiet">
+          <button type="button" data-variant="secondary" data-activity-reset>
+            Start again
+          </button>
+        </div>
+
+        <div class="artefact" data-artefact-export data-phase="pending">
+          <h3 class="artefact__title">Take this away</h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note>
+            Markdown, so it pastes into a repository, a wiki or a ticket.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    </div>
+
+    <!-- Utility controls, last inside <main> so they do not sit in a section
+         that starts hidden: somebody reusing this should not have to work
+         through the activity to expand or copy it. Full screen travels into an
+         exported copy; Copy and Download do not. Both blocks are generated —
+         see scripts/aplbuild.py. -->
+    <div class="section" data-activity-utilities>
+      <div class="container">
+        <div class="activity-utilities">
+        <div class="activity-utilities__viewing" data-activity-fullscreen>
+          <button type="button" data-fullscreen-toggle aria-pressed="false">
+            Full screen
+          </button>
+        </div>
+        <div class="activity-utilities__trainer" data-activity-export>
+          <button type="button" data-copy-activity="standalone.html">
+            Copy activity HTML
+          </button>
+          <!-- A plain link, deliberately. The browser fetches the committed
+               artefact itself, so this needs no script, keeps working with
+               scripting unavailable, and cannot drift from what Copy puts on
+               the clipboard, because there is no second code path. -->
+          <a class="activity-utilities__download" href="standalone.html"
+             download="read-the-api-contract.html" data-download-activity>
+            Download activity HTML
+          </a>
+          <p class="activity-utilities__note" data-copy-activity-note>
+            Reusing this elsewhere? Take the activity as one self-contained
+            block of HTML, on the clipboard or as a file. Either way it is
+            scoped so it will not disturb the page you put it into.
+          </p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+
+        <div>
+          <h2>Architecture Practice Lab</h2>
+          <p class="text-muted">Practise technical architecture in the browser. Every activity is self-contained, openly licensed, and ends with something you can take to work.</p>
+        </div>
+
+        <div>
+          <h2>Domains</h2>
+          <ul>
+            <li><a href="../../../../domains/systems/index.html">Systems and Landscapes</a></li>
+            <li><a href="../../../../domains/integration/index.html">Integration and Interfaces</a></li>
+            <li><a href="../../../../domains/identity/index.html">Identity and Security</a></li>
+            <li><a href="../../../../domains/data/index.html">Data and Ownership</a></li>
+            <li><a href="../../../../domains/runtime/index.html">Runtime and Infrastructure</a></li>
+            <li><a href="../../../../domains/platforms/index.html">Platforms and Vendors</a></li>
+            <li><a href="../../../../domains/reliability/index.html">Reliability and Operations</a></li>
+            <li><a href="../../../../domains/decisions/index.html">Decisions and Evolution</a></li>
+            <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/utman5454/architecture-practice-lab">Repository</a></li>
+            <li><a href="../../../../docs/authoring-an-activity.md">Authoring an activity</a></li>
+            <li><a href="../../../../docs/accessibility.md">Accessibility</a></li>
+            <li><a href="https://github.com/utman5454/architecture-practice-lab/blob/main/LICENSE">MIT licence</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>&copy; <span data-current-year>2026</span> Architecture Practice Lab. Released under the MIT licence.</p>
+        <p>Built as plain HTML, CSS and JavaScript. No accounts, no trackers, no network requests.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

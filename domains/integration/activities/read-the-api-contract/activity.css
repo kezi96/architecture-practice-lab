@@ -1,0 +1,1177 @@
+/* =========================================================================
+   Read the API contract — activity-specific styling only.
+
+   The teaching panel, the feedback block, the defined terms and the artefact
+   come from components/activity-kit.css. What is specific here is the
+   inspector: the contract, the exchange it governs, the four situations and
+   the three consumers.
+
+   THE INSPECTOR IS HTML, NOT A DRAWING. Nothing here is aria-hidden and
+   there is no second layout for narrow screens: the contract's two sides
+   stack, the exchange's lines wrap, and every value stays at its own size
+   at 320 pixels because none of it was ever scaled into a viewBox.
+
+   NOTHING IS CARRIED BY COLOUR.
+     * whether a field is required — the word required or optional beside
+       its type, and a doubled left edge on the row;
+     * whether a field is in the request the learner built — the words In
+       the request or Left out on its own control, and aria-pressed;
+     * whether the request was accepted — the status code and a sentence
+       saying what the order service did with it;
+     * whether a consumer survives the applied change — the words Still
+       works or Breaks on its row, and a sentence in the readout;
+     * whether a situation was answered — the code and its explanation
+       appearing under it;
+     * a block that asks — the word TASK, and then an edge.
+   ========================================================================= */
+
+[data-activity="read-the-api-contract"] .container {
+  max-width: 78rem;
+}
+
+[data-activity="read-the-api-contract"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .board-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+[data-activity="read-the-api-contract"] .board-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="read-the-api-contract"] .board-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="read-the-api-contract"] .board-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="read-the-api-contract"] .board-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The board
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .board {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-api-contract"] .board__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="read-the-api-contract"] .board__note {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The contract
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .contract {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+@media (min-width: 44rem) {
+  [data-activity="read-the-api-contract"] .contract {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-activity="read-the-api-contract"] .contract__title,
+  [data-activity="read-the-api-contract"] .contract__ops {
+    grid-column: 1 / -1;
+  }
+}
+
+[data-activity="read-the-api-contract"] .contract__title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+[data-activity="read-the-api-contract"] .contract__side {
+  min-width: 0;
+}
+
+[data-activity="read-the-api-contract"] .contract__side-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .contract__ops {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="read-the-api-contract"] .op {
+  min-width: 0;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-api-contract"] .op[data-current="yes"] {
+  border-width: 2px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-api-contract"] .op[data-mark],
+[data-activity="read-the-api-contract"] .field[data-mark],
+[data-activity="read-the-api-contract"] .consumer[data-mark],
+[data-activity="read-the-api-contract"] .change[data-mark] {
+  outline: 2px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="read-the-api-contract"] .op__self {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="read-the-api-contract"] .op__self:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-api-contract"] .op__method {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+[data-activity="read-the-api-contract"] .op__path {
+  font-family: var(--font-mono);
+}
+
+[data-activity="read-the-api-contract"] .op__badge,
+[data-activity="read-the-api-contract"] .field__badge,
+[data-activity="read-the-api-contract"] .consumer__badge,
+[data-activity="read-the-api-contract"] .change__badge {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="read-the-api-contract"] .contract__fields {
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="read-the-api-contract"] .field {
+  min-width: 0;
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-api-contract"] .field[data-required="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--colour-border-strong);
+}
+
+[data-activity="read-the-api-contract"] .field__self {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="read-the-api-contract"] .field__self:hover,
+[data-activity="read-the-api-contract"] .field__include:hover,
+[data-activity="read-the-api-contract"] .consumer__self:hover,
+[data-activity="read-the-api-contract"] .change__self:hover,
+[data-activity="read-the-api-contract"] .change__apply:hover,
+[data-activity="read-the-api-contract"] .situation__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-api-contract"] .field__name {
+  font-family: var(--font-mono);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .field__need {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .field__include {
+  min-height: var(--target);
+  margin: 0 var(--space-3) var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  font: inherit;
+  font-size: var(--text-xs);
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="read-the-api-contract"] .field__include[aria-pressed="true"] {
+  border-width: 2px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  font-weight: 650;
+}
+
+/* -------------------------------------------------------------------------
+   The exchange
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .exchange {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-api-contract"] .exchange__title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+[data-activity="read-the-api-contract"] .exchange__lead {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .exchange__line {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-api-contract"] .exchange__status {
+  margin: var(--space-3) 0 var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .exchange__status[data-ok="no"] {
+  border-left-style: double;
+  border-left-width: 6px;
+  border-left-color: var(--tone-warn);
+}
+
+[data-activity="read-the-api-contract"] .exchange__status[data-ok="yes"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-api-contract"] .wire {
+  list-style: none;
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="read-the-api-contract"] .wire__line {
+  display: grid;
+  gap: 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--colour-border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 34rem) {
+  [data-activity="read-the-api-contract"] .wire__line {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
+[data-activity="read-the-api-contract"] .wire__line[data-mark] {
+  border-left-color: var(--colour-accent);
+  border-left-width: 5px;
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-api-contract"] .wire__key {
+  font-weight: 700;
+}
+
+[data-activity="read-the-api-contract"] .wire__empty {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The four situations
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .situations {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+[data-activity="read-the-api-contract"] .situations__title,
+[data-activity="read-the-api-contract"] .consumers__title,
+[data-activity="read-the-api-contract"] .changes__title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+[data-activity="read-the-api-contract"] .situations__lead,
+[data-activity="read-the-api-contract"] .changes__lead {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .situations__list,
+[data-activity="read-the-api-contract"] .changes__list,
+[data-activity="read-the-api-contract"] .consumers__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="read-the-api-contract"] .situation {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="read-the-api-contract"] .situation[data-answered="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-api-contract"] .situation__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .situation__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-activity="read-the-api-contract"] .situation__option {
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="read-the-api-contract"] .situation__option[aria-pressed="true"] {
+  border-width: 2px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  font-weight: 700;
+}
+
+[data-activity="read-the-api-contract"] .situation__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border);
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .situation__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-api-contract"] .situation__why[data-tone="warn"] {
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The consumers
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .consumers {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-api-contract"] .consumers__list {
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+[data-activity="read-the-api-contract"] .consumer {
+  min-width: 0;
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-api-contract"] .consumer[data-verdict="survives"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-api-contract"] .consumer[data-verdict="breaks"] {
+  border-left-style: double;
+  border-left-width: 6px;
+  border-left-color: var(--tone-warn);
+}
+
+[data-activity="read-the-api-contract"] .consumer__self,
+[data-activity="read-the-api-contract"] .change__self {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="read-the-api-contract"] .consumer__name {
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .consumer__uses {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .consumer__verdict {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"]
+  .consumer[data-verdict="breaks"] .consumer__verdict {
+  color: var(--tone-warn-text);
+}
+
+/* -------------------------------------------------------------------------
+   The proposed changes
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .changes {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+[data-activity="read-the-api-contract"] .changes__state {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .changes__list {
+  gap: var(--space-2);
+}
+
+[data-activity="read-the-api-contract"] .change {
+  min-width: 0;
+  border: 1px solid var(--colour-border);
+  border-left: 3px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-api-contract"] .change[data-applied="yes"] {
+  border-left-width: 5px;
+  border-left-color: var(--colour-accent);
+}
+
+[data-activity="read-the-api-contract"] .change__apply {
+  min-height: var(--target);
+  margin: 0 var(--space-3) var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: inherit;
+  cursor: pointer;
+}
+
+[data-activity="read-the-api-contract"] .change__apply[aria-pressed="true"] {
+  border-width: 2px;
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  font-weight: 650;
+}
+
+/* -------------------------------------------------------------------------
+   The readout
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .readout {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-api-contract"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="read-the-api-contract"] .readout__fact {
+  display: grid;
+  gap: 0.05rem;
+  margin-top: var(--space-2);
+}
+
+[data-activity="read-the-api-contract"] .readout__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .readout__value {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-api-contract"] .readout__list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .readout__list > li {
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   A block that asks for something
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .task-block {
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+}
+
+[data-activity="read-the-api-contract"] .task-block__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--colour-accent);
+}
+
+[data-activity="read-the-api-contract"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-api-contract"] .tasks__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="read-the-api-contract"] .task {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-api-contract"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The workspace blocks
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .found,
+[data-activity="read-the-api-contract"] .key-terms,
+[data-activity="read-the-api-contract"] .recap,
+[data-activity="read-the-api-contract"] .retrieval,
+[data-activity="read-the-api-contract"] .own-work {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="read-the-api-contract"] .found,
+[data-activity="read-the-api-contract"] .key-terms,
+[data-activity="read-the-api-contract"] .recap {
+  border: 1px solid var(--colour-border);
+}
+
+[data-activity="read-the-api-contract"] .found__title,
+[data-activity="read-the-api-contract"] .key-terms__title,
+[data-activity="read-the-api-contract"] .recap__title,
+[data-activity="read-the-api-contract"] .retrieval__title,
+[data-activity="read-the-api-contract"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="read-the-api-contract"] .found__lead,
+[data-activity="read-the-api-contract"] .retrieval__lead,
+[data-activity="read-the-api-contract"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .found__list,
+[data-activity="read-the-api-contract"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .found__list > li,
+[data-activity="read-the-api-contract"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-api-contract"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="read-the-api-contract"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="read-the-api-contract"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="read-the-api-contract"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="read-the-api-contract"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="read-the-api-contract"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The retrieval check
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .retrieval__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .retrieval__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="read-the-api-contract"] .check {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-api-contract"] .check__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .check__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="read-the-api-contract"] .check__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="read-the-api-contract"] .check__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="read-the-api-contract"] .check__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="read-the-api-contract"] .check__option[data-state="fits"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-api-contract"] .check__option[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="read-the-api-contract"] .check__mark {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .check__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .check__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="read-the-api-contract"] .check__why[data-tone="warn"] {
+  border-left-style: dashed;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The learner's own request
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="read-the-api-contract"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="read-the-api-contract"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+[data-activity="read-the-api-contract"] .control__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .control__state[data-filled="yes"] {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="read-the-api-contract"] .own-work__summary {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .own-work__preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--tone-affirm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-api-contract"] .own-work__preview-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .own-work__preview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="read-the-api-contract"] .own-work__preview-list > li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="read-the-api-contract"] .own-work__preview-label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .own-work__preview-value {
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .own-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="read-the-api-contract"] .own-work__confirm {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .own-work__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="read-the-api-contract"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="read-the-api-contract"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="read-the-api-contract"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="read-the-api-contract"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="read-the-api-contract"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="read-the-api-contract"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="read-the-api-contract"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="read-the-api-contract"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="read-the-api-contract"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+
+   Nothing here moves on its own. A field goes in or out of the request when
+   it is pressed, and the answer is redrawn. The only transitions are the
+   hover tints.
+   ---------------------------------------------------------------------- */
+
+[data-activity="read-the-api-contract"] .op__self,
+[data-activity="read-the-api-contract"] .field__self,
+[data-activity="read-the-api-contract"] .field__include,
+[data-activity="read-the-api-contract"] .consumer__self,
+[data-activity="read-the-api-contract"] .change__self,
+[data-activity="read-the-api-contract"] .change__apply,
+[data-activity="read-the-api-contract"] .situation__option,
+[data-activity="read-the-api-contract"] .check__option {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="read-the-api-contract"] .op__self,
+  [data-activity="read-the-api-contract"] .field__self,
+  [data-activity="read-the-api-contract"] .field__include,
+  [data-activity="read-the-api-contract"] .consumer__self,
+  [data-activity="read-the-api-contract"] .change__self,
+  [data-activity="read-the-api-contract"] .change__apply,
+  [data-activity="read-the-api-contract"] .situation__option,
+  [data-activity="read-the-api-contract"] .check__option {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="read-the-api-contract"] .board,
+  [data-activity="read-the-api-contract"] .contract,
+  [data-activity="read-the-api-contract"] .exchange,
+  [data-activity="read-the-api-contract"] .consumers,
+  [data-activity="read-the-api-contract"] .op,
+  [data-activity="read-the-api-contract"] .field,
+  [data-activity="read-the-api-contract"] .consumer,
+  [data-activity="read-the-api-contract"] .change,
+  [data-activity="read-the-api-contract"] .check,
+  [data-activity="read-the-api-contract"] .readout,
+  [data-activity="read-the-api-contract"] .principle {
+    border-color: CanvasText;
+  }
+
+  [data-activity="read-the-api-contract"] .op[data-mark],
+  [data-activity="read-the-api-contract"] .field[data-mark],
+  [data-activity="read-the-api-contract"] .consumer[data-mark],
+  [data-activity="read-the-api-contract"] .change[data-mark] {
+    outline-color: Highlight;
+  }
+
+  [data-activity="read-the-api-contract"] .wire__line[data-mark] {
+    border-left-color: Highlight;
+    background-color: Canvas;
+  }
+
+  [data-activity="read-the-api-contract"] .op__badge,
+  [data-activity="read-the-api-contract"] .field__badge,
+  [data-activity="read-the-api-contract"] .consumer__badge,
+  [data-activity="read-the-api-contract"] .change__badge,
+  [data-activity="read-the-api-contract"] .readout__source,
+  [data-activity="read-the-api-contract"] .task-block__label {
+    color: Highlight;
+  }
+
+  [data-activity="read-the-api-contract"] .task-block {
+    border-color: CanvasText;
+    border-left-color: Highlight;
+  }
+}

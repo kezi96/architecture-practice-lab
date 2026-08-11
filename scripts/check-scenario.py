@@ -3568,6 +3568,320 @@ def check_evidence_view(text, where, problems):
             sorted(all_names | estate_ids))
 
 
+# --- api-contract -----------------------------------------------------------
+
+FLD_ID_RE = re.compile(r'\bid\s*:\s*"(fld-[^"]+)"')
+OPI_ID_RE = re.compile(r'\bid\s*:\s*"(op-[^"]+)"')
+CON_ID_RE = re.compile(r'\bid\s*:\s*"(con-[^"]+)"')
+CHG_ID_RE = re.compile(r'\bid\s*:\s*"(chg-[^"]+)"')
+SIT_ID_RE = re.compile(r'\bid\s*:\s*"(sit-[^"]+)"')
+
+IN_RE = re.compile(r'\bin\s*:\s*"([^"]+)"')
+REQUIRED_RE = re.compile(r"\brequired\s*:\s*(true|false)")
+KIND_RE = re.compile(r'\bkind\s*:\s*"([^"]+)"')
+TARGET_RE = re.compile(r'\btarget\s*:\s*"(fld-[^"]+)"')
+CAUSE_RE = re.compile(r'\bcause\s*:\s*"([^"]+)"')
+USES_RE = re.compile(r'\buses\s*:\s*"(op-[^"]+)"')
+FLD_IN_LIST_RE = re.compile(r'"(fld-[^"]+)"')
+
+SAFE_CHANGE_RE = re.compile(r"requireSafeChange\s*:\s*true")
+REQUEST_BREAK_RE = re.compile(r"requireRequestBreak\s*:\s*true")
+LONE_READER_RE = re.compile(r"requireLoneReader\s*:\s*true")
+
+#: Where a field sits in the exchange. A fourth would need a rule in the
+#: drawing and in the derivation of what a missing field costs.
+FIELD_SIDES = ("path", "request", "response")
+
+#: Who can fix a situation, and therefore what class it answers with.
+CAUSE_CLASS = {"nobody": "2xx", "caller": "4xx", "owner": "5xx"}
+
+#: Every kind of change the survival rules know. One outside this set takes
+#: the response-reading branch by accident and is quietly wrong.
+CHANGE_KINDS = ("addOptionalResponse", "addOptionalRequest",
+                "makeRequiredRequest", "renameRequest", "renameResponse",
+                "removeResponse", "makeOptionalResponse")
+
+#: The kinds that break on the request side, and the ones that break on the
+#: response side. Mirrors activity.js on purpose.
+REQUEST_KINDS = ("makeRequiredRequest", "renameRequest")
+ADDITIVE_KINDS = ("addOptionalResponse", "addOptionalRequest")
+
+
+def contract_survives(consumer, kind, target):
+    """Whether one consumer still works. Duplicated from activity.js.
+
+    A change to a field the consumer's own operation does not carry cannot
+    reach it, whatever kind of change it is.
+    """
+    if target not in consumer["carries"]:
+        return True
+    if kind in ADDITIVE_KINDS:
+        return True
+    if kind == "makeRequiredRequest":
+        return target in consumer["sends"]
+    if kind == "renameRequest":
+        return target not in consumer["sends"]
+    return target not in consumer["reads"]
+
+
+def check_api_contract(text, where, problems):
+    """A contract, the systems that call it, and the changes proposed to it.
+
+    For an activity that teaches contract reading and compatibility. Whether
+    a change breaks anything is derived from what each consumer sends and
+    reads, so what this checks is that every reference in that chain
+    resolves, and that the board can actually show both answers.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A consumer reading a field its own operation does not return is the
+      sharp one: every change to that field looks breaking, the readout
+      names a field the response never carried, and nothing on screen is
+      obviously wrong. A change kind outside the seven takes the
+      response-reading branch by accident and reports the wrong consumers. A
+      required field with no sample has nothing to draw in the exchange. And
+      an operation with no required request field makes the 400 unreachable,
+      so the step that asks for it can never be completed.
+
+    THE SEMANTIC RULES, AND WHY THEY ARE STRUCTURAL
+      At least one change breaks nobody and at least one breaks somebody, or
+      the activity has one answer and the learner learns a rule rather than a
+      method. Every situation's cause is one the class table knows. And every
+      consumer calls an operation the contract declares.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Whether the invented API is a good API. It is the activity's own case,
+      and the rename test is what keeps it honest.
+    """
+    api = bracket_region(text, "fields:")
+    fields = incident_blocks(api, FLD_ID_RE)
+    operations = incident_blocks(bracket_region(text, "operations:"),
+                                 OPI_ID_RE)
+    consumer_blocks = incident_blocks(bracket_region(text, "consumers:"),
+                                      CON_ID_RE)
+    changes = incident_blocks(bracket_region(text, "changes:"), CHG_ID_RE)
+    situations = incident_blocks(bracket_region(text, "situations:"),
+                                 SIT_ID_RE)
+
+    if not fields:
+        problems.append(
+            f"{where}: declares scenario type 'api-contract' but defines no "
+            f"fld- ids — the declaration or the content is wrong")
+        return None
+    if not operations:
+        problems.append(
+            f"{where}: defines fields and no op- ids — there would be no "
+            f"endpoint to read them off")
+        return None
+
+    # --- the fields --------------------------------------------------------
+    known, side_of, needed = set(), {}, {}
+    for ident, chunk in fields:
+        if ident in known:
+            problems.append(f"{where}: two fields share the id {ident!r}")
+        known.add(ident)
+        for field in ("name", "type", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        where_in = IN_RE.search(chunk)
+        if not where_in:
+            problems.append(
+                f"{where}: {ident} does not say which side of the exchange "
+                f"it is on")
+        elif where_in.group(1) not in FIELD_SIDES:
+            problems.append(
+                f"{where}: {ident} is {where_in.group(1)!r}; it must be one "
+                f"of {', '.join(FIELD_SIDES)}")
+        else:
+            side_of[ident] = where_in.group(1)
+        must = REQUIRED_RE.search(chunk)
+        if not must:
+            problems.append(
+                f"{where}: {ident} does not declare whether it is required — "
+                f"whether leaving it out is a refusal would be decided by "
+                f"nothing")
+        else:
+            needed[ident] = must.group(1) == "true"
+
+    samples = bracket_region(text, "samples:", "{", "}")
+    for ident in sorted(known):
+        if f'"{ident}"' not in samples:
+            problems.append(
+                f"{where}: {ident} has no value in the example exchange, so "
+                f"the wire would draw it as nothing")
+
+    # --- the operations ----------------------------------------------------
+    op_ids, op_fields = set(), {}
+    for ident, chunk in operations:
+        if ident in op_ids:
+            problems.append(f"{where}: two operations share the id {ident!r}")
+        op_ids.add(ident)
+        for field in ("method", "path", "summary", "success"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        sides = {}
+        for side in ("request", "response"):
+            listed = FLD_IN_LIST_RE.findall(
+                bracket_region(chunk, side + ":"))
+            sides[side] = listed
+            if not listed:
+                problems.append(f"{where}: {ident} declares no {side} fields")
+            for named in listed:
+                if named not in known:
+                    problems.append(
+                        f"{where}: {ident} names {named} in its {side}, "
+                        f"which no field declares")
+                elif side == "response" and side_of.get(named) != "response":
+                    problems.append(
+                        f"{where}: {ident} returns {named}, which is "
+                        f"declared as a {side_of.get(named)} field")
+                elif side == "request" and side_of.get(named) == "response":
+                    problems.append(
+                        f"{where}: {ident} sends {named}, which is declared "
+                        f"as a response field")
+        op_fields[ident] = sides
+        if not any(needed.get(f) for f in sides["request"]):
+            problems.append(
+                f"{where}: {ident} has no required request field, so the "
+                f"rejected answer could never be reached from it")
+
+    # --- the consumers -----------------------------------------------------
+    consumers = []
+    for ident, chunk in consumer_blocks:
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        uses = USES_RE.search(chunk)
+        if not uses:
+            problems.append(
+                f"{where}: {ident} does not say which operation it calls")
+            continue
+        if uses.group(1) not in op_ids:
+            problems.append(
+                f"{where}: {ident} calls {uses.group(1)}, which no operation "
+                f"declares")
+            continue
+        sends = FLD_IN_LIST_RE.findall(bracket_region(chunk, "sends:"))
+        reads = FLD_IN_LIST_RE.findall(bracket_region(chunk, "reads:"))
+        if not reads:
+            problems.append(
+                f"{where}: {ident} reads nothing, so no change to the "
+                f"response could ever affect it")
+        for named in sends + reads:
+            if named not in known:
+                problems.append(
+                    f"{where}: {ident} names {named}, which no field declares")
+        for named in reads:
+            if named not in op_fields[uses.group(1)]["response"]:
+                problems.append(
+                    f"{where}: {ident} reads {named}, which "
+                    f"{uses.group(1)} does not return — every change to it "
+                    f"would look breaking for a field this consumer never saw")
+        for named in sends:
+            if named not in op_fields[uses.group(1)]["request"]:
+                problems.append(
+                    f"{where}: {ident} sends {named}, which "
+                    f"{uses.group(1)} does not accept")
+        carries = (op_fields[uses.group(1)]["request"] +
+                   op_fields[uses.group(1)]["response"])
+        consumers.append({"id": ident, "sends": sends, "reads": reads,
+                          "carries": carries})
+
+    # --- the changes -------------------------------------------------------
+    safe, breaking, request_break = 0, 0, 0
+    for ident, chunk in changes:
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        kind = KIND_RE.search(chunk)
+        target = TARGET_RE.search(chunk)
+        if not kind or not target:
+            problems.append(
+                f"{where}: {ident} does not declare both a kind and a target "
+                f"— who it breaks would be worked out from nothing")
+            continue
+        if kind.group(1) not in CHANGE_KINDS:
+            problems.append(
+                f"{where}: {ident} is of kind {kind.group(1)!r}; it must be "
+                f"one of {', '.join(CHANGE_KINDS)}")
+            continue
+        if target.group(1) not in known:
+            problems.append(
+                f"{where}: {ident} targets {target.group(1)}, which no field "
+                f"declares")
+            continue
+        hurt = [c for c in consumers
+                if not contract_survives(c, kind.group(1), target.group(1))]
+        if hurt:
+            breaking += 1
+            if kind.group(1) in REQUEST_KINDS:
+                request_break += 1
+        else:
+            safe += 1
+
+    if SAFE_CHANGE_RE.search(text) and not safe:
+        problems.append(
+            f"{where}: declares requireSafeChange and every change breaks "
+            f"somebody — compatible could never be an answer")
+    if not breaking:
+        problems.append(
+            f"{where}: no change breaks any consumer, so breaking could only "
+            f"ever be described")
+    if REQUEST_BREAK_RE.search(text) and not request_break:
+        problems.append(
+            f"{where}: declares requireRequestBreak and every breaking change "
+            f"is on the response side — breaking would be learnt as something "
+            f"about responses")
+    if LONE_READER_RE.search(text):
+        counted = {}
+        for consumer in consumers:
+            for named in consumer["reads"]:
+                counted[named] = counted.get(named, 0) + 1
+        if not any(n == 1 for n in counted.values()):
+            problems.append(
+                f"{where}: declares requireLoneReader and every response "
+                f"field is read by more than one consumer — who breaks could "
+                f"not be shown to be a fact about consumers")
+
+    # --- the situations ----------------------------------------------------
+    for ident, chunk in situations:
+        for field in ("text", "code", "why"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        cause = CAUSE_RE.search(chunk)
+        if not cause:
+            problems.append(
+                f"{where}: {ident} does not say who can fix it, so its class "
+                f"would be worked out from nothing")
+        elif cause.group(1) not in CAUSE_CLASS:
+            problems.append(
+                f"{where}: {ident} is caused by {cause.group(1)!r}; it must "
+                f"be one of {', '.join(sorted(CAUSE_CLASS))}")
+        else:
+            code = re.search(r'\bcode\s*:\s*"(\d)', chunk)
+            wanted = CAUSE_CLASS[cause.group(1)][0]
+            if code and code.group(1) != wanted:
+                problems.append(
+                    f"{where}: {ident} answers {code.group(1)}xx and its "
+                    f"cause puts it in {CAUSE_CLASS[cause.group(1)]} — the "
+                    f"class the learner is asked for would not match the code "
+                    f"they are shown")
+
+    # --- every kind used has a sentence ------------------------------------
+    at = text.find("breakWhy: {")
+    said = text[at:text.find("\n  },", at)] if at != -1 else ""
+    for ident, chunk in changes:
+        kind = KIND_RE.search(chunk)
+        if kind and kind.group(1) in CHANGE_KINDS and \
+                f"{kind.group(1)}:" not in said:
+            problems.append(
+                f"{where}: {ident} is a {kind.group(1)} and nothing says what "
+                f"that does to a consumer")
+
+    return ("api-contract",
+            [(i, "operation", []) for i in sorted(op_ids)],
+            sorted(known | op_ids | {c["id"] for c in consumers}))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -3629,6 +3943,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines seg- or "
             f"read- ids — declare 'latency-waterfall' so the call tree is "
             f"actually checked")
+    if FLD_ID_RE.search(text) or CHG_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines fld- or "
+            f"chg- ids — declare 'api-contract' so the contract is actually "
+            f"checked")
     if BIN_ID_RE.search(text) or EST_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines bin- or "
@@ -3665,6 +3984,7 @@ CHECKERS = {
     "platform-fit": check_platform_fit,
     "incident-evidence": check_incident_evidence,
     "evidence-view": check_evidence_view,
+    "api-contract": check_api_contract,
     "none": check_none,
 }
 
