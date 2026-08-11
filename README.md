@@ -11,26 +11,32 @@ record, a capacity estimate with its assumptions, a blast-radius map — that yo
 can paste into a repository, a wiki or a meeting. It is the difference between
 reading about architecture and practising it.
 
-**Status: foundation only.** The build system, design system, shared
-components and export pipeline are in place and green. No activities are
-published yet.
+**Status: activities in build and review.** The build system, design system,
+shared components and export pipeline are in place and green. Most activities
+are still in draft, and only `published` ones appear on the site — see
+**Reviewing unfinished work**, below, for how to open the rest. No count is
+repeated here, because a hand-maintained one goes stale.
 
 ---
 
 ## Domains
 
-Six areas of practice. The taxonomy is provisional and lives in
+Nine areas of practice. The taxonomy is provisional and lives in
 [`data/domains.json`](data/domains.json) — nothing else in the repository
-hard-codes it.
+hard-codes it. The table below is a convenience copy; that file is the
+source, and the site's own listing is generated from it.
 
 | Domain | The question it teaches you to ask | Artefact |
 | --- | --- | --- |
-| Architectural Decision-Making | What would have to be true for the other option to be right? | A decision record |
-| Distributed Behaviour | What happens when that message arrives twice, late, or not at all? | A consistency and failure-behaviour table |
-| Scale and Performance | At what load does this stop being slow and start being broken? | A capacity estimate with its assumptions |
-| Resilience and Failure | When this fails, who finds out, and what still works? | A blast-radius and degradation map |
-| Evolution and Modernisation | What is the first change that is safe, useful and reversible? | A seam analysis and migration sequence |
-| Socio-Technical Architecture | Which team has to be in the room for this interface to change? | A boundary and ownership proposal |
+| Systems and Landscapes | What is this system responsible for, and what stops working without it? | A system responsibility and dependency note |
+| Integration and Interfaces | What crosses this interface, and what does the receiver do when it arrives twice? | An interface catalogue with delivery expectations |
+| Identity and Security | Who is making this call, and who vouches for them? | A trust boundary and access map |
+| Data and Ownership | Which system is authoritative for this field, and how old is the copy you are reading? | A data ownership and flow table |
+| Runtime and Infrastructure | Where does this run, and what is able to reach it? | A deployment and reachability view |
+| Platforms and Vendors | Does this belong inside the platform, beside it, or outside it altogether? | A platform fit and extension assessment |
+| Reliability and Operations | When this degrades rather than dies, what happens next? | An availability and degradation plan |
+| Decisions and Evolution | What would you have to believe for the other option to be right? | An architecture decision record and a migration sequence |
+| Discovery and Framing | What are we actually solving? | A discovery and problem-framing note |
 
 ---
 
@@ -81,6 +87,25 @@ To rebuild the generated files you need Python 3 and nothing else:
 python scripts/check-all.py --fix    # regenerate everything, then verify
 python scripts/check-all.py          # verify only; this is what CI runs
 ```
+
+### Reviewing unfinished work
+
+Only activities whose `status` is `published` are listed on the site. An
+activity's own page is generated whatever its status, so a draft is always
+openable — but nothing links to it, which makes a draft awkward to review in
+the way a learner would actually meet it.
+
+```sh
+python scripts/check-all.py --fix --preview
+```
+
+That additionally writes `preview/`: a home page and one page per domain that
+list drafts as well as published activities, label each one, and link to the
+same activity pages the site would link to. Open `preview/index.html`.
+
+`preview/` is git-ignored and never deployed. It changes no status, adds no
+second catalogue, and does not relax the publishing rule — it is a set of
+listings that ignores it, locally, on purpose.
 
 ---
 

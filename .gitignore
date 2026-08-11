@@ -18,5 +18,12 @@ __apl-smoke.tmp.html
 # durable outputs — REVIEW.md and REVIEW.json — are committed on purpose.
 loop/.run/
 
-# Nothing else. There is no build output to ignore: generated files are
+# The local review build: scripts/build-pages.py --preview. Listings that
+# include draft activities, for opening unfinished work in a browser during
+# review. Ignored rather than committed because it is deliberately NOT the
+# site — committing it would create a second, publishable set of listings
+# whose whole purpose is to ignore the publishing rule.
+preview/
+
+# Nothing else. There is no other build output to ignore: generated files are
 # committed on purpose, so they can be reviewed in a diff and opened directly.

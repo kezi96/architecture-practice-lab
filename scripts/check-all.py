@@ -73,6 +73,11 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--fix", action="store_true",
                         help="regenerate everything before verifying")
+    parser.add_argument("--preview", action="store_true",
+                        help="also write the local review build to preview/, "
+                             "which lists draft activities as well as "
+                             "published ones. Never checked and never "
+                             "committed; see scripts/build-pages.py")
     args = parser.parse_args()
 
     if args.fix:
@@ -86,8 +91,20 @@ def main():
                 return 1
         print("\n" + "=" * 60)
 
+    preview_failed = False
+    if args.preview:
+        print("\nWriting the local review build\n" + "-" * 60)
+        # --check as well as --preview: the review build is refreshed, and the
+        # committed pages are verified rather than rewritten, so asking for a
+        # preview can never quietly hide a stale site page. A failure here is
+        # recorded rather than returned, so the checks below still run and say
+        # what is actually wrong.
+        print("\n> build-pages.py --check --preview")
+        preview_failed = bool(run("build-pages.py", ["--check", "--preview"]))
+        print("\n" + "=" * 60)
+
     print("Checking\n" + "-" * 60)
-    failed = []
+    failed = ["review build"] if preview_failed else []
     for script, check_args, _, label in STEPS:
         print(f"\n> {script} {' '.join(check_args)}".rstrip())
         if run(script, check_args):

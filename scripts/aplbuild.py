@@ -129,6 +129,49 @@ def domain_map():
     return {d["slug"]: d for d in domains()}
 
 
+def domain_groups():
+    """The taxonomy split into its declared groups, in declared order.
+
+    Returns the `groups` entries from data/domains.json, each with a
+    `domains` list attached. The home page renders one block per group and
+    counts the members of each, so "eight technical domains" is a length
+    rather than a word somebody typed — which is exactly how the page came to
+    claim six of them above nine cards.
+
+    A domain whose group is missing or unknown is a build failure. The
+    failure mode of grouping is a card that renders on no page at all, and
+    that is not something to discover in a browser.
+    """
+    data = load_json(DOMAINS_FILE)
+    listed = domains()
+
+    groups = data.get("groups")
+    if not groups:
+        raise SystemExit(
+            "data/domains.json: no 'groups'. Every domain declares a group and "
+            "the home page renders one block per group; without them there is "
+            "nothing to render.")
+
+    known = [g["slug"] for g in groups]
+    for domain in listed:
+        if domain.get("group") not in known:
+            raise SystemExit(
+                f"data/domains.json: domain {domain['slug']!r} has group "
+                f"{domain.get('group')!r}, which is not one of "
+                f"{', '.join(known)}. A domain in no group appears on no page.")
+
+    resolved = [dict(g, domains=[d for d in listed if d["group"] == g["slug"]])
+                for g in groups]
+
+    empty = [g["slug"] for g in resolved if not g["domains"]]
+    if empty:
+        raise SystemExit(
+            f"data/domains.json: group(s) {', '.join(empty)} contain no "
+            "domains. Remove the group or give it one.")
+
+    return resolved
+
+
 # ---------------------------------------------------------------------------
 # Activities
 # ---------------------------------------------------------------------------
@@ -240,9 +283,48 @@ def activities(include_reference=True):
     return found
 
 
-def activities_in(domain_slug, all_activities=None):
+def activities_in(domain_slug, all_activities=None, include_unpublished=False):
+    """Activities in one domain, in a stable order.
+
+    `include_unpublished` widens this to everything in the domain that is not
+    a reference activity. It exists for the local review build
+    (scripts/build-pages.py --preview) and for nothing else: the public site
+    calls this with the default, so "only published reaches the site" stays a
+    single rule in a single place rather than a condition repeated per page.
+    """
     source = all_activities if all_activities is not None else activities()
-    return [a for a in source if a.domain == domain_slug and a.published]
+    listed = [a for a in source if a.domain == domain_slug]
+    if include_unpublished:
+        return [a for a in listed if a.status != "reference"]
+    return [a for a in listed if a.published]
+
+
+#: Spelled-out numbers for prose. Counts in learner-facing sentences are
+#: derived from the same list that generates the thing being counted, so a
+#: sentence cannot disagree with the page it introduces.
+_NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven",
+                 "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+                 "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+                 "nineteen", "twenty")
+
+
+def number_word(count):
+    """'nine' for 9. Falls back to digits above twenty."""
+    return _NUMBER_WORDS[count] if 0 <= count < len(_NUMBER_WORDS) else str(count)
+
+
+def counted(count, plural_noun):
+    """'Eight technical domains' from (8, 'technical domains').
+
+    The singular is the plural without its final 's', which is true of every
+    noun this is used with — they are declared in data/domains.json beside
+    the group they count — and deliberately not a general rule. Anything
+    irregular should be phrased so it does not need one.
+    """
+    noun = plural_noun
+    if count == 1 and noun.endswith("s"):
+        noun = noun[:-1]
+    return f"{number_word(count).capitalize()} {noun}"
 
 
 # ---------------------------------------------------------------------------
