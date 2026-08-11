@@ -1,0 +1,919 @@
+/* =========================================================================
+   Where does it run? — activity-specific styling only.
+
+   The teaching panel, the feedback block, the defined terms and the artefact
+   come from components/activity-kit.css. What is specific here is the board:
+   the tray, the three zones, the component cards and the day's findings.
+
+   THE THREE ZONES ARE PEERS, so they are drawn as peers — three columns of
+   equal weight. The client zone is dashed because it is somebody else's
+   device; the two server-side zones are solid and identical, because the
+   difference between them is a division of labour rather than a capability,
+   and drawing one of them as stronger would teach the opposite.
+
+   NOTHING IS CARRIED BY COLOUR.
+     * where a component is — it is DRAWN in that zone, and every card
+       carries the sentence as well;
+     * what the day did — the words Broken / Works, but costs, and a
+       different left edge;
+     * what a zone can meet — a list of sentences in the readout;
+     * what the selection has touched — the words Selected / Shown for you;
+     * a block that asks — the word TASK, and then an edge.
+   ========================================================================= */
+
+[data-activity="where-does-it-run"] .container {
+  max-width: 78rem;
+}
+
+[data-activity="where-does-it-run"] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
+   Layout
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .board-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+[data-activity="where-does-it-run"] .board-layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  [data-activity="where-does-it-run"] .board-layout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr);
+  }
+}
+
+[data-activity="where-does-it-run"] .board-workspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+[data-activity="where-does-it-run"] .board-workspace > * {
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------
+   The board
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .board {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="where-does-it-run"] .board__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+[data-activity="where-does-it-run"] .board__note {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .tray {
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px dashed var(--colour-border-strong);
+}
+
+[data-activity="where-does-it-run"] .tray__title,
+[data-activity="where-does-it-run"] .day__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .tray__list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="where-does-it-run"] .tray__empty,
+[data-activity="where-does-it-run"] .zone__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The three zones, drawn as peers
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .zones {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 48rem) {
+  [data-activity="where-does-it-run"] .zones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+[data-activity="where-does-it-run"] .zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 2px solid var(--colour-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface);
+}
+
+/* Somebody else's device, so it is not drawn as one of your places. */
+[data-activity="where-does-it-run"] .zone[data-kind="client"] {
+  border-style: dashed;
+}
+
+[data-activity="where-does-it-run"] .zone[data-mark] {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="where-does-it-run"] .zone__self {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="where-does-it-run"] .zone__self:hover,
+[data-activity="where-does-it-run"] .piece__self:hover,
+[data-activity="where-does-it-run"] .piece__move:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="where-does-it-run"] .zone__self:focus-visible,
+[data-activity="where-does-it-run"] .piece__self:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="where-does-it-run"] .zone__name {
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .zone__note {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .zone__holds {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+/* -------------------------------------------------------------------------
+   One component
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .piece {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 13rem;
+  min-width: 0;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="where-does-it-run"] .piece[data-mark] {
+  outline: 3px solid var(--colour-accent);
+  outline-offset: 1px;
+}
+
+[data-activity="where-does-it-run"] .piece[data-mark="worked"] {
+  outline-style: double;
+  outline-width: 4px;
+}
+
+[data-activity="where-does-it-run"] .piece__self {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[data-activity="where-does-it-run"] .piece__name {
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .piece__what {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .piece__badge {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+/* One labelled control per destination. No drag, so no keyboard gap. */
+[data-activity="where-does-it-run"] .piece__moves {
+  display: grid;
+  border-top: 1px solid var(--colour-border);
+}
+
+[data-activity="where-does-it-run"] .piece__move {
+  min-height: var(--target);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--colour-border);
+  background-color: var(--colour-surface);
+  color: var(--colour-accent);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="where-does-it-run"] .piece__moves > :first-child {
+  border-top: 0;
+}
+
+[data-activity="where-does-it-run"] .piece__move:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: -3px;
+}
+
+/* -------------------------------------------------------------------------
+   The day
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .day {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+}
+
+[data-activity="where-does-it-run"] .day__actions {
+  margin-bottom: var(--space-3);
+}
+
+[data-activity="where-does-it-run"] .day__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .day__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="where-does-it-run"] .finding {
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .finding[data-severity="breaks"] {
+  border-left-color: var(--tone-warn);
+  border-left-width: 6px;
+  border-left-style: double;
+}
+
+[data-activity="where-does-it-run"] .finding__severity {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .finding[data-severity="breaks"] .finding__severity {
+  color: var(--tone-warn-text);
+}
+
+[data-activity="where-does-it-run"] .finding__moment {
+  font-weight: 650;
+}
+
+[data-activity="where-does-it-run"] .finding__what {
+  color: var(--colour-text-muted);
+}
+
+/* A list inside a readout fact, for the need and responsibility lists. */
+[data-activity="where-does-it-run"] .readout__list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .readout__list > li {
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   The readout
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .readout {
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="where-does-it-run"] .readout__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .readout__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .readout__what {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+[data-activity="where-does-it-run"] .readout__source {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-accent);
+}
+
+[data-activity="where-does-it-run"] .readout__fact {
+  display: grid;
+  gap: 0.05rem;
+  margin-top: var(--space-2);
+}
+
+[data-activity="where-does-it-run"] .readout__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .readout__value {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------
+   A block that asks for something
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .task-block {
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+}
+
+[data-activity="where-does-it-run"] .task-block__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--colour-accent);
+}
+
+[data-activity="where-does-it-run"] .tasks {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="where-does-it-run"] .tasks__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="where-does-it-run"] .task {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .task[data-done="yes"] {
+  border-left-style: double;
+  border-left-width: 5px;
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="where-does-it-run"] .task__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .task[data-done="yes"] .task__state {
+  color: var(--tone-affirm-text);
+}
+
+/* -------------------------------------------------------------------------
+   The workspace blocks
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .found,
+[data-activity="where-does-it-run"] .key-terms,
+[data-activity="where-does-it-run"] .recap,
+[data-activity="where-does-it-run"] .retrieval,
+[data-activity="where-does-it-run"] .own-work {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+
+[data-activity="where-does-it-run"] .found,
+[data-activity="where-does-it-run"] .key-terms,
+[data-activity="where-does-it-run"] .recap {
+  border: 1px solid var(--colour-border);
+}
+
+[data-activity="where-does-it-run"] .found__title,
+[data-activity="where-does-it-run"] .key-terms__title,
+[data-activity="where-does-it-run"] .recap__title,
+[data-activity="where-does-it-run"] .retrieval__title,
+[data-activity="where-does-it-run"] .own-work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+[data-activity="where-does-it-run"] .found__lead,
+[data-activity="where-does-it-run"] .retrieval__lead,
+[data-activity="where-does-it-run"] .own-work__lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .found__list,
+[data-activity="where-does-it-run"] .recap__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .found__list > li,
+[data-activity="where-does-it-run"] .recap__list > li {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="where-does-it-run"] .recap__title--limits {
+  margin-top: var(--space-5);
+}
+
+[data-activity="where-does-it-run"] .recap__list--limits {
+  list-style: none;
+  padding-left: 0;
+}
+
+[data-activity="where-does-it-run"] .recap__list--limits > li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+}
+
+[data-activity="where-does-it-run"] .key-terms__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="where-does-it-run"] .key-terms__pair {
+  margin: 0;
+}
+
+[data-activity="where-does-it-run"] .key-terms__pair dt {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .key-terms__pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The retrieval check
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .retrieval__progress {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .retrieval__list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="where-does-it-run"] .check {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="where-does-it-run"] .check__text {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="where-does-it-run"] .check__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-activity="where-does-it-run"] .check__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-activity="where-does-it-run"] .check__option:hover {
+  background-color: var(--colour-accent-soft);
+}
+
+[data-activity="where-does-it-run"] .check__option:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+[data-activity="where-does-it-run"] .check__option[data-state="fits"] {
+  border-width: 3px;
+  border-color: var(--tone-affirm);
+}
+
+[data-activity="where-does-it-run"] .check__option[data-state="rejected"] {
+  border-width: 3px;
+  border-style: dashed;
+  border-color: var(--tone-warn);
+}
+
+[data-activity="where-does-it-run"] .check__mark {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .check__why {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--colour-border-strong);
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .check__why[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+
+[data-activity="where-does-it-run"] .check__why[data-tone="warn"] {
+  border-left-style: dashed;
+  border-left-color: var(--tone-warn);
+}
+
+/* -------------------------------------------------------------------------
+   The learner's own receiver
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .own-work__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-activity="where-does-it-run"] .own-work .control {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-activity="where-does-it-run"] .own-work .control__label {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="where-does-it-run"] .own-work .control__text {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .own-work .control__text:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 1px;
+}
+
+[data-activity="where-does-it-run"] .control__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .control__state[data-filled="yes"] {
+  color: var(--tone-affirm-text);
+}
+
+[data-activity="where-does-it-run"] .own-work__summary {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .own-work__preview {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--tone-affirm);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="where-does-it-run"] .own-work__preview-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .own-work__preview-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+[data-activity="where-does-it-run"] .own-work__preview-list > li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-activity="where-does-it-run"] .own-work__preview-label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .own-work__preview-value {
+  font-weight: 650;
+}
+
+[data-activity="where-does-it-run"] .own-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="where-does-it-run"] .own-work__confirm {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--tone-affirm);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="where-does-it-run"] .own-work__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* -------------------------------------------------------------------------
+   The teaching panel's local pieces
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .principle {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 5px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+
+[data-activity="where-does-it-run"] .principle p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .principle > :last-child {
+  margin-bottom: 0;
+}
+
+[data-activity="where-does-it-run"] .principle .feedback__verdict {
+  font-weight: 700;
+}
+
+[data-activity="where-does-it-run"] .estate-panel__next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+[data-activity="where-does-it-run"] .estate-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-activity="where-does-it-run"] .objectives {
+  display: block;
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+[data-activity="where-does-it-run"] .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+[data-activity="where-does-it-run"] .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+[data-activity="where-does-it-run"] .objectives__list {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: var(--text-sm);
+}
+
+[data-activity="where-does-it-run"] .objectives__list > li {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------
+   Nothing here moves. Delivering an arrival is a redraw, not an animation,
+   so a learner who has turned motion off sees the same sequence. The only
+   thing that changes over time is a hover tint.
+   ---------------------------------------------------------------------- */
+
+[data-activity="where-does-it-run"] .piece__self,
+[data-activity="where-does-it-run"] .piece__move,
+[data-activity="where-does-it-run"] .zone__self,
+[data-activity="where-does-it-run"] .check__option {
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="where-does-it-run"] .piece__self,
+  [data-activity="where-does-it-run"] .piece__move,
+  [data-activity="where-does-it-run"] .zone__self,
+  [data-activity="where-does-it-run"] .check__option {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Forced colours
+   ---------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  [data-activity="where-does-it-run"] .board,
+  [data-activity="where-does-it-run"] .piece,
+  [data-activity="where-does-it-run"] .zone,
+  [data-activity="where-does-it-run"] .finding,
+  [data-activity="where-does-it-run"] .check,
+  [data-activity="where-does-it-run"] .readout,
+  [data-activity="where-does-it-run"] .principle {
+    border-color: CanvasText;
+  }
+
+  [data-activity="where-does-it-run"] .piece[data-mark],
+  [data-activity="where-does-it-run"] .zone[data-mark] {
+    outline-color: Highlight;
+  }
+
+  [data-activity="where-does-it-run"] .piece__move,
+  [data-activity="where-does-it-run"] .readout__source,
+  [data-activity="where-does-it-run"] .task-block__label {
+    color: Highlight;
+  }
+
+  [data-activity="where-does-it-run"] .task-block {
+    border-color: CanvasText;
+    border-left-color: Highlight;
+  }
+}

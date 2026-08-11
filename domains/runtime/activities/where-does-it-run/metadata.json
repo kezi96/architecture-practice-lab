@@ -1,0 +1,49 @@
+{
+  "id": "where-does-it-run",
+  "title": "Where does it run?",
+  "domain": "runtime",
+  "slug": "where-does-it-run",
+  "summary": "Four pieces of an ordering system, three runtimes to put them in, and a day of ordinary events that tests every choice. Place a nightly job in a browser tab and watch two o'clock in the morning arrive with nobody there to run it.",
+  "learningObjectives": [
+    "Tell work that can run on the visitor's device from work that cannot, using lifetime, secrecy, sharing and persistence rather than habit.",
+    "Recognise that a browser check is a courtesy to the visitor and never a control, because the same rule has to run again server-side.",
+    "Explain why work that must outlive a visit cannot be given to a runtime whose lifetime the visitor controls.",
+    "Distinguish the stateful component from the stateless ones, and say why its placement is the hardest to change later.",
+    "Compare a self-managed runtime with a managed service as a division of labour, with entries in both columns.",
+    "Defend a placement out loud from what the component needs rather than from what is fashionable."
+  ],
+  "topics": [
+    "client-side and server-side execution",
+    "runtime lifetime",
+    "stateful and stateless components",
+    "managed services and responsibility",
+    "placement decisions",
+    "background work"
+  ],
+  "interactionTypes": [
+    "placement board with three runtime zones",
+    "moving a component between zones by labelled control",
+    "running a day of events against the current arrangement",
+    "computed findings per unmet need rather than authored verdicts",
+    "responsibility comparison between two zones that meet the same needs",
+    "selected-item readout beside the board",
+    "worked example with reducing support",
+    "unscored retrieval check",
+    "artefact export"
+  ],
+  "estimatedMinutes": 14,
+  "difficulty": "Intermediate",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "Placement, argued from need",
+    "description": "Markdown: every placement the learner read for themselves with the zone it went in and what the day said about it, the four questions to ask of any component, the four things placement does not settle, and three lines about a component of their own. Nothing the learner did not produce is in it: a placement the activity made as a worked example is not recorded unless the learner reads it, and a blank field is dropped. The note states on its face that the systems are invented and simplified and that nothing in it is measured.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "The board is ordinary markup rather than a drawing: the tray and the three zones are lists with headings, and every component card carries, as text in reading order, its name, what it does and a visually hidden sentence naming the zone it is running in. Moving a component is a labelled button naming its destination — one per zone it is not already in — rather than a drag, which is deliberate: a drag would be the one action with no keyboard equivalent. Every card, every move control, every zone and every retrieval option is a real button, so the whole board is operable from the keyboard and from a tap with no drag, no hover and no pointer anywhere. Nothing is carried by colour: a finding says Broken or Works, but costs before it is an edge, the client zone is dashed as well as described as somebody else's device, the two server-side zones are drawn identically because the difference between them is a division of labour rather than a capability, and a block that asks for something is marked with the word TASK before it is an edge. A forced-colours block redraws every border, mark and label with system colour keywords. Nothing on the page is ever a disabled form control: the move controls are absent for components the current state does not put in the learner's hands, the tray disappears once it is empty rather than sitting there as an empty box, and an answered retrieval option stays pressable so its reason can be read again. The zones stack to one column below 48rem and the cards wrap, with nothing given a fixed pixel width, so the board cannot push the page sideways at 320px or at 400% zoom; the layout is a single column until 62rem. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: what was selected and where it is running, what moved and where it went, and how many things the day broke or made more expensive. There is no motion to reduce: placing a component and running the day are redraws rather than animations.",
+  "modelNotes": "Nothing here is simulated in the sense of a model with parameters, and nothing is measured. The estate is fixed data: three runtime zones and seven components across two systems, each component declaring the things it needs, why it needs them, and what goes wrong without each one. Exactly one thing is computed, and it is the thing being taught — running the day compares each placed component's needs against what its zone can meet, and every finding is an unmet need reported with the moment that tests it. Move a component and the same day produces different findings. The only numbers on the page are counts of findings. The two server-side zones deliberately meet exactly the same needs, so the day cannot tell them apart: the difference between operating a runtime yourself and having a provider operate it is modelled as two responsibility lists, both non-empty, rather than as a capability, because modelling it as capability would teach that a managed service can do things your own server cannot. The systems are invented and no cloud, product or vendor is named. Containers, virtual machines, regions, scaling and capacity are all absent, and the recap says so: nothing here chooses between two server-side runtimes, and neither is correct by default.",
+  "scenario": {
+    "type": "runtime-placement"
+  }
+}

@@ -31,6 +31,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           them, and what protects every leg
       message-delivery    messages, the arrivals that carry them, and the
                           key a receiver would deduplicate on
+      runtime-placement   runtime zones, the components placed in them, and
+                          what each component needs
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -1567,6 +1569,179 @@ def check_message_delivery(text, where, problems):
             sorted(messages | arrivals))
 
 
+# --- runtime-placement -----------------------------------------------------
+
+ZONE_ID_RE = re.compile(r'\bid\s*:\s*"(zone-[^"]+)"')
+CMP_ID_RE = re.compile(r'\bid\s*:\s*"(cmp-[^"]+)"')
+PLACEMENT_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:zone|cmp)-[^"]+)"')
+MEETS_RE = re.compile(r'\bmeets\s*:\s*\[([^\]]*)\]')
+TAG_RE = re.compile(r'\btag\s*:\s*"([^"]+)"')
+FIXED_RE = re.compile(r'\bfixed\s*:\s*\{([^}]*)\}')
+PLACEABLE_RE = re.compile(r'\bplaceable\s*:\s*\[([^\]]*)\]')
+REQ_CLIENT_RE = re.compile(r'requireBrowserOnlyNeed\s*:\s*true')
+REQ_SERVER_RE = re.compile(r'requireServerOnlyNeed\s*:\s*true')
+REQ_SPLIT_RE = re.compile(r'requireResponsibilitySplit\s*:\s*true')
+
+
+def placement_blocks(text):
+    """(id, chunk) for every zone and component, in order."""
+    marks = [(m.start(), m.group(1))
+             for m in PLACEMENT_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for at, (start, ident) in enumerate(marks):
+        end = marks[at + 1][0] if at + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_runtime_placement(text, where, problems):
+    """Runtime zones, the components placed in them, and what each needs.
+
+    For an activity that teaches a learner to MAKE a placement rather than
+    read one. What a placement costs is computed by comparing a component's
+    needs against what its zone can meet, so what this checks is that both
+    sides of that comparison exist and use the same vocabulary.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A need whose tag no zone ever meets makes every placement wrong and the
+      activity unfinishable, with nothing on screen explaining why. A tag
+      misspelt on one side of the comparison does the same thing quietly. A
+      need with no `ifMissing` produces a finding with no consequence, which
+      reads as a placement being fine. A state that fixes a component into a
+      zone nobody declared renders an empty column.
+
+    THE SEMANTIC RULE
+      Every tag a component needs has to be met by at least one zone, and
+      every tag a zone advertises has to be needed by at least one component.
+      An unmeetable need is an unwinnable board; an unwanted capability is a
+      column of the comparison the learner is never given a reason to read.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Which zone is correct for any component. That is the learner's
+      judgement and the activity's teaching. Nor is it checked that any zone
+      is used: a zone nobody should choose is a legitimate thing to offer.
+    """
+    blocks = placement_blocks(text)
+    zone_blocks = [(i, c) for i, c in blocks if i.startswith("zone-")]
+    cmp_blocks = [(i, c) for i, c in blocks if i.startswith("cmp-")]
+
+    if not zone_blocks or not cmp_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'runtime-placement' but defines "
+            f"no zone- or cmp- ids — the declaration or the content is wrong")
+        return None
+
+    zones, meets_of, kind_of = set(), {}, {}
+    for ident, chunk in zone_blocks:
+        if ident in zones:
+            problems.append(f"{where}: two zones share the id {ident!r}")
+        zones.add(ident)
+        for f in ("name", "kind", "note"):
+            if not re.search(rf'\b{f}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {f}")
+        found = MEETS_RE.search(chunk)
+        meets_of[ident] = set(STRING_IN_LIST_RE.findall(found.group(1))) \
+            if found else set()
+        if not meets_of[ident]:
+            problems.append(
+                f"{where}: {ident} meets nothing — a zone that can satisfy no "
+                f"need is a column the learner can never correctly use")
+        kind = re.search(r'\bkind\s*:\s*"([^"]+)"', chunk)
+        kind_of[ident] = kind.group(1) if kind else "?"
+        for f in ("youRun", "theyRun"):
+            if not re.search(rf"\b{f}\s*:\s*\[", chunk):
+                problems.append(
+                    f"{where}: {ident} has no {f} — every zone divides the "
+                    f"work with somebody, and a missing column is the claim "
+                    f"that it does not")
+
+    components, needs_of = set(), {}
+    for ident, chunk in cmp_blocks:
+        if ident in components:
+            problems.append(f"{where}: two components share the id {ident!r}")
+        components.add(ident)
+        for f in ("name", "set", "what"):
+            if not re.search(rf'\b{f}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {f}")
+        tags = TAG_RE.findall(chunk)
+        needs_of[ident] = set(tags)
+        if not tags:
+            problems.append(
+                f"{where}: {ident} needs nothing, so no placement of it can "
+                f"ever be wrong")
+        for field in ("why", "ifMissing", "severity"):
+            if len(re.findall(rf"\b{field}\s*:", chunk)) < len(tags):
+                problems.append(
+                    f"{where}: {ident} has a need with no {field} — a finding "
+                    f"with no consequence reads as a placement being fine")
+
+    wanted = set()
+    for tags in needs_of.values():
+        wanted |= tags
+    offered = set()
+    for tags in meets_of.values():
+        offered |= tags
+
+    for tag in sorted(wanted - offered):
+        problems.append(
+            f"{where}: {tag!r} is needed and no zone meets it — the board "
+            f"cannot be finished, and nothing on screen would say why")
+    for tag in sorted(offered - wanted):
+        problems.append(
+            f"{where}: {tag!r} is offered by a zone and needed by nothing")
+
+    for match in FIXED_RE.finditer(text):
+        for ident in re.findall(r'"((?:cmp|zone)-[^"]+)"', match.group(1)):
+            if ident not in zones and ident not in components:
+                problems.append(
+                    f"{where}: a state fixes {ident!r}, which nothing declares")
+    for match in PLACEABLE_RE.finditer(text):
+        for ident in STRING_IN_LIST_RE.findall(match.group(1)):
+            if ident not in components:
+                problems.append(
+                    f"{where}: a state offers {ident!r} to place, and no "
+                    f"component declares it")
+
+    # --- the opt-ins -------------------------------------------------------
+    clients = [i for i in zones if kind_of[i] == "client"]
+    servers = [i for i in zones if kind_of[i] != "client"]
+
+    if REQ_CLIENT_RE.search(text) and clients:
+        only = set()
+        for zone in clients:
+            only |= meets_of[zone]
+        for zone in servers:
+            only -= meets_of[zone]
+        if not any(needs_of[c] and needs_of[c] <= only for c in components):
+            problems.append(
+                f"{where}: declares requireBrowserOnlyNeed and no component's "
+                f"needs are met only by the client zone — the board would "
+                f"have a single right column")
+
+    if REQ_SERVER_RE.search(text) and clients:
+        client_can = set()
+        for zone in clients:
+            client_can |= meets_of[zone]
+        if not any(needs_of[c] - client_can for c in components):
+            problems.append(
+                f"{where}: declares requireServerOnlyNeed and every component "
+                f"could run on the client")
+
+    if REQ_SPLIT_RE.search(text):
+        twins = [(a, b) for a in servers for b in servers
+                 if a < b and meets_of[a] == meets_of[b]]
+        if not twins:
+            problems.append(
+                f"{where}: declares requireResponsibilitySplit and no two "
+                f"server-side zones meet the same needs — the difference "
+                f"between them would be taught as capability")
+
+    return ("runtime-placement",
+            [(i, kind_of.get(i, "component"), sorted(meets_of.get(i, [])))
+             for i in sorted(zones | components)],
+            sorted(zones | components))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -1594,6 +1769,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines act- or "
             f"step- ids — declare 'identity-flow' so the flow is actually "
             f"checked")
+    if ZONE_ID_RE.search(text) or CMP_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines zone- or "
+            f"cmp- ids — declare 'runtime-placement' so the board is "
+            f"actually checked")
     if MSG_ID_RE.search(text) or DEL_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines msg- or "
@@ -1623,6 +1803,7 @@ CHECKERS = {
     "deployment-view": check_deployment_view,
     "trust-boundary": check_trust_boundary,
     "message-delivery": check_message_delivery,
+    "runtime-placement": check_runtime_placement,
     "none": check_none,
 }
 

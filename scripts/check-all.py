@@ -48,6 +48,7 @@ STEPS = [
     ("test-read-the-deployment-diagram.py", [], None, "teaching shape"),
     ("test-draw-the-boundary.py", [], None, "teaching shape"),
     ("test-the-message-that-arrived-twice.py", [], None, "teaching shape"),
+    ("test-where-does-it-run.py", [], None, "teaching shape"),
 ]
 
 

@@ -67,11 +67,12 @@ REQUIRED_METADATA = (
 #:                       protects each leg
 #:   message-delivery    messages, the arrivals that carry them, and the key
 #:                       a receiver would recognise
+#:   runtime-placement   runtime zones, components, and what each needs
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "request-trace", "pattern-fit", "identity-flow",
                   "deployment-view", "trust-boundary", "message-delivery",
-                  "none")
+                  "runtime-placement", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")
