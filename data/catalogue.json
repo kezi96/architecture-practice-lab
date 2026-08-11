@@ -33,7 +33,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 8,
+    "activities": 9,
     "published": 1
   },
   "domains": [
@@ -158,6 +158,56 @@
           },
           "path": "domains/integration/activities/pick-the-pipe/index.html",
           "standalone": "domains/integration/activities/pick-the-pipe/standalone.html"
+        },
+        {
+          "id": "the-message-that-arrived-twice",
+          "title": "The message that arrived twice",
+          "domain": "integration",
+          "slug": "the-message-that-arrived-twice",
+          "summary": "A sender that never hears back sends again. Hand the same PaymentConfirmed message to a receiver twice and watch a customer get charged twice; give the receiver a key it can recognise and hand it over again. Same arrivals, different ledger.",
+          "learningObjectives": [
+            "Recognise that the same message can be delivered more than once, and that the usual cause is a sender that never learned the first attempt worked.",
+            "Tell duplicate delivery apart from duplicate business effect by watching a ledger rather than a diagram.",
+            "Explain idempotency as reaching the intended business result whether an operation runs once or several times.",
+            "Use a message key carried with the message, plus somewhere to record it, to stop a repeat causing a second effect.",
+            "Keep a deduplicating receiver open to genuinely new work rather than deaf to anything familiar.",
+            "Say what deduplication does not give you: no guarantee about arrival, no ordering, and no safety once the record expires."
+          ],
+          "topics": [
+            "duplicate delivery",
+            "retries and acknowledgement",
+            "idempotency",
+            "deduplication keys",
+            "message design",
+            "business effects"
+          ],
+          "interactionTypes": [
+            "delivery bench with a queue, a receiver and an effect ledger",
+            "handing an arrival over as a discrete act",
+            "switching the receiver's handling mode and re-running the same queue",
+            "computed outcome per delivery rather than authored",
+            "selected-item readout beside the bench",
+            "worked example with reducing support",
+            "unscored retrieval check",
+            "artefact export"
+          ],
+          "estimatedMinutes": 12,
+          "difficulty": "Intermediate",
+          "status": "draft",
+          "version": "0.1.0",
+          "lastUpdated": "2026-08-11",
+          "artefact": {
+            "name": "Duplicate delivery, and what it cost",
+            "description": "Markdown: every delivery the learner ran with the message name, its key, why it arrived and what it did, the four questions to ask of any receiver, the four things deduplication does not give you, and three lines about a receiver of their own. Nothing the learner did not produce is in it: a delivery the activity ran as a worked example is not recorded, and a blank field is dropped. The note states on its face that the estate is invented and simplified and that nothing in it is measured.",
+            "format": "markdown"
+          },
+          "accessibilityNotes": "The bench is ordinary markup rather than a drawing: the queue, the delivered list and the ledger are lists with headings, and every arrival carries, as text in reading order, the message name, its key and whether it is a first send or a retry. Every arrival, every Deliver control, the receiver card and every retrieval option is a real button or radio, so the whole bench is operable from the keyboard and from a tap with no drag, no hover and no pointer anywhere. Nothing is carried by colour: a retry says Retry before it is a doubled edge, a delivery that changed something says New effect recorded and one that did not says Already processed, the receiver states its handling in a sentence rather than as the position of a switch, the keys it has recorded are listed as text, and a block that asks for something is marked with the word TASK before it is an edge. A forced-colours block redraws every border and label with system colour keywords. Nothing on the page is ever a disabled form control: the handling control is absent on the states that fix the mode for their own demonstration rather than present and inert, and an answered retrieval option stays pressable so its reason can be read again. The arrivals wrap rather than scroll and nothing is given a fixed pixel width, so the bench cannot push the page sideways at 320px or at 400% zoom, and the layout is a single column until 62rem. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: what was selected, what the receiver's handling now is, and — after each delivery — the message name, what that delivery did and how many effects the ledger now holds. There is no motion to reduce: delivering an arrival is a redraw rather than an animation.",
+          "modelNotes": "Nothing here is simulated in the sense of a model with parameters, and nothing is measured. The estate is fixed data: three parties, four messages and six arrivals. Exactly one thing is computed, and it is the thing being taught — whether a delivery records a new effect is derived from the receiver's current mode and the keys it has already recorded, never authored per state, so changing the mode re-derives the whole ledger from the same queue. The only numbers on the page are counts of effects in the ledger. The estate is invented and no broker, queue product or vendor is named; there is no network, no partitioning and no timing between the boxes, and a real transport carries more. The activity deliberately does not claim that every transport delivers duplicates: the cause of each repeat is named on the arrival itself, and in every case it is the sender not learning that the first attempt succeeded. It makes no promise of exactly-once processing, and the recap states four things deduplication does not give you, including that a record which expires makes the message actionable again.",
+          "scenario": {
+            "type": "message-delivery"
+          },
+          "path": "domains/integration/activities/the-message-that-arrived-twice/index.html",
+          "standalone": "domains/integration/activities/the-message-that-arrived-twice/standalone.html"
         }
       ]
     },

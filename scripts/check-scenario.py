@@ -29,6 +29,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           what, and how many copies are running
       trust-boundary      the parts of an estate, the ordered flows over
                           them, and what protects every leg
+      message-delivery    messages, the arrivals that carry them, and the
+                          key a receiver would deduplicate on
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -1410,6 +1412,161 @@ def check_trust_boundary(text, where, problems):
             sorted(seen))
 
 
+# --- message-delivery ------------------------------------------------------
+
+PARTY_ID_RE = re.compile(r'\bid\s*:\s*"(party-[^"]+)"')
+MSG_ID_RE = re.compile(r'\bid\s*:\s*"(msg-[^"]+)"')
+DEL_ID_RE = re.compile(r'\bid\s*:\s*"(del-[^"]+)"')
+DELIVERY_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:party|msg|del)-[^"]+)"')
+OF_RE = re.compile(r'\bof\s*:\s*"(msg-[^"]+)"')
+TO_RE_MSG = re.compile(r'\bto\s*:\s*"(party-[^"]+)"')
+CAUSE_RE = re.compile(r'\bcause\s*:\s*"([^"]+)"')
+KEY_RE = re.compile(r'\bkey\s*:\s*"([^"]+)"')
+QUEUE_RE = re.compile(r'\bqueue\s*:\s*\[([^\]]*)\]')
+REQUIRE_RETRY_RE = re.compile(r'requireRetryOfDelivered\s*:\s*true')
+REQUIRE_DISTINCT_RE = re.compile(r'requireDistinctKey\s*:\s*true')
+
+
+def delivery_blocks(text):
+    """(id, chunk) for every party, message and arrival, in order."""
+    marks = [(m.start(), m.group(1))
+             for m in DELIVERY_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for at, (start, ident) in enumerate(marks):
+        end = marks[at + 1][0] if at + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_message_delivery(text, where, problems):
+    """Messages, the arrivals that carry them, and the key of each.
+
+    For an activity that teaches duplicate delivery and idempotency. What a
+    delivery DOES is computed from the receiver's mode and the keys it has
+    recorded — it is never in the data — so what this checks is that the data
+    can answer the question honestly for either mode.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      An arrival whose `of` is mistyped carries no message, so it delivers
+      nothing and the ledger quietly disagrees with the queue. A message with
+      no `key` makes every receiver look naive, because there is nothing to
+      recognise — the activity would appear to teach that deduplication does
+      not work. A message with no `effect` produces a delivery that changes
+      nothing whichever mode is set, which reads as deduplication succeeding.
+      A state queueing an arrival nobody declared renders an empty bench.
+
+    THE SEMANTIC RULE
+      A retry has to be a retry OF something. An arrival marked `retry` whose
+      message no other arrival carries is not a duplicate delivery, it is a
+      first delivery wearing the wrong word, and an activity built on it
+      would be teaching from a mislabelled example.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Which mode any state starts in, and what any particular ledger should
+      contain. Those are the activity's teaching and its focused tests.
+    """
+    blocks = delivery_blocks(text)
+    party_blocks = [(i, c) for i, c in blocks if i.startswith("party-")]
+    msg_blocks = [(i, c) for i, c in blocks if i.startswith("msg-")]
+    del_blocks = [(i, c) for i, c in blocks if i.startswith("del-")]
+
+    if not msg_blocks or not del_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'message-delivery' but defines "
+            f"no msg- or del- ids — the declaration or the content is wrong")
+        return None
+
+    parties = set()
+    for ident, chunk in party_blocks:
+        if ident in parties:
+            problems.append(f"{where}: two parties share the id {ident!r}")
+        parties.add(ident)
+        for field in ("name", "role"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+
+    messages, key_of, to_of = set(), {}, {}
+    for ident, chunk in msg_blocks:
+        if ident in messages:
+            problems.append(f"{where}: two messages share the id {ident!r}")
+        messages.add(ident)
+        for field in ("name", "key", "body", "effect"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(
+                    f"{where}: {ident} has no {field} — a message with no "
+                    f"{field} cannot be delivered honestly in either mode")
+        key = KEY_RE.search(chunk)
+        key_of[ident] = key.group(1) if key else None
+        target = TO_RE_MSG.search(chunk)
+        to_of[ident] = target.group(1) if target else None
+        if target and target.group(1) not in parties:
+            problems.append(
+                f"{where}: {ident} is addressed to {target.group(1)!r}, "
+                f"which no party declares")
+
+    arrivals, carries, cause_of = set(), {}, {}
+    for ident, chunk in del_blocks:
+        if ident in arrivals:
+            problems.append(f"{where}: two arrivals share the id {ident!r}")
+        arrivals.add(ident)
+        of = OF_RE.search(chunk)
+        if not of:
+            problems.append(f"{where}: {ident} does not say which message it "
+                            f"carries")
+            continue
+        carries[ident] = of.group(1)
+        if of.group(1) not in messages:
+            problems.append(
+                f"{where}: {ident} carries {of.group(1)!r}, which no message "
+                f"declares — it would deliver nothing")
+        cause = CAUSE_RE.search(chunk)
+        cause_of[ident] = cause.group(1) if cause else None
+        if not cause:
+            problems.append(
+                f"{where}: {ident} has no cause — an arrival that turns up "
+                f"for no stated reason teaches that transports are capricious")
+        if not re.search(r"\bwhy\s*:", chunk):
+            problems.append(f"{where}: {ident} has no why")
+
+    for match in QUEUE_RE.finditer(text):
+        for ident in STRING_IN_LIST_RE.findall(match.group(1)):
+            if ident not in arrivals:
+                problems.append(
+                    f"{where}: a state queues {ident!r}, and no arrival "
+                    f"declares it")
+
+    # --- the opt-ins -------------------------------------------------------
+    if REQUIRE_RETRY_RE.search(text):
+        good = False
+        for ident, cause in cause_of.items():
+            if cause != "retry":
+                continue
+            same = [other for other, of in carries.items()
+                    if of == carries.get(ident) and other != ident]
+            if same:
+                good = True
+        if not good:
+            problems.append(
+                f"{where}: declares requireRetryOfDelivered and no arrival "
+                f"marked 'retry' carries a message another arrival also "
+                f"carries — that is a first delivery wearing the wrong word")
+
+    if REQUIRE_DISTINCT_RE.search(text):
+        by_receiver = {}
+        for ident in messages:
+            by_receiver.setdefault(to_of.get(ident), set()).add(key_of[ident])
+        if not any(len(keys) > 1 for keys in by_receiver.values()):
+            problems.append(
+                f"{where}: declares requireDistinctKey and no receiver is "
+                f"sent two different keys — deduplication cannot be shown to "
+                f"leave new work alone")
+
+    return ("message-delivery",
+            [(i, cause_of.get(i, "?"), [carries.get(i)] if carries.get(i)
+              else []) for i in sorted(arrivals)],
+            sorted(messages | arrivals))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -1437,6 +1594,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines act- or "
             f"step- ids — declare 'identity-flow' so the flow is actually "
             f"checked")
+    if MSG_ID_RE.search(text) or DEL_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines msg- or "
+            f"del- ids — declare 'message-delivery' so the arrivals are "
+            f"actually checked")
     if FLOW_ID_RE.search(text) or LEG_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines flow- or "
@@ -1460,6 +1622,7 @@ CHECKERS = {
     "identity-flow": check_identity_flow,
     "deployment-view": check_deployment_view,
     "trust-boundary": check_trust_boundary,
+    "message-delivery": check_message_delivery,
     "none": check_none,
 }
 
