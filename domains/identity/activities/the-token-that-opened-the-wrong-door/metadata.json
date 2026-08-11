@@ -1,0 +1,49 @@
+{
+  "id": "the-token-that-opened-the-wrong-door",
+  "title": "The token that opened the wrong door",
+  "domain": "identity",
+  "slug": "the-token-that-opened-the-wrong-door",
+  "summary": "One invented finance API, one caller, and a token that has to get past three validation gates before the finance service will even be asked. Change the audience, the issuer, the expiry, the scope and the role one at a time, watch where the token comes to rest on the path, and read what it opens — because a valid token answers whether the evidence counts and nothing at all about what the caller may do.",
+  "learningObjectives": [
+    "Read the claims on a token that an architect argues about: issuer, subject, audience, expiry, scope and role.",
+    "Say where token validation ends and where the application's own authorisation decision begins.",
+    "Explain why a genuine, unexpired token issued for another API is still refused, and why the issuer gate settles that before the audience gate is reached.",
+    "Diagnose a refusal as either a token the service would not accept or an action the service would not permit, and say who fixes each.",
+    "Spot a scope that grants more than the job needs, and name the actions it opened."
+  ],
+  "topics": [
+    "token validation against issuer, audience and expiry",
+    "authentication and authorisation as separate decisions",
+    "claims, and which part of the architecture reads which",
+    "scopes and roles as two things an application may ask for",
+    "least privilege and over-broad grants",
+    "diagnosing an access refusal"
+  ],
+  "interactionTypes": [
+    "a token card beside the path it takes, with the token drawn at the station it reached",
+    "claim values changed one at a time, with the run redrawn",
+    "scopes and roles granted and withdrawn as named chips",
+    "an action list judged against the token, with a count of what is open",
+    "four candidate tokens presented in turn",
+    "three calls diagnosed as refused at a gate, refused by the application, or allowed",
+    "selected-item readout beside the scanner",
+    "worked example run in two paced moves",
+    "unscored retrieval check",
+    "artefact export"
+  ],
+  "estimatedMinutes": 14,
+  "difficulty": "Intermediate",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "Validating a token, and authorising the action",
+    "description": "Markdown: every token the learner presented, where it stopped and how many of the six actions it opened; the learner's own three lines about an API their systems accept tokens for; the four questions to ask of any token; and what the scanner does not settle. Nothing the learner did not produce is in it: a token they never presented is absent, and a blank line of their own is dropped. The note states on its face that the API is invented, that no encoding, signature algorithm or sign-in protocol was taught, and that no product or vendor is named.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "Nothing on the scanner is a drawing and nothing is aria-hidden: the token, the path, the trusted claims and the action list are ordinary HTML, and every value is text, so the representation and the text equivalent are the same thing. Nothing is withdrawn on a narrow screen either: below 52rem the path's four stations stack into a vertical trace in the same order, below 34rem each claim and each trusted line stacks its key above its value, and no part of the scanner is display:none at any width. Every control is a real button: every claim, every station, every action, every claim value, every scope and role chip, the ask control on each action, the present control on each token and the three options on each call all respond to Enter and Space, so the whole activity is operable from the keyboard, and there is no drag, no hover-only affordance and no pointer requirement anywhere. Selecting a claim marks it on the token AND on the matching line of the trusted claims band in the same breath, so the pairing is available without a pointer. Pressing a control redraws the scanner and the focus is put back on the control that was pressed. Nothing is carried by colour: a station says Passed, Stopped here, Not reached, Allowed or Denied in words and carries a distinct top edge, and the one the token rests in also carries the line The token is here; a claim that is absent from the token says not on this token and carries a dashed edge; a scope or role chip says Granted or Not granted on itself and carries aria-pressed; an action says Allowed, Denied or Not reached on its row; how much the token opens is a count in words; a call's answer is its explanation appearing under it; a block that asks is marked with the word TASK before it is an edge. A forced-colours block redraws every border, outline, connector and label with system colour keywords. Nothing on the page is ever a disabled form control: the four tokens and the three calls are absent on the steps that do not use them, and a claim is editable only on the steps that open it — elsewhere its value is printed and no control is offered. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change and to the continue control when a step is complete. A polite live region carries one message per action: what was selected, which claim was set to what and what the run now does, which scope or role was granted, which action is being asked for, which token was presented and how many actions it opens, and which answer was given to a call. There is no motion to reduce: the path is redrawn rather than animated, and nothing on the page moves on its own.",
+  "modelNotes": "Nothing here is measured and nothing is simulated. The finance API, its six actions, its seven scopes, its two roles, its three gates and its five tokens are all invented for the activity. One thing is computed and everything else on the page falls out of it. A run walks the validation gates in declared order and stops at the FIRST one whose test fails: the issuer gate asks whether the token came from the issuer this service trusts, the expiry gate whether the request time is inside the token's lifetime, and the audience gate whether the token names this API. If a gate stops the token, the finance service is not asked at all, every action reads Not reached, and the trusted-claims band is empty — which is the architecture rather than a missing panel. If no gate stops it, the finance service judges each of the six actions on its own: the action's required scope must be covered by a scope the token carries, and where the action also names a role, that role must be among the token's roles. Five tokens against six actions is thirty verdicts, none of them written down, and each of the three calls in the diagnosis step is classified by re-running the same function rather than by a declared answer. One convention is deliberately modelled: a granted scope covers a required scope when the two names are equal, or when the granted one ends in .* and the required one begins with the same prefix. That is one convention among several, some systems have no wildcard at all, and the recap's limits say so — it is here because it is what makes an over-broad grant visible rather than describable. Five simplifications are deliberate. No encoding is shown and no signature is checked, so the issuer gate stands in for the whole question of whether a token is genuine. Expiry is a token that is inside or outside its lifetime rather than a clock, so nothing on the page depends on the time of day. Real tokens carry many more claims than six, and the six here are the ones an architecture argument turns on. The finance service reads scope and roles; a real application may read a group, a tenant, a contract or a delegation chain, and none of those is shown. And how the caller obtained the token — sign-in, consent, machine-to-machine issuing — is absent, because the brief rules the protocol out and the reading skill is the objective. No product, vendor, standard or protocol name appears anywhere in the activity.",
+  "scenario": {
+    "type": "claim-decision"
+  }
+}

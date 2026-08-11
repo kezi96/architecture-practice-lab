@@ -41,6 +41,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           waits, and the recorded requests drawn through them
       platform-fit        zones either side of a platform boundary, and the
                           requirements judged against them
+      claim-decision      a token's claims, the gates that validate it, and
+                          the actions an application then allows or refuses
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -3882,6 +3884,388 @@ def check_api_contract(text, where, problems):
             sorted(known | op_ids | {c["id"] for c in consumers}))
 
 
+# --- claim-decision ----------------------------------------------------------
+
+CLM_ID_RE = re.compile(r'\bid\s*:\s*"(clm-[^"]+)"')
+GATE_ID_RE = re.compile(r'\bid\s*:\s*"(gate-[^"]+)"')
+SC_ID_RE = re.compile(r'\bid\s*:\s*"(sc-[^"]+)"')
+ROLE_ID_RE = re.compile(r'\bid\s*:\s*"(role-[^"]+)"')
+PERM_ID_RE = re.compile(r'\bid\s*:\s*"(perm-[^"]+)"')
+TOK_ID_RE = re.compile(r'\bid\s*:\s*"(tok-[^"]+)"')
+DG_ID_RE = re.compile(r'\bid\s*:\s*"(dg-[^"]+)"')
+
+READS_RE = re.compile(r'\breads\s*:\s*"(clm-[^"]+)"')
+NEEDS_RE = re.compile(r'\bneeds\s*:\s*"(sc-[^"]+)"')
+PERM_ROLE_RE = re.compile(r'\brole\s*:\s*(null|"(role-[^"]*)")')
+NAME_VALUE_RE = re.compile(r'\bname\s*:\s*"([^"]*)"')
+SC_IN_LIST_RE = re.compile(r'"(sc-[^"]+)"')
+ROLE_IN_LIST_RE = re.compile(r'"(role-[^"]+)"')
+TOKEN_ROLES_RE = re.compile(r"\broles\s*:\s*(null|\[([^\]]*)\])")
+DG_TOKEN_RE = re.compile(r'\btoken\s*:\s*"(tok-[^"]+)"')
+DG_PERM_RE = re.compile(r'\bpermission\s*:\s*"(perm-[^"]+)"')
+
+VALID_BUT_DENIED_RE = re.compile(r"requireValidButDenied\s*:\s*true")
+ROLE_GATE_RE = re.compile(r"requireRoleGate\s*:\s*true")
+WIDE_SCOPE_RE = re.compile(r"requireWideScope\s*:\s*true")
+
+#: Which claim a gate may read, and what the test on it is. A gate reading
+#: anything else has no test, so it would silently always pass.
+GATE_CLAIMS = ("clm-iss", "clm-exp", "clm-aud")
+
+#: What the token's own field is called for each of those claims, and what
+#: value satisfies the gate. Mirrors activity.js on purpose.
+GATE_FIELD = {"clm-iss": "iss", "clm-exp": "exp", "clm-aud": "aud"}
+
+
+def scope_covers(granted, required):
+    """Whether one granted scope name covers one required one.
+
+    Duplicated from activity.js. Equal names, or a granted name ending in
+    `.*` whose prefix the required one begins with.
+    """
+    if granted == required:
+        return True
+    if not granted.endswith(".*"):
+        return False
+    return required.startswith(granted[:-1])
+
+
+def check_claim_decision(text, where, problems):
+    """A token, the gates that validate it, and the actions it then opens.
+
+    For an activity that teaches the difference between a token being valid
+    and a caller being allowed to do something. Where a run stops is derived
+    from the token, so what this checks is that every reference in that chain
+    resolves and that the board can actually show all three answers.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A gate reading a claim nothing declares, or a claim the derivation has
+      no test for, always passes: the activity draws a validation step that
+      can never stop anything, and every state that asks the learner to stop
+      a token there becomes impossible to complete. An action requiring a
+      scope no token and no option can ever grant is always denied, so the
+      step waiting for it never finishes. A token naming a scope or a role
+      nobody declared renders as its own id. And a diagnosis naming a token
+      or an action that does not exist cannot be classified at all.
+
+    THE SEMANTIC RULES, AND WHY THEY ARE STRUCTURAL
+      Every gate must be failable AND passable from the values the activity
+      actually offers — a token's own claim, or a declared option for it.
+      A gate that can only ever pass is a station that teaches nothing, and
+      one that can only ever fail makes everything downstream unreachable.
+
+      At least one token must pass every gate, or the application decision
+      is never reached and half the activity is dead.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Whether the invented API is a good API, how many claims a token ought
+      to carry, and whether wildcard scopes are a good idea. Those are the
+      activity's own case and its own limits section.
+    """
+    claims = incident_blocks(bracket_region(text, "claims:"), CLM_ID_RE)
+    gates = incident_blocks(bracket_region(text, "gates:"), GATE_ID_RE)
+    scopes = incident_blocks(bracket_region(text, "scopes:"), SC_ID_RE)
+    roles = incident_blocks(bracket_region(text, "roles:"), ROLE_ID_RE)
+    perms = incident_blocks(bracket_region(text, "permissions:"), PERM_ID_RE)
+    tokens = incident_blocks(bracket_region(text, "tokens:"), TOK_ID_RE)
+    diagnoses = incident_blocks(bracket_region(text, "diagnoses:"), DG_ID_RE)
+
+    if not claims:
+        problems.append(
+            f"{where}: declares scenario type 'claim-decision' but defines no "
+            f"clm- ids — the declaration or the content is wrong")
+        return None
+    if not gates:
+        problems.append(
+            f"{where}: defines claims and no gate- ids — nothing would ever "
+            f"validate the token")
+        return None
+
+    # --- the claims --------------------------------------------------------
+    known_claims = set()
+    for ident, chunk in claims:
+        if ident in known_claims:
+            problems.append(f"{where}: two claims share the id {ident!r}")
+        known_claims.add(ident)
+        for field in ("name", "label", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+
+    # --- the scopes and the roles -----------------------------------------
+    scope_name, known_scopes = {}, set()
+    for ident, chunk in scopes:
+        if ident in known_scopes:
+            problems.append(f"{where}: two scopes share the id {ident!r}")
+        known_scopes.add(ident)
+        named = NAME_VALUE_RE.search(chunk)
+        if not named:
+            problems.append(
+                f"{where}: {ident} has no name — a scope with nothing to "
+                f"render would reach the page as its own id")
+        else:
+            scope_name[ident] = named.group(1)
+
+    known_roles = set()
+    for ident, chunk in roles:
+        known_roles.add(ident)
+        if not NAME_VALUE_RE.search(chunk):
+            problems.append(f"{where}: {ident} has no name")
+
+    # --- the gates ---------------------------------------------------------
+    gate_reads = {}
+    for ident, chunk in gates:
+        for field in ("name", "asks", "passLine", "stopLine"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        reads = READS_RE.search(chunk)
+        if not reads:
+            problems.append(
+                f"{where}: {ident} does not say which claim it reads, so "
+                f"nothing decides whether it passes")
+            continue
+        if reads.group(1) not in known_claims:
+            problems.append(
+                f"{where}: {ident} reads {reads.group(1)}, which no claim "
+                f"declares")
+            continue
+        if reads.group(1) not in GATE_CLAIMS:
+            problems.append(
+                f"{where}: {ident} reads {reads.group(1)}, which the "
+                f"derivation has no test for — the gate would always pass")
+            continue
+        gate_reads[ident] = reads.group(1)
+
+    # --- the tokens --------------------------------------------------------
+    parsed_tokens = []
+    for ident, chunk in tokens:
+        for field in ("name", "holder"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        held = {}
+        for field in ("iss", "sub", "aud", "exp"):
+            found = re.search(rf'\b{field}\s*:\s*"([^"]*)"', chunk)
+            if not found:
+                problems.append(
+                    f"{where}: {ident} carries no {field} claim, and a gate "
+                    f"reading it would have nothing to compare")
+            else:
+                held[field] = found.group(1)
+        scoped = SC_IN_LIST_RE.findall(bracket_region(chunk, "scope:"))
+        for named in scoped:
+            if named not in known_scopes:
+                problems.append(
+                    f"{where}: {ident} carries {named}, which no scope "
+                    f"declares")
+        roled = TOKEN_ROLES_RE.search(chunk)
+        if not roled:
+            problems.append(
+                f"{where}: {ident} does not say whether it carries a roles "
+                f"claim — absent and empty are different, and the board "
+                f"draws them differently")
+            listed = []
+        else:
+            listed = (ROLE_IN_LIST_RE.findall(roled.group(2) or "")
+                      if roled.group(1) != "null" else [])
+            for named in listed:
+                if named not in known_roles:
+                    problems.append(
+                        f"{where}: {ident} carries {named}, which no role "
+                        f"declares")
+        held["scope"] = scoped
+        held["roles"] = listed
+        held["id"] = ident
+        parsed_tokens.append(held)
+
+    if not parsed_tokens:
+        problems.append(
+            f"{where}: defines gates and no tok- ids — there would be nothing "
+            f"to validate")
+        return None
+
+    # --- every gate has to be able to go both ways -------------------------
+    # The values the activity actually offers: what each token carries, plus
+    # every declared option for that claim. A gate nothing can fail teaches
+    # nothing; a gate nothing can pass makes everything after it dead.
+    options = bracket_region(text, "options:", "{", "}")
+    settings = {
+        "clm-iss": re.search(r'\bissuer\s*:\s*"([^"]*)"', text),
+        "clm-aud": re.search(r'\baudience\s*:\s*"([^"]*)"', text),
+    }
+    for claim in ("clm-iss", "clm-aud"):
+        if settings[claim] is None:
+            problems.append(
+                f"{where}: nothing says what value the service accepts for "
+                f"{claim}, so a gate reading it could not be decided")
+
+    def gate_passes(claim, value):
+        if claim == "clm-exp":
+            return value == "valid"
+        wanted = settings[claim]
+        return wanted is not None and value == wanted.group(1)
+
+    for ident, claim in sorted(gate_reads.items()):
+        field = GATE_FIELD[claim]
+        values = [t[field] for t in parsed_tokens if field in t]
+        block = bracket_region(options, f'"{claim}"')
+        values.extend(re.findall(r'\bvalue\s*:\s*"([^"]*)"', block))
+        if not any(gate_passes(claim, v) for v in values):
+            problems.append(
+                f"{where}: nothing the activity offers passes {ident} — every "
+                f"run would stop there and nothing after it is reachable")
+        if not any(not gate_passes(claim, v) for v in values):
+            problems.append(
+                f"{where}: nothing the activity offers fails {ident} — a gate "
+                f"that can only ever pass demonstrates no validation")
+
+    # --- the actions -------------------------------------------------------
+    parsed_perms = []
+    for ident, chunk in perms:
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        needs = NEEDS_RE.search(chunk)
+        if not needs:
+            problems.append(
+                f"{where}: {ident} does not say which scope it asks for, so "
+                f"nothing could decide it")
+            continue
+        if needs.group(1) not in known_scopes:
+            problems.append(
+                f"{where}: {ident} asks for {needs.group(1)}, which no scope "
+                f"declares")
+            continue
+        wants_role = PERM_ROLE_RE.search(chunk)
+        if not wants_role:
+            problems.append(
+                f"{where}: {ident} does not say whether it asks for a role — "
+                f"write null where it does not")
+            continue
+        role = wants_role.group(2)
+        if role and role not in known_roles:
+            problems.append(
+                f"{where}: {ident} asks for {role}, which no role declares")
+            continue
+        parsed_perms.append({"id": ident, "needs": needs.group(1),
+                             "role": role})
+
+    if not parsed_perms:
+        problems.append(
+            f"{where}: defines a token and no perm- ids — nothing would be "
+            f"decided after validation")
+        return None
+
+    # An action a state ASKS FOR and nothing can satisfy is always denied, so
+    # a task waiting for it can never be completed. An action nobody asks for
+    # is a legitimate part of the API's surface and is not judged here: an
+    # action no token on the board opens is a true thing to show.
+    grantable = set()
+    for held in parsed_tokens:
+        grantable.update(held["scope"])
+    for listed in re.findall(r"\bscopeChips\s*:\s*\[([^\]]*)\]", text):
+        grantable.update(SC_IN_LIST_RE.findall(listed))
+    asked_for = set(re.findall(r'\battempt\s*:\s*"(perm-[^"]+)"', text))
+    known_perms = {p["id"] for p in parsed_perms}
+    for named in sorted(asked_for - known_perms):
+        problems.append(
+            f"{where}: a state asks for {named}, which no action declares")
+    for perm in parsed_perms:
+        if perm["id"] not in asked_for:
+            continue
+        if not any(scope_covers(scope_name.get(g, ""),
+                                scope_name.get(perm["needs"], "?"))
+                   for g in grantable):
+            problems.append(
+                f"{where}: a state asks for {perm['id']} and nothing on any "
+                f"token or chip covers the scope {perm['needs']} it wants — "
+                f"it could only ever be denied")
+        if perm["role"] and not any(
+                perm["role"] in t["roles"] for t in parsed_tokens) and \
+                not any(perm["role"] in ROLE_IN_LIST_RE.findall(listed)
+                        for listed in re.findall(
+                            r"\broleChips\s*:\s*\[([^\]]*)\]", text)):
+            problems.append(
+                f"{where}: a state asks for {perm['id']} and no token carries "
+                f"or can be granted the role {perm['role']} it wants — it "
+                f"could only ever be denied")
+
+    # --- the three answers all have to be reachable ------------------------
+    def run(held):
+        for ident, claim in gate_reads.items():
+            if not gate_passes(claim, held.get(GATE_FIELD[claim], "")):
+                return ident
+        return None
+
+    def allows(held, perm):
+        if not any(scope_covers(scope_name.get(g, ""),
+                                scope_name.get(perm["needs"], "?"))
+                   for g in held["scope"]):
+            return False
+        return not perm["role"] or perm["role"] in held["roles"]
+
+    reaching = [t for t in parsed_tokens if run(t) is None]
+    if not reaching:
+        problems.append(
+            f"{where}: no token passes every gate, so the application "
+            f"decision is never reached and nothing after validation is "
+            f"demonstrated")
+    if VALID_BUT_DENIED_RE.search(text):
+        if not any(any(not allows(t, p) for p in parsed_perms)
+                   for t in reaching):
+            problems.append(
+                f"{where}: declares requireValidButDenied and every token "
+                f"that passes validation is allowed everything — valid and "
+                f"allowed could not be told apart on the board")
+    if ROLE_GATE_RE.search(text):
+        if not any(p["role"] for p in parsed_perms) or \
+                not any(not p["role"] for p in parsed_perms):
+            problems.append(
+                f"{where}: declares requireRoleGate and its actions do not "
+                f"include both one that asks for a role and one that does "
+                f"not — a role would read as another word for a scope")
+    if WIDE_SCOPE_RE.search(text):
+        widest = 0
+        for ident in known_scopes:
+            widest = max(widest, len([p for p in parsed_perms
+                                      if scope_covers(scope_name.get(ident, ""),
+                                                      scope_name[p["needs"]])]))
+        if widest < 2:
+            problems.append(
+                f"{where}: declares requireWideScope and no declared scope "
+                f"covers more than one action — over-broad could only ever "
+                f"be described")
+
+    # --- the diagnoses -----------------------------------------------------
+    for ident, chunk in diagnoses:
+        if not re.search(r'\btext\s*:\s*"', chunk):
+            problems.append(f"{where}: {ident} has no text")
+        named = DG_TOKEN_RE.search(chunk)
+        asked = DG_PERM_RE.search(chunk)
+        if not named or not asked:
+            problems.append(
+                f"{where}: {ident} does not name both a token and an action, "
+                f"so where it ended could not be worked out")
+            continue
+        if named.group(1) not in {t["id"] for t in parsed_tokens}:
+            problems.append(
+                f"{where}: {ident} presents {named.group(1)}, which no token "
+                f"declares")
+        if asked.group(1) not in {p["id"] for p in parsed_perms}:
+            problems.append(
+                f"{where}: {ident} asks for {asked.group(1)}, which no action "
+                f"declares")
+    if diagnoses and re.search(r'\b(?:answer|stop|expect)\s*:\s*"stop-',
+                               bracket_region(text, "diagnoses:")):
+        problems.append(
+            f"{where}: a diagnosis declares its own answer — where a call "
+            f"ended is derived from the token and the action, and an "
+            f"authored answer could silently disagree with the board")
+
+    return ("claim-decision",
+            [(i, gate_reads.get(i, "?"), []) for i, _ in gates],
+            sorted(known_claims | {t["id"] for t in parsed_tokens} |
+                   {p["id"] for p in parsed_perms}))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -3948,6 +4332,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines fld- or "
             f"chg- ids — declare 'api-contract' so the contract is actually "
             f"checked")
+    if CLM_ID_RE.search(text) or GATE_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines clm- or "
+            f"gate- ids — declare 'claim-decision' so the token is actually "
+            f"checked")
     if BIN_ID_RE.search(text) or EST_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines bin- or "
@@ -3985,6 +4374,7 @@ CHECKERS = {
     "incident-evidence": check_incident_evidence,
     "evidence-view": check_evidence_view,
     "api-contract": check_api_contract,
+    "claim-decision": check_claim_decision,
     "none": check_none,
 }
 

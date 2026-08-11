@@ -2286,6 +2286,211 @@ check("a contract hiding behind 'none' is caught",
       any("declare 'api-contract'" in p for p in problems_from(
           "none", GOOD_API)))
 
+# --- claim-decision ---------------------------------------------------------
+# Two gates, three actions, two tokens and one call. Deliberately not the shape
+# the activity ships: one gate fewer, and a wildcard scope over two actions.
+
+GOOD_SCANNER = """
+  scanner: {
+    audience: "pay-api",
+    issuer: "idp.here",
+
+    claims: [
+      { id: "clm-iss",   name: "iss",   label: "Issuer",   what: "Who signed it." },
+      { id: "clm-aud",   name: "aud",   label: "Audience", what: "Which API." },
+      { id: "clm-exp",   name: "exp",   label: "Expires",  what: "When it dies." },
+      { id: "clm-scope", name: "scope", label: "Scope",    what: "What was asked for." },
+      { id: "clm-roles", name: "roles", label: "Roles",    what: "What the subject is." }
+    ],
+
+    gates: [
+      { id: "gate-exp", name: "Expiry gate", reads: "clm-exp",
+        asks: "Still alive?", passLine: "Alive.", stopLine: "Dead." },
+      { id: "gate-aud", name: "Audience gate", reads: "clm-aud",
+        asks: "For us?", passLine: "For us.", stopLine: "For somebody else." }
+    ],
+
+    decision: { id: "gate-app", name: "Pay service", asks: "May it?",
+                reads: ["clm-scope", "clm-roles"] },
+
+    scopes: [
+      { id: "sc-read",  name: "bills.read",  what: "Read one." },
+      { id: "sc-write", name: "bills.write", what: "Change one." },
+      { id: "sc-all",   name: "bills.*", wide: true, what: "Everything." },
+      { id: "sc-pay",   name: "pay.send",    what: "Send money." }
+    ],
+
+    roles: [
+      { id: "role-payer", name: "payer", what: "Somebody who may send money." }
+    ],
+
+    permissions: [
+      { id: "perm-read",  name: "Read a bill",   needs: "sc-read",  role: null,        what: "Reads." },
+      { id: "perm-write", name: "Change a bill", needs: "sc-write", role: null,        what: "Writes." },
+      { id: "perm-pay",   name: "Send money",    needs: "sc-pay",   role: "role-payer", what: "Pays." }
+    ],
+
+    tokens: [
+      { id: "tok-good", name: "Good", holder: "A job.",  iss: "idp.here", sub: "svc-a",
+        aud: "pay-api", exp: "valid", scope: ["sc-read"], roles: [] },
+      { id: "tok-old",  name: "Old",  holder: "A job.",  iss: "idp.here", sub: "svc-a",
+        aud: "pay-api", exp: "past",  scope: ["sc-read"], roles: null },
+      { id: "tok-them", name: "Them", holder: "Another.", iss: "idp.here", sub: "svc-b",
+        aud: "other-api", exp: "valid", scope: ["sc-all"], roles: null }
+    ],
+
+    options: {
+      "clm-aud": [
+        { id: "opt-aud-us",   value: "pay-api",   label: "pay-api" },
+        { id: "opt-aud-them", value: "other-api", label: "other-api" }
+      ],
+      "clm-exp": [
+        { id: "opt-exp-ok",  value: "valid", label: "14:05" },
+        { id: "opt-exp-old", value: "past",  label: "12:40" }
+      ]
+    },
+
+    diagnoses: [
+      { id: "dg-one", token: "tok-old", permission: "perm-read",
+        text: "The old token asks to read a bill." }
+    ]
+  },
+
+  states: [
+    { attempt: "perm-read", scopeChips: ["sc-read", "sc-write", "sc-all"] },
+    { attempt: "perm-pay",  scopeChips: ["sc-pay"], roleChips: ["role-payer"] }
+  ],
+"""
+
+
+print("\n=== claim-decision ===================================================")
+
+check("a sound scanner passes",
+      problems_from("claim-decision", GOOD_SCANNER) == [],
+      problems_from("claim-decision", GOOD_SCANNER))
+
+# --- a gate that cannot decide anything ------------------------------------
+# THE ONE THAT DRAWS A VALIDATION STEP THAT CAN NEVER STOP A TOKEN.
+
+check("a gate reading a claim the derivation has no test for is caught",
+      any("no test for" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('reads: "clm-aud"',
+                                                 'reads: "clm-scope"'))))
+
+check("a gate reading a claim nothing declares is caught",
+      any("which no claim declares" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('reads: "clm-exp"',
+                                                 'reads: "clm-when"'))))
+
+check("a gate nothing can fail is caught",
+      any("can only ever pass" in p for p in problems_from(
+          "claim-decision",
+          GOOD_SCANNER.replace('exp: "past",  scope', 'exp: "valid", scope')
+          .replace('{ id: "opt-exp-old", value: "past",  label: "12:40" }',
+                   '{ id: "opt-exp-two", value: "valid", label: "14:06" }'))))
+
+check("a gate nothing can pass is caught",
+      any("nothing after it is reachable" in p for p in problems_from(
+          "claim-decision",
+          GOOD_SCANNER.replace('aud: "pay-api", exp', 'aud: "no-api", exp')
+          .replace('{ id: "opt-aud-us",   value: "pay-api",   label: "pay-api" }',
+                   '{ id: "opt-aud-no",   value: "no-api",    label: "no-api" }'))))
+
+check("a scanner where no token reaches the application is caught",
+      any("the application decision is never reached" in p
+          for p in problems_from(
+              "claim-decision",
+              GOOD_SCANNER.replace('exp: "valid", scope: ["sc-read"], roles: [] }',
+                                   'exp: "past", scope: ["sc-read"], roles: [] }'))))
+
+# --- the token, and what it carries ----------------------------------------
+
+check("a token carrying a scope nothing declares is caught",
+      any("which no scope declares" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('scope: ["sc-read"], roles: []',
+                                                 'scope: ["sc-gone"], roles: []'))))
+
+check("a token carrying a role nothing declares is caught",
+      any("which no role declares" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('roles: []', 'roles: ["role-x"]'))))
+
+check("a token that does not say whether it has a roles claim is caught",
+      any("absent and empty are different" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace(', roles: [] }', " }", 1))))
+
+# --- the actions ------------------------------------------------------------
+
+check("an action asking for a scope nothing declares is caught",
+      any("which no scope declares" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('needs: "sc-write"',
+                                                 'needs: "sc-nope"'))))
+
+check("an action that does not say whether it wants a role is caught",
+      any("write null where it does not" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('needs: "sc-read",  role: null,',
+                                                 'needs: "sc-read",'))))
+
+# THE ONE THAT MAKES A STATE IMPOSSIBLE TO COMPLETE: a state asks for an
+# action, and nothing on any token or chip can ever cover the scope it wants.
+check("an action a state asks for and nothing can satisfy is caught",
+      any("could only ever be denied" in p for p in problems_from(
+          "claim-decision",
+          GOOD_SCANNER.replace('scopeChips: ["sc-pay"], roleChips: ["role-payer"]',
+                               'scopeChips: ["sc-read"], roleChips: ["role-payer"]'))))
+
+check("and one whose role nothing carries or grants is caught too",
+      any("could only ever be denied" in p for p in problems_from(
+          "claim-decision",
+          GOOD_SCANNER.replace('roleChips: ["role-payer"]', 'roleChips: []'))))
+
+check("a state asking for an action nothing declares is caught",
+      any("which no action declares" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('attempt: "perm-pay"',
+                                                 'attempt: "perm-void"'))))
+
+# --- the diagnoses ----------------------------------------------------------
+
+check("a call presenting a token nothing declares is caught",
+      any("which no token declares" in p for p in problems_from(
+          "claim-decision", GOOD_SCANNER.replace('token: "tok-old", permission',
+                                                 'token: "tok-zzz", permission'))))
+
+check("a call that declares its own answer is caught",
+      any("could silently disagree" in p for p in problems_from(
+          "claim-decision",
+          GOOD_SCANNER.replace('permission: "perm-read",',
+                               'permission: "perm-read", answer: "stop-validation",'))))
+
+# --- the opt-ins ------------------------------------------------------------
+
+check("a valid-but-denied token is enforced when declared",
+      any("requireValidButDenied" in p for p in problems_from(
+          "claim-decision",
+          "  requireValidButDenied: true,\n" +
+          GOOD_SCANNER.replace('scope: ["sc-read"], roles: [] }',
+                               'scope: ["sc-all", "sc-pay"], roles: ["role-payer"] }')
+          .replace('needs: "sc-pay",   role: "role-payer"',
+                   'needs: "sc-pay",   role: null       '))))
+
+check("an action asking for a role is enforced when declared",
+      any("requireRoleGate" in p for p in problems_from(
+          "claim-decision",
+          "  requireRoleGate: true,\n" +
+          GOOD_SCANNER.replace('role: "role-payer", what: "Pays."',
+                               'role: null,        what: "Pays."'))))
+
+check("a scope covering more than one action is enforced when declared",
+      any("requireWideScope" in p for p in problems_from(
+          "claim-decision",
+          "  requireWideScope: true,\n" +
+          GOOD_SCANNER.replace('name: "bills.*", wide: true',
+                               'name: "bills.only", wide: true'))))
+
+check("a scanner hiding behind 'none' is caught",
+      any("declare 'claim-decision'" in p for p in problems_from(
+          "none", GOOD_SCANNER)))
+
+
 # THE ONE THAT MADE THE FIRST VERSION OF THIS CHECKER WRONG: an id written
 # inside a worked example's copy is not a service, and a metric's id is not
 # where an incident's block ends.

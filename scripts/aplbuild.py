@@ -72,13 +72,16 @@ REQUIRED_METADATA = (
 #:                       requirements a wire over one of them has to carry
 #:   data-freshness      places holding one value, what each reads from and
 #:                       how it updates, and the readers of it
+#:   claim-decision      a token's claims, the gates that validate it, and
+#:                       the actions an application then allows or refuses
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "request-trace", "pattern-fit", "identity-flow",
                   "deployment-view", "trust-boundary", "message-delivery",
                   "runtime-placement", "integration-topology",
                   "data-freshness", "latency-waterfall", "platform-fit",
-                  "incident-evidence", "evidence-view", "api-contract", "none")
+                  "incident-evidence", "evidence-view", "api-contract",
+                  "claim-decision", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")
