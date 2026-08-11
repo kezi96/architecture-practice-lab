@@ -1,0 +1,316 @@
+    <!-- =====================================================================
+         When it breaks at 2am — the contents of <main> only.
+
+         scripts/build-pages.py wraps this in the shared chrome to make
+         index.html; scripts/build-standalone.py builds the embeddable copy.
+
+         THE WORKSPACE IS AN INCIDENT CONSOLE WITH THREE PANES, AND THE PANES
+         OPEN IN THE ORDER AN INVESTIGATION NARROWS. Metrics are always
+         available. The trace pane appears once a minute has been selected on
+         a metric, because a request list with no window is a list of every
+         request. The log pane appears once a hop has been selected, because
+         a log with no service and no minute is 41,312 lines. The panes are
+         not a layout; the order they appear in IS the lesson.
+
+         THE CONSOLE IS ORDINARY HTML, NOT AN SVG. Every bar, hop and log
+         line is a real element carrying its own figure in words, so there is
+         no aria-hidden drawing and no text equivalent to keep in step. It
+         re-flows at 320 pixels rather than shrinking into a viewBox.
+
+         WHAT WAS REJECTED, AND WHY.
+           * It got slow, not broken's latency waterfall. That activity
+             accounts for time: nested bars, contributions, percentages of a
+             total. This one asks WHICH HOP and WHAT HAPPENED THERE, so the
+             trace is drawn as hops in call order with an outcome on each,
+             and nesting is deliberately absent. Reusing the waterfall would
+             have taught time accounting a second time and evidence
+             selection not at all.
+           * A single dashboard with all three panes always open. It removes
+             the whole subject. An investigation is the act of narrowing, and
+             a screen where everything is already open cannot show that.
+           * A product's query language. The rename test: nothing here needs
+             knowing a tool, and every figure a decision turns on is printed
+             on the console.
+           * An animated request travelling the chain. The request has
+             already finished; a trace is a record of it. Animating a
+             recording would be decoration on top of a row that already says
+             what happened.
+
+         THE THREE LAYERS, KEPT APART.
+           the console   SHOWS what each source recorded
+           the readout   STATES the facts of whatever is selected, and what
+                         that source cannot say
+           the panel     NAMES the principle, once the learner has used it
+         ===================================================================== -->
+
+    <div data-activity="when-it-breaks-at-2am" data-term-tips
+         data-reset-message="Cleared. Back to the first step, with no evidence open.">
+
+    <section class="section" aria-labelledby="in-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--colour-accent)">
+          Reliability and Operations
+        </p>
+        <h1 id="in-heading">When it breaks at 2am</h1>
+        <p class="hero__lead" data-hook="lead"></p>
+
+        <aside class="objectives" data-hook="objectives"
+               aria-labelledby="in-objectives-title" hidden>
+          <h2 class="objectives__title" id="in-objectives-title"
+              data-hook="objectives-title"></h2>
+          <p class="objectives__lead" data-hook="objectives-lead"></p>
+          <ul class="objectives__list" data-hook="objectives-list"></ul>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="in-workspace-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="in-workspace-heading" class="visually-hidden">
+            The incident console
+          </h2>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The console is built in your browser, so it cannot work with
+              JavaScript switched off.
+            </p>
+          </div>
+        </noscript>
+
+        <div class="board-layout">
+
+          <div class="board-workspace">
+
+            <section class="board" data-hook="board"
+                     aria-labelledby="in-board-title">
+              <h3 class="board__title" id="in-board-title"
+                  data-hook="board-title"></h3>
+              <p class="board__note" data-hook="board-note"></p>
+
+              <!-- The alert. Present on every state that has an incident. -->
+              <div class="alert" data-hook="alert" hidden
+                   aria-labelledby="in-alert-title">
+                <p class="alert__label" data-hook="alert-label"></p>
+                <h4 class="alert__title" id="in-alert-title"
+                    data-hook="alert-title"></h4>
+                <p class="alert__text" data-hook="alert-text"></p>
+              </div>
+
+              <!-- S1 only: the three sources, before any of them holds
+                   anything. -->
+              <section class="sources" data-hook="sources" hidden
+                       aria-labelledby="in-sources-title">
+                <h4 class="sources__title" id="in-sources-title"
+                    data-hook="sources-title"></h4>
+                <p class="sources__lead" data-hook="sources-lead"></p>
+                <ul class="sources__list" data-hook="sources-list"></ul>
+              </section>
+
+              <!-- The challenge: nothing is open until a question has been
+                   answered with a source. -->
+              <section class="evidence task-block" data-hook="evidence" hidden
+                       aria-labelledby="in-evidence-title">
+                <p class="task-block__label" data-hook="evidence-label"></p>
+                <h4 class="evidence__title" id="in-evidence-title"
+                    data-hook="evidence-title"></h4>
+                <ul class="evidence__list" data-hook="evidence-list"></ul>
+              </section>
+
+              <!-- ---------------- pane 1: metrics ---------------- -->
+              <section class="pane" data-hook="pane-metrics" hidden
+                       data-pane="metrics"
+                       aria-labelledby="in-metrics-title">
+                <div class="pane__head">
+                  <h4 class="pane__title" id="in-metrics-title"
+                      data-hook="metrics-title"></h4>
+                  <p class="pane__question" data-hook="metrics-question"></p>
+                </div>
+
+                <div class="metric-pick">
+                  <p class="metric-pick__label" data-hook="metric-pick-label"></p>
+                  <div class="metric-pick__options" data-hook="metric-pick"></div>
+                </div>
+
+                <p class="chart__lead" data-hook="chart-lead"></p>
+                <ol class="chart" data-hook="chart"></ol>
+                <p class="chart__scale" data-hook="chart-scale"></p>
+                <p class="chart__window" data-hook="chart-window"></p>
+              </section>
+
+              <!-- ---------------- pane 2: traces ---------------- -->
+              <section class="pane" data-hook="pane-traces" hidden
+                       data-pane="traces"
+                       aria-labelledby="in-traces-title">
+                <div class="pane__head">
+                  <h4 class="pane__title" id="in-traces-title"
+                      data-hook="traces-title"></h4>
+                  <p class="pane__question" data-hook="traces-question"></p>
+                </div>
+
+                <p class="pane__lead" data-hook="traces-lead"></p>
+                <ul class="traces" data-hook="traces-list"></ul>
+                <ol class="hops" data-hook="hops" hidden></ol>
+              </section>
+
+              <!-- ---------------- pane 3: logs ---------------- -->
+              <section class="pane" data-hook="pane-logs" hidden
+                       data-pane="logs"
+                       aria-labelledby="in-logs-title">
+                <div class="pane__head">
+                  <h4 class="pane__title" id="in-logs-title"
+                      data-hook="logs-title"></h4>
+                  <p class="pane__question" data-hook="logs-question"></p>
+                </div>
+
+                <p class="pane__lead" data-hook="logs-lead"></p>
+                <div class="log-views" data-hook="log-views"></div>
+                <p class="log__count" data-hook="log-count"></p>
+                <ol class="log" data-hook="log-lines"></ol>
+              </section>
+            </section>
+
+            <section class="found" data-hook="found" hidden
+                     aria-labelledby="in-found-title">
+              <h3 class="found__title" id="in-found-title"
+                  data-hook="found-title"></h3>
+              <p class="found__lead" data-hook="found-lead"></p>
+              <ul class="found__list" data-hook="found-list"></ul>
+            </section>
+
+            <section class="key-terms" data-hook="key-terms" hidden
+                     aria-labelledby="in-key-terms-title">
+              <h3 class="key-terms__title" id="in-key-terms-title"
+                  data-hook="key-terms-title"></h3>
+              <div class="key-terms__list" data-hook="key-terms-list"></div>
+            </section>
+
+            <section class="recap" data-hook="recap" hidden
+                     aria-labelledby="in-recap-ask-title">
+              <h3 class="recap__title" id="in-recap-ask-title"
+                  data-hook="recap-ask-title"></h3>
+              <ul class="recap__list" data-hook="recap-ask"></ul>
+              <h3 class="recap__title recap__title--limits" id="in-recap-limits-title"
+                  data-hook="recap-limits-title"></h3>
+              <ul class="recap__list recap__list--limits" data-hook="recap-limits"
+                  aria-labelledby="in-recap-limits-title"></ul>
+            </section>
+
+            <section class="retrieval task-block" data-hook="retrieval" hidden
+                     aria-labelledby="in-retrieval-title">
+              <p class="task-block__label" data-hook="retrieval-label"></p>
+              <h3 class="retrieval__title" id="in-retrieval-title"
+                  data-hook="retrieval-title"></h3>
+              <p class="retrieval__lead" data-hook="retrieval-lead"></p>
+              <p class="retrieval__progress" data-hook="retrieval-progress"></p>
+              <ol class="retrieval__list" data-hook="retrieval-list"></ol>
+            </section>
+
+            <section class="own-work task-block" data-hook="own-work" hidden
+                     aria-labelledby="in-own-title">
+              <p class="task-block__label" data-hook="own-label"></p>
+              <h3 class="own-work__title" id="in-own-title" data-hook="own-title"></h3>
+              <p class="own-work__lead" data-hook="own-lead"></p>
+              <div class="own-work__fields" data-hook="own-fields"></div>
+              <p class="own-work__summary" data-hook="own-summary"></p>
+
+              <div class="own-work__preview" data-hook="own-preview" hidden
+                   aria-labelledby="in-own-preview-title">
+                <h4 class="own-work__preview-title" id="in-own-preview-title"
+                    data-hook="own-preview-title"></h4>
+                <ul class="own-work__preview-list"
+                    data-hook="own-preview-list"></ul>
+              </div>
+
+              <div class="own-work__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="own-go"></button>
+              </div>
+              <p class="own-work__confirm" data-hook="own-confirm" hidden></p>
+              <p class="own-work__note" data-hook="own-note"></p>
+            </section>
+
+          </div>
+
+          <!-- ============ the teaching panel ============ -->
+          <aside class="estate-panel" aria-labelledby="in-panel-title">
+
+            <p class="estate-panel__signal" data-hook="signal" hidden>
+              <strong>Concept</strong>
+              <span class="estate-panel__signal-sep" aria-hidden="true">·</span>
+              <span data-hook="signal-text"></span>
+            </p>
+
+            <h3 class="estate-panel__title" id="in-panel-title"
+                data-hook="panel-title" tabindex="-1"></h3>
+
+            <div class="estate-panel__body prose" data-hook="panel-body"></div>
+
+            <p class="prose" data-hook="hint" hidden></p>
+
+            <section class="readout" data-hook="readout"
+                     aria-labelledby="in-readout-title">
+              <h4 class="readout__title" id="in-readout-title"
+                  data-hook="readout-title"></h4>
+              <p class="readout__empty" data-hook="readout-empty"></p>
+              <div class="readout__body" data-hook="readout-body" hidden></div>
+            </section>
+
+            <section class="tasks task-block" data-hook="tasks" hidden
+                     aria-labelledby="in-tasks-title">
+              <h4 class="tasks__title task-block__label" id="in-tasks-title"
+                  data-hook="tasks-title" tabindex="-1"></h4>
+              <ol class="tasks__list" data-hook="tasks-list"></ol>
+            </section>
+
+            <div class="feedback" data-hook="feedback" hidden></div>
+            <div class="principle" data-hook="principle" hidden></div>
+            <div class="prose" data-hook="closing" hidden></div>
+
+            <p class="estate-panel__next" data-hook="next-lead" hidden></p>
+
+            <div class="estate-panel__actions" data-hook="actions">
+              <button class="button button--primary" type="button"
+                      data-hook="advance"></button>
+            </div>
+
+            <p class="estate-panel__progress" data-hook="progress"></p>
+
+          </aside>
+
+        </div>
+
+        <p class="activity__status visually-hidden" data-activity-status
+           role="status"></p>
+
+        <div class="activity__actions activity__actions--quiet">
+          <button type="button" data-variant="secondary" data-activity-reset>
+            Start again
+          </button>
+        </div>
+
+        <div class="artefact" data-artefact-export data-phase="pending">
+          <h3 class="artefact__title">Take this away</h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note>
+            Markdown, so it pastes into a repository, a wiki or a ticket.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    </div>

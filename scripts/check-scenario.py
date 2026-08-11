@@ -2927,6 +2927,360 @@ def check_platform_fit(text, where, problems):
             sorted(set(zones) | set(requirements)))
 
 
+# --- incident-evidence ------------------------------------------------------
+
+SVC_ID_RE = re.compile(r'\bid\s*:\s*"(svc-[^"]+)"')
+INC_ID_RE = re.compile(r'\bid\s*:\s*"(inc-[^"]+)"')
+MET_ID_RE = re.compile(r'\bid\s*:\s*"(met-[^"]+)"')
+TR_ID_RE = re.compile(r'\bid\s*:\s*"(tr-[^"]+)"')
+BUCKETS_RE = re.compile(r"\bbuckets\s*:\s*\[([^\]]*)\]")
+CHAIN_RE = re.compile(r"\bchain\s*:\s*\[([^\]]*)\]")
+FAULT_SERVICE_RE = re.compile(r'\bservice\s*:\s*"(svc-[^"]+)"')
+FAULT_FROM_RE = re.compile(r"\bfrom\s*:\s*(\d+)")
+FAULT_KIND_RE = re.compile(r'\bkind\s*:\s*"([^"]+)"')
+MOVES_RE = re.compile(r"\bmoves\s*:\s*(true|false)")
+BUCKET_FIELD_RE = re.compile(r"\bbucket\s*:\s*(\d+)")
+CORRELATION_RE = re.compile(r'\bcorrelation\s*:\s*"([^"]+)"')
+LINES_RE = re.compile(r"\blines\s*:\s*\[([^\]]*)\]")
+VOLUME_RE = re.compile(r"\bvolume\s*:\s*(\d+)")
+
+QUIET_METRIC_RE = re.compile(r"requireQuietMetric\s*:\s*true")
+CLEAN_TRACE_RE = re.compile(r"requireCleanTrace\s*:\s*true")
+SLOW_INCIDENT_RE = re.compile(r"requireSlowIncident\s*:\s*true")
+
+#: The two things a fault may be. A third would need a rule in the
+#: derivation, and silently taking the "not an error" branch is the failure
+#: this tuple exists to stop.
+FAULT_KINDS = ("error", "slow")
+
+#: What a hop can have done. Every one of these needs a word on screen.
+HOP_OUTCOMES = ("ok", "error", "slow", "unreached")
+
+
+def bracket_region(text, key, opener="[", closer="]"):
+    """What is inside the brackets that follow `key`, nesting respected.
+
+    The console nests — an incident holds metrics, which hold nothing, and
+    requests, which hold nothing. Splitting the whole file on `id:` puts a
+    metric's id where an incident's block should end, and an id written in a
+    worked example's copy where a service should be. So each level is cut out
+    by its brackets first, and only then split.
+    """
+    at = text.find(key)
+    if at == -1:
+        return ""
+    start = text.find(opener, at)
+    if start == -1:
+        return ""
+    depth = 0
+    for i in range(start, len(text)):
+        if text[i] == opener:
+            depth += 1
+        elif text[i] == closer:
+            depth -= 1
+            if depth == 0:
+                return text[start + 1:i]
+    return ""
+
+
+def incident_blocks(text, pattern):
+    """(id, chunk) for every id `pattern` finds, each running to the next."""
+    marks = [(m.start(), m.group(1)) for m in pattern.finditer(text)]
+    blocks = []
+    for at, (start, ident) in enumerate(marks):
+        end = marks[at + 1][0] if at + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_incident_evidence(text, where, problems):
+    """One fault per incident, and three panes derived from it.
+
+    For an activity that teaches which of a metric, a trace and a log answers
+    which question. Every pane is computed from one declared fault, so what
+    this checks is that the fault is complete and reachable, that the three
+    panes can each say something, and that the cross-references between them
+    hold.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A fault whose `from` is 0 leaves no minute before the problem, so the
+      chart has no step in it, the "what does normal look like" request does
+      not exist, and the activity asks the learner to find a change that was
+      never drawn. A fault naming a service outside its own incident's chain
+      produces a request whose hops are all fine and a log with no event
+      line: the console renders, agrees with itself, and teaches nothing. A
+      metric measured on an undeclared service reads `undefined.name` in the
+      readout. And a correlation ID shared by two requests makes the filtered
+      log wrong in a way nothing on screen looks unhappy about.
+
+    THE SEMANTIC RULES, AND WHY THEY ARE STRUCTURAL
+      Every incident carries at least one metric that does NOT move, because
+      bounding the blast radius is half of what a metric is for and an
+      incident where everything moves cannot show it. Every incident carries
+      a request sampled before the fault minute and one at or after it,
+      because the whole trace pane is a comparison. And at least one service
+      declares a log volume, because the noise is the reason a correlation ID
+      matters.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Whether the invented figures are plausible for any real system. They
+      are the activity's own case, and modelNotes is what keeps them honest.
+    """
+    services = incident_blocks(bracket_region(text, "services:"), SVC_ID_RE)
+    incidents = incident_blocks(bracket_region(text, "incidents:"), INC_ID_RE)
+
+    if not services:
+        problems.append(
+            f"{where}: declares scenario type 'incident-evidence' but "
+            f"defines no svc- ids — the declaration or the content is wrong")
+        return None
+    if not incidents:
+        problems.append(
+            f"{where}: defines services and no inc- ids — there would be no "
+            f"incident to investigate")
+        return None
+
+    found = BUCKETS_RE.search(text)
+    if not found:
+        problems.append(
+            f"{where}: no buckets — every pane is indexed by the minute, so "
+            f"there would be nothing to index them by")
+        return None
+    buckets = re.findall(r'"([^"]*)"', found.group(1))
+    if len(buckets) < 4:
+        problems.append(
+            f"{where}: {len(buckets)} minutes on the chart — too few for a "
+            f"before and an after to be readable")
+    if len(set(buckets)) != len(buckets):
+        problems.append(f"{where}: two minutes on the chart share a label")
+
+    # --- the services ------------------------------------------------------
+    known, volumes = set(), []
+    for ident, chunk in services:
+        if ident in known:
+            problems.append(f"{where}: two services share the id {ident!r}")
+        known.add(ident)
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        if not re.search(r"\bms\s*:\s*\d", chunk):
+            problems.append(
+                f"{where}: {ident} declares no ms — a hop's duration would "
+                f"be worked out from a figure nobody stated")
+        volume = VOLUME_RE.search(chunk)
+        if not volume:
+            problems.append(
+                f"{where}: {ident} declares no volume — the unfiltered log "
+                f"would have no count, which is the whole of the noise")
+        else:
+            volumes.append(int(volume.group(1)))
+        lines = LINES_RE.search(chunk)
+        routine = re.findall(r'"((?:[^"\\]|\\.)*)"', lines.group(1)) if lines \
+            else []
+        if len(routine) < 2:
+            problems.append(
+                f"{where}: {ident} declares {len(routine)} routine log lines "
+                f"— two are needed, because a request that completed writes "
+                f"one before its work and one after it")
+
+    # --- the incidents -----------------------------------------------------
+    incident_ids, metric_ids, trace_ids, correlations = set(), set(), set(), {}
+    slow_seen = False
+    for ident, chunk in incidents:
+        if ident in incident_ids:
+            problems.append(f"{where}: two incidents share the id {ident!r}")
+        incident_ids.add(ident)
+        for field in ("name", "alertTitle", "alertText"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+
+        chain_found = CHAIN_RE.search(chunk)
+        chain = re.findall(r'"(svc-[^"]+)"', chain_found.group(1)) \
+            if chain_found else []
+        if len(chain) < 2:
+            problems.append(
+                f"{where}: {ident} has a chain of {len(chain)} services — a "
+                f"request needs at least two hops for 'which hop' to be a "
+                f"question")
+        for named in chain:
+            if named not in known:
+                problems.append(
+                    f"{where}: {ident} calls {named}, which no service "
+                    f"declares")
+        if len(set(chain)) != len(chain):
+            problems.append(
+                f"{where}: {ident} names the same service twice in its "
+                f"chain — which hop failed would stop having one answer")
+
+        # --- the one fault everything is derived from ----------------------
+        fault = bracket_region(chunk, "fault:", "{", "}")
+        service = FAULT_SERVICE_RE.search(fault)
+        starts = FAULT_FROM_RE.search(fault)
+        kind = FAULT_KIND_RE.search(fault)
+        if not service or not starts or not kind:
+            problems.append(
+                f"{where}: {ident} does not declare a complete fault — a "
+                f"service, a from minute and a kind are what all three panes "
+                f"are computed from")
+            continue
+        if service.group(1) not in chain:
+            problems.append(
+                f"{where}: {ident} faults {service.group(1)}, which is not "
+                f"in its own chain — no hop would carry the fault and the "
+                f"three panes would agree that nothing is wrong")
+        if kind.group(1) not in FAULT_KINDS:
+            problems.append(
+                f"{where}: {ident} declares fault kind {kind.group(1)!r}; it "
+                f"must be one of {', '.join(FAULT_KINDS)}")
+        if kind.group(1) == "slow":
+            slow_seen = True
+        begins = int(starts.group(1))
+        if begins < 1:
+            problems.append(
+                f"{where}: {ident} begins at minute {begins} — with no "
+                f"minute before it, the chart has no step and there is no "
+                f"normal request to compare with")
+        if begins >= len(buckets):
+            problems.append(
+                f"{where}: {ident} begins at minute {begins}, past the "
+                f"{len(buckets)} on the chart — nothing would ever change")
+        for field in ("event", "why"):
+            if not re.search(rf'\b{field}\s*:\s*"', fault):
+                problems.append(
+                    f"{where}: {ident} declares no fault {field} — the log "
+                    f"would name the minute and say nothing about it")
+        if not re.search(r"\bms\s*:\s*\d", fault):
+            problems.append(
+                f"{where}: {ident} declares no fault ms — the faulty hop's "
+                f"duration would be worked out from a figure nobody stated")
+
+        # --- the metrics ---------------------------------------------------
+        metrics = incident_blocks(
+            bracket_region(chunk, "metrics:"), MET_ID_RE)
+        if not metrics:
+            problems.append(f"{where}: {ident} declares no metrics")
+        moving, quiet = 0, 0
+        for metric_id, metric in metrics:
+            if metric_id in metric_ids:
+                problems.append(
+                    f"{where}: two metrics share the id {metric_id!r}")
+            metric_ids.add(metric_id)
+            for field in ("name", "unit"):
+                if not re.search(rf'\b{field}\s*:\s*"', metric):
+                    problems.append(f"{where}: {metric_id} has no {field}")
+            on = re.search(r'\bservice\s*:\s*"(svc-[^"]+)"', metric)
+            if not on:
+                problems.append(
+                    f"{where}: {metric_id} does not say which service it is "
+                    f"measured on")
+            elif on.group(1) not in known:
+                problems.append(
+                    f"{where}: {metric_id} is measured on {on.group(1)}, "
+                    f"which no service declares")
+            for field in ("base", "faulted"):
+                if not re.search(rf"\b{field}\s*:\s*\d", metric):
+                    problems.append(
+                        f"{where}: {metric_id} declares no {field} — the "
+                        f"series would be drawn from a value nobody stated")
+            moves = MOVES_RE.search(metric)
+            if not moves:
+                problems.append(
+                    f"{where}: {metric_id} does not declare whether it "
+                    f"moves — a flat metric and a moving one would be told "
+                    f"apart by nothing")
+            elif moves.group(1) == "true":
+                moving += 1
+            else:
+                quiet += 1
+        if metrics and not moving:
+            problems.append(
+                f"{where}: no metric on {ident} moves — the minute the "
+                f"problem began could not be found on the chart at all")
+        if QUIET_METRIC_RE.search(text) and metrics and not quiet:
+            problems.append(
+                f"{where}: declares requireQuietMetric and every metric on "
+                f"{ident} moves — how far the failure reaches could not be "
+                f"read off the console")
+
+        # --- the requests --------------------------------------------------
+        traces = incident_blocks(
+            bracket_region(chunk, "traces:"), TR_ID_RE)
+        if not traces:
+            problems.append(f"{where}: {ident} declares no requests")
+        before, after = 0, 0
+        for trace_id, trace in traces:
+            if trace_id in trace_ids:
+                problems.append(
+                    f"{where}: two requests share the id {trace_id!r}")
+            trace_ids.add(trace_id)
+            minute = BUCKET_FIELD_RE.search(trace)
+            if not minute:
+                problems.append(
+                    f"{where}: {trace_id} is not in any minute, so no window "
+                    f"would ever contain it")
+            elif int(minute.group(1)) >= len(buckets):
+                problems.append(
+                    f"{where}: {trace_id} is in minute {minute.group(1)}, "
+                    f"past the {len(buckets)} on the chart")
+            elif int(minute.group(1)) < begins:
+                before += 1
+            else:
+                after += 1
+            carried = CORRELATION_RE.search(trace)
+            if not carried:
+                problems.append(
+                    f"{where}: {trace_id} carries no correlation id, so its "
+                    f"log could never be filtered to it")
+            elif carried.group(1) in correlations:
+                problems.append(
+                    f"{where}: {trace_id} and {correlations[carried.group(1)]}"
+                    f" share the correlation id {carried.group(1)!r} — the "
+                    f"filtered log would be two requests presented as one")
+            else:
+                correlations[carried.group(1)] = trace_id
+        if traces and not after:
+            problems.append(
+                f"{where}: no request on {ident} was sampled at or after the "
+                f"fault minute — the trace pane would never show the fault")
+        if CLEAN_TRACE_RE.search(text) and traces and not before:
+            problems.append(
+                f"{where}: declares requireCleanTrace and no request on "
+                f"{ident} was sampled before the fault minute — there would "
+                f"be nothing to compare the failing one with")
+
+    # --- the words every derived outcome needs -------------------------------
+    at = text.find("outcomes: {")
+    said = set(SENTENCE_KEY_RE.findall(text[at:text.find("}", at)])) \
+        if at != -1 else set()
+    at = text.find("outcomeWhy: {")
+    meant = set(SENTENCE_KEY_RE.findall(text[at:text.find("}", at)])) \
+        if at != -1 else set()
+    for outcome in HOP_OUTCOMES:
+        if outcome not in said:
+            problems.append(
+                f"{where}: a hop can be {outcome!r} and no word is written "
+                f"for it — the hop would be labelled with nothing")
+        if outcome not in meant:
+            problems.append(
+                f"{where}: a hop can be {outcome!r} and nothing says what "
+                f"that means — the readout would explain it with nothing")
+
+    if SLOW_INCIDENT_RE.search(text) and not slow_seen:
+        problems.append(
+            f"{where}: declares requireSlowIncident and every fault is an "
+            f"error — slow-not-broken could only ever be described")
+
+    if not volumes or max(volumes) < 1000:
+        problems.append(
+            f"{where}: no service writes enough lines in a minute for the "
+            f"unfiltered log to be unusable — the reason to narrow it would "
+            f"have to be asserted instead of shown")
+
+    return ("incident-evidence",
+            [(i, "incident", []) for i in sorted(incident_ids)],
+            sorted(known | incident_ids | metric_ids | trace_ids))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -2988,6 +3342,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines seg- or "
             f"read- ids — declare 'latency-waterfall' so the call tree is "
             f"actually checked")
+    if SVC_ID_RE.search(text) or INC_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines svc- or "
+            f"inc- ids — declare 'incident-evidence' so the console is "
+            f"actually checked")
     if (NODE_ID_RE.search(text) or CONN_ID_RE.search(text)
             or INST_ID_RE.search(text)):
         problems.append(
@@ -3012,6 +3371,7 @@ CHECKERS = {
     "data-freshness": check_data_freshness,
     "latency-waterfall": check_latency_waterfall,
     "platform-fit": check_platform_fit,
+    "incident-evidence": check_incident_evidence,
     "none": check_none,
 }
 

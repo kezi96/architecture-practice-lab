@@ -1,0 +1,50 @@
+{
+  "id": "when-it-breaks-at-2am",
+  "title": "When it breaks at 2am",
+  "domain": "reliability",
+  "slug": "when-it-breaks-at-2am",
+  "summary": "An incident console with three panes of evidence. Start from an alert, use a metric to find the minute, a trace to find the hop, and a correlated log to find the line that says what happened — then do it again on an incident where nothing has errored at all, and once more with nothing opened for you.",
+  "learningObjectives": [
+    "Say what a metric, a trace and a log each answer during an incident, and what each one cannot answer.",
+    "Read a metric series to find the minute a problem began, and tell a step from a slope.",
+    "Use a second metric that did not move to bound how far a failure reaches.",
+    "Read one request's hops and name the one holding the failure or the extra time, including a hop that was never reached.",
+    "Use a correlation ID to get from a trace to the few log lines for one request, and narrow by service and minute where there is no correlation ID.",
+    "Choose the next evidence source from the question being asked, and hand an investigation over in three lines."
+  ],
+  "topics": [
+    "metrics, traces and logs as different records",
+    "alerts and what they do not tell you",
+    "narrowing a time window from a metric series",
+    "reading a request path and locating the failing hop",
+    "correlation IDs and log volume",
+    "slow is not the same as broken",
+    "handing over an incident"
+  ],
+  "interactionTypes": [
+    "incident console whose panes open as the investigation narrows",
+    "selectable metric series across ten one-minute buckets",
+    "request paths with per-hop outcome, duration and unreached hops",
+    "log view switching between a whole minute and one correlation ID",
+    "choosing the evidence source that answers a stated question",
+    "selected-item readout beside the console",
+    "worked example run in three paced moves",
+    "unscored retrieval check",
+    "artefact export"
+  ],
+  "estimatedMinutes": 15,
+  "difficulty": "Advanced",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "Incident handoff",
+    "description": "Markdown: the learner's own three-line handoff, one line for each incident they took to a named service and a named minute, the four questions in the order they are asked, and what the three sources do not settle. Nothing the learner did not produce is in it: the worked incident is absent because it was demonstrated rather than investigated, an incident they never narrowed to a service and a minute is absent, and a blank handoff line is dropped. The note states on its face that the incidents are invented and that every count, duration and log line in them was declared rather than measured.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "Nothing on the console is a drawing and nothing is aria-hidden: the chart, the request paths and the log are ordinary HTML, and every bar carries its own figure beside it in words, so the representation and the text equivalent are the same thing. The console is NOT withdrawn on a narrow screen: below 44rem the metric chart re-lays out from ten columns with rising bars to ten rows with bars running right, and the hop rows stack, with one custom property carrying the bar length in both directions — no part of the console is display:none at any width. Every control is a real button: the evidence sources, the metric choice, each minute on the chart, each request, each hop, the two log views and the challenge's evidence choices all respond to Enter and Space, so the whole activity is operable from the keyboard, and there is no drag, no hover-only affordance and no pointer requirement anywhere. Pressing a control rebuilds the pane and the focus is put back on the control that was pressed. Nothing is carried by colour: a hop says Answered, Answered late, Failed or Not reached in words and carries a bar style that differs by outcome; the selected minute carries aria-pressed, a heavier outline and a sentence under the chart naming it; the log line that answers the question carries the words The line that answers it as well as a doubled edge; a block that asks is marked with the word TASK before it is an edge. A forced-colours block redraws every border, bar, outline and label with system colour keywords. Nothing on the page is ever a disabled form control: a pane with nothing to show is absent rather than greyed, and on the challenge a pane appears only once a question has been answered with a source. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: which source, metric, minute, request or hop was selected and what it says, how many lines the log is showing, and which evidence source a choice opened. There is no motion to reduce: no pane animates in, and nothing on the page moves on its own.",
+  "modelNotes": "Nothing here is measured, and every count, duration and log line is declared rather than observed. Each incident declares exactly one fault — a service, the first minute it misbehaves, and whether it fails or answers late — and all three evidence panes are computed from it, so they cannot disagree with one another. A metric is its baseline until the fault minute and its faulted value from then on, and only if the metric declares that it moves at all; a request's hops are answered up to the faulty hop, carry the fault at the faulty hop from the fault minute, and are never reached after it when the fault is an error; a service's log for one request carries its routine lines plus the one line that matters, only at the faulty hop and only from the fault minute, and no lines at all for a hop that was never called. Six simplifications are deliberate and are named in the recap or the teaching notes. A real fault does not begin cleanly on a minute boundary, and a real metric is noisy either side of it; here a metric is two flat values so that a step can be told from a slope without teaching statistics first. Sampling is absent: every request drawn is present, where a real trace store keeps a fraction of them. Retention, cost and cardinality are absent, and they are what usually decides which of these three an organisation actually has. Every incident has exactly one cause, which is what makes it teachable and not what a night on call is like. A correlation ID is present in two incidents and its absence is discussed rather than simulated. And the log volumes, the durations and the counts are invented figures chosen to be legible; none of them is a benchmark, and no observability product, agent, query language or vendor is named anywhere in the activity.",
+  "scenario": {
+    "type": "incident-evidence"
+  }
+}

@@ -1703,6 +1703,212 @@ check("something outside the platform's subject is enforced when declared",
           GOOD_PLATFORM.replace("belongs: false", "belongs: true"))))
 
 
+# --- incident-evidence ------------------------------------------------------
+# Six minutes, three services in one chain, one fault, three metrics and two
+# requests. Deliberately not the shape any activity ships: it exists to be
+# broken one field at a time.
+
+GOOD_INCIDENT = """
+  console: {
+    buckets: ["01:00", "01:01", "01:02", "01:03", "01:04", "01:05"],
+
+    services: [
+      { id: "svc-front", name: "Front", what: "The page.",  ms: 40, volume: 6200,  lines: ["got it", "sent it"] },
+      { id: "svc-mid",   name: "Mid",   what: "The rules.", ms: 90, volume: 41312, lines: ["asked", "answered"] },
+      { id: "svc-back",  name: "Back",  what: "The store.", ms: 60, volume: 2400,  lines: ["wrote", "written"] }
+    ],
+
+    incidents: [
+      {
+        id: "inc-one",
+        name: "It broke",
+        alertTitle: "Errors above 5%",
+        alertText: "Fired at 01:05.",
+        chain: ["svc-front", "svc-mid", "svc-back"],
+        fault: { service: "svc-mid", from: 3, kind: "error", ms: 30, event: "refused", why: "It refused." },
+        metrics: [
+          { id: "met-errors", service: "svc-front", name: "Errors", unit: "per minute", base: 2,   faulted: 300, moves: true },
+          { id: "met-orders", service: "svc-front", name: "Orders", unit: "per minute", base: 300, faulted: 2,   moves: true },
+          { id: "met-cases",  service: "svc-back",  name: "Cases",  unit: "per minute", base: 140, faulted: 140, moves: false }
+        ],
+        traces: [
+          { id: "tr-early", bucket: 1, correlation: "c-0001" },
+          { id: "tr-late",  bucket: 4, correlation: "c-0002" }
+        ]
+      },
+      {
+        id: "inc-two",
+        name: "It dragged",
+        alertTitle: "Slow above 3s",
+        alertText: "Fired at 01:05.",
+        chain: ["svc-front", "svc-mid"],
+        fault: { service: "svc-mid", from: 2, kind: "slow", ms: 4180, event: "queued", why: "It queued." },
+        metrics: [
+          { id: "met-slow", service: "svc-front", name: "Slowest", unit: "ms",         base: 400, faulted: 4500, moves: true },
+          { id: "met-fail", service: "svc-front", name: "Errors",  unit: "per minute", base: 0,   faulted: 0,    moves: false }
+        ],
+        traces: [
+          { id: "tr-before", bucket: 0, correlation: "c-0003" },
+          { id: "tr-after",  bucket: 5, correlation: "c-0004" }
+        ]
+      }
+    ]
+  },
+
+  outcomes: { ok: "Answered", error: "Failed", slow: "Answered, late", unreached: "Not reached" },
+  outcomeWhy: { ok: "It answered.", error: "It did not.", slow: "It was late.", unreached: "Nobody called it." },
+"""
+
+
+print("\n=== incident-evidence ================================================")
+
+check("a sound incident console passes",
+      problems_from("incident-evidence", GOOD_INCIDENT) == [],
+      problems_from("incident-evidence", GOOD_INCIDENT))
+
+# --- the fault that never had a before -------------------------------------
+# THE ONE THAT ASKS THE LEARNER TO FIND A CHANGE THAT WAS NEVER DRAWN.
+
+check("a fault beginning in the first minute is caught",
+      any("no minute before it" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace("from: 3", "from: 0"))))
+
+check("and one beginning past the end of the chart is caught",
+      any("past the 6 on the chart" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace("from: 3", "from: 9"))))
+
+# --- the fault outside its own chain ---------------------------------------
+# The console renders, agrees with itself, and teaches nothing.
+
+check("a fault on a service the incident never calls is caught",
+      any("is not in its own chain" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('fault: { service: "svc-mid", from: 3',
+                                'fault: { service: "svc-back2", from: 3')
+          .replace('"svc-back"]', '"svc-back", "svc-back3"]'))))
+
+check("a chain naming a service nothing declares is caught",
+      any("which no service declares" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('"svc-front", "svc-mid", "svc-back"',
+                                '"svc-front", "svc-mid", "svc-nowhere"'))))
+
+check("a service named twice in one chain is caught",
+      any("names the same service twice" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('"svc-front", "svc-mid", "svc-back"',
+                                '"svc-front", "svc-mid", "svc-mid"'))))
+
+# --- the fields nothing defaults -------------------------------------------
+
+check("a fault with no kind is caught",
+      any("does not declare a complete fault" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('kind: "error", ', "", 1))))
+
+check("a fault with no event line is caught",
+      any("declares no fault event" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('event: "refused", ', "", 1))))
+
+check("a fault kind the derivation has no rule for is caught",
+      any("must be one of" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace('kind: "error"',
+                                                     'kind: "flaky"'))))
+
+check("a metric that does not say whether it moves is caught",
+      any("does not declare whether it moves" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace("faulted: 140, moves: false",
+                                "faulted: 140"))))
+
+check("a metric measured on a service nothing declares is caught",
+      any("which no service declares" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('id: "met-cases",  service: "svc-back"',
+                                'id: "met-cases",  service: "svc-ghost"'))))
+
+check("a service with only one routine log line is caught",
+      any("routine log lines" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('lines: ["asked", "answered"]',
+                                'lines: ["asked"]'))))
+
+# --- the cross-references between panes ------------------------------------
+
+check("two requests sharing a correlation id are caught",
+      any("presented as one" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace("c-0002", "c-0001"))))
+
+check("a request in a minute the chart does not have is caught",
+      any("past the 6 on the chart" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace("bucket: 4", "bucket: 9"))))
+
+check("an incident with no request at or after the fault is caught",
+      any("would never show the fault" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace("bucket: 4", "bucket: 2")
+          .replace("from: 3", "from: 3"))))
+
+# --- the words every derived outcome needs ---------------------------------
+
+check("a hop outcome with no word written for it is caught",
+      any("no word is written for it" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('unreached: "Not reached" ', "", 1))))
+
+check("and one with no meaning written for it is caught",
+      any("nothing says what that means" in p for p in problems_from(
+          "incident-evidence",
+          GOOD_INCIDENT.replace('unreached: "Nobody called it." ', "", 1))))
+
+# --- the opt-ins -----------------------------------------------------------
+
+check("a quiet metric is enforced when declared",
+      any("requireQuietMetric" in p for p in problems_from(
+          "incident-evidence",
+          "  requireQuietMetric: true,\n" +
+          GOOD_INCIDENT.replace("faulted: 140, moves: false",
+                                "faulted: 900, moves: true"))))
+
+check("a request from before the fault is enforced when declared",
+      any("requireCleanTrace" in p for p in problems_from(
+          "incident-evidence",
+          "  requireCleanTrace: true,\n" +
+          GOOD_INCIDENT.replace("bucket: 1", "bucket: 5"))))
+
+check("a slow incident is enforced when declared",
+      any("requireSlowIncident" in p for p in problems_from(
+          "incident-evidence",
+          "  requireSlowIncident: true,\n" +
+          GOOD_INCIDENT.replace('kind: "slow"', 'kind: "error"'))))
+
+check("an incident with no metric that moves is caught",
+      any("could not be found on the chart" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace("moves: true",
+                                                     "moves: false"))))
+
+check("a console where no log is big enough to be unusable is caught",
+      any("would have to be asserted" in p for p in problems_from(
+          "incident-evidence", GOOD_INCIDENT.replace("volume: 41312",
+                                                     "volume: 12")
+          .replace("volume: 6200", "volume: 62")
+          .replace("volume: 2400", "volume: 24"))))
+
+check("a console hiding behind 'none' is caught",
+      any("declare 'incident-evidence'" in p for p in problems_from(
+          "none", GOOD_INCIDENT)))
+
+# THE ONE THAT MADE THE FIRST VERSION OF THIS CHECKER WRONG: an id written
+# inside a worked example's copy is not a service, and a metric's id is not
+# where an incident's block ends.
+check("an id quoted in learner copy is not read as part of the console",
+      problems_from("incident-evidence", GOOD_INCIDENT + """
+  states: [
+    { worked: { stages: [ { select: { kind: "span", id: "svc-mid" } } ] } }
+  ],
+""") == [])
+
+
 print("\n" + "=" * 68)
 print(f"  {PASSES} passed, {FAILURES} failed\n")
 sys.exit(1 if FAILURES else 0)
