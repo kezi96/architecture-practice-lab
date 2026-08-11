@@ -991,6 +991,230 @@ check("and a satisfied depth passes",
                     "  requireNestingDepth: 3,\n" + GOOD_DEPLOYMENT))
 
 
+# --- integration-topology --------------------------------------------------
+# A portal, a service, a store the service owns, and a reporting system. Two
+# requirements: one live call, and one nightly feed that can be met either
+# over a published extract or by reading the store the service owns.
+# Deliberately not the shape any activity ships: it exists to be broken one
+# field at a time.
+
+GOOD_TOPOLOGY = """
+  systems: [
+    { id: "sys-portal", set: "one", name: "Portal",  kind: "app",     col: 0, row: 0, what: "Where an order is placed." },
+    { id: "sys-svc",    set: "one", name: "Service", kind: "service", col: 1, row: 0, what: "Accepts an order." },
+    { id: "sys-store",  set: "one", name: "Store",   kind: "store",   owner: "sys-svc", col: 1, row: 1, what: "Holds the orders." },
+    { id: "sys-report", set: "one", name: "Report",  kind: "service", col: 0, row: 1, what: "Counts yesterday." }
+  ],
+
+  interfaces: [
+    { id: "if-place",   at: "sys-svc",   direction: "in",  style: "api",   name: "Place",   note: "Takes one order.", gives: ["answer-now"] },
+    { id: "if-extract", at: "sys-svc",   direction: "out", style: "file",  name: "Extract", note: "One file a night.", gives: ["whole-period"] },
+    { id: "if-tables",  at: "sys-store", direction: "in",  style: "query", name: "Tables",  note: "Not published.", gives: ["whole-period"] }
+  ],
+
+  standing: [
+    { id: "std-own", set: "one", from: "sys-svc", to: "sys-store", iface: "if-tables" }
+  ],
+
+  requirements: [
+    {
+      id: "req-live", set: "one", name: "Live", need: "Answer the customer.",
+      demands: [ { tag: "answer-now", why: "They are waiting.", ifMissing: "Nothing to show." } ],
+      via: [ { iface: "if-place", from: "sys-portal", to: "sys-svc" } ]
+    },
+    {
+      id: "req-feed", set: "one", name: "Feed", need: "Yesterday, once.",
+      demands: [ { tag: "whole-period", why: "A day at a time.", ifMissing: "One order per call." } ],
+      via: [
+        { iface: "if-extract", from: "sys-svc", to: "sys-report" },
+        { iface: "if-tables", from: "sys-report", to: "sys-store" }
+      ]
+    }
+  ],
+"""
+
+#: The same estate with the shortcut into somebody else's store removed, and
+#: with nothing blocking offered to a requirement. The baseline for the
+#: opt-ins below.
+NO_SHORTCUT = GOOD_TOPOLOGY.replace(
+    '        { iface: "if-tables", from: "sys-report", to: "sys-store" }\n', "")\
+    .replace('        { iface: "if-extract", from: "sys-svc", to: "sys-report" },\n',
+             '        { iface: "if-extract", from: "sys-svc", to: "sys-report" }\n')
+
+
+print("\n=== integration-topology ============================================")
+
+check("a sound topology passes",
+      problems_from("integration-topology", GOOD_TOPOLOGY) == [],
+      problems_from("integration-topology", GOOD_TOPOLOGY))
+
+# --- the references that point at nothing --------------------------------
+
+check("a requirement carried by an interface nobody publishes is caught",
+      any("which no system publishes" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('iface: "if-place"', 'iface: "if-plaice"'))))
+
+check("an interface published at a system nobody declares is caught",
+      any("which is not a system" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('at: "sys-svc",   direction: "in"',
+                                'at: "sys-svcs", direction: "in"'))))
+
+check("a wire ending at a system nobody declares is caught",
+      any("which is not a system" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('from: "sys-portal", to: "sys-svc"',
+                                'from: "sys-portall", to: "sys-svc"'))))
+
+check("a standing wire carried by nothing is caught",
+      any("names no interface" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('to: "sys-store", iface: "if-tables" }',
+                                'to: "sys-store" }'))))
+
+# --- the rule that keeps the arrow honest --------------------------------
+
+check("a wire that ends somewhere its inbound interface does not receive "
+      "is caught",
+      any("contradict the interface" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('{ iface: "if-place", from: "sys-portal", to: "sys-svc" }',
+                                '{ iface: "if-place", from: "sys-svc", to: "sys-portal" }'))))
+
+check("and one that starts somewhere its outbound interface does not send "
+      "from is caught",
+      any("contradict the interface" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('{ iface: "if-extract", from: "sys-svc", to: "sys-report" }',
+                                '{ iface: "if-extract", from: "sys-report", to: "sys-svc" }'))))
+
+check("an interface that does not say which way messages move is caught",
+      any("arrive through it" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('at: "sys-store", direction: "in",  ',
+                                'at: "sys-store", '))))
+
+check("a direction nobody recognises is caught",
+      any("it must be one of" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('direction: "in",  style: "query"',
+                                'direction: "both", style: "query"'))))
+
+# --- the requirement that can never be met --------------------------------
+
+check("a demand nothing on offer gives is caught",
+      any("can never be met" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('tag: "answer-now", why: "They are waiting."',
+                                'tag: "whole-period", why: "They are waiting."'))))
+
+check("a demand no interface anywhere gives is caught",
+      any("no interface gives it" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('gives: ["answer-now"]', 'gives: ["promptly"]'))))
+
+check("a capability nothing demands is caught",
+      any("demanded by nothing" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('gives: ["answer-now"] }',
+                                'gives: ["answer-now", "spare"] }'))))
+
+check("a requirement with nothing to carry it is caught",
+      any("offers no way of being carried" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('via: [ { iface: "if-place", from: "sys-portal", to: "sys-svc" } ]',
+                                "via: [ ]"))))
+
+check("a demand with no consequence is caught",
+      any("no ifMissing" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace(', ifMissing: "Nothing to show."', ""))))
+
+# --- the store that nobody owns -------------------------------------------
+
+check("a data store with no owner is caught",
+      any("names no owner" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('kind: "store",   owner: "sys-svc", ',
+                                'kind: "store", '))))
+
+check("an owner nobody declares is caught",
+      any("is owned by" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('owner: "sys-svc"', 'owner: "sys-svcs"'))))
+
+# --- geometry the router has no case for ----------------------------------
+
+check("two systems in the same row that are not side by side are caught",
+      any("not side by side" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('name: "Service", kind: "service", col: 1',
+                                'name: "Service", kind: "service", col: 2'))))
+
+check("a system with no cell is caught",
+      any("no cell" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY.replace('kind: "app",     col: 0, row: 0, ',
+                                'kind: "app", '))))
+
+# --- what the states name --------------------------------------------------
+
+check("a state opening a requirement nobody declares is caught",
+      any("a state opens" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY + '\n  open: ["req-nothing"],')))
+
+check("a state fixing a requirement nobody declares is caught",
+      any("a state fixes" in p for p in problems_from(
+          "integration-topology",
+          GOOD_TOPOLOGY + '\n  fixed: { "req-nothing": "if-place" },')))
+
+# --- the opt-out that has to be true --------------------------------------
+
+check("an activity declaring no graph cannot hide interfaces",
+      any("declare 'integration-topology'" in p for p in problems_from(
+          "none", '{ id: "if-place", at: "sys-svc" }')))
+
+# --- the opt-in constraints ------------------------------------------------
+# Absent means not wanted, not forgotten. A topology activity may truthfully
+# offer no shortcut into somebody else's store, nothing blocking, and no
+# interface shared by two requirements. One that TEACHES those asks here.
+
+check("a shortcut into another system's store is not required unless asked",
+      problems_from("integration-topology", NO_SHORTCUT) == [],
+      problems_from("integration-topology", NO_SHORTCUT))
+
+check("but a declared one is enforced",
+      any("requireDirectStoreOption" in p for p in problems_from(
+          "integration-topology",
+          "  requireDirectStoreOption: true,\n" + NO_SHORTCUT)))
+
+check("and a satisfied one passes",
+      problems_from("integration-topology",
+                    "  requireDirectStoreOption: true,\n" + GOOD_TOPOLOGY) == [],
+      problems_from("integration-topology",
+                    "  requireDirectStoreOption: true,\n" + GOOD_TOPOLOGY))
+
+check("a blocking option is enforced when it is declared",
+      any("requireBlockingOption" in p for p in problems_from(
+          "integration-topology",
+          "  requireBlockingOption: true,\n" +
+          GOOD_TOPOLOGY.replace('style: "api",   name: "Place"',
+                                'style: "queue", name: "Place"')
+          .replace('style: "query", name: "Tables"',
+                   'style: "file",  name: "Tables"'))))
+
+check("and passes where something blocking is offered",
+      problems_from("integration-topology",
+                    "  requireBlockingOption: true,\n" + GOOD_TOPOLOGY) == [])
+
+check("a shared interface is enforced when it is declared",
+      any("requireSharedInterface" in p for p in problems_from(
+          "integration-topology",
+          "  requireSharedInterface: true,\n" + GOOD_TOPOLOGY)))
+
+
 print("\n" + "=" * 68)
 print(f"  {PASSES} passed, {FAILURES} failed\n")
 sys.exit(1 if FAILURES else 0)

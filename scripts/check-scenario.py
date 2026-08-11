@@ -33,6 +33,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           key a receiver would deduplicate on
       runtime-placement   runtime zones, the components placed in them, and
                           what each component needs
+      integration-topology systems, the interfaces they publish, and the
+                          requirements a wire over one of them has to carry
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -1742,6 +1744,338 @@ def check_runtime_placement(text, where, problems):
             sorted(zones | components))
 
 
+# --- integration-topology --------------------------------------------------
+
+IFACE_ID_RE = re.compile(r'\bid\s*:\s*"(if-[^"]+)"')
+TOPO_SYS_ID_RE = re.compile(r'\bid\s*:\s*"(sys-[^"]+)"')
+TOPO_REQ_ID_RE = re.compile(r'\bid\s*:\s*"(req-[^"]+)"')
+TOPO_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:sys|if|req|std)-[^"]+)"')
+AT_RE = re.compile(r'\bat\s*:\s*"([^"]*)"')
+DIRECTION_RE = re.compile(r'\bdirection\s*:\s*"([^"]*)"')
+GIVES_RE = re.compile(r'\bgives\s*:\s*\[([^\]]*)\]')
+DEMAND_TAG_RE = re.compile(r'\btag\s*:\s*"([^"]+)"')
+VIA_ENTRY_RE = re.compile(
+    r'\{\s*iface\s*:\s*"([^"]+)"\s*,\s*from\s*:\s*"([^"]+)"\s*,\s*'
+    r'to\s*:\s*"([^"]+)"\s*\}')
+OWNER_RE = re.compile(r'\bowner\s*:\s*"([^"]*)"')
+STATE_FIXED_RE = re.compile(r'\bfixed\s*:\s*\{([^}]*)\}')
+STATE_OPEN_RE = re.compile(r'\bopen\s*:\s*\[([^\]]*)\]')
+REQ_STORE_SHORTCUT_RE = re.compile(r'requireDirectStoreOption\s*:\s*true')
+REQ_BLOCKING_RE = re.compile(r'requireBlockingOption\s*:\s*true')
+REQ_SHARED_RE = re.compile(r'requireSharedInterface\s*:\s*true')
+
+#: Which way messages move through an interface, and nothing else. A value
+#: outside this pair is a typo that silently reverses an arrow.
+IFACE_DIRECTIONS = ("in", "out")
+
+
+def topology_blocks(text):
+    """(id, chunk) for every system, interface, requirement and standing wire."""
+    marks = [(m.start(), m.group(1)) for m in TOPO_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for at, (start, ident) in enumerate(marks):
+        end = marks[at + 1][0] if at + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def check_integration_topology(text, where, problems):
+    """Systems, the interfaces they publish, and the wires a requirement allows.
+
+    For an activity that teaches a learner to WIRE an estate rather than pick
+    one mechanism. What a wire costs is computed from the wires that exist —
+    whose demands go unmet, what waits on what, which store is read past its
+    owner — so what this checks is that every wire the learner can draw is a
+    wire the estate can honestly describe.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A `via` entry naming an interface nobody publishes offers the learner a
+      control labelled with a raw id, and draws a wire from nothing. A demand
+      tag no interface gives makes a requirement unsatisfiable: the learner
+      tries every option, each is rejected, and the state never completes —
+      the worst defect this repository can ship, because it looks like working
+      software to everyone except the person stuck in it. A store with no
+      owner turns the direct-dependency finding into a crash or a silence.
+
+    THE SEMANTIC RULE, AND WHY IT IS STRUCTURAL
+      A wire's ends have to agree with the interface that carries it. An
+      inbound interface receives at the system that publishes it; an outbound
+      one sends from it. An activity whose data says otherwise draws an arrow
+      that contradicts the interface named on the same row, and the direction
+      is the one thing this shape of activity exists to teach.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Which interface is correct for any requirement. That is the learner's
+      judgement and the activity's teaching. Nor is it checked that every
+      interface is offered somewhere: a system may publish more than an
+      exercise uses, and an estate that only shows the interfaces it needs is
+      less honest than one that does not.
+    """
+    blocks = topology_blocks(text)
+    sys_blocks = [(i, c) for i, c in blocks if i.startswith("sys-")]
+    if_blocks = [(i, c) for i, c in blocks if i.startswith("if-")]
+    req_blocks = [(i, c) for i, c in blocks if i.startswith("req-")]
+    std_blocks = [(i, c) for i, c in blocks if i.startswith("std-")]
+
+    if not sys_blocks or not if_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'integration-topology' but "
+            f"defines no sys- or if- ids — the declaration or the content is "
+            f"wrong")
+        return None
+    if not req_blocks:
+        problems.append(
+            f"{where}: defines an estate and no req- ids — an activity that "
+            f"never asks for a wire teaches no wiring")
+        return None
+
+    # --- the systems -------------------------------------------------------
+    systems, kind_of, owner_of, cell_of = set(), {}, {}, {}
+    for ident, chunk in sys_blocks:
+        if ident in systems:
+            problems.append(f"{where}: two systems share the id {ident!r}")
+        systems.add(ident)
+        for field in ("name", "set", "kind", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        kind = re.search(r'\bkind\s*:\s*"([^"]+)"', chunk)
+        kind_of[ident] = kind.group(1) if kind else "?"
+        owner = OWNER_RE.search(chunk)
+        if owner:
+            owner_of[ident] = owner.group(1)
+        col = re.search(r"\bcol\s*:\s*(\d+)", chunk)
+        row = re.search(r"\brow\s*:\s*(\d+)", chunk)
+        if not col or not row:
+            problems.append(
+                f"{where}: {ident} has no cell — a system with no place on "
+                f"the grid cannot be drawn, and its wires cannot be routed")
+        else:
+            cell_of[ident] = (int(col.group(1)), int(row.group(1)))
+
+    for ident in sorted(systems):
+        # A store belongs to somebody. The direct-dependency finding is
+        # computed from that owner, so a store without one silently stops
+        # being the thing the activity is about.
+        if kind_of.get(ident) == "store" and ident not in owner_of:
+            problems.append(
+                f"{where}: {ident} is a data store and names no owner — "
+                f"reaching past an owner cannot be computed without one")
+        if ident in owner_of and owner_of[ident] not in systems:
+            problems.append(
+                f"{where}: {ident} is owned by {owner_of[ident]!r}, which is "
+                f"not a system")
+
+    # --- the interfaces ----------------------------------------------------
+    interfaces, at_of, gives_of = set(), {}, {}
+    for ident, chunk in if_blocks:
+        if ident in interfaces:
+            problems.append(f"{where}: two interfaces share the id {ident!r}")
+        interfaces.add(ident)
+        for field in ("name", "style", "note"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        at = AT_RE.search(chunk)
+        if not at:
+            problems.append(
+                f"{where}: {ident} does not say which system publishes it")
+        else:
+            at_of[ident] = at.group(1)
+            if at.group(1) not in systems:
+                problems.append(
+                    f"{where}: {ident} is published at {at.group(1)!r}, which "
+                    f"is not a system")
+        direction = DIRECTION_RE.search(chunk)
+        if not direction:
+            problems.append(
+                f"{where}: {ident} does not say whether messages arrive "
+                f"through it or leave through it")
+        elif direction.group(1) not in IFACE_DIRECTIONS:
+            problems.append(
+                f"{where}: {ident} has direction {direction.group(1)!r}; it "
+                f"must be one of {', '.join(IFACE_DIRECTIONS)}")
+        found = GIVES_RE.search(chunk)
+        gives_of[ident] = set(STRING_IN_LIST_RE.findall(found.group(1))) \
+            if found else set()
+        if not gives_of[ident]:
+            problems.append(
+                f"{where}: {ident} gives nothing — no requirement could ever "
+                f"be met over it, and the learner is offered a dead choice")
+
+    # --- the standing wires ------------------------------------------------
+    for ident, chunk in std_blocks:
+        start = CONN_FROM_RE.search(chunk)
+        finish = CONN_TO_RE.search(chunk)
+        via = re.search(r'\biface\s*:\s*"([^"]+)"', chunk)
+        for label, found in (("from", start), ("to", finish)):
+            if not found:
+                problems.append(f"{where}: {ident} has no {label} end")
+            elif found.group(1) not in systems:
+                problems.append(
+                    f"{where}: {ident} runs {label} {found.group(1)!r}, which "
+                    f"is not a system")
+        if not via:
+            problems.append(
+                f"{where}: {ident} names no interface — a wire carried by "
+                f"nothing has no direction and no owner")
+        elif via.group(1) not in interfaces:
+            problems.append(
+                f"{where}: {ident} is carried by {via.group(1)!r}, which no "
+                f"system publishes")
+
+    # --- the requirements --------------------------------------------------
+    requirements, wanted, offered_anywhere = set(), set(), set()
+    for ident, chunk in req_blocks:
+        if ident in requirements:
+            problems.append(f"{where}: two requirements share the id {ident!r}")
+        requirements.add(ident)
+        for field in ("name", "set", "need"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+
+        tags = DEMAND_TAG_RE.findall(chunk)
+        wanted.update(tags)
+        if not tags:
+            problems.append(
+                f"{where}: {ident} demands nothing of the wire that carries "
+                f"it, so no choice the learner makes can ever be wrong")
+        for field in ("why", "ifMissing"):
+            if len(re.findall(rf"\b{field}\s*:", chunk)) < len(tags):
+                problems.append(
+                    f"{where}: {ident} has a demand with no {field} — an "
+                    f"unmet demand with no consequence reads as a wire being "
+                    f"fine")
+
+        entries = VIA_ENTRY_RE.findall(chunk)
+        if not entries:
+            problems.append(
+                f"{where}: {ident} offers no way of being carried — the "
+                f"learner is asked to choose from nothing")
+        met_by = set()
+        for iface, start_id, end_id in entries:
+            offered_anywhere.add(iface)
+            if iface not in interfaces:
+                problems.append(
+                    f"{where}: {ident} can be carried by {iface!r}, which no "
+                    f"system publishes — the control would carry a raw id")
+                continue
+            for label, side in (("from", start_id), ("to", end_id)):
+                if side not in systems:
+                    problems.append(
+                        f"{where}: {ident} over {iface} runs {label} {side!r}, "
+                        f"which is not a system")
+            if start_id == end_id:
+                problems.append(
+                    f"{where}: {ident} over {iface} runs from a system to "
+                    f"itself")
+            # THE RULE THAT MATTERS. See this function's docstring.
+            publisher = at_of.get(iface)
+            direction = None
+            for other, chunk2 in if_blocks:
+                if other == iface:
+                    found = DIRECTION_RE.search(chunk2)
+                    direction = found.group(1) if found else None
+            if publisher and direction == "in" and end_id != publisher:
+                problems.append(
+                    f"{where}: {ident} over {iface} ends at {end_id!r}, and "
+                    f"{iface} receives at {publisher!r} — the arrow would "
+                    f"contradict the interface named beside it")
+            if publisher and direction == "out" and start_id != publisher:
+                problems.append(
+                    f"{where}: {ident} over {iface} starts at {start_id!r}, "
+                    f"and {iface} sends from {publisher!r} — the arrow would "
+                    f"contradict the interface named beside it")
+            # Routing is only defined for cells that are side by side, one
+            # above the other, or one row apart. Anything else would be drawn
+            # through a system.
+            here, there = cell_of.get(start_id), cell_of.get(end_id)
+            if here and there:
+                across = abs(here[0] - there[0])
+                down = abs(here[1] - there[1])
+                if down == 0 and across != 1:
+                    problems.append(
+                        f"{where}: {ident} over {iface} joins two systems in "
+                        f"the same row that are not side by side — the "
+                        f"connector would be drawn through whatever sits "
+                        f"between them")
+                elif down > 1:
+                    problems.append(
+                        f"{where}: {ident} over {iface} joins two systems "
+                        f"more than one row apart, and the router has no case "
+                        f"for it")
+            met_by |= gives_of.get(iface, set())
+
+        for tag in sorted(set(tags) - met_by):
+            problems.append(
+                f"{where}: {ident} demands {tag!r} and nothing it offers gives "
+                f"it — the requirement can never be met and the state can "
+                f"never be completed")
+
+    offered = set()
+    for tags in gives_of.values():
+        offered |= tags
+    for tag in sorted(wanted - offered):
+        problems.append(
+            f"{where}: {tag!r} is demanded and no interface gives it")
+    for tag in sorted(offered - wanted):
+        problems.append(
+            f"{where}: {tag!r} is given by an interface and demanded by "
+            f"nothing — it is a column of the comparison nobody reads")
+
+    # --- what the states name ----------------------------------------------
+    for match in STATE_FIXED_RE.finditer(text):
+        for ident in re.findall(r'"((?:req|if)-[^"]+)"', match.group(1)):
+            if ident not in requirements and ident not in interfaces:
+                problems.append(
+                    f"{where}: a state fixes {ident!r}, which nothing declares")
+    for match in STATE_OPEN_RE.finditer(text):
+        for ident in STRING_IN_LIST_RE.findall(match.group(1)):
+            if ident not in requirements:
+                problems.append(
+                    f"{where}: a state opens {ident!r}, and no requirement "
+                    f"declares it")
+
+    # --- the opt-ins, which are this activity's teaching held as data ------
+    if REQ_STORE_SHORTCUT_RE.search(text):
+        shortcut = False
+        for ident, chunk in req_blocks:
+            for iface, start_id, end_id in VIA_ENTRY_RE.findall(chunk):
+                if kind_of.get(end_id) == "store" and \
+                        owner_of.get(end_id) != start_id:
+                    shortcut = True
+        if not shortcut:
+            problems.append(
+                f"{where}: declares requireDirectStoreOption and no "
+                f"requirement can be carried into a store somebody else owns "
+                f"— the cost of a direct dependency could only be asserted")
+
+    if REQ_BLOCKING_RE.search(text):
+        blocking = {i for i, c in if_blocks
+                    if re.search(r'\bstyle\s*:\s*"(?:api|query)"', c)}
+        if not any(iface in blocking for iface in offered_anywhere):
+            problems.append(
+                f"{where}: declares requireBlockingOption and no requirement "
+                f"offers a blocking interface — no chain of waiting could "
+                f"ever be built")
+
+    if REQ_SHARED_RE.search(text):
+        carried = {}
+        for ident, chunk in req_blocks:
+            for iface, _, _ in VIA_ENTRY_RE.findall(chunk):
+                carried.setdefault(iface, set()).add(ident)
+        if not any(len(who) > 1 for who in carried.values()):
+            problems.append(
+                f"{where}: declares requireSharedInterface and no interface "
+                f"is offered to two requirements — fan-out could only be "
+                f"asserted, never shown")
+
+    return ("integration-topology",
+            [(i, kind_of.get(i, "?"),
+              sorted({e for _, c in req_blocks
+                      for f, s, e in VIA_ENTRY_RE.findall(c) if s == i}))
+             for i in sorted(systems)],
+            sorted(systems | interfaces | requirements))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -1784,6 +2118,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines flow- or "
             f"leg- ids — declare 'trust-boundary' so the estate is actually "
             f"checked")
+    if IFACE_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines if- ids — "
+            f"declare 'integration-topology' so the wires are actually "
+            f"checked")
     if (NODE_ID_RE.search(text) or CONN_ID_RE.search(text)
             or INST_ID_RE.search(text)):
         problems.append(
@@ -1804,6 +2143,7 @@ CHECKERS = {
     "trust-boundary": check_trust_boundary,
     "message-delivery": check_message_delivery,
     "runtime-placement": check_runtime_placement,
+    "integration-topology": check_integration_topology,
     "none": check_none,
 }
 

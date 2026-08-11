@@ -68,11 +68,13 @@ REQUIRED_METADATA = (
 #:   message-delivery    messages, the arrivals that carry them, and the key
 #:                       a receiver would recognise
 #:   runtime-placement   runtime zones, components, and what each needs
+#:   integration-topology systems, the interfaces they publish, and the
+#:                       requirements a wire over one of them has to carry
 #:   none                no traversable graph; 'reason' must say why
 SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
                   "request-trace", "pattern-fit", "identity-flow",
                   "deployment-view", "trust-boundary", "message-delivery",
-                  "runtime-placement", "none")
+                  "runtime-placement", "integration-topology", "none")
 
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")
