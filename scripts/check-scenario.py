@@ -39,6 +39,8 @@ WHICH CHECK RUNS IS DECLARED, NOT GUESSED
                           how it updates, and the readers of it
       latency-waterfall   segments in a call tree, the timeout each caller
                           waits, and the recorded requests drawn through them
+      platform-fit        zones either side of a platform boundary, and the
+                          requirements judged against them
       none                no traversable graph; the reason is recorded
 
 This reads copy.js with regular expressions rather than executing it. That is
@@ -2649,6 +2651,282 @@ def check_latency_waterfall(text, where, problems):
             sorted(known | known_readings))
 
 
+# --- platform-fit ----------------------------------------------------------
+
+PZONE_ID_RE = re.compile(r'\bid\s*:\s*"(zone-[^"]+)"')
+PREQ_ID_RE = re.compile(r'\bid\s*:\s*"(req-[^"]+)"')
+PLATFORM_ANY_ID_RE = re.compile(r'\bid\s*:\s*"((?:zone|req)-[^"]+)"')
+SIDE_RE = re.compile(r'\bside\s*:\s*"([^"]+)"')
+ZONE_BLOCK_RE = re.compile(r'"(zone-[^"]+)"\s*:\s*\{([^}]*)\}')
+SENTENCE_KEY_RE = re.compile(r"\b([a-z]+)\s*:\s*\"")
+CHANGE_REQ_RE = re.compile(r'\brequirement\s*:\s*"(req-[^"]+)"')
+CHANGE_FIELD_RE = re.compile(r'\bfield\s*:\s*"([^"]+)"')
+STATE_PLACE_RE = re.compile(r"\bplace\s*:\s*\{([^}]*)\}")
+REQ_OFFER_RE = re.compile(r"\boffer\s*:\s*\[([^\]]*)\]")
+REQ_IN_LIST_RE = re.compile(r'"(req-[^"]+)"')
+REQ_SHIPPED_RE = re.compile(r"requireShippedRequirement\s*:\s*true")
+REQ_UNSEAMED_RE = re.compile(r"requireUnseamedRequirement\s*:\s*true")
+REQ_OUTSIDE_RE = re.compile(r"requireOutsideRequirement\s*:\s*true")
+
+#: The four facts a requirement is judged on. A missing one is not a default;
+#: it is a verdict computed from `undefined`.
+PLATFORM_FACTS = ("shipped", "seam", "belongs", "clock")
+
+#: The zones this checker knows how to judge. The activity may name them
+#: whatever it likes in learner copy; the ids carry the meaning.
+PLATFORM_ZONES = ("zone-configure", "zone-extend", "zone-externalise")
+
+
+def platform_blocks(text):
+    """(id, chunk) for every zone and every requirement, in order."""
+    marks = [(m.start(), m.group(1)) for m in PLATFORM_ANY_ID_RE.finditer(text)]
+    blocks = []
+    for at, (start, ident) in enumerate(marks):
+        end = marks[at + 1][0] if at + 1 < len(marks) else len(text)
+        blocks.append((ident, text[start:end]))
+    return blocks
+
+
+def platform_verdict(facts, zone):
+    """What a placement IS, from the four facts. Mirrors activity.js.
+
+    Duplicated on purpose. The activity derives this to draw the page; this
+    derives it to prove that every result it can reach has a sentence
+    attached to it and that every requirement has exactly one sound answer.
+    """
+    if zone == "zone-configure":
+        return "sound" if facts["shipped"] else "cannot"
+    if zone == "zone-extend":
+        if facts["shipped"] or not facts["belongs"]:
+            return "misplaced"
+        if not facts["seam"]:
+            return "unsupported"
+        return "defensible" if facts["clock"] else "sound"
+    if facts["shipped"]:
+        return "misplaced"
+    if facts["belongs"] and facts["seam"] and not facts["clock"]:
+        return "defensible"
+    return "sound"
+
+
+def check_platform_fit(text, where, problems):
+    """Zones in depth order, and requirements judged against them.
+
+    For an activity that teaches where a requirement of a bought platform
+    belongs. Every verdict is derived from four declared facts, so what this
+    checks is that the facts are all there, that every verdict the derivation
+    can reach has a sentence attached to it, and that every requirement has
+    exactly one defensible answer.
+
+    THE SILENT FAILURES THIS EXISTS FOR
+      A missing fact is not a default. `belongs` left off does not mean no;
+      it means the comparison runs against `undefined`, quietly takes the
+      false branch, and the activity teaches the opposite of what was meant
+      with nothing on screen looking wrong. A verdict the derivation can
+      reach with no sentence written for it renders `undefined` where the
+      explanation should be. And a requirement with NO sound zone is a state
+      the learner cannot complete, with nothing saying why.
+
+    THE SEMANTIC RULE, AND WHY IT IS STRUCTURAL
+      Exactly one zone lies outside the platform boundary, and at least one
+      inside it. A cutaway with everything on one side is not a cutaway, and
+      the boundary — which is the whole subject — would not be drawn at all.
+
+    WHAT IS DELIBERATELY NOT CHECKED HERE
+      Whether any particular requirement's four facts are true of any real
+      product. They are the activity's invented case, and the rename test is
+      what keeps them honest.
+    """
+    blocks = platform_blocks(text)
+    zone_blocks = [(i, c) for i, c in blocks if i.startswith("zone-")]
+    req_blocks = [(i, c) for i, c in blocks if i.startswith("req-")]
+
+    if not zone_blocks:
+        problems.append(
+            f"{where}: declares scenario type 'platform-fit' but defines no "
+            f"zone- ids — the declaration or the content is wrong")
+        return None
+    if not req_blocks:
+        problems.append(
+            f"{where}: defines zones and no req- ids — there would be nothing "
+            f"to place in any of them")
+        return None
+
+    # --- the zones ---------------------------------------------------------
+    zones, side_of = [], {}
+    for ident, chunk in zone_blocks:
+        if ident in zones:
+            problems.append(f"{where}: two zones share the id {ident!r}")
+        zones.append(ident)
+        for field in ("name", "what", "support", "upgrade"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        side = SIDE_RE.search(chunk)
+        if not side:
+            problems.append(
+                f"{where}: {ident} does not say which side of the boundary it "
+                f"is on")
+        elif side.group(1) not in ("inside", "outside"):
+            problems.append(
+                f"{where}: {ident} is on side {side.group(1)!r}; it must be "
+                f"'inside' or 'outside'")
+        else:
+            side_of[ident] = side.group(1)
+
+    outside = [i for i in zones if side_of.get(i) == "outside"]
+    inside = [i for i in zones if side_of.get(i) == "inside"]
+    if len(outside) != 1 or not inside:
+        problems.append(
+            f"{where}: {len(outside)} zones are outside the platform and "
+            f"{len(inside)} are inside — a cutaway needs one boundary with "
+            f"something on each side of it")
+
+    for missing in sorted(set(PLATFORM_ZONES) - set(zones)):
+        problems.append(
+            f"{where}: no zone declares the id {missing!r}, which the verdict "
+            f"rules are written against")
+
+    # --- the requirements --------------------------------------------------
+    known = set(zones)
+    requirements, facts_of = [], {}
+    for ident, chunk in req_blocks:
+        if ident in requirements:
+            problems.append(f"{where}: two requirements share the id {ident!r}")
+        requirements.append(ident)
+        for field in ("name", "what"):
+            if not re.search(rf'\b{field}\s*:\s*"', chunk):
+                problems.append(f"{where}: {ident} has no {field}")
+        facts, complete = {}, True
+        for name in PLATFORM_FACTS:
+            found = re.search(rf"\b{name}\s*:\s*(true|false)", chunk)
+            if not found:
+                problems.append(
+                    f"{where}: {ident} does not declare {name} — the verdict "
+                    f"would be worked out from a fact nobody stated")
+                complete = False
+            else:
+                facts[name] = found.group(1) == "true"
+        if complete:
+            facts_of[ident] = facts
+
+    # --- every verdict the rules can reach has a sentence -------------------
+    def sentences(section):
+        at = text.find(section + ": {")
+        if at == -1:
+            problems.append(
+                f"{where}: no {section} block — every placement would be "
+                f"explained by nothing at all")
+            return {}
+        chunk = text[at:]
+        out = {}
+        for found in ZONE_BLOCK_RE.finditer(chunk):
+            if found.group(1) not in out:
+                out[found.group(1)] = set(
+                    SENTENCE_KEY_RE.findall(found.group(2)))
+        return out
+
+    said = sentences("verdicts")
+    ran = sentences("release")
+
+    wanted = {}
+    for ident, facts in facts_of.items():
+        for zone in zones:
+            if zone not in PLATFORM_ZONES:
+                continue
+            wanted.setdefault(zone, set()).add(platform_verdict(facts, zone))
+    # The one fact that changes reaches verdicts nothing else does.
+    change = CHANGE_REQ_RE.search(text)
+    field = CHANGE_FIELD_RE.search(text)
+    if change and field:
+        if change.group(1) not in facts_of:
+            problems.append(
+                f"{where}: the change names {change.group(1)}, which no "
+                f"requirement defines")
+        elif field.group(1) not in PLATFORM_FACTS:
+            problems.append(
+                f"{where}: the change rewrites {field.group(1)!r}, which is "
+                f"not one of the four facts a verdict is worked out from")
+        else:
+            after = dict(facts_of[change.group(1)])
+            after[field.group(1)] = not after[field.group(1)]
+            for zone in zones:
+                if zone in PLATFORM_ZONES:
+                    wanted.setdefault(zone, set()).add(
+                        platform_verdict(after, zone))
+
+    for zone in sorted(wanted):
+        for verdict in sorted(wanted[zone]):
+            if verdict not in said.get(zone, set()):
+                problems.append(
+                    f"{where}: a requirement placed in {zone} can be "
+                    f"{verdict!r} and no verdict sentence is written for it")
+            if verdict not in ran.get(zone, set()):
+                problems.append(
+                    f"{where}: a requirement placed in {zone} can be "
+                    f"{verdict!r} and nothing says what the release does to it")
+
+    # --- every requirement has exactly one defensible answer ----------------
+    for ident in sorted(facts_of):
+        sound = [z for z in zones if z in PLATFORM_ZONES
+                 and platform_verdict(facts_of[ident], z) == "sound"]
+        if len(sound) != 1:
+            problems.append(
+                f"{where}: {ident} has {len(sound)} defensible zones "
+                f"({', '.join(sound) or 'none'}) — a step asking for one "
+                f"could never be completed, or could be completed two ways "
+                f"with nothing telling them apart")
+
+    for zone in sorted(z for z in zones if z in PLATFORM_ZONES):
+        if not any(platform_verdict(f, zone) == "sound"
+                   for f in facts_of.values()):
+            problems.append(
+                f"{where}: no requirement is defensible in {zone} — the zone "
+                f"would be on the board and never be an answer")
+
+    # --- what the states point at -------------------------------------------
+    for chunk in STATE_PLACE_RE.findall(text):
+        for named, zone in re.findall(r'"(req-[^"]+)"\s*:\s*"(zone-[^"]+)"',
+                                      chunk):
+            if named not in requirements:
+                problems.append(
+                    f"{where}: a state places {named}, which no requirement "
+                    f"defines")
+            if zone not in known:
+                problems.append(
+                    f"{where}: a state places something in {zone}, which no "
+                    f"zone defines")
+    for chunk in REQ_OFFER_RE.findall(text):
+        for named in REQ_IN_LIST_RE.findall(chunk):
+            if named not in requirements:
+                problems.append(
+                    f"{where}: a state offers {named}, which no requirement "
+                    f"defines")
+
+    # --- the opt-ins ---------------------------------------------------------
+    if REQ_SHIPPED_RE.search(text) and not any(
+            f["shipped"] for f in facts_of.values()):
+        problems.append(
+            f"{where}: declares requireShippedRequirement and nothing the "
+            f"platform already ships — configuring could only ever be the "
+            f"wrong answer")
+    if REQ_UNSEAMED_RE.search(text) and not any(
+            f["belongs"] and not f["seam"] for f in facts_of.values()):
+        problems.append(
+            f"{where}: declares requireUnseamedRequirement and every "
+            f"requirement of the platform's own subject has a seam — "
+            f"unsupported customisation could only be warned about")
+    if REQ_OUTSIDE_RE.search(text) and not any(
+            not f["belongs"] for f in facts_of.values()):
+        problems.append(
+            f"{where}: declares requireOutsideRequirement and every "
+            f"requirement is the platform's own subject — externalising "
+            f"could never be a positive answer")
+
+    return ("platform-fit",
+            [(i, side_of.get(i, "?"), []) for i in zones],
+            sorted(set(zones) | set(requirements)))
+
+
 def check_none(text, where, problems):
     """An opt-out has to be true. A graph hiding behind 'none' is an error."""
     if QUESTION_ID_RE.search(text):
@@ -2700,6 +2978,11 @@ def check_none(text, where, problems):
             f"{where}: declares scenario type 'none' but defines if- ids — "
             f"declare 'integration-topology' so the wires are actually "
             f"checked")
+    if PZONE_ID_RE.search(text) or PREQ_ID_RE.search(text):
+        problems.append(
+            f"{where}: declares scenario type 'none' but defines zone- or "
+            f"req- ids — declare 'platform-fit' so the placements are "
+            f"actually checked")
     if SEG_ID_RE.search(text) or READING_ID_RE.search(text):
         problems.append(
             f"{where}: declares scenario type 'none' but defines seg- or "
@@ -2728,6 +3011,7 @@ CHECKERS = {
     "integration-topology": check_integration_topology,
     "data-freshness": check_data_freshness,
     "latency-waterfall": check_latency_waterfall,
+    "platform-fit": check_platform_fit,
     "none": check_none,
 }
 

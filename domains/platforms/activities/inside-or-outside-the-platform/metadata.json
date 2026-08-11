@@ -1,0 +1,50 @@
+{
+  "id": "inside-or-outside-the-platform",
+  "title": "Inside or outside the platform?",
+  "domain": "platforms",
+  "slug": "inside-or-outside-the-platform",
+  "summary": "Seven things a bought case platform is asked to do, and three places each could be built: in its settings, on a published extension point, or in a service of your own outside it. Put one past the seam, run the vendor's next release over the board, and watch it overwritten.",
+  "learningObjectives": [
+    "Tell configuration, a supported extension and an external service apart, and say what each costs.",
+    "Read four facts about a requirement and say which of the three places they argue for.",
+    "Recognise a change made past a published extension point, and what the next release does to it.",
+    "Explain why building something outside a platform is not automatically the safer answer.",
+    "Use the platform boundary as a constraint: who supports what is on each side, and who upgrades it.",
+    "Explain why can be built inside is not the same as should be built inside."
+  ],
+  "topics": [
+    "configuration, extension and customisation",
+    "platform boundaries",
+    "vendor support and published extension points",
+    "upgrade consequences of deep customisation",
+    "lifecycle mismatch between a requirement and a release cycle",
+    "when to externalise, and what externalising costs"
+  ],
+  "interactionTypes": [
+    "a cutaway through a bought platform, built from ordinary HTML rather than a drawing",
+    "requirement cards moved between three nested zones by labelled control",
+    "a card placed past the seam marked with a torn lower edge and named in words",
+    "running the vendor's next release over whatever is on the board",
+    "one fact about one requirement changing, and the answer moving with it",
+    "computed verdicts from four declared facts rather than authored per placement",
+    "selected-item readout beside the cutaway",
+    "worked example with reducing support",
+    "unscored retrieval check",
+    "artefact export"
+  ],
+  "estimatedMinutes": 15,
+  "difficulty": "Advanced",
+  "status": "draft",
+  "version": "0.1.0",
+  "lastUpdated": "2026-08-11",
+  "artefact": {
+    "name": "Inside, at the seam, or outside",
+    "description": "Markdown: every requirement the learner placed and then read for themselves, with where they put it, what that placement is and what the vendor's next release does to it; the four questions to ask of anything a platform is asked to do; the four things this does not settle; and three lines about a platform of their own. Nothing the learner did not produce is in it: a requirement placed as a worked example is not recorded unless they read it, a requirement moved elsewhere drops out again until the new placement is read, and a blank field is dropped. The note states on its face that the platform is invented, that cost, licensing and exit are absent, and that nothing in it is advice about any real product.",
+    "format": "markdown"
+  },
+  "accessibilityNotes": "The cutaway is ordinary HTML and nothing on the board is aria-hidden, so there is no drawing to keep a text equivalent in step with: the representation is already the text. That also means there is no second layout for narrow screens and nothing is withdrawn at any width — the bands stack, the cards wrap, and the type stays at its own size at 320px because it was never scaled into a viewBox. Depth is carried four ways at once: the boundary rule between the zone outside the platform and the two inside it, the words Your estate above it and The vendor's product below it, an indent on the two bands the vendor writes, and an Inside or Outside line in the readout for whichever zone is selected. Every control is a real button: the zone headings, the requirement cards, the three move controls on each card, the release control and the one that changes a fact all respond to Enter and Space, so the whole activity is operable from the keyboard, and there is no drag, no hover-only affordance and no pointer requirement anywhere. Moving a card rebuilds the board, and the focus is put back on the control that was pressed. Nothing is carried by colour: a placement states what it is in words (Defensible, Defensible at a price, It would work and it is the wrong place, Unsupported, There is nothing to configure), a change made past the published seam carries a torn dashed lower edge and also the words \"Past the seam, in what the vendor owns\", what the release did is a sentence on the card, and a block that asks is marked with the word TASK before it is an edge. A forced-colours block redraws every border, edge and label with system colour keywords. Nothing on the page is ever a disabled form control: the bench is absent once everything it offered has been placed, the release control is absent on steps with nothing to run it over, and the control that changes a fact exists only on the step that changes one. The layout is a single column until 62rem and every grid child may shrink, so the page is usable at 320px and at 400% zoom. Focus moves to the panel heading on each state change, to the task list once the worked example has run, and to the continue control when a step is complete. A polite live region carries one message per action: where a requirement was placed, that the release ran, that the fact changed, and what was selected. There is no motion to reduce: a card moves when it is moved, and nothing on the page moves on its own.",
+  "modelNotes": "Nothing here is measured or simulated, and no real product is described. The platform is fixed data: three zones, seven requirements and one change. Each requirement declares four facts — whether the platform already ships it, whether the vendor publishes an extension point that reaches it, whether the subject is the platform's own cases or something wider, and whether it changes far faster than the platform is released — and every verdict on the page is derived from the pair (requirement, zone) rather than authored against a placement. Configuring is sound if the platform ships it and otherwise there is nothing to configure at all. Extending is misplaced if the platform already ships it or if the subject is wider than the platform, unsupported if it is the platform's subject and no published seam reaches it, defensible if it changes far faster than the release cycle, and sound otherwise. Externalising is misplaced if the platform already ships it, defensible if a seam already reached it and it moves no faster than the platform, and sound otherwise. What the next release does to a placement is derived from the same pair. Three simplifications are deliberate and are named in the recap and the teaching notes. The four facts are given, where in practice they come from a vendor's documentation and from trying it. Cost is absent: licences, seats, integration effort and the people to run an external service would all move a borderline case. And exit is absent: what leaving the platform would cost is a different subject. The rename test holds throughout — nothing on the page needs knowing any vendor's product, and no product, vendor or menu is named.",
+  "scenario": {
+    "type": "platform-fit"
+  }
+}

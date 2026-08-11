@@ -1543,6 +1543,166 @@ check("and a satisfied one passes",
                     "  requireTimeoutReading: true,\n" + GOOD_WATERFALL) == [])
 
 
+# --- platform-fit ----------------------------------------------------------
+# Three zones either side of one boundary, and three requirements: one the
+# platform ships, one of its own subject with no seam, and one whose subject
+# is wider. Deliberately not the shape any activity ships: it exists to be
+# broken one field at a time.
+
+GOOD_PLATFORM = """
+  zones: [
+    { id: "zone-externalise", name: "Externalise", side: "outside", what: "Beside it.", support: "Yours.",  upgrade: "Yours." },
+    { id: "zone-extend",      name: "Extend",      side: "inside",  what: "At a seam.", support: "Theirs.", upgrade: "Theirs." },
+    { id: "zone-configure",   name: "Configure",   side: "inside",  what: "Settings.", support: "Theirs.", upgrade: "Theirs." }
+  ],
+
+  requirements: [
+    { id: "req-ship",    name: "Priorities", what: "Three levels.",  shipped: true,  seam: true,  belongs: true,  clock: false },
+    { id: "req-noseam",  name: "Audit",      what: "Every change.",  shipped: false, seam: false, belongs: true,  clock: false },
+    { id: "req-outside", name: "Board pack", what: "Wider than it.", shipped: false, seam: false, belongs: false, clock: false },
+    { id: "req-seam",    name: "Routing",    what: "By contract.",   shipped: false, seam: true,  belongs: true,  clock: false }
+  ],
+
+  change: { requirement: "req-seam", field: "clock", to: true, label: "It moves weekly.", note: "Nothing else." },
+
+  verdicts: {
+    "zone-configure":   { sound: "Shipped.", cannot: "Nothing to change." },
+    "zone-extend":      { sound: "At the seam.", defensible: "It moves faster.", misplaced: "Wrong place.", unsupported: "No seam." },
+    "zone-externalise": { sound: "Outside.", defensible: "At a price.", misplaced: "Twice." }
+  },
+
+  release: {
+    "zone-configure":   { sound: "Survives.", cannot: "Nothing to upgrade." },
+    "zone-extend":      { sound: "Re-test.", defensible: "Re-test.", misplaced: "Gated.", unsupported: "Overwritten." },
+    "zone-externalise": { sound: "Untouched.", defensible: "Untouched.", misplaced: "Untouched." }
+  },
+"""
+
+
+print("\n=== platform-fit ====================================================")
+
+check("a sound platform graph passes",
+      problems_from("platform-fit", GOOD_PLATFORM) == [],
+      problems_from("platform-fit", GOOD_PLATFORM))
+
+# --- the fact that was never stated ---------------------------------------
+# THE ONE THAT TEACHES THE OPPOSITE OF WHAT WAS MEANT.
+
+check("a requirement missing one of the four facts is caught",
+      any("worked out from a fact nobody stated" in p for p in problems_from(
+          "platform-fit", GOOD_PLATFORM.replace("belongs: false, ", ""))))
+
+check("a verdict the rules can reach with no sentence is caught",
+      any("no verdict sentence is written for it" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM.replace('unsupported: "No seam." ', ""))))
+
+check("and one with no release line is caught",
+      any("nothing says what the release does to it" in p
+          for p in problems_from(
+              "platform-fit",
+              GOOD_PLATFORM.replace('unsupported: "Overwritten." ', ""))))
+
+# --- the boundary that is not a boundary -----------------------------------
+
+check("every zone on one side of the boundary is caught",
+      any("one boundary with something on each side" in p
+          for p in problems_from(
+              "platform-fit",
+              GOOD_PLATFORM.replace('side: "outside"', 'side: "inside"'))))
+
+check("a side nobody recognises is caught",
+      any("it must be 'inside' or 'outside'" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM.replace('side: "outside"', 'side: "beside"'))))
+
+check("a zone with no side at all is caught",
+      any("which side of the boundary" in p for p in problems_from(
+          "platform-fit", GOOD_PLATFORM.replace('side: "inside",  ', "", 1))))
+
+check("a missing zone the verdict rules are written against is caught",
+      any("the verdict rules are written against" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM.replace('id: "zone-extend"', 'id: "zone-embed"'))))
+
+# --- the requirement no step could ever complete ----------------------------
+
+# The rules give every set of four facts exactly one sound zone, so this can
+# only fire when a zone the rules judge against is missing or renamed — which
+# is precisely when a step becomes uncompletable with nothing saying why.
+check("a requirement whose only defensible zone is not on the board is caught",
+      any("defensible zones" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM.replace('id: "zone-extend"', 'id: "zone-embed"'))))
+
+check("a zone that is never the answer to anything is caught",
+      any("never be an answer" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM.replace(
+              'shipped: true,  seam: true,  belongs: true,  clock: false }',
+              'shipped: false, seam: true,  belongs: true,  clock: false }'))))
+
+# --- what the change and the states point at --------------------------------
+
+check("a change naming a requirement nobody defines is caught",
+      any("the change names" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM.replace('requirement: "req-seam", field:',
+                                'requirement: "req-none", field:'))))
+
+check("a change rewriting something that is not one of the four is caught",
+      any("not one of the four facts" in p for p in problems_from(
+          "platform-fit", GOOD_PLATFORM.replace('field: "clock"',
+                                                'field: "urgency"'))))
+
+check("a state placing a requirement nobody defines is caught",
+      any("a state places" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM + '\n  place: { "req-nobody": "zone-extend" },')))
+
+check("a state placing something in a zone nobody defines is caught",
+      any("which no zone defines" in p for p in problems_from(
+          "platform-fit",
+          GOOD_PLATFORM + '\n  place: { "req-ship": "zone-nowhere" },')))
+
+check("a state offering a requirement nobody defines is caught",
+      any("a state offers" in p for p in problems_from(
+          "platform-fit", GOOD_PLATFORM + '\n  offer: ["req-nobody"],')))
+
+# --- the opt-out that has to be true ---------------------------------------
+
+check("an activity declaring no graph cannot hide zones",
+      any("declare 'platform-fit'" in p for p in problems_from(
+          "none", '{ id: "zone-configure", name: "Configure" }')))
+
+# --- the opt-in constraints -------------------------------------------------
+
+check("something the platform ships is enforced when it is declared",
+      any("requireShippedRequirement" in p for p in problems_from(
+          "platform-fit",
+          "  requireShippedRequirement: true,\n" +
+          GOOD_PLATFORM.replace("shipped: true, ", "shipped: false,"))))
+
+check("and a satisfied one passes",
+      problems_from("platform-fit",
+                    "  requireShippedRequirement: true,\n"
+                    + GOOD_PLATFORM) == [])
+
+check("something with no seam is enforced when it is declared",
+      any("requireUnseamedRequirement" in p for p in problems_from(
+          "platform-fit",
+          "  requireUnseamedRequirement: true,\n" +
+          GOOD_PLATFORM.replace(
+              'shipped: false, seam: false, belongs: true,  clock: false }',
+              'shipped: false, seam: true,  belongs: true,  clock: false }'))))
+
+check("something outside the platform's subject is enforced when declared",
+      any("requireOutsideRequirement" in p for p in problems_from(
+          "platform-fit",
+          "  requireOutsideRequirement: true,\n" +
+          GOOD_PLATFORM.replace("belongs: false", "belongs: true"))))
+
+
 print("\n" + "=" * 68)
 print(f"  {PASSES} passed, {FAILURES} failed\n")
 sys.exit(1 if FAILURES else 0)
