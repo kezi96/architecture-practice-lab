@@ -25,5 +25,13 @@ loop/.run/
 # whose whole purpose is to ignore the publishing rule.
 preview/
 
+# The public beta deployment artefact: scripts/build-site.py. This is what
+# GitHub Actions uploads to Pages, and it is rebuilt from scratch on every
+# run, so committing it would only create a second copy of the site that
+# nothing keeps in step. The build is deterministic — the same commit
+# produces the same artefact locally and in CI — which is what makes leaving
+# it out of the repository safe.
+_site/
+
 # Nothing else. There is no other build output to ignore: generated files are
 # committed on purpose, so they can be reviewed in a diff and opened directly.

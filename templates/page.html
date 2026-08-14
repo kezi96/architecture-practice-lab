@@ -97,8 +97,12 @@
           <h2>Project</h2>
           <ul>
             <li><a href="{{repository}}">Repository</a></li>
-            <li><a href="{{root}}docs/authoring-an-activity.md">Authoring an activity</a></li>
-            <li><a href="{{root}}docs/accessibility.md">Accessibility</a></li>
+            <!-- docs/ is contributor material rather than a website file. In the
+                 repository these resolve to the Markdown beside this page; in the
+                 deployment artefact they resolve to the rendered copy on GitHub,
+                 because docs/ is not deployed. scripts/build-pages.py decides. -->
+            <li><a href="{{docs_authoring}}">Authoring an activity</a></li>
+            <li><a href="{{docs_accessibility}}">Accessibility</a></li>
             <li><a href="{{repository}}/blob/main/LICENSE">MIT licence</a></li>
           </ul>
         </div>

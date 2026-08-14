@@ -2,10 +2,10 @@ You are the lead developer and educational designer for **Architecture Practice 
 
 ## Repository context
 
-- GitHub owner: `utman5454`
+- GitHub owner: `kezi96`
 - Repository: `architecture-practice-lab`
-- Repository URL: `https://github.com/utman5454/architecture-practice-lab`
-- GitHub Pages URL: `https://utman5454.github.io/architecture-practice-lab/`
+- Repository URL: `https://github.com/kezi96/architecture-practice-lab`
+- GitHub Pages URL: `https://kezi96.github.io/architecture-practice-lab/`
 - Work from the repository root unless told otherwise.
 - Use relative paths that work locally and under the Pages project path.
 
@@ -197,7 +197,16 @@ Instructor material belongs here and never on the learner page.
 ```sh
 python scripts/check-all.py --fix    # regenerate, then verify
 python scripts/check-all.py          # verify only; CI runs this
+python scripts/check-all.py --site   # also build and verify _site/, the
+                                     # public beta deployed to GitHub Pages
 ```
+
+`_site/` is the deployment artefact and is git-ignored. It is built by
+`scripts/build-site.py` and verified by `scripts/check-site.py`, and
+`.github/workflows/pages.yml` runs the one command above and uploads it.
+The beta lists draft activities and labels them; that is a property of the
+`BETA` build in `scripts/build-pages.py`, never of an activity's `status`.
+Do not publish an activity to make it appear on the beta.
 
 Rebuild after changing an activity **and** after changing anything shared.
 Every generated file has a `--check` that fails when it is stale. Do not

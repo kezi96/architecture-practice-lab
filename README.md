@@ -73,7 +73,7 @@ type or choose is stored or transmitted.
 There is no install step, no `npm install` and nothing to compile.
 
 ```sh
-git clone https://github.com/utman5454/architecture-practice-lab.git
+git clone https://github.com/kezi96/architecture-practice-lab.git
 cd architecture-practice-lab
 ```
 
@@ -107,6 +107,40 @@ same activity pages the site would link to. Open `preview/index.html`.
 second catalogue, and does not relax the publishing rule — it is a set of
 listings that ignores it, locally, on purpose.
 
+### The public beta, and how it is deployed
+
+The site published at
+<https://kezi96.github.io/architecture-practice-lab/> is a **public beta**.
+Eighteen of the nineteen activities are still `draft`, and the beta lists them
+so that they can be used and commented on before they are finished. Each one
+is labelled Draft on its card and on its own page.
+
+No status was changed to make that happen. Listing unpublished work is a
+property of the *build*, declared once in `scripts/build-pages.py` as `BETA`
+beside `SITE` and `REVIEW`. The committed site build still lists published
+activities only, and `metadata.json` still says `draft`.
+
+```sh
+python scripts/check-all.py --site    # every check, then build and verify _site/
+```
+
+That is the whole deployment. `.github/workflows/pages.yml` runs exactly that
+one command and uploads `_site/` — it contains no build logic of its own, so
+what you check locally is what deploys.
+
+`_site/` holds the website and nothing else: no `scripts/`, no `loop/`, no
+`docs/`, no tests, no `metadata.json`, no teaching notes. Nothing lists what
+to include. `scripts/build-site.py` generates the pages, then copies every
+file those pages actually reference, transitively, and *refuses* to copy
+anything from a development directory — so a page that started referring to
+internal material fails the build instead of publishing it.
+
+`scripts/check-site.py` then checks the artefact as a browser would: home page
+at the root, every domain reachable, every activity reachable, drafts
+labelled, no development material present, every reference relative and
+resolving inside the artefact. That last one matters because the site is
+served from `/architecture-practice-lab/` and never from a domain root.
+
 ---
 
 ## How the repository is put together
@@ -121,6 +155,8 @@ data/domains.json          THE taxonomy — the only place domains are named
 data/catalogue.json        GENERATED from the per-activity metadata
 templates/page.html        the site chrome, once
 scripts/                   build and check scripts, all with --check
+scripts/build-site.py      the deployment artefact — _site/, git-ignored
+.github/workflows/         CI, and the GitHub Pages deployment
 domains/<domain>/activities/<slug>/    an activity
 examples/reference-activity/           a build fixture, not content
 ```

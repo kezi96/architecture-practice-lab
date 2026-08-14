@@ -4,6 +4,7 @@
     python scripts/build-pages.py
     python scripts/build-pages.py --check
     python scripts/build-pages.py --preview
+    python scripts/build-pages.py --beta        (scripts/build-site.py runs this)
 
 What is generated:
 
@@ -14,8 +15,10 @@ What is generated:
     preview/index.html                             --preview only
     preview/domains/<domain>/index.html            --preview only
 
-THE PUBLIC SITE AND THE REVIEW BUILD
-    Only `published` activities are listed on the public site. That is one
+    _site/**                                       --beta only
+
+THREE BUILDS, ONE PUBLISHING RULE
+    Only `published` activities are listed on the SITE build. That is one
     rule, in aplbuild.activities_in, and this script never works around it.
 
     But an activity's page is generated whatever its status, so during
@@ -28,6 +31,17 @@ THE PUBLIC SITE AND THE REVIEW BUILD
     site would link to. Nothing is duplicated, no status is changed, and the
     directory is never deployed, so the publishing rule holds without the
     reviewer having to fight it.
+
+    --beta writes the public beta into _site/: the same widening, but as a
+    whole self-contained site rather than a set of extra listings, because
+    that is what gets uploaded to GitHub Pages. It is git-ignored too. Again
+    no status changes: `drafts` is a property of the BUILD, never of the
+    activity, so there is exactly one place — SITE, REVIEW and BETA, below —
+    where the answer to "does this list unpublished work?" is written down.
+
+    The three differ ONLY in the fields of a Build. Anything that reads
+    `if preview` somewhere else is a bug waiting to happen, which is why the
+    boolean was replaced by this object.
 
 An activity author writes `activity.html`, which is the contents of <main>
 and nothing else. This script wraps it in the shared chrome. So the header,
@@ -54,6 +68,7 @@ Two properties worth knowing:
 
 import argparse
 import datetime
+import pathlib
 import sys
 
 import aplbuild as apl
@@ -63,39 +78,115 @@ import aplbuild as apl
 #: from a home page, without that work being published to do so.
 PREVIEW_DIR = apl.REPO / "preview"
 
+#: Where the public beta deployment artefact is written. Ignored by git and
+#: rebuilt from scratch by scripts/build-site.py, which is what GitHub Actions
+#: uploads to Pages.
+DIST_DIR = apl.REPO / "_site"
+
 #: Review pages are local, but a stray copy on a server should still not be
-#: indexed alongside the real one.
+#: indexed alongside the real one. The beta IS the published site, so it does
+#: not carry this.
 NOINDEX = '  <meta name="robots" content="noindex, nofollow">'
+
+
+# ---------------------------------------------------------------------------
+# The three builds
+# ---------------------------------------------------------------------------
+
+class Build:
+    """One of the three builds this script can produce.
+
+    Every difference between them is a field here, and nothing else in this
+    file asks which build it is by name. That is the point: "does this list
+    unpublished work?" has one answer per build, written once.
+
+    key             'site', 'review' or 'beta', for messages
+    out             where pages are written
+    root_home       relative path from the home page back to `out`
+    root_domain     relative path from a domain page back to `out`
+    drafts          list activities that are not published
+    badges          'none', 'drafts' or 'all' — which cards carry a status badge
+    preview_links   address other pages inside preview/ rather than at the root
+    noindex         ask search engines not to index
+    banner          None, 'review' or 'beta'
+    external_docs   send footer docs links to the repository on GitHub rather
+                    than to the Markdown beside the page, for builds that do
+                    not ship docs/
+    """
+
+    def __init__(self, key, out, *, root_home, root_domain, drafts, badges,
+                 preview_links, noindex, banner, external_docs):
+        self.key = key
+        self.out = out
+        self.root_home = root_home
+        self.root_domain = root_domain
+        self.drafts = drafts
+        self.badges = badges
+        self.preview_links = preview_links
+        self.noindex = noindex
+        self.banner = banner
+        self.external_docs = external_docs
+
+    @property
+    def head_extra(self):
+        return NOINDEX if self.noindex else ""
+
+
+#: The committed public site. Published activities only — this is the one that
+#: honours the publishing rule, and it is the one in the repository.
+SITE = Build(
+    "site", apl.REPO, root_home="", root_domain="../../", drafts=False,
+    badges="none", preview_links=False, noindex=False, banner=None,
+    external_docs=False)
+
+#: The local review build in preview/. Nested one level inside the repository,
+#: hence the deeper roots.
+REVIEW = Build(
+    "review", PREVIEW_DIR, root_home="../", root_domain="../../../",
+    drafts=True, badges="all", preview_links=True, noindex=True,
+    banner="review", external_docs=False)
+
+#: The public beta artefact in _site/. Mirrors the site's shape exactly, so
+#: its roots are the site's roots; it lists drafts and labels them.
+BETA = Build(
+    "beta", DIST_DIR, root_home="", root_domain="../../", drafts=True,
+    badges="drafts", preview_links=False, noindex=False, banner="beta",
+    external_docs=True)
 
 
 # ---------------------------------------------------------------------------
 # Shared fragments
 # ---------------------------------------------------------------------------
 
-def count_line(listed, preview):
+def count_line(listed, build):
     """The derived count under an 'Activities' heading."""
     if not listed:
         return ""
     drafts = sum(1 for a in listed if not a.published)
     sentence = f"{activity_count(len(listed))} in this domain."
-    if preview and drafts:
-        sentence += (f" {apl.number_word(drafts).capitalize()} still in draft, "
-                     "listed here because this is the review build.")
+    if build.drafts and drafts:
+        if build.banner == "beta":
+            sentence += (f" {apl.number_word(drafts).capitalize()} still in "
+                         "draft, and labelled as such on the card.")
+        else:
+            sentence += (f" {apl.number_word(drafts).capitalize()} still in "
+                         "draft, listed here because this is the review build.")
     return f'\n          <p class="prose">{sentence}</p>'
 
 
-def review_banner(preview, listed, domain=None):
-    """The banner that says, on every review page, that this is not the site.
+def banner(build, listed, domain=None):
+    """The block that says which build a page belongs to.
 
     Stated in words at the top of the page rather than implied by a colour or
-    a URL, because the whole hazard of a review build is somebody reading a
-    draft and believing it shipped.
+    a URL, because the hazard of any draft-inclusive build is somebody reading
+    unfinished work and believing it shipped. The review build says it loudly;
+    the beta says it once, quietly, and lets the per-card labels do the rest.
     """
-    if not preview:
-        return ""
     drafts = sum(1 for a in listed if not a.published)
-    where = "this domain" if domain else "the repository"
-    return f"""
+
+    if build.banner == "review":
+        where = "this domain" if domain else "the repository"
+        return f"""
     <section class="section">
       <div class="container">
         <div class="placeholder">
@@ -110,11 +201,46 @@ def review_banner(preview, listed, domain=None):
     </section>
 """
 
-def home_href(root, preview):
-    return f"{root}preview/index.html" if preview else f"{root}index.html"
+    if build.banner == "beta" and drafts:
+        where = "here" if domain else "on this site"
+        return f"""
+    <section class="section">
+      <div class="container">
+        <p><span class="badge"><span class="badge__dot" aria-hidden="true"></span>Public beta</span></p>
+        <p class="text-muted">{apl.number_word(drafts).capitalize()} of the activities {where} are
+          still in draft. They are complete and usable; their wording and worked
+          examples may still change. Each one is marked Draft where it appears.</p>
+      </div>
+    </section>
+"""
+
+    return ""
 
 
-def domain_href(root, slug, preview):
+def draft_note(activity, build):
+    """The label at the top of a draft activity's own page.
+
+    A badge and one sentence. The word 'Draft' carries the meaning; the dot is
+    decorative and hidden, so nothing here depends on colour.
+    """
+    if not (build.banner == "beta" and not activity.published):
+        return ""
+    return """
+    <div class="section">
+      <div class="container">
+        <p><span class="badge"><span class="badge__dot" aria-hidden="true"></span>Draft — public beta</span></p>
+        <p class="text-muted">This activity is complete and usable, but still under
+          review. Its wording and worked examples may still change.</p>
+      </div>
+    </div>
+"""
+
+
+def home_href(root, build):
+    return f"{root}preview/index.html" if build.preview_links else f"{root}index.html"
+
+
+def domain_href(root, slug, build):
     """Where a domain link goes.
 
     Written once, because every link into a domain — navigation, footer, home
@@ -123,15 +249,28 @@ def domain_href(root, slug, preview):
     the reviewer back out of the review build at the first click, which is
     exactly the failure this function exists to make impossible.
     """
-    if preview:
+    if build.preview_links:
         return f"{root}preview/domains/{slug}/index.html"
     return f"{root}domains/{slug}/index.html"
 
 
-def nav(root, current, preview=False):
+def docs_href(root, name, build):
+    """A footer link into docs/.
+
+    docs/ is contributor material, so the deployment artefact does not carry
+    it. Rather than leave a dead link, a build that does not ship docs/ points
+    at the rendered copy on GitHub — which is also the better read, because a
+    server handing a browser a .md file offers a download rather than a page.
+    """
+    if build.external_docs:
+        return f"{apl.site()['repository']}/blob/main/docs/{name}"
+    return f"{root}docs/{name}"
+
+
+def nav(root, current, build):
     """Main navigation. `current` is a domain slug, 'home', or None."""
-    items = [(home_href(root, preview), 'Home', 'home')]
-    items += [(domain_href(root, d['slug'], preview), d['shortName'], d['slug'])
+    items = [(home_href(root, build), 'Home', 'home')]
+    items += [(domain_href(root, d['slug'], build), d['shortName'], d['slug'])
               for d in apl.domains()]
 
     lines = []
@@ -143,9 +282,9 @@ def nav(root, current, preview=False):
     return "\n".join(lines)
 
 
-def footer_domains(root, preview=False):
+def footer_domains(root, build):
     return "\n".join(
-        f'            <li><a href="{domain_href(root, d["slug"], preview)}">'
+        f'            <li><a href="{domain_href(root, d["slug"], build)}">'
         f'{apl.escape(d["name"])}</a></li>'
         for d in apl.domains())
 
@@ -163,13 +302,20 @@ def breadcrumbs(trail):
 
 
 def page(*, path, title, description, canonical_path, root, current,
-         main, trail=(), head_extra="", body_scripts="", og_type="website",
-         preview=False):
+         main, build, trail=(), head_extra="", body_scripts="",
+         og_type="website"):
     cfg = apl.site()
+    # The build contributes its own <head> lines — currently only noindex —
+    # so no caller has to remember to ask for them.
+    head_extra = "\n".join(x for x in (build.head_extra, head_extra) if x)
     return apl.render(apl.template("page.html"), {
+        # Named relative to the build's own root, so a page in the deployment
+        # artefact points at the activity folder it came from rather than at
+        # its own copy under _site/.
         "generated_banner": apl.GENERATED_BANNER.format(
-            source="templates/page.html + " + apl.rel(path).replace("index.html",
-                                                                    "").rstrip("/")
+            source="templates/page.html + "
+                   + pathlib.Path(path).relative_to(build.out).as_posix()
+                   .replace("index.html", "").rstrip("/")
             or "data/"),
         "title": apl.escape(title),
         "og_title": apl.escape(title.split(" — ")[0]),
@@ -184,11 +330,13 @@ def page(*, path, title, description, canonical_path, root, current,
             "take to work."),
         "repository": cfg["repository"],
         "root": root,
-        "home": home_href(root, preview),
-        "nav": nav(root, current, preview),
+        "home": home_href(root, build),
+        "nav": nav(root, current, build),
         "breadcrumbs": breadcrumbs(trail),
         "main": main,
-        "footer_domains": footer_domains(root, preview),
+        "footer_domains": footer_domains(root, build),
+        "docs_authoring": docs_href(root, "authoring-an-activity.md", build),
+        "docs_accessibility": docs_href(root, "accessibility.md", build),
         "head_extra": head_extra,
         "body_scripts": body_scripts,
         "year": datetime.date.today().year,
@@ -210,29 +358,29 @@ def activity_count(count):
     return "1 activity" if count == 1 else f"{count} activities"
 
 
-def domain_card(domain, root, listed, preview=False):
+def domain_card(domain, root, listed, build):
     """A card on the home page. `listed` is the activities it links to."""
     if listed:
         availability = activity_count(len(listed))
-    elif preview:
+    elif build.drafts:
         availability = "No activities yet"
     else:
         availability = "In preparation"
 
     drafts = sum(1 for a in listed if not a.published)
-    draft_note = f"<span>{drafts} in draft</span>" if preview and drafts else ""
+    draft_count = f"<span>{drafts} in draft</span>" if build.drafts and drafts else ""
 
-    href = domain_href(root, domain['slug'], preview)
+    href = domain_href(root, domain['slug'], build)
     return f"""            <li class="card domain--{domain['slug']}">
               <p class="card__eyebrow">{apl.escape(domain['shortName'])}</p>
               <h3 class="card__title"><a href="{href}">{apl.escape(domain['name'])}</a></h3>
               <p class="card__summary">{apl.escape(domain['summary'])}</p>
               <p class="card__question">{apl.escape(domain['practiceQuestion'])}</p>
-              <p class="card__meta"><span>{availability}</span>{draft_note}<span>Artefact: {apl.escape(domain['artefact'])}</span></p>
+              <p class="card__meta"><span>{availability}</span>{draft_count}<span>Artefact: {apl.escape(domain['artefact'])}</span></p>
             </li>"""
 
 
-def activity_card(activity, domain, root="", preview=False):
+def activity_card(activity, domain, root, build):
     """A card on a domain landing page.
 
     On the public site the href is `activities/<slug>/`, not `<slug>/`. The
@@ -246,17 +394,21 @@ def activity_card(activity, domain, root="", preview=False):
     on the one generated index.html: a draft has no second copy of itself.
     """
     meta = activity.meta
-    if preview:
+    if build.preview_links:
         href = (f"{root}domains/{apl.escape(domain['slug'])}/activities/"
                 f"{apl.escape(meta['slug'])}/index.html")
     else:
         href = f"activities/{apl.escape(meta['slug'])}/index.html"
 
-    # Status is named in words, never carried by colour, and shown only in the
-    # review build — the public site lists published activities and nothing
-    # else, so a badge there would read "Published" on every card.
+    # Status is named in words and never carried by colour. The site lists
+    # published activities and nothing else, so a badge there would read
+    # "Published" on every card; the beta labels only what is not published,
+    # for the same reason; the review build labels everything, because a
+    # reviewer is looking at statuses.
+    show = build.badges == "all" or (build.badges == "drafts"
+                                     and not activity.published)
     badge = ""
-    if preview:
+    if show:
         badge = ('\n              <p><span class="badge">'
                  '<span class="badge__dot" aria-hidden="true"></span>'
                  f'{apl.escape(meta["status"].capitalize())}</span></p>')
@@ -273,13 +425,13 @@ def activity_card(activity, domain, root="", preview=False):
 # The three page kinds
 # ---------------------------------------------------------------------------
 
-def home(all_activities, preview=False):
+def home(all_activities, build):
     cfg = apl.site()
-    root = "../" if preview else ""
+    root = build.root_home
 
     groups = apl.domain_groups()
     listings = {d["slug"]: apl.activities_in(d["slug"], all_activities,
-                                             include_unpublished=preview)
+                                             include_unpublished=build.drafts)
                 for group in groups for d in group["domains"]}
     promise = "\n".join(f'            <li>{apl.escape(step)}</li>'
                         for step in cfg["identity"]["promise"])
@@ -295,7 +447,7 @@ def home(all_activities, preview=False):
     for index, group in enumerate(groups):
         members = group["domains"]
         group_cards = "\n".join(
-            domain_card(d, root, listings[d["slug"]], preview) for d in members)
+            domain_card(d, root, listings[d["slug"]], build) for d in members)
         opening = (f"{apl.counted(len(members), group['countNoun'])}. "
                    if group.get("countNoun") else "")
         # The first block keeps #domains: it is what every breadcrumb and the
@@ -317,7 +469,7 @@ def home(all_activities, preview=False):
 """)
     domain_sections = "".join(blocks)
 
-    main = f"""{review_banner(preview, listed_everywhere)}
+    main = f"""{banner(build, listed_everywhere)}
     <section class="section" aria-labelledby="page-heading">
       <div class="container">
         <p class="hero__eyebrow" style="color: var(--colour-accent)">Architecture, practised</p>
@@ -356,31 +508,30 @@ def home(all_activities, preview=False):
     </section>
 """
     return page(
-        path=(PREVIEW_DIR / "index.html") if preview else (apl.REPO / "index.html"),
-        title=(f"Review — {cfg['name']}" if preview
+        path=build.out / "index.html",
+        title=(f"Review — {cfg['name']}" if build.banner == "review"
                else f"{cfg['name']} — {cfg['tagline']}"),
         description=cfg["description"],
         canonical_path="",
         root=root,
         current="home",
         main=main,
-        head_extra=NOINDEX if preview else "",
-        preview=preview,
+        build=build,
     )
 
 
-def domain_page(domain, all_activities, preview=False):
+def domain_page(domain, all_activities, build):
     cfg = apl.site()
     listed = apl.activities_in(domain["slug"], all_activities,
-                               include_unpublished=preview)
-    root = "../../../" if preview else "../../"
+                               include_unpublished=build.drafts)
+    root = build.root_domain
 
     if listed:
         body = ('        <ul class="card-grid">\n'
-                + "\n".join(activity_card(a, domain, root, preview)
+                + "\n".join(activity_card(a, domain, root, build)
                             for a in listed)
                 + "\n        </ul>")
-    elif preview:
+    elif build.drafts:
         # Genuinely nothing, rather than nothing that has been published. The
         # distinction matters here: an empty domain page in the review build
         # otherwise looks like the filtering bug it exists to work around.
@@ -400,7 +551,7 @@ def domain_page(domain, all_activities, preview=False):
             produces is {apl.escape(domain['artefact'].lower())}</p>
         </div>"""
 
-    main = f"""{review_banner(preview, listed, domain)}
+    main = f"""{banner(build, listed, domain)}
     <section class="section domain--{domain['slug']}" aria-labelledby="page-heading">
       <div class="container">
         <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">{apl.escape(domain['shortName'])}</p>
@@ -412,32 +563,31 @@ def domain_page(domain, all_activities, preview=False):
     <section class="section section--tinted" aria-labelledby="activities-heading">
       <div class="container">
         <div class="section__header">
-          <h2 id="activities-heading">Activities</h2>{count_line(listed, preview)}
+          <h2 id="activities-heading">Activities</h2>{count_line(listed, build)}
         </div>
 {body}
       </div>
     </section>
 """
-    home_page = home_href(root, preview)
+    home_page = home_href(root, build)
     return page(
-        path=((PREVIEW_DIR / "domains" / domain["slug"] / "index.html") if preview
-              else apl.REPO / "domains" / domain["slug"] / "index.html"),
-        title=(f"Review: {domain['name']} — {cfg['name']}" if preview
+        path=build.out / "domains" / domain["slug"] / "index.html",
+        title=(f"Review: {domain['name']} — {cfg['name']}"
+               if build.banner == "review"
                else f"{domain['name']} — {cfg['name']}"),
         description=domain["summary"],
         canonical_path=f"domains/{domain['slug']}/",
         root=root,
         current=domain["slug"],
         main=main,
+        build=build,
         trail=[(home_page, "Home"),
                (f"{home_page}#domains", "Domains"),
                (None, domain["name"])],
-        head_extra=NOINDEX if preview else "",
-        preview=preview,
     )
 
 
-def activity_page(activity, domain):
+def activity_page(activity, domain, build):
     cfg = apl.site()
     root = apl.to_root(activity.dir)
     fragment = activity.fragment
@@ -494,14 +644,17 @@ def activity_page(activity, domain):
 """
 
     canonical = f"domains/{domain['slug']}/activities/{activity.slug}/"
+    # An activity page has the same depth in every build, because the beta
+    # mirrors the site's shape exactly. Only the output root differs.
     return page(
-        path=activity.page,
+        path=build.out / apl.rel(activity.page),
         title=f"{activity.meta['title']} — {cfg['name']}",
         description=activity.meta["summary"],
         canonical_path=canonical,
         root=root,
         current=domain["slug"],
-        main=body.rstrip("\n") + "\n" + utilities,
+        main=draft_note(activity, build) + body.rstrip("\n") + "\n" + utilities,
+        build=build,
         trail=[(f"{root}index.html", "Home"),
                (f"{root}index.html#domains", "Domains"),
                (f"{root}domains/{domain['slug']}/index.html", domain["name"]),
@@ -514,6 +667,28 @@ def activity_page(activity, domain):
 
 # ---------------------------------------------------------------------------
 
+def listing_pages(found, build, result):
+    """The home page and one page per domain, for any build."""
+    result.emit(build.out / "index.html", home(found, build))
+    for domain in apl.domains():
+        result.emit(build.out / "domains" / domain["slug"] / "index.html",
+                    domain_page(domain, found, build))
+
+
+def activity_pages(found, build, result):
+    """One page per non-reference activity, for any build.
+
+    A reference activity exercises the export pipeline and is not part of the
+    site, so it gets no page and no listing.
+    """
+    by_slug = apl.domain_map()
+    for activity in found:
+        if activity.status == "reference":
+            continue
+        result.emit(build.out / apl.rel(activity.page),
+                    activity_page(activity, by_slug[activity.domain], build))
+
+
 def build_preview(found):
     """Write the local review build: a home page and one page per domain.
 
@@ -524,11 +699,23 @@ def build_preview(found):
     catalogue, and no status anywhere is changed to produce it.
     """
     result = apl.Result(check=False)
-    result.emit(PREVIEW_DIR / "index.html", home(found, preview=True))
-    for domain in apl.domains():
-        result.emit(PREVIEW_DIR / "domains" / domain["slug"] / "index.html",
-                    domain_page(domain, found, preview=True))
+    listing_pages(found, REVIEW, result)
     return result.finish("review build (preview/, not committed)")
+
+
+def build_beta(found):
+    """Write every page of the public beta into _site/.
+
+    Unlike the review build this does need its own activity pages, because
+    _site/ is a whole site rather than a set of extra listings beside one:
+    nothing outside it is deployed, and a draft page carries a label the
+    committed page does not. scripts/build-site.py calls this and then copies
+    the stylesheets, scripts and per-activity assets in beside it.
+    """
+    result = apl.Result(check=False)
+    listing_pages(found, BETA, result)
+    activity_pages(found, BETA, result)
+    return result.finish("public beta pages (_site/, not committed)")
 
 
 def main():
@@ -538,33 +725,29 @@ def main():
         "--preview", action="store_true",
         help="also write the local review build to preview/, which lists "
              "draft activities as well as published ones")
+    parser.add_argument(
+        "--beta", action="store_true",
+        help="also write the public beta pages to _site/. Normally reached "
+             "through scripts/build-site.py, which also copies the assets in "
+             "beside them")
     args = parser.parse_args()
 
     result = apl.Result(args.check)
     found = apl.activities()
-    by_slug = apl.domain_map()
 
-    result.emit(apl.REPO / "index.html", home(found))
-
-    for domain in apl.domains():
-        result.emit(apl.REPO / "domains" / domain["slug"] / "index.html",
-                    domain_page(domain, found))
-
-    for activity in found:
-        if activity.status == "reference":
-            # A reference activity exercises the export pipeline and is not
-            # part of the site, so it gets no page and no listing.
-            continue
-        result.emit(activity.page, activity_page(activity, by_slug[activity.domain]))
+    listing_pages(found, SITE, result)
+    activity_pages(found, SITE, result)
 
     status = result.finish("pages")
 
-    # The review build is written but never checked, because it is never
-    # committed: there is nothing for it to be stale against. It is written
-    # under --check too, so that `--check --preview` can refresh the review
-    # build without rewriting — and so silently un-staleing — the site.
+    # Neither extra build is ever checked, because neither is ever committed:
+    # there is nothing for them to be stale against. Both are written under
+    # --check too, so that `--check --beta` can refresh the artefact without
+    # rewriting — and so silently un-staleing — the committed site.
     if args.preview:
         status = build_preview(found) or status
+    if args.beta:
+        status = build_beta(found) or status
 
     return status
 

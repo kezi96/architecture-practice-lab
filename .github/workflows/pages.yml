@@ -1,0 +1,79 @@
+name: pages
+
+# Publishes the public beta to GitHub Pages.
+#
+# WHAT IS DEPLOYED
+#   _site/, built by scripts/build-site.py. That is the website and nothing
+#   else: no scripts/, no loop/, no docs/, no tests, no metadata, no teaching
+#   notes. The builder derives what to include from what the generated pages
+#   actually reference, so the artefact stays clean without a hand-maintained
+#   list, and refuses to copy anything from a development directory.
+#
+# WHY THERE IS NO BUILD LOGIC HERE
+#   The whole deployment is one command — `python scripts/check-all.py --site`
+#   — and it is the same command a person runs locally. A workflow that knew
+#   how to build the site would be a second source of truth for what the site
+#   is, and it would only be exercised on the branch it deploys from.
+#
+#   That command runs every existing check first, so a repository that would
+#   fail CI never reaches the deploy job.
+#
+# THE PUBLISHED SITE IS A BETA
+#   Eighteen of the nineteen activities are still `draft` in their
+#   metadata.json and are not changed by this. They are listed because
+#   scripts/build-pages.py has a BETA build that lists unpublished work and
+#   labels it; the committed site build still lists published work only.
+#
+# SETTINGS
+#   Repository Settings -> Pages -> Build and deployment -> Source must be
+#   "GitHub Actions". Nothing else needs configuring: no branch, no folder,
+#   and no .nojekyll, because actions/deploy-pages serves the uploaded
+#   artefact as static files and never runs Jekyll over it.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time, and never cancel one in flight: a cancelled
+# deploy can leave the live site mid-swap.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # No dependencies to install. Everything is the standard library.
+      # This runs every check in the repository AND builds and validates the
+      # deployment artefact, in that order.
+      - name: Check the repository, then build and validate _site/
+        run: python scripts/check-all.py --site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

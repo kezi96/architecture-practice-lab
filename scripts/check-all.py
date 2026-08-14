@@ -3,6 +3,8 @@
 
     python scripts/check-all.py          # verify; writes nothing; CI runs this
     python scripts/check-all.py --fix    # regenerate everything, then verify
+    python scripts/check-all.py --site   # also build and verify _site/, the
+                                         # public beta deployment artefact
 
 One command, so that "did I remember to rebuild?" is never a question anybody
 has to answer from memory. This is what .github/workflows/checks.yml runs.
@@ -78,6 +80,11 @@ def main():
                              "which lists draft activities as well as "
                              "published ones. Never checked and never "
                              "committed; see scripts/build-pages.py")
+    parser.add_argument("--site", action="store_true",
+                        help="also build the public beta deployment artefact "
+                             "into _site/ and verify it. This is the exact "
+                             "command .github/workflows/pages.yml runs, so "
+                             "what deploys is what you checked")
     args = parser.parse_args()
 
     if args.fix:
@@ -110,6 +117,21 @@ def main():
         if run(script, check_args):
             failed.append(label)
 
+    # Last, and only once everything else is green: there is no point
+    # validating a deployment artefact built from a repository that does not
+    # pass its own checks. The artefact is rebuilt from scratch each time, so
+    # this is a build and a check together rather than a --check on something
+    # committed — nothing about _site/ is committed.
+    if args.site and not failed:
+        print("\nBuilding and checking the deployment artefact\n" + "-" * 60)
+        print("\n> build-site.py --quiet")
+        if run("build-site.py", ["--quiet"]):
+            failed.append("deployment artefact (build)")
+        else:
+            print("\n> check-site.py")
+            if run("check-site.py", []):
+                failed.append("deployment artefact")
+
     print("\n" + "=" * 60)
     if failed:
         print(f"FAILED: {', '.join(failed)}")
@@ -118,7 +140,9 @@ def main():
                   "python scripts/check-all.py --fix")
         return 1
 
-    print(f"All {len(STEPS)} checks passed.")
+    extra = " The deployment artefact in _site/ is ready to upload." \
+        if args.site else ""
+    print(f"All {len(STEPS)} checks passed.{extra}")
     return 0
 
 

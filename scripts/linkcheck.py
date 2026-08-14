@@ -3,6 +3,7 @@
 
     python scripts/linkcheck.py
     python scripts/linkcheck.py --show-external
+    python scripts/linkcheck.py --root _site
 
 This is the check the reference project never had. Seventy-five pages, each
 four directories deep, every reference relative and hand-maintained: a broken
@@ -24,9 +25,16 @@ What is not checked
 
 Generated pages are checked like any other, which is the point: a template
 that emits a wrong path breaks every page at once, and this catches it once.
+
+--root checks some other tree the same way, resolving references against
+that tree's root rather than the repository's. scripts/check-site.py uses it
+on the deployment artefact, so the artefact is checked as the self-contained
+site it has to be — a reference that only resolves because the repository
+happens to be around it is exactly the defect worth finding before a deploy.
 """
 
 import argparse
+import pathlib
 import re
 import sys
 
@@ -34,12 +42,17 @@ import aplbuild as apl
 
 REPO = apl.REPO
 
-#: Directories that never contain checkable sources.
+#: Directories, relative to whichever root is being checked, that never
+#: contain checkable sources.
 SKIP_DIRS = {
     ".git", ".github", "node_modules", "__pycache__",
     # Templates carry {{placeholders}} rather than paths. The pages generated
     # from them are checked instead, which is the thing that actually ships.
     "templates",
+    # Build outputs, neither committed nor part of the repository's own link
+    # graph. preview/ is the local review build; _site/ is the deployment
+    # artefact, which is checked on its own terms with --root.
+    "preview", "_site",
 }
 
 #: An exported activity inlines the shared scripts, and their comments contain
@@ -57,11 +70,13 @@ IGNORED_SCHEMES = ("http://", "https://", "mailto:", "data:", "tel:",
                    "javascript:")
 
 
-def sources():
-    for path in sorted(REPO.rglob("*")):
+def sources(root):
+    for path in sorted(root.rglob("*")):
         if not path.is_file():
             continue
-        if any(part in SKIP_DIRS for part in path.parts):
+        # Relative to the root being checked, so that a root whose own name is
+        # in SKIP_DIRS — _site, say — does not skip everything inside it.
+        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
             continue
         if path.suffix.lower() in (".html", ".md"):
             yield path
@@ -78,7 +93,7 @@ def references(path, text):
             yield match.group(1), "markdown"
 
 
-def check_file(path, problems, external):
+def check_file(path, root, problems, external):
     text = path.read_text(encoding="utf-8", errors="replace")
     ids = set(ID_RE.findall(text))
     where = apl.rel(path)
@@ -113,6 +128,14 @@ def check_file(path, problems, external):
             continue
 
         resolved = (path.parent / target).resolve()
+        if not resolved.is_relative_to(root):
+            # Only reachable with --root: inside the repository the root is
+            # the repository. A deployment artefact that reaches outside
+            # itself resolves locally and 404s on the server.
+            problems.append(
+                f"{where}: {reference} escapes {apl.rel(root)} — it would "
+                "resolve here and not on the server")
+            continue
         if not resolved.exists():
             problems.append(f"{where}: {reference} -> missing {apl.rel(resolved)}")
             continue
@@ -132,13 +155,22 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--show-external", action="store_true",
                         help="list external links (never fetched)")
+    parser.add_argument("--root", default=None,
+                        help="check this tree instead of the repository, "
+                             "resolving references against it. Used by "
+                             "scripts/check-site.py on the deployment artefact")
     args = parser.parse_args()
+
+    root = pathlib.Path(args.root).resolve() if args.root else REPO
+    if not root.is_dir():
+        print(f"linkcheck: {args.root} is not a directory")
+        return 1
 
     problems, external = [], []
     count = 0
-    for path in sources():
+    for path in sources(root):
         count += 1
-        check_file(path, problems, external)
+        check_file(path, root, problems, external)
 
     if args.show_external and external:
         print(f"External links ({len(external)}, not fetched):")

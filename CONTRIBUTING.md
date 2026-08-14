@@ -11,7 +11,7 @@ first — the absence of a build chain is what makes these activities still work
 in ten years and work offline.
 
 ```sh
-git clone https://github.com/utman5454/architecture-practice-lab.git
+git clone https://github.com/kezi96/architecture-practice-lab.git
 cd architecture-practice-lab
 python scripts/check-all.py        # verify everything
 ```
