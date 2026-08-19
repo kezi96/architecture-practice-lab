@@ -67,6 +67,7 @@
       var bench = shell.$('[data-hook="bench"]');
       var benchLabel = shell.$('[data-hook="bench-label"]');
       var benchTitle = shell.$('[data-hook="bench-title"]');
+      var benchLead = shell.$('[data-hook="bench-lead"]');
       var benchList = shell.$('[data-hook="bench-list"]');
 
       var found = shell.$('[data-hook="found"]');
@@ -461,6 +462,7 @@
         }
         benchLabel.textContent = COPY.tasks.title;
         benchTitle.textContent = COPY.board.trayTitle;
+        benchLead.textContent = COPY.board.trayLead;
         clear(benchList);
         waiting.forEach(function (id) {
           benchList.appendChild(card(id, true));

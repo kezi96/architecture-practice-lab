@@ -88,8 +88,25 @@ SCENARIO_TYPES = ("question-evidence", "hop-graph", "attribute-authority",
 #: Values `status` may take. Only "published" reaches the site.
 STATUSES = ("planned", "in-progress", "draft", "published", "reference")
 
-#: Values `difficulty` may take.
+#: Values `difficulty` may take, in the order a learner is meant to meet
+#: them. The position here is the level's rank: activities_in() lists a
+#: domain's activities Foundational first and Advanced last, and the level
+#: badge on a card is drawn from the same index, so the order on the page and
+#: the mark on the card cannot disagree.
 DIFFICULTIES = ("Foundational", "Intermediate", "Advanced")
+
+#: One plain sentence per level, shown wherever the three are listed together
+#: so that a learner can tell what the words mean before choosing.
+DIFFICULTY_MEANING = {
+    "Foundational": "start here; nothing earlier is assumed",
+    "Intermediate": "builds on a Foundational activity in the same domain",
+    "Advanced": "brings several ideas together on one case",
+}
+
+
+def difficulty_rank(meta):
+    """0 for Foundational, 1 for Intermediate, 2 for Advanced."""
+    return DIFFICULTIES.index(meta["difficulty"])
 
 
 # ---------------------------------------------------------------------------
@@ -294,6 +311,14 @@ def activities_in(domain_slug, all_activities=None, include_unpublished=False):
     """
     source = all_activities if all_activities is not None else activities()
     listed = [a for a in source if a.domain == domain_slug]
+    # Foundational before Intermediate before Advanced; within a level an
+    # optional `sequence` in metadata.json, then shorter before longer, then
+    # slug so the order is stable. This is the order a learner is meant to
+    # work through, and it is the order the domain page, the catalogue and
+    # the previous/next links all use.
+    listed.sort(key=lambda a: (difficulty_rank(a.meta),
+                               a.meta.get("sequence", 999),
+                               a.meta["estimatedMinutes"], a.slug))
     if include_unpublished:
         return [a for a in listed if a.status != "reference"]
     return [a for a in listed if a.published]

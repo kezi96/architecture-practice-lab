@@ -120,15 +120,17 @@ var COPY = {
 
   /* Identity and context only. The orientation is state one's job. */
   lead:
-    "One customer, three systems, and the question of which copy to trust.",
+    "One customer is stored in three systems, and the copies disagree. " +
+    "Work out which system to trust for each fact.",
 
   objectives: {
     title: "What you will learn",
     lead: "By the end, you should be able to:",
     items: [
       "recognise when the same fact is stored in more than one system;",
-      "identify the authoritative source for a fact in an estate;",
-      "explain why authority can differ from one attribute to the next."
+      "identify which system is the authoritative source for a fact;",
+      "explain why the authoritative source can differ from one fact to " +
+      "the next."
     ]
   },
 
@@ -206,9 +208,11 @@ var COPY = {
       signal: null,
       title: "One customer, three records",
       body: [
-        "Maya Patel is one customer. Three systems in this estate store " +
-        "details about her, and their copies do not all agree.",
-        "Work out which system should be trusted for each fact."
+        "Maya Patel is one customer. Three systems in this estate (the set " +
+        "of systems this organisation runs) store details about her, and " +
+        "their copies do not all agree.",
+        "You will look at three facts about her, one at a time, and work " +
+        "out which system to trust for each. Press Start to begin."
       ],
       action: "Start"
     },
@@ -221,8 +225,8 @@ var COPY = {
         "When several systems hold the same fact, the architecture has to " +
         "say which one to trust. That system is the authoritative source " +
         "for that fact.",
-        "Authority is granted for a defined fact in a defined estate. It is " +
-        "not a property of the product."
+        "Authority is decided per fact and per estate. It does not come " +
+        "with the kind of product a system is."
       ],
       action: "Show me one"
     },
@@ -235,8 +239,10 @@ var COPY = {
       title: "Contact email",
       attribute: "attr-email",
       body: [
-        "Three systems hold an email address for Maya. Two of them agree " +
-        "with each other."
+        "The first fact is now in the table. Three systems hold an email " +
+        "address for Maya, and two of them agree with each other.",
+        "This one is shown to you. Press the button to see which system " +
+        "is authoritative."
       ],
       action: "Reveal the authoritative source",
       after: {
@@ -256,10 +262,12 @@ var COPY = {
       title: "Status of order 4471",
       attribute: "attr-status",
       body: [
-        "The same order has a status in all three systems.",
-        "Which one is authoritative for it?"
+        "All three systems hold a status for order 4471, and they do not " +
+        "agree.",
+        "Which system is authoritative for it? Choose one of the three " +
+        "below."
       ],
-      hint: "Ask which system is allowed to change this fact.",
+      hint: "Hint: ask which system is allowed to change this fact.",
       choices: [
         {
           id: "sys-crm",
@@ -268,9 +276,8 @@ var COPY = {
             body: [
               "In this estate the customer platform is authoritative for " +
               "contact details and consent. Its order status is a copy.",
-              "The order and its status are owned by the order service, " +
-              "which is what makes it the source for this fact. Try " +
-              "another system."
+              "The order service owns the order and its status, so it is " +
+              "the source for this fact. Try another system."
             ]
           }
         },
@@ -282,8 +289,8 @@ var COPY = {
             body: [
               "The order service owns the order and its status. In this " +
               "estate it is the only system that may change it.",
-              "So the customer platform is authoritative for her contact " +
-              "email, and not for this."
+              "So the customer platform is authoritative for Maya's " +
+              "contact email, but not for her order status."
             ]
           }
         },
@@ -294,9 +301,8 @@ var COPY = {
             body: [
               "In this estate Reporting holds copies and nothing original. " +
               "A copy can be older than the value it was taken from.",
-              "The order and its status are owned by the order service, " +
-              "which is what makes it the source for this fact. Try " +
-              "another system."
+              "The order service owns the order and its status, so it is " +
+              "the source for this fact. Try another system."
             ]
           }
         }
@@ -311,8 +317,9 @@ var COPY = {
       title: "Marketing consent",
       attribute: "attr-consent",
       body: [
-        "Which system is authoritative for whether Maya has given marketing " +
-        "consent?"
+        "Third fact. Which system is authoritative for whether Maya has " +
+        "given marketing consent? Choose one of the three below. No hint " +
+        "this time."
       ],
       choices: [
         {
@@ -333,9 +340,8 @@ var COPY = {
             body: [
               "The order service owns the order in this estate. Its consent " +
               "value was copied at checkout.",
-              "Consent and marketing preferences are owned by the customer " +
-              "platform, which is what makes it the source. Try another " +
-              "system."
+              "The customer platform owns consent and marketing " +
+              "preferences, so it is the source. Try another system."
             ]
           }
         },
@@ -346,9 +352,9 @@ var COPY = {
             body: [
               "In this estate Reporting holds copies and nothing original, " +
               "and it stores no consent value at all.",
-              "Consent and marketing preferences are owned by the customer " +
-              "platform, so the value it holds is the one to trust. Try " +
-              "another system."
+              "The customer platform owns consent and marketing " +
+              "preferences, so its value is the one to trust. Try another " +
+              "system."
             ]
           }
         }
@@ -359,9 +365,9 @@ var COPY = {
           "The customer platform is authoritative for the contact email and " +
           "the consent. The order service is authoritative for the order " +
           "status. One customer, three facts, two authoritative sources.",
-          "System of record is the common term for an authoritative source. " +
-          "It is often used as though one system were authoritative for a " +
-          "whole entity, and in an estate like this one it is not."
+          "System of record is the common term for an authoritative " +
+          "source. It is often used as if one system were authoritative " +
+          "for a whole entity. In an estate like this one it is not."
         ]
       }
     },
@@ -387,8 +393,9 @@ var COPY = {
       attribute: "attr-email",
       lineage: true,
       body: [
-        "Maya updates her email address. Watch what each system holds " +
-        "afterwards."
+        "Now the contact email on its own. Maya updates her email address. " +
+        "Press the button below to make the change, then look at what " +
+        "each system holds."
       ],
       action: "Maya changes her email",
       after: {
@@ -396,8 +403,9 @@ var COPY = {
         body: [
           "The customer platform holds the new address. The two copies hold " +
           "what they last received.",
-          "The notification service has to read the address from somewhere. " +
-          "Choose its source."
+          "The notification service now has to read her address from one " +
+          "of them. Choose its source: press Read from this source on one " +
+          "of the three cards."
         ]
       },
       choices: [
@@ -422,9 +430,8 @@ var COPY = {
               "The order service holds an email copied when the order was " +
               "placed. In this estate it is authoritative for the order, " +
               "not for the contact email.",
-              "Customer contact details are owned by the customer platform, " +
-              "which is what makes it the source for this address. Try " +
-              "another source."
+              "The customer platform owns customer contact details, so it " +
+              "is the source for this address. Try another source."
             ]
           }
         },
@@ -436,8 +443,8 @@ var COPY = {
               "In this estate Reporting holds copies and nothing original. " +
               "What it holds is whatever it last received, which is now " +
               "out of date.",
-              "Customer contact details are owned by the customer platform, " +
-              "so its value is the current one. Try another source."
+              "The customer platform owns customer contact details, so " +
+              "its value is the current one. Try another source."
             ]
           }
         }
@@ -476,7 +483,9 @@ var COPY = {
       ],
       closing: [
         "Every line above describes this estate. Another organisation " +
-        "running the same kinds of system can divide authority differently."
+        "running the same kinds of system can divide authority differently.",
+        "That is the activity complete. Take the note away below: it " +
+        "records which system was authoritative for each fact."
       ]
     }
   ],
@@ -521,7 +530,7 @@ var COPY = {
   /* --- the artefact ----------------------------------------------------- */
 
   artefactLeadPending:
-    "Ready when you have examined all three facts.",
+    "Ready when you reach the end. Examine all three facts first.",
 
   artefactLead:
     "A short note recording which source was authoritative for each fact. " +

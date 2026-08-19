@@ -3,7 +3,7 @@
   "title": "Draw what you found",
   "domain": "decisions",
   "slug": "draw-what-you-found",
-  "summary": "A week of discovery notes and an empty architecture view. File each note by where the claim came from — a file somebody can open, somebody's memory, a decision nobody has built, or a question nobody could answer — and watch the view draw each one in a different notation, including the true fact that belongs in the note rather than on the drawing.",
+  "summary": "A week of discovery notes and an empty architecture view. File each note by where its claim came from: a file somebody can open, somebody's memory, a decision nobody has built yet, or a question nobody could answer. The view draws each kind in a different notation, so the drawing shows how much of it is actually known.",
   "learningObjectives": [
     "Tell a fact from an assumption by where the claim came from, rather than by how certain the person sounded.",
     "Tell a decision from both, and draw it as agreed rather than as built.",
@@ -34,8 +34,8 @@
   "estimatedMinutes": 14,
   "difficulty": "Intermediate",
   "status": "draft",
-  "version": "0.1.0",
-  "lastUpdated": "2026-08-11",
+  "version": "0.1.1",
+  "lastUpdated": "2026-08-19",
   "artefact": {
     "name": "Architecture view, with its claims",
     "description": "Markdown: every claim the learner put on a view, in the words the view carries — the two systems, what the connection is, and whether it is a fact, an assumption, a decision not yet built or an open question; the checked constraints deliberately kept off the views, with their sources; the learner's own three lines for a view of a system they work on; the four questions to ask of any line; and what the board does not settle. Nothing the learner did not produce is in it: the two notes filed for them in the worked example are absent, a note filed somewhere its source does not support it is absent, and a blank line of their own is dropped. The note states on its face that the estates are invented and that four line styles are not a modelling standard.",

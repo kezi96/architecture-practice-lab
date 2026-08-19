@@ -36,17 +36,17 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     answers: {
       begin: {
         verdict: "Noted.",
-        body: "Hold on to that. You will be able to check it against the frame at the end.",
+        body: "Hold on to that. You will check it against the problem statement at the end. The workspace is open below: start by asking the client a question.",
         recall: "You could have begun. Read the frame now and name the row you would not have had."
       },
       clarify: {
         verdict: "Noted.",
-        body: "Which few? Keep your list. It is worth comparing with what discovery actually turns up.",
+        body: "Which few? Keep your list. You will compare it with what discovery turns up. The workspace is open below: start by asking the client a question.",
         recall: "Which few? Compare your list with the rows the frame actually gained."
       },
       undefined: {
         verdict: "Noted.",
-        body: "Then the useful question is which missing piece matters most. That one is harder.",
+        body: "Then the useful question is which missing piece matters most. The workspace is open below: start by asking the client a question.",
         recall: "It is better defined now. Name the single answer that did most of that work, and what it cost you to get it."
       }
     },
@@ -267,7 +267,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         id: "org",
         label: "Organisational constraint",
         when: "f-capability",
-        text: "Two operations engineers, no container platform, and no weekend on-call — during a campaign that spans two weekends.",
+        text: "Two operations engineers, no container platform, and no weekend on-call, during a campaign that spans two weekends.",
         why: "Because the proposal needs somebody to run it, and this is who that would be."
       },
       {
@@ -282,7 +282,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         label: "Context",
         when: "f-users",
         text: "90,000 sessions a day, about 400,000 on the first day of the campaign.",
-        why: "Because the scale is now on the record. Worth knowing — and notice that it did not change what the problem is.",
+        why: "Because the scale is now on the record. Worth knowing, and notice that it did not change what the problem is.",
         also: "f-hosting",
         alsoText: "90,000 sessions a day, about 400,000 on the first day. Three virtual machines in a rented data centre, scaled up rather than out.",
         alsoWhy: "Because where it runs today is now on the record too. Also worth knowing, and also not a change to the problem."
@@ -311,7 +311,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     ],
     met: "(met)",
     notYet: "(not yet)",
-    complete: "The frame has changed enough to be worth taking somewhere."
+    complete: "All four met. The case is done. Read the debrief at the foot of the page, then take the method to a request of your own in the section below and export your note."
   },
 
   /* -----------------------------------------------------------------------
@@ -332,7 +332,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
 
   classify: {
     legend: "What kind of statement is this?",
-    prompt: "Sort it.",
+    prompt: "Choose a category",
     options: [
       { value: "requirement", label: "Requirement" },
       { value: "constraint", label: "Constraint" },
@@ -348,7 +348,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
       constraint: "Call it a constraint and nothing you design changes it. Who fixed it, and what would it take for them to unfix it?",
       assumption: "Call it an assumption and it might not be true. What would you check, and what changes if the answer surprises you?",
       solution: "Call it a proposed solution and it is an answer to something. What outcome was it chosen to deliver, and who else could deliver that?",
-      unusable: "Call it not yet usable and it has to become something you can design against. What is missing — a measure, a condition, an owner?"
+      unusable: "Call it not yet usable and it has to become something you can design against. What is missing: a measure, a condition, an owner?"
     },
 
     items: [
@@ -403,7 +403,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
         target: "[data-hook=\"questions\"]"
       },
       {
-        text: "Watch the frame on the right rather than the answer you just read. That is where the work shows.",
+        text: "After each answer, look at the problem frame rather than the answer itself. That is where the work shows.",
         target: "[data-hook=\"frame\"]"
       }
     ],
@@ -449,10 +449,10 @@ window.APL_COPY["what-are-we-actually-solving"] = {
 
   own: {
     heading: "Now one of yours",
-    lead: "Take a request you were actually given. Two sentences is plenty. Then do to it what you just did to Marlow & Finch.",
+    lead: "Take a request you were actually given. Two sentences is plenty. Fill in what you can. The boxes you leave empty become your next discovery questions.",
     unlockedNote: "This section keeps what you type. Resetting the case above will not touch it.",
-    lockedNote: "Available once the frame above has genuinely changed — there is no point practising a method you have not seen work yet.",
-    open: "Take this to my own work",
+    lockedNote: "This section opens by itself when all four checks above are met. You can open it earlier if you want to.",
+    open: "Open this section now",
     fields: [
       {
         id: "request",
@@ -517,7 +517,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     suggestions: {
       problem: "What specifically is failing, for whom, and under what conditions?",
       requirements: "Which of the stated needs has a measure and a condition attached?",
-      constraints: "What is already fixed — dates, contracts, platforms, people?",
+      constraints: "What is already fixed: dates, contracts, platforms, people?",
       assumptions: "What is everybody treating as settled that nobody has checked?",
       solutions: "What solution is already inside the request, and who put it there?",
       unknowns: "Which unanswered question could change the decision?"
@@ -545,21 +545,24 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     sections: [
       {
         heading: "The brief contained four different kinds of statement",
-        body: "A symptom, a deadline, an organisational fact and a technology choice arrived in one sentence, in the same tone of voice, and architecture that treats them as one kind of information starts from the wrong place. Separating them is most of the work, and it costs one meeting."
+        body: "A symptom, a deadline, an organisational fact and a technology choice arrived in one sentence, in the same tone of voice. Design that treats them as one kind of information starts from the wrong place. Separating them is most of the work, and it costs one meeting."
       },
       {
         heading: "The proposal was not foolish",
-        body: "Kubernetes came from somebody who had watched a release freeze eat six weeks before a campaign and wanted it to stop. That is a real concern, accurately felt and imperfectly encoded. Discovery does not discredit it — it recovers the outcome underneath it, so the outcome can be met by whatever meets it best. The answer may still turn out to be Kubernetes."
+        body: "Kubernetes came from somebody who had watched a release freeze eat six weeks before a campaign and wanted it to stop. That is a real concern, written down as a technology. Discovery does not discredit it. It recovers the outcome underneath it, so the outcome can be met by whatever meets it best. The answer may still turn out to be Kubernetes."
       },
       {
         heading: "Two problems, not one",
-        body: "Peak checkout latency and a four-hour release outage are separate. They have different causes, different remedies and different urgencies, and only one of them is on the critical path to November. A single architecture programme aimed at both is how a deadline gets missed for a problem that was never the deadline's."
+        body: "Peak checkout latency and a four-hour release outage are separate. They have different causes, different remedies and different urgencies, and only one of them is on the critical path to November. One architecture programme aimed at both is how the November deadline gets missed."
       },
       {
         heading: "The most valuable question had no answer",
         body: "Nobody could state a required availability. That absence changes what every option is worth: the cost of a multi-node platform, the acceptability of a cache, the case for doing anything at all before November. An unknown that changes what the options are worth is worth more than a fact that confirms what you already suspected."
       }
     ],
+
+    /* Rendered last. Says the case is finished and where the export is. */
+    close: "That is the case finished. Your export is above, under Take this away: it is built from your own section, not from Marlow & Finch, so fill in at least the request and the problem before you press Copy or Download.",
 
     /* `lead` is set in bold and read as the claim; `body` qualifies it. */
     limits: [
@@ -588,7 +591,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
 
   artefact: {
     title: "Take this away",
-    lead: "A discovery and problem-framing note, as Markdown. It goes in a repository, a ticket or a wiki.",
+    lead: "A discovery and problem-framing note, as Markdown, built from what you typed in your own section. It goes in a repository, a ticket or a wiki.",
     note: "Markdown, so it pastes wherever your team already writes things down.",
     notReady: "Fill in at least the request and the problem statement in your own section first.",
     heading: "Discovery / Problem Framing Note",
@@ -606,7 +609,7 @@ window.APL_COPY["what-are-we-actually-solving"] = {
     asked: "Asked",
     answerLabel: "What you were told",
     ready: "Ready. Answer the question above to open the workspace.",
-    opened: "Workspace open. Thirteen questions on the left; the frame on the right changes as you ask them.",
+    opened: "Workspace open. Press a question under Ask the client; the problem frame changes as you ask them.",
     /* Named rather than generic. "The frame has changed" eleven times is
        the noise that makes people switch a screen reader's live regions off;
        the row that moved is both shorter to hear and more useful. */

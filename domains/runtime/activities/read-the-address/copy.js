@@ -196,9 +196,10 @@ var COPY = {
   /* The interesting problem, before anything else. State one says what the
      learner will do with it; this says why it is worth doing. */
   lead:
-    "One API call stopped working. Nothing was deployed and the URL has not " +
-    "changed. Between that URL and the application there are five stages, " +
-    "and any one of them could be the reason it stopped.",
+    "One API call has stopped working. Nothing was deployed and the URL has " +
+    "not changed. Between that URL and the application sit five stages: DNS, " +
+    "the connection, TLS, HTTP and the application itself. Any one of them " +
+    "could be where it stopped.",
 
   /* Shorter than the opening it sits beside, deliberately. Three things the
      learner will be able to DO, not an inventory of what the activity
@@ -208,8 +209,8 @@ var COPY = {
     lead: "By the end, you should be able to:",
     items: [
       "read the parts of an HTTPS URL;",
-      "say what DNS, a port, TLS and a status code establish;",
-      "place a failure from its symptom."
+      "say what DNS, a port, TLS and a status code each tell you;",
+      "use a symptom to say which stage to look at first."
     ]
   },
 
@@ -236,26 +237,32 @@ var COPY = {
       key: "scheme",
       part: "Scheme",
       meaning:
-        "https. Send this as HTTP, and protect the connection with TLS first."
+        "https: send an HTTP request over a connection that TLS has " +
+        "protected first. HTTP is the request-and-response language of the " +
+        "web; TLS is stage 3 below."
     },
     {
       key: "hostname",
       part: "Hostname",
       meaning:
-        "The name of the server. A name is not an address, so it has to be " +
-        "resolved to one."
+        "The name of the server. A name is not a network address, so it has " +
+        "to be looked up (resolved) to an IP address first. That is stage 1, " +
+        "DNS."
     },
     {
       key: "port",
       part: "Port",
       meaning:
-        "443. HTTPS uses it unless the URL says otherwise, which is why it " +
-        "is not written above. A service has to be listening on it."
+        "443. A port is a number that picks one service on a server. HTTPS " +
+        "uses 443 unless the URL says otherwise, which is why it is not " +
+        "written above."
     },
     {
       key: "path",
       part: "Path",
-      meaning: "Which thing on that server is being asked for."
+      meaning:
+        "/api/orders/4471. Which thing on that server is being asked for: " +
+        "here, order 4471."
     }
   ],
 
@@ -273,11 +280,13 @@ var COPY = {
   scenarioTitle: "The scenario",
 
   scenarioNote:
-    "Fixed for the worked example. You choose these yourself afterwards.",
+    "Fixed for the worked example. From step 4 you change them yourself.",
 
   controlsLegend: "Your turn",
 
-  controlsReady: "Change one condition, then send the request again.",
+  controlsReady:
+    "Change one setting at a time, then press Send the request. The trace " +
+    "below fills in again.",
 
   /* Two labels for one button, because it does two different things. The
      first press is a demonstration the learner watches; every press after it
@@ -380,19 +389,22 @@ var COPY = {
 
   stagePurpose: {
     "stage-dns":
-      "DNS resolves a hostname to address information. It finds where to " +
-      "send the request. It contacts nothing.",
+      "DNS resolves a hostname to address information: the IP address the " +
+      "network delivers to. It finds where to send the request. It contacts " +
+      "nothing.",
     "stage-connect":
       "A service listens on one numbered port at an address. This stage " +
       "opens a connection to that port. HTTPS uses port 443 unless the URL " +
       "says otherwise.",
     "stage-tls":
-      "TLS establishes a protected connection, and checks the certificate " +
-      "the server presents. The certificate is how a server shows it is the " +
-      "one the URL named.",
+      "TLS (the S in HTTPS) establishes a protected connection, one that " +
+      "others on the network cannot read, and checks the certificate the " +
+      "server presents. The certificate is how a server shows it is the one " +
+      "the URL named.",
     "stage-http":
       "The HTTP request is sent: a method, a path and headers. The server " +
-      "returns an HTTP response, and that response carries a status code.",
+      "returns an HTTP response, and that response carries a status code: a " +
+      "three-digit number saying how the server dealt with it.",
     "stage-application":
       "The application reads the request and does the work. This stage is " +
       "about the work, not about the protocol."
@@ -490,10 +502,11 @@ var COPY = {
       signal: null,
       title: "Where does it stop?",
       body: [
-        "Below is the request, the settings that decide what happens to it, " +
-        "and the five stages it passes through.",
-        "You will send it, break it in one place at a time, and watch how " +
-        "far it gets."
+        "This page shows one API request: its address, the settings behind " +
+        "it, and the five stages it passes through. Each stage has to " +
+        "succeed before the next one runs.",
+        "You will send it once as it is, then break one setting at a time " +
+        "and see where it stops. Press Start."
       ],
       action: "Start"
     },
@@ -505,8 +518,8 @@ var COPY = {
       signal: "URL",
       title: "Read the address",
       body: [
-        "This is the URL the request is sent to. Four parts of it decide " +
-        "what happens next."
+        "The URL is the address the request is sent to. Four parts of it " +
+        "decide what happens next. Press Label the parts to see them."
       ],
       action: "Label the parts",
       parts: true,
@@ -514,8 +527,10 @@ var COPY = {
         cue: "Four parts",
         body: [
           "The scheme decides how the connection is protected. The hostname " +
-          "names a server. The port decides which service on it answers.",
-          "A hostname is not an address. The first stage turns it into one."
+          "names a server. The port decides which service on it answers. " +
+          "The path says what is being asked for.",
+          "A hostname is not an address. The first stage turns it into one. " +
+          "Press Continue."
         ]
       }
     },
@@ -527,9 +542,11 @@ var COPY = {
       signal: "The five stages",
       title: "One request that works",
       body: [
-        "First, watch a request that works. Every condition is set so that " +
-        "all five stages succeed.",
-        "Run it, then open a stage to read what it did."
+        "First, watch a request that works. The settings under The scenario " +
+        "are fixed so that all five stages succeed.",
+        "1. Press Run worked example, under the scenario. 2. Watch the five " +
+        "stages fill in. 3. Press What happened here on any stage to read " +
+        "more about it."
       ],
       expect: { stopsAt: null },
       onExpect: {
@@ -539,8 +556,8 @@ var COPY = {
           "protected the connection and checked the certificate. HTTP " +
           "carried the request and brought back a status code. Then the " +
           "application did the work.",
-          "Your turn. The conditions are yours to change now — break one at " +
-          "a time and watch where the trace stops."
+          "Press Continue. The settings then open, so you can change them " +
+          "yourself and watch where the trace stops."
         ]
       }
     },
@@ -550,7 +567,8 @@ var COPY = {
       signal: "DNS",
       title: "The name does not resolve",
       body: [
-        "Set the hostname to orderz.shop.example and send it again."
+        "1. Under Your turn, set Hostname to orderz.shop.example, a name " +
+        "nobody has published. 2. Press Send the request."
       ],
       hint: "Read what the four stages below the first one say. Not reached " +
             "is not the same as failed.",
@@ -573,7 +591,8 @@ var COPY = {
       signal: "Port",
       title: "Nothing answers on that port",
       body: [
-        "Put the hostname back. Set the port to 8443 and send it again."
+        "1. Set Hostname back to orders.shop.example. 2. Set Port to 8443. " +
+        "3. Press Send the request."
       ],
       hint: "One stage gets further this time. Which one, and what did it " +
             "produce?",
@@ -595,8 +614,10 @@ var COPY = {
       signal: "TLS",
       title: "The certificate names another server",
       body: [
-        "Put the port back to 443. Point the DNS record at the staging " +
-        "server and send it again."
+        "The DNS record is the published entry that gives the hostname its " +
+        "address. Point it at a different server.",
+        "1. Set Port back to 443. 2. Set The DNS record points at to The " +
+        "staging server. 3. Press Send the request."
       ],
       expect: { stopsAt: "stage-tls" },
       onExpect: {
@@ -622,8 +643,9 @@ var COPY = {
       signal: "HTTP",
       title: "The server answers",
       body: [
-        "Point the DNS record back at the production server. Ask for order " +
-        "9999 and send it again."
+        "1. Set The DNS record points at back to The production server. " +
+        "2. Set Path to /api/orders/9999, an order that does not exist. " +
+        "3. Press Send the request."
       ],
       expect: { stopsAt: "stage-http", status: "404 Not Found" },
       onExpect: {
@@ -651,8 +673,10 @@ var COPY = {
       signal: "Application",
       title: "The answer arrives and the work does not",
       body: [
-        "Ask for order 4471 again. Then stop the pricing service the " +
-        "application depends on, and send it."
+        "To answer, the orders application calls another internal service, " +
+        "the pricing service, to work out the price.",
+        "1. Set Path back to /api/orders/4471. 2. Set The pricing service is " +
+        "to Not answering. 3. Press Send the request."
       ],
       expect: { stopsAt: "stage-application" },
       onExpect: {
@@ -677,7 +701,7 @@ var COPY = {
       body: [
         "A colleague says the API is down. What they actually have is a " +
         "response: 401 Unauthorized.",
-        "Which stage would you look at first?"
+        "Which stage would you look at first? Choose one of the five below."
       ],
       choices: [
         {
@@ -722,8 +746,9 @@ var COPY = {
               "401 is the server refusing the request it received. " +
               "Everything before HTTP worked, so start at the request " +
               "itself: what it carried, and what the server required.",
-              "Produce it yourself. Turn the API key off and send the " +
-              "request."
+              "Now produce it. The API key is a secret the caller sends so " +
+              "the server knows who is asking. Set API key to Not sent, " +
+              "then press Send the request."
             ]
           }
         },
@@ -759,7 +784,8 @@ var COPY = {
       signal: null,
       title: "Where to start",
       body: [
-        "Five stages, in order. Each one has to succeed before the next runs."
+        "The five stages, in order. Each one has to succeed before the next " +
+        "runs."
       ],
       recapStages: true,
       closing: [
@@ -768,9 +794,12 @@ var COPY = {
         "This is a model for deciding where to look first, not a " +
         "description of how every network behaves. Real failures do not " +
         "always fall cleanly into one stage: one change can break two " +
-        "stages at once, and a stage that is slow rather than broken can " +
-        "look like the stage after it. Placing a failure is where diagnosis " +
-        "starts, not where it ends."
+        "stages at once, and a slow stage can look like a failure in the " +
+        "stage after it. Placing a failure is where diagnosis starts, not " +
+        "where it ends.",
+        "That completes the activity. Under Take this away, below the trace, " +
+        "copy or download the note: the five stages, the symptom for each, " +
+        "and the rule."
       ]
     }
   ],
@@ -800,17 +829,18 @@ var COPY = {
       return cue + ". " + reason;
     },
 
-    finished: "Complete. Start at the first stage that did not succeed."
+    finished: "Complete. Start at the first stage that did not succeed. The " +
+      "note under Take this away is ready to copy or download."
   },
 
   /* --- the artefact ----------------------------------------------------- */
 
   artefactLeadPending:
-    "Ready when you have worked through the five stages.",
+    "Ready at step 10, after the recap.",
 
   artefactLead:
-    "A short note recording the five stages, the symptom that places a " +
-    "failure at each, and the rule. There is nothing to fill in.",
+    "Ready. A short note recording the five stages, the symptom that places " +
+    "a failure at each, and the rule. There is nothing to fill in.",
 
   artefactNotReady:
     "Work through the five stages first. The note records what each one " +

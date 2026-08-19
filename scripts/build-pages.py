@@ -164,6 +164,9 @@ def count_line(listed, build):
         return ""
     drafts = sum(1 for a in listed if not a.published)
     sentence = f"{activity_count(len(listed))} in this domain."
+    if len(listed) > 1:
+        sentence += (" They are listed in the order to work through them, "
+                     "from Foundational to Advanced.")
     if build.drafts and drafts:
         if build.banner == "beta":
             sentence += (f" {apl.number_word(drafts).capitalize()} still in "
@@ -380,6 +383,42 @@ def domain_card(domain, root, listed, build):
             </li>"""
 
 
+def level_badge(meta):
+    """The difficulty of an activity, as a mark a learner can read at a glance.
+
+    The word carries the meaning; the three-cell meter beside it is hidden
+    from assistive technology and drawn from the same rank, so it can never
+    say something the word does not. Nothing here depends on colour.
+    """
+    rank = apl.difficulty_rank(meta)
+    cells = "".join(
+        f'<i class="level__cell{" level__cell--on" if i <= rank else ""}"></i>'
+        for i in range(len(apl.DIFFICULTIES)))
+    return (f'<span class="level" data-level="{rank + 1}">'
+            f'<span class="level__meter" aria-hidden="true">{cells}</span>'
+            f'{apl.escape(meta["difficulty"])}</span>')
+
+
+def level_legend(listed):
+    """What the levels mean, listed once above a domain's cards.
+
+    Only the levels this domain actually uses. A domain holding one
+    Foundational activity explained "builds on a Foundational activity in the
+    same domain" for a level no card on the page carried, which reads as a
+    gap rather than as a scheme. With one level in use the legend says
+    nothing a single badge does not, so it is left off entirely.
+    """
+    present = [name for name in apl.DIFFICULTIES
+               if any(a.meta["difficulty"] == name for a in listed)]
+    if len(present) < 2:
+        return ""
+    items = "".join(
+        f'<li>{level_badge({"difficulty": name})} '
+        f'<span>{apl.escape(apl.DIFFICULTY_MEANING[name])}</span></li>'
+        for name in present)
+    return f'<ul class="level-legend" aria-label="Levels">{items}</ul>'
+
+
 def activity_card(activity, domain, root, build):
     """A card on a domain landing page.
 
@@ -417,7 +456,7 @@ def activity_card(activity, domain, root, build):
               <p class="card__eyebrow">{apl.escape(domain['shortName'])}</p>
               <h3 class="card__title"><a href="{href}">{apl.escape(meta['title'])}</a></h3>{badge}
               <p class="card__summary">{apl.escape(meta['summary'])}</p>
-              <p class="card__meta"><span>{apl.escape(meta['difficulty'])}</span><span>About {meta['estimatedMinutes']} minutes</span><span>Produces: {apl.escape(meta['artefact']['name'])}</span></p>
+              <p class="card__meta">{level_badge(meta)}<span>About {meta['estimatedMinutes']} minutes</span><span>Produces: {apl.escape(meta['artefact']['name'])}</span></p>
             </li>"""
 
 
@@ -564,6 +603,7 @@ def domain_page(domain, all_activities, build):
       <div class="container">
         <div class="section__header">
           <h2 id="activities-heading">Activities</h2>{count_line(listed, build)}
+          {level_legend(listed)}
         </div>
 {body}
       </div>
@@ -587,7 +627,114 @@ def domain_page(domain, all_activities, build):
     )
 
 
-def activity_page(activity, domain, build):
+def activity_facts(meta):
+    """Level, length and artefact, under the title of an activity page.
+
+    The card said these on the way in; the page repeats them once, in the same
+    words, so a learner arriving from a link elsewhere still knows what they
+    have opened before reading further.
+    """
+    return (f'<p class="activity-facts">{level_badge(meta)}'
+            f'<span>About {meta["estimatedMinutes"]} minutes</span>'
+            f'<span>Produces: {apl.escape(meta["artefact"]["name"])}</span></p>')
+
+
+def with_facts(body, activity):
+    """Insert the facts strip after the fragment's <h1>.
+
+    Every activity.html opens with a hero whose <h1> is the title. The strip
+    goes straight after it, before the lead. An activity without an <h1> is a
+    build failure: the strip is part of the page contract now, and a page
+    silently missing it is the kind of drift this script exists to prevent.
+    """
+    close = "</h1>"
+    at = body.find(close)
+    if at < 0:
+        raise SystemExit(
+            f"{apl.rel(activity.fragment)}: no <h1>. An activity fragment opens "
+            "with its title in an <h1>; the level and length are written in "
+            "under it.")
+    at += len(close)
+    return body[:at] + "\n        " + activity_facts(activity.meta) + body[at:]
+
+
+def activity_nav(activity, domain, siblings, root, build):
+    """Previous and next within the domain, in learning order.
+
+    `siblings` is the domain's listed activities in the order the domain page
+    shows them, so "Next" here and the next card there are the same thing.
+    After the last activity the link goes to the domain page rather than
+    ending in nothing.
+    """
+    slugs = [a.slug for a in siblings]
+    if activity.slug not in slugs:
+        return ""
+    at = slugs.index(activity.slug)
+    before = siblings[at - 1] if at > 0 else None
+    after = siblings[at + 1] if at + 1 < len(siblings) else None
+    domain_page = domain_href(root, domain["slug"], build)
+
+    def link(target, label, rel):
+        href = f"../{apl.escape(target.slug)}/index.html"
+        return (f'<a class="activity-nav__link activity-nav__link--{rel}" '
+                f'href="{href}" rel="{rel}">'
+                f'<span class="activity-nav__label">{label}</span>'
+                f'<span class="activity-nav__title">'
+                f'{apl.escape(target.meta["title"])}</span></a>')
+
+    parts = []
+    # A domain holding one activity has nowhere to go but back, and drawing
+    # "Back to" and "Finished this domain" side by side gives two differently
+    # worded links to the same page. One link, said once.
+    if len(siblings) == 1:
+        parts.append(f'<a class="activity-nav__link activity-nav__link--prev" '
+                     f'href="{domain_page}">'
+                     f'<span class="activity-nav__label">Back to</span>'
+                     f'<span class="activity-nav__title">'
+                     f'{apl.escape(domain["name"])}</span></a>')
+        return f"""
+    <div class="section">
+      <div class="container">
+        <nav class="activity-nav" aria-label="Activities in this domain">
+          <div class="activity-nav__links">
+            {"".join(parts)}
+          </div>
+        </nav>
+      </div>
+    </div>
+"""
+    if before:
+        parts.append(link(before, "Previous in this domain", "prev"))
+    else:
+        parts.append(f'<a class="activity-nav__link activity-nav__link--prev" '
+                     f'href="{domain_page}">'
+                     f'<span class="activity-nav__label">Back to</span>'
+                     f'<span class="activity-nav__title">'
+                     f'{apl.escape(domain["name"])}</span></a>')
+    if after:
+        parts.append(link(after, "Next in this domain", "next"))
+    else:
+        parts.append(f'<a class="activity-nav__link activity-nav__link--next" '
+                     f'href="{domain_page}">'
+                     f'<span class="activity-nav__label">Finished this domain</span>'
+                     f'<span class="activity-nav__title">'
+                     f'All {apl.escape(domain["name"])} activities</span></a>')
+    position = f"Activity {at + 1} of {len(siblings)} in {apl.escape(domain['name'])}"
+    return f"""
+    <div class="section">
+      <div class="container">
+        <nav class="activity-nav" aria-label="Activities in this domain">
+          <p class="activity-nav__position">{position}</p>
+          <div class="activity-nav__links">
+            {"".join(parts)}
+          </div>
+        </nav>
+      </div>
+    </div>
+"""
+
+
+def activity_page(activity, domain, build, siblings=()):
     cfg = apl.site()
     root = apl.to_root(activity.dir)
     fragment = activity.fragment
@@ -603,7 +750,7 @@ def activity_page(activity, domain, build):
         '  <link rel="stylesheet" href="activity.css">',
     ])
 
-    body = fragment.read_text(encoding="utf-8")
+    body = with_facts(fragment.read_text(encoding="utf-8"), activity)
     scripts = [
         f'  <script src="{root}components/activity-shell.js" defer></script>',
         f'  <script src="{root}components/activity-fullscreen.js" defer></script>',
@@ -653,7 +800,9 @@ def activity_page(activity, domain, build):
         canonical_path=canonical,
         root=root,
         current=domain["slug"],
-        main=draft_note(activity, build) + body.rstrip("\n") + "\n" + utilities,
+        main=(draft_note(activity, build) + body.rstrip("\n") + "\n"
+              + activity_nav(activity, domain, siblings, root, build)
+              + utilities),
         build=build,
         trail=[(f"{root}index.html", "Home"),
                (f"{root}index.html#domains", "Domains"),
@@ -682,11 +831,15 @@ def activity_pages(found, build, result):
     site, so it gets no page and no listing.
     """
     by_slug = apl.domain_map()
+    listings = {slug: apl.activities_in(slug, found,
+                                        include_unpublished=build.drafts)
+                for slug in by_slug}
     for activity in found:
         if activity.status == "reference":
             continue
         result.emit(build.out / apl.rel(activity.page),
-                    activity_page(activity, by_slug[activity.domain], build))
+                    activity_page(activity, by_slug[activity.domain], build,
+                                  listings[activity.domain]))
 
 
 def build_preview(found):

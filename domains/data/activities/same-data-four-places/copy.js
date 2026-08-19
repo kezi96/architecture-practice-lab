@@ -189,15 +189,16 @@ var COPY = {
 
   lead:
     "One order status, held in four places, over one working day. Move the " +
-    "clock and watch the copies fall behind, then decide which of them each " +
-    "reader should be looking at.",
+    "clock and watch the copies fall behind. Then decide which place each " +
+    "reader should read from.",
 
   objectives: {
     title: "What you will learn",
     lead: "By the end, you should be able to:",
     items: [
-      "tell the authoritative value from the copies of it;",
-      "read where a copy gets its value from, and how far back that goes;",
+      "tell the authoritative value (the one the owning system sets) from " +
+        "the copies of it;",
+      "read where a copy gets its value from, and how long each step takes;",
       "describe freshness as an age rather than as right or wrong;",
       "choose a place to read from the reader's need, not from the copy."
     ]
@@ -377,13 +378,15 @@ var COPY = {
       offer: [],
       body: [
         "One order status, held in four places. The Order Service store sets " +
-        "it; the other three hold a [[copy]] of it.",
-        "Two of them are a [[replica]] — something keeps them up to date on " +
-        "a rule. Select each place and read what that rule is.",
-        "At eight in the morning all four agree. That is the only time today " +
-        "they will."
+        "it. The other three hold a [[copy]] of it, and two of those are a " +
+        "[[replica]]: something keeps them up to date on a rule.",
+        "1. Drag the clock (The time now), or press its five-minute buttons, " +
+        "and watch what each place holds. At 08:00 all four agree; after " +
+        "09:17 they stop agreeing.",
+        "2. Select a place in the list to read how it updates. Then press " +
+        "Continue."
       ],
-      action: "Move the clock"
+      action: "Continue"
     },
 
     /* S2 WORKED ------------------------------------------------------- */
@@ -396,8 +399,9 @@ var COPY = {
       attach: {},
       offer: [],
       body: [
-        "The parcel goes on a van at 13:07. Watch the change reach four " +
-        "places at four different times."
+        "The parcel goes on a van at 13:07. Press the button below to " +
+        "record that at the source and set the clock to 13:10, then read " +
+        "what each place holds."
       ],
       workedAction: "Record it and move the clock to 13:10",
       worked: {
@@ -411,7 +415,8 @@ var COPY = {
           "until 13:15. The reporting warehouse was loaded at 02:00 and is " +
           "not loaded again today.",
           "None of those three is broken. Each is exactly as far behind as " +
-          "its own rule says it will be, and that distance is its [[lag]]."
+          "its own rule says it will be. That distance is its [[lag]]. Move " +
+          "the clock on to 13:15 and watch the cache catch up."
         ]
       },
       principle: {
@@ -434,11 +439,13 @@ var COPY = {
       collect: true,
       body: [
         "The parcel tracking page has to read the status from somewhere. " +
-        "Point it at the reporting warehouse first, and read what the " +
-        "customer sees.",
-        "Then point it somewhere that is fresh enough all day."
+        "It is listed below the four places, with a Reads from choice.",
+        "1. Point it at the reporting warehouse and read what the customer " +
+        "sees.",
+        "2. Then point it at a place that is fresh enough all day."
       ],
-      hint: "Every place is compared against the whole day, not just now.",
+      hint: "A choice is judged against the whole day, not just the time " +
+        "on the clock.",
       tasks: [
         {
           id: "task-parcel-warehouse",
@@ -468,8 +475,8 @@ var COPY = {
               "The app cache is never more than about a quarter of an hour " +
               "behind, and a customer refreshing a page can live with that. " +
               "The status index and the source would also do.",
-              "Three defensible answers, and the one that was wrong was " +
-              "wrong by hours rather than by minutes."
+              "Three defensible answers. The wrong one was wrong by hours, " +
+              "not minutes."
             ]
           }
         }
@@ -494,9 +501,10 @@ var COPY = {
       offer: ["con-analytics"],
       collect: true,
       body: [
-        "Yesterday's despatch report counts a day that is already over. The " +
-        "freshest place is the Order Service store, so point it there and " +
-        "read what that costs."
+        "Yesterday's despatch report counts a day that is already over.",
+        "1. Point it at the freshest place, the Order Service store. Then " +
+        "select the report's name to read what that costs.",
+        "2. Point it at a place that holds still while it is read."
       ],
       tasks: [
         {
@@ -552,9 +560,10 @@ var COPY = {
       offer: [],
       collect: true,
       body: [
-        "The driver records the delivery at 16:02. Record it at the source, " +
-        "then move the clock until the status index has it and the app cache " +
-        "does not."
+        "The driver records the delivery at 16:02.",
+        "1. Press Record Delivered, under What has happened to this order.",
+        "2. Move the clock forward until the status index says Delivered " +
+        "and the app cache still says Despatched."
       ],
       tasks: [
         {
@@ -574,7 +583,7 @@ var COPY = {
           id: "task-gap",
           kind: "differ",
           places: ["place-index", "place-cache"],
-          text: "Find a moment when those two disagree.",
+          text: "Find a moment when the index and the cache disagree.",
           done: {
             cue: "Two copies, two answers",
             body: [
@@ -609,10 +618,10 @@ var COPY = {
       collect: true,
       body: [
         "The app cache does not read the Order Service store. It reads the " +
-        "status index, which reads the source — so it carries both delays.",
-        "The tracking page and the support screen are already pointed at " +
-        "those two. Find a moment when the customer and the agent are " +
-        "looking at different statuses."
+        "status index, which reads the source. So it carries both delays.",
+        "The tracking page reads the cache and the support agent's screen " +
+        "reads the index; both are pointed for you. Move the clock until " +
+        "the customer and the agent see different statuses."
       ],
       tasks: [
         {
@@ -627,7 +636,7 @@ var COPY = {
               "customer reads a cache of that index, refreshed on the " +
               "quarter hour. The [[lineage]] is source, then index, then " +
               "cache, and the delays add up.",
-              "This is the telephone call that starts with 'my app says " +
+              "That gap is the support call that starts with 'my app says " +
               "something different'."
             ]
           }
@@ -652,10 +661,11 @@ var COPY = {
       offer: ["con-checkout", "con-support", "con-monthly"],
       collect: true,
       body: [
-        "Three readers of the same status, with three different tolerances. " +
-        "Nothing new: the same four places, the same day.",
-        "Point all three somewhere defensible, then read what each choice " +
-        "gives them."
+        "Three readers of the same status, each with its own tolerance. " +
+        "Same four places, same day.",
+        "1. Point each reader at a place it can live with all day.",
+        "2. Select each reader's name to read what the choice gives it. " +
+        "That is what goes into your note."
       ],
       tasks: [
         {
@@ -682,7 +692,7 @@ var COPY = {
         {
           id: "task-ch-read",
           kind: "readAll",
-          text: "Read what each choice gives its reader.",
+          text: "Select each reader to read what its choice gives it.",
           done: {
             cue: "Each one defensible out loud",
             body: [
@@ -696,7 +706,7 @@ var COPY = {
         cue: "Source, copy, age, reader",
         body: [
           "Four questions, in that order. The last one decides, and it is " +
-          "the one most estates never ask."
+          "the one most often skipped."
         ]
       }
     },
@@ -713,8 +723,12 @@ var COPY = {
       attach: {},
       offer: [],
       body: [
-        "Four questions to ask of any value you read, and four things this " +
-        "does not settle."
+        "That is the activity complete. Below: four questions to ask of any " +
+        "value you read, four things this does not settle, four quick " +
+        "checks, and three lines about a value of your own.",
+        "Your note is ready under Take this away at the foot of the page. " +
+        "The checks and the three lines are optional; the lines go into the " +
+        "note if you fill them in."
       ],
       closing: [
         "Where is it set, what did it travel through, how old is it now, and " +
@@ -751,7 +765,7 @@ var COPY = {
 
   retrieval: {
     title: "Four quick checks",
-    lead: "Nothing is counted. Pick one and read why.",
+    lead: "Nothing is counted. Pick an answer and read why it fits or does not.",
     progress: function (done, total) {
       return done + " of " + total + " answered.";
     },
@@ -869,8 +883,8 @@ var COPY = {
 
   found: {
     title: "Readers you have decided",
-    lead: "Every reader you pointed somewhere and read for yourself. The " +
-      "note carries them.",
+    lead: "Every reader you pointed somewhere and then selected to read. " +
+      "These go into your note.",
     line: function (consumer, place, need, verdict) {
       return consumer + " → " + place + " — " + need + " — " + verdict;
     }
@@ -881,8 +895,8 @@ var COPY = {
   ownWork: {
     title: "Now one of yours",
     lead:
-      "Three lines about a value you read at work. They go into the note as " +
-      "you type them; nothing here is checked.",
+      "Three lines about a value you read at work. Optional. They go into " +
+      "the note as you type; nothing here is checked.",
     fields: [
       { id: "value", label: "A value you read that is a copy" },
       { id: "source", label: "Which system sets it, and what it travelled through" },
@@ -922,13 +936,13 @@ var COPY = {
 
   /* --- the artefact -------------------------------------------------------- */
 
-  artefactLeadPending: "Ready when you have worked through to the recap.",
+  artefactLeadPending: "Ready when you reach step 8, the recap.",
   artefactLead:
     "A note recording every reader you pointed somewhere, what it needed and " +
     "what the choice gives it. Fill in the three lines above and they go in " +
     "too.",
   artefactNotReady:
-    "Work through to the recap first. The note records the readers you " +
+    "Work through to step 8 first. The note records the readers you " +
     "decided and why each one can live with what it reads.",
   artefactHeading: "Freshness, decided from the reader",
   artefactIntro:

@@ -727,8 +727,7 @@ var COPY = {
         "Select a system and read what it publishes. Every wire you draw " +
         "will land on one of those [[interface|interfaces]], and which one " +
         "you pick decides which way the arrow points.",
-        "That shape — which systems, wired to which — is the " +
-        "[[topology]]."
+        "The [[topology]] is that shape: which systems are wired to which."
       ],
       action: "Wire the first one"
     },

@@ -148,6 +148,7 @@
 
 /* assets/css/domains.css */
 .apl-activity.apl-activity.apl-activity {
+  --domain-discovery: #7166AC;
   --domain-systems: #4A7397;
   --domain-integration: #397977;
   --domain-identity: #AB5561;
@@ -156,10 +157,10 @@
   --domain-platforms: #7B6118;
   --domain-reliability: #9C4F73;
   --domain-decisions: #AF562C;
-  --domain-discovery: #7166AC;
 }
 @media (prefers-color-scheme: dark) {
 .apl-activity.apl-activity.apl-activity {
+  --domain-discovery: #9C93C5;
   --domain-systems: #719EC5;
   --domain-integration: #48A8A5;
   --domain-identity: #CF858F;
@@ -168,8 +169,10 @@
   --domain-platforms: #BE9F45;
   --domain-reliability: #C98BA6;
   --domain-decisions: #CD8A69;
-  --domain-discovery: #9C93C5;
 }
+}
+.apl-activity.apl-activity.apl-activity .domain--discovery {
+  --card-accent: var(--domain-discovery);
 }
 .apl-activity.apl-activity.apl-activity .domain--systems {
   --card-accent: var(--domain-systems);
@@ -194,9 +197,6 @@
 }
 .apl-activity.apl-activity.apl-activity .domain--decisions {
   --card-accent: var(--domain-decisions);
-}
-.apl-activity.apl-activity.apl-activity .domain--discovery {
-  --card-accent: var(--domain-discovery);
 }
 
 /* assets/css/site.css */
@@ -413,6 +413,107 @@
   font-size: var(--text-lg);
   color: var(--colour-text-muted);
 }
+.apl-activity.apl-activity.apl-activity .level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.4px;
+  font-weight: 600;
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .level__meter {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .level__cell {
+  display: block;
+  width: 7.2px;
+  height: 11.2px;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: 1px;
+  background-color: transparent;
+}
+.apl-activity.apl-activity.apl-activity .level__cell--on {
+  background-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .level-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .level-legend > li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__position {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__links {
+  display: grid;
+  gap: var(--space-3);
+}
+@media (min-width: 40em) {
+.apl-activity.apl-activity.apl-activity .activity-nav__links {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: var(--target);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+  text-decoration: none;
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link--next {
+  text-align: right;
+  align-items: flex-end;
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link:hover {
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__label::before {
+  content: "\2190\00a0";
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link--next .activity-nav__label::before {
+  content: none;
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link--next .activity-nav__label::after {
+  content: "\00a0\2192";
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__title {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 .apl-activity.apl-activity.apl-activity .placeholder {
   padding: var(--space-6);
   border: 1px dashed var(--colour-border-strong);
@@ -452,6 +553,15 @@
   opacity: 1;
     color: GrayText;
     border-color: GrayText;
+}
+.apl-activity.apl-activity.apl-activity .level__cell {
+  border-color: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .level__cell--on {
+  background-color: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link {
+  border: 1px solid LinkText;
 }
 .apl-activity.apl-activity.apl-activity :focus-visible {
   outline: 3px solid Highlight;
@@ -783,6 +893,9 @@
 }
 
 /* components/activity-kit.css */
+.apl-activity.apl-activity.apl-activity [data-activity] [hidden][hidden] {
+  display: none;
+}
 @media (min-width: 56em) {
 .apl-activity.apl-activity.apl-activity .split--wide {
   grid-template-columns: 1fr 1fr;
@@ -4898,8 +5011,7 @@ var COPY = {
         "Select a system and read what it publishes. Every wire you draw " +
         "will land on one of those [[interface|interfaces]], and which one " +
         "you pick decides which way the arrow points.",
-        "That shape — which systems, wired to which — is the " +
-        "[[topology]]."
+        "The [[topology]] is that shape: which systems are wired to which."
       ],
       action: "Wire the first one"
     },

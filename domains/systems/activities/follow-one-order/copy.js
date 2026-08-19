@@ -96,7 +96,7 @@ var COPY = {
   /* The empty trace list below already says nothing has been used yet, so
      this says only what will happen, not that the diagram is empty. */
   diagramEmpty:
-    "This fills as you follow the order.",
+    "The diagram fills as you follow the order.",
 
   traceTitle: "Current trace",
 
@@ -118,8 +118,8 @@ var COPY = {
          not list them again. */
       body: [
         "A customer places an order on a website. The website does not " +
-        "complete it alone — four systems do the work between them.",
-        "Follow one order through them."
+        "complete it alone. Four systems do the work between them.",
+        "Press Start to follow one order through them, one step at a time."
       ],
       action: "Start"
     },
@@ -130,8 +130,9 @@ var COPY = {
       title: "The customer website",
       body: [
         "This is the customer website.",
-        "In this estate, its responsibility is to collect the customer's " +
-        "order. Payment and fulfilment belong to other systems.",
+        "In this estate (the set of systems the organisation runs), its " +
+        "responsibility is to collect the customer's order. Payment and " +
+        "fulfilment belong to other systems.",
         "A system's responsibility is the work it performs in this estate."
       ],
       action: "Add the customer website"
@@ -164,7 +165,7 @@ var COPY = {
       title: "The order needs payment",
       body: [
         "The order now needs a payment.",
-        "Which system should the order service use?"
+        "Which system should the order service use? Choose one."
       ],
       hint: "Use each system's responsibility to decide.",
       /* Every feedback leads with a cue saying WHAT HAPPENED, then says WHY.
@@ -231,7 +232,7 @@ var COPY = {
       title: "The goods must reach the customer",
       body: [
         "The payment is complete. Which system should the order service use " +
-        "next?"
+        "next? Choose one."
       ],
       choices: [
         {
@@ -342,7 +343,9 @@ var COPY = {
       ],
       closing: [
         "Every fact here describes this estate. Another organisation can " +
-        "divide the same work between different systems."
+        "divide the same work between different systems.",
+        "That is the whole activity. Your note is ready under Take this " +
+        "away, below."
       ]
     }
   ],

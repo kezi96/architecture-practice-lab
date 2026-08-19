@@ -11,7 +11,7 @@
   "schemaVersion": 1,
   "name": "Architecture Practice Lab",
   "tagline": "Practise the method. Take the artefact to work.",
-  "description": "Free, accessible, self-contained browser activities for practising technical architecture: decision-making, distributed behaviour, scale, resilience, evolution and socio-technical design. Learn the method, practise on a realistic case, adapt it to your own problem, and export something you can use.",
+  "description": "Free, self-contained browser activities for practising technical architecture. Learn a method, try it on a realistic case, adapt it to your own system, and take away something you can use at work.",
   "identity": {
     "promise": [
       "Learn the method",

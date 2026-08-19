@@ -219,8 +219,9 @@ var COPY = {
 
   lead:
     "A deployment view says where software runs. The view below has twelve " +
-    "boxes in it, and they are not all the same kind of thing. You will read " +
-    "what runs where, what contains what, and what the view does not tell you.",
+    "boxes, and each is one of three kinds: an environment, a runtime, or a " +
+    "piece of software. You will select boxes and connections to read what " +
+    "runs where, and then say what the view does not tell you.",
 
   objectives: {
     title: "What you will learn",
@@ -348,7 +349,8 @@ var COPY = {
   readout: {
     title: "What is selected",
 
-    empty: "Nothing is selected. Choose a box, or a connection under it.",
+    empty: "Nothing is selected yet. Select a box on the view and it is " +
+      "described here.",
 
     pathTitle: "Where it runs, from the outside in",
 
@@ -405,7 +407,9 @@ var COPY = {
     done: "Read",
     statementsTitle: "Six statements about this view",
     statementsLead:
-      "For each one, say whether this view shows it. Nothing is counted.",
+      "For each one, press the button that says whether this view shows " +
+      "it. Nothing is counted: a wrong answer explains itself and the " +
+      "statement stays open until it is read right.",
     statementProgress: function (done, total) {
       return done + " of " + total + " settled.";
     },
@@ -545,11 +549,13 @@ var COPY = {
       view: "production",
       connections: true,
       body: [
-        "This is one booking system, deployed to one place. Twelve boxes, " +
-        "and they are not all the same kind of thing.",
-        "Every box says which of three kinds it is. Where a box sits says " +
-        "what runs inside what.",
-        "Three boxes are easier than twelve. Start there."
+        "This is one booking system, deployed to one place: twelve boxes, " +
+        "of three kinds. The small word under each name says which kind the " +
+        "box is, and the key above the view says how each kind is drawn.",
+        "A box drawn inside another box runs inside it.",
+        "You can select any box, or any connection listed under the view, " +
+        "at any step. To begin, a smaller view: three boxes instead of " +
+        "twelve."
       ],
       action: "Start with three boxes"
     },
@@ -568,8 +574,10 @@ var COPY = {
         "Three boxes: Test, the Application server inside it, and the " +
         "Booking service inside that.",
         "The Application server is a [[server]]: a place software runs. On " +
-        "this [[deployment]] view it is labelled with what it actually is, " +
-        "which is a [[virtual machine]]."
+        "this [[deployment]] view it is labelled with the kind of server it " +
+        "is: a [[virtual machine]].",
+        "Press the button below and the view selects the Booking service " +
+        "for you."
       ],
       workedAction: "Read what contains what",
       worked: {
@@ -610,9 +618,11 @@ var COPY = {
         "Back to production. Two of the [[runtime|runtimes]] here are " +
         "[[virtual machine|virtual machines]], three are [[container|" +
         "containers]] inside one of those, and one is a [[managed service]].",
-        "The Booking website first, then one of your own."
+        "The Booking website is read for you first. Then you select one " +
+        "yourself."
       ],
-      hint: "Look inside the Application server.",
+      hint: "For the Overnight report builder, look inside the Application " +
+        "server.",
       workedAction: "Read the Booking website",
       worked: {
         select: { kind: "node", target: "node-a-site" },
@@ -643,8 +653,7 @@ var COPY = {
         cue: "The path is the answer",
         body: [
           "Where a component runs is the whole chain out to the " +
-          "environment, not the nearest box around it. Stop at the first " +
-          "box and you have half an answer."
+          "environment, not just the nearest box around it."
         ]
       }
     },
@@ -717,8 +726,10 @@ var COPY = {
       emphasis: true,
       connections: true,
       body: [
-        "Under the view is a list of the connections it draws. Selecting one " +
-        "marks both ends where they are deployed."
+        "Under the view is a list of the three connections it draws. Select " +
+        "one and both of its ends are marked on the view, where they are " +
+        "deployed.",
+        "The first is traced for you. Then you trace one."
       ],
       workedAction: "Trace the first connection",
       worked: {
@@ -752,8 +763,7 @@ var COPY = {
         cue: "Inside is not the same as talks to",
         body: [
           "A connection joins two pieces of software. Nesting says what runs " +
-          "where; a connection says what communicates. A view that let one " +
-          "stand in for the other could not be read at all."
+          "where; a connection says what communicates. Keep the two apart."
         ]
       }
     },
@@ -831,9 +841,8 @@ var COPY = {
         body: [
           "Four parts, in three kinds of runtime, and no single box holds " +
           "them.",
-          "Nothing about a system being one system requires its parts to be " +
-          "deployed together. The view is where you find out whether they " +
-          "are."
+          "One system does not have to be deployed in one place. The view is " +
+          "where you find out where its parts actually run."
         ]
       }
     },
@@ -857,7 +866,9 @@ var COPY = {
       body: [
         "In the test view, the Booking service was drawn once. Here it is " +
         "drawn twice, inside two [[container|containers]].",
-        "Each drawn copy is an [[instance]]."
+        "Each drawn copy is an [[instance]].",
+        "Press the button below to see both copies selected. Then answer " +
+        "the question that follows."
       ],
       /* THE DEMONSTRATION SHOWS THE MECHANIC AND THE DISTINCTION, AND STOPS.
          It used to end by saying how many copies there were and where they
@@ -907,8 +918,7 @@ var COPY = {
             body: [
               "The view records two copies and the boxes they sit in. What " +
               "either copy does, and what happens when one of them stops, " +
-              "are claims of a different kind and belong on a different " +
-              "diagram."
+              "belong on a different diagram."
             ]
           }
         },
@@ -927,8 +937,8 @@ var COPY = {
       principle: {
         cue: "Two instances means two instances",
         body: [
-          "The count is a count of drawn copies and their places. Every " +
-          "further claim is one you brought with you."
+          "The count is a count of drawn copies and their places. Anything " +
+          "more is an assumption, not a reading."
         ]
       }
     },
@@ -947,9 +957,10 @@ var COPY = {
          be reachable to settle it. */
       connections: true,
       body: [
-        "A [[deployment|deployment view]] is a claim about where things are " +
-        "deployed. Most questions about a system are about something else.",
-        "Six statements. Three of them can be read off this view."
+        "A [[deployment|deployment view]] says where things are deployed. " +
+        "Many questions about a system are about something else.",
+        "Under the view are six statements about it. Three can be read off " +
+        "the view and three cannot. Settle each one there."
       ],
       statements: true,
       principle: {
@@ -960,8 +971,7 @@ var COPY = {
           "it stops, and what any store contains.",
           "A deployment view records boxes, what contains what, what " +
           "communicates, and how many copies are drawn. Anything else you " +
-          "read off one came from somewhere else, and is worth labelling as " +
-          "such."
+          "read off one came from somewhere else. Say so when you repeat it."
         ]
       }
     },
@@ -979,9 +989,10 @@ var COPY = {
          of a view to look at is the reading being tested. */
       connections: true,
       body: [
-        "A different system in the same environment. Nothing new in it: seven " +
-        "runtimes, five pieces of software, four connections.",
-        "Three readings, in any order."
+        "A different system, for insurance claims, in the same production " +
+        "environment. Nothing new in it: seven runtimes, five pieces of " +
+        "software, four connections.",
+        "Three tasks below, in any order, and no help this time."
       ],
       tasks: [
         {
@@ -1073,8 +1084,11 @@ var COPY = {
       recap: true,
       ownWork: true,
       body: [
-        "Six things to do with the next one you are shown, and four things " +
-        "not to conclude from it."
+        "That is the end of the activity. On this page now: six things to " +
+        "do with the next deployment view you are shown, four things not to " +
+        "conclude from it, and three lines about a system of your own.",
+        "Then take the note away, under Take this away at the bottom of the " +
+        "page."
       ],
       closing: [
         "A [[deployment|deployment view]] is a claim about where software is " +
@@ -1160,7 +1174,7 @@ var COPY = {
         cue: "Its name says so, and the view does not",
         body: [
           "Nothing on a deployment view carries a schedule. A name is worth " +
-          "reading and it is not evidence."
+          "reading, but it is not evidence."
         ]
       },
       wrong: {
@@ -1188,8 +1202,8 @@ var COPY = {
       wrong: {
         cue: "Two copies are drawn, and that is all",
         body: [
-          "Reading anything about failure off a count is the commonest way " +
-          "a deployment view gets over-read."
+          "The view draws two copies. It says nothing about what happens " +
+          "when one of them stops."
         ]
       }
     },
@@ -1268,8 +1282,7 @@ var COPY = {
       "When anything runs, or how often.",
       "What happens when one instance, one runtime or one connection stops.",
       "What data any store holds.",
-      "Whether the arrangement is a good one. That is a different question " +
-        "and a different conversation."
+      "Whether the arrangement is a good one. That is a different question."
     ]
   },
 

@@ -1300,7 +1300,8 @@
       var showBoard = !current.recap && !current.hideBoard;
       board.hidden = !showBoard;
       flowEmpty.textContent =
-        current.run ? COPY.flowEmptyReady : COPY.flowEmptyWaiting;
+        current.run && open ? COPY.flowEmptyReady(runButton.textContent)
+                    : COPY.flowEmptyWaiting;
       flowEmpty.hidden = !showBoard || flow.children.length > 0;
     }
 
@@ -1362,7 +1363,7 @@
       advance.hidden = !current.action;
       if (current.action) { advance.textContent = current.action; }
       finishButton.hidden = !finished();
-      finishButton.textContent = COPY.finishLabel;
+      finishButton.textContent = COPY.takeAwayLabel;
       quickCheckButton.hidden = !finished();
       quickCheckButton.textContent = COPY.quickCheck.title;
 

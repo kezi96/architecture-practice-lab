@@ -23,6 +23,13 @@
   align-items: start;
 }
 
+/* A grid item's minimum width defaults to its content, so the 34rem table
+   would widen the whole layout on a narrow screen instead of scrolling
+   inside .record-scroll. Zero it and the scroll container does its job. */
+[data-activity="who-owns-this-record"] .record-workspace {
+  min-width: 0;
+}
+
 @media (min-width: 62rem) {
   [data-activity="who-owns-this-record"] .record-layout {
     grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);

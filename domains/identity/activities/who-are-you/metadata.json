@@ -3,7 +3,7 @@
   "title": "Who are you, and who says so?",
   "domain": "identity",
   "slug": "who-are-you",
-  "summary": "One member of staff, one application and one identity provider. Watch a sign-in run between the three of them, then break it in two different places and learn to say which of the two questions failed: who is this, or what may they do?",
+  "summary": "Watch one sign-in run between a member of staff, an expenses application and an identity provider. Then break it in two different places and say which question failed: who is this, or what may they do?",
   "learningObjectives": [
     "Distinguish identity, authentication and authorisation, and say which question each of them answers.",
     "Explain the architectural role of an identity provider: it authenticates identities and gives applications evidence of that authentication.",
@@ -35,8 +35,8 @@
   "estimatedMinutes": 20,
   "difficulty": "Foundational",
   "status": "draft",
-  "version": "0.2.0",
-  "lastUpdated": "2026-08-10",
+  "version": "0.2.1",
+  "lastUpdated": "2026-08-18",
   "artefact": {
     "name": "A trust boundary and access map for one sign-in",
     "description": "Markdown. Two lines of framing — which party answers 'who is this' and which answers 'what may they do' — and then the learner's own work: every run they actually produced, with where that run stopped and which party stopped it; the two service desk tickets and the classification they settled on for each; and their own answers to the same two questions about an application they work on. An outcome the learner never produced is not in it, and a field left blank is left out. It states on its face that it comes from one fictional estate and a simplified flow, and that it is a way of reading an access failure rather than a security standard.",

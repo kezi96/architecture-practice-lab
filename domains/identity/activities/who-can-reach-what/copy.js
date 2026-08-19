@@ -255,11 +255,11 @@ var COPY = {
   title: "Who can reach what?",
 
   lead:
-    "Three different controls decide whether one machine can do something " +
-    "to another. Identity says who is calling. Reachability says whether a " +
-    "network path from there to here exists at all. The destination's own " +
-    "permission list says what that identity may do once it arrives. Switch " +
-    "rules on and off and watch the three answers come apart.",
+    "Three separate things decide whether one machine can do something to " +
+    "another: who is calling, whether a network path from there to here " +
+    "exists at all, and what the destination's permission list allows that " +
+    "caller to do. Switch firewall rules on and off and watch the three " +
+    "answers come apart.",
 
   objectives: {
     title: "By the end of this activity",
@@ -1034,7 +1034,7 @@ var COPY = {
     lineCount: function (written, total) {
       return written + " of " + total + " lines written.";
     },
-    action: "Put these in the note",
+    action: "Go to the note",
     confirmed: function (count) {
       return count + " lines are in the note below. Copy or download it.";
     },

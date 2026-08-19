@@ -259,6 +259,18 @@
   overflow-wrap: anywhere;
 }
 
+/* Below about 26rem the two columns leave the value a few characters wide
+   and it wraps mid-word, so the label sits above its value instead. */
+@media (max-width: 26rem) {
+  [data-activity="read-the-address"] .scenario__list {
+    grid-template-columns: 1fr;
+    row-gap: 0.1rem;
+  }
+  [data-activity="read-the-address"] .scenario__list dd {
+    margin-bottom: 0.35rem;
+  }
+}
+
 @media (forced-colors: active) {
   [data-activity="read-the-address"] .scenario {
     border: 1px solid CanvasText;

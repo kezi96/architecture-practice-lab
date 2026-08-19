@@ -339,10 +339,11 @@ var COPY = {
   title: "The token that opened the wrong door",
 
   lead:
-    "A caller presents a token. Something checks that the token is genuine, " +
-    "unexpired and meant for this API. Something else — later, and " +
-    "elsewhere — decides whether the caller may do the thing it asked for. " +
-    "Change one claim at a time and watch which of the two decisions moves.",
+    "A caller presents a token. Token validation checks that the token is " +
+    "genuine, unexpired and meant for this API. The application then makes " +
+    "a separate, later decision about whether the caller may do the thing " +
+    "it asked for. Change one claim at a time and watch which of the two " +
+    "decisions moves.",
 
   objectives: {
     title: "By the end of this activity",
@@ -1236,7 +1237,7 @@ var COPY = {
     lineCount: function (written, total) {
       return written + " of " + total + " lines written.";
     },
-    action: "Put these in the note",
+    action: "Go to the note",
     confirmed: function (count) {
       return count + " lines are in the note below. Copy or download it.";
     },

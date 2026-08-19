@@ -848,7 +848,7 @@
       }
 
       var stages = STAGES.map(function (each, at) {
-        return (at + 1) + ". **" + each.name + "** — " + each.establishes +
+        return (at + 1) + ". **" + each.name + "**: " + each.establishes +
           ". " + COPY.artefactSymptomLabel + ": " + each.symptom + ".";
       });
 

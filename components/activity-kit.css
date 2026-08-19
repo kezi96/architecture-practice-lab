@@ -35,6 +35,25 @@
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
+   Hidden means hidden
+   -------------------------------------------------------------------------
+   `[hidden]` is a user-agent rule and ANY author `display` beats it. Every
+   activity hides controls, panels and grids by attribute, and `.button` sets
+   `display: inline-flex` in site.css, so a hidden button went on being drawn:
+   Follow one order showed a "Continue" beside a question it had not been
+   asked, and a "Finish" on its recap that did nothing.
+
+   Stated once here, for every activity, at (0,3,0): the attribute is repeated
+   on purpose so that no `[data-activity="…"] .thing { display: grid }` in an
+   activity's own stylesheet can win on order. Seventeen activities carried a
+   private copy of this rule; this is the shared one they were copying.
+   ---------------------------------------------------------------------- */
+
+[data-activity] [hidden][hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------------------
    Layout helpers
    ---------------------------------------------------------------------- */
 

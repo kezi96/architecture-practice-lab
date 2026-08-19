@@ -3,7 +3,7 @@
   "title": "The token that opened the wrong door",
   "domain": "identity",
   "slug": "the-token-that-opened-the-wrong-door",
-  "summary": "One invented finance API, one caller, and a token that has to get past three validation gates before the finance service will even be asked. Change the audience, the issuer, the expiry, the scope and the role one at a time, watch where the token comes to rest on the path, and read what it opens — because a valid token answers whether the evidence counts and nothing at all about what the caller may do.",
+  "summary": "One invented finance API, one caller, and a token that has to pass three validation gates before the finance service is asked anything. Change the audience, issuer, expiry, scope and role one at a time, and watch where the token stops. A valid token settles whether the evidence counts, and nothing about what the caller may do.",
   "learningObjectives": [
     "Read the claims on a token that an architect argues about: issuer, subject, audience, expiry, scope and role.",
     "Say where token validation ends and where the application's own authorisation decision begins.",
@@ -33,9 +33,10 @@
   ],
   "estimatedMinutes": 14,
   "difficulty": "Intermediate",
+  "sequence": 1,
   "status": "draft",
-  "version": "0.1.0",
-  "lastUpdated": "2026-08-11",
+  "version": "0.1.1",
+  "lastUpdated": "2026-08-19",
   "artefact": {
     "name": "Validating a token, and authorising the action",
     "description": "Markdown: every token the learner presented, where it stopped and how many of the six actions it opened; the learner's own three lines about an API their systems accept tokens for; the four questions to ask of any token; and what the scanner does not settle. Nothing the learner did not produce is in it: a token they never presented is absent, and a blank line of their own is dropped. The note states on its face that the API is invented, that no encoding, signature algorithm or sign-in protocol was taught, and that no product or vendor is named.",

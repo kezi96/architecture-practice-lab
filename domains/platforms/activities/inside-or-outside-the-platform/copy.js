@@ -196,18 +196,22 @@ var COPY = {
   title: "Inside or outside the platform?",
 
   lead:
-    "Seven things a bought case platform is asked to do, and three places " +
-    "each of them could be built. Put one in the wrong place and watch the " +
-    "vendor's next release arrive.",
+    "A bought case platform is asked to do seven things. Each could be " +
+    "built in one of three places: Configure (its own settings), Extend (an " +
+    "extension point the vendor publishes) or Externalise (a service of your " +
+    "own outside it). Place each one, run the vendor's next release, and see " +
+    "what survives.",
 
   objectives: {
     title: "What you will learn",
     lead: "By the end, you should be able to:",
     items: [
       "tell configuration, a supported extension and an external service apart;",
-      "read a requirement's facts and say which of the three it argues for;",
-      "say what the next vendor release does to each of those choices;",
-      "explain why can be built inside is not the same as should be."
+      "read the facts on a requirement and say which of the three places " +
+        "they point to;",
+      "say what the next vendor release does to each choice;",
+      "explain why \"the platform can do this\" is not the same as \"this " +
+        "belongs in the platform\"."
     ]
   },
 
@@ -221,13 +225,14 @@ var COPY = {
   /* --- the cutaway --------------------------------------------------------- */
 
   board: {
-    title: "A cutaway through the case platform",
-    note: "An invented platform, simplified: one product, one estate, and no " +
-      "product names. Nothing here needs knowing a vendor's menus.",
+    title: "The case platform: three places to build",
+    note: "An invented platform, simplified: one product, one organisation " +
+      "and no product names. Every zone name and every card is a button. " +
+      "Press one to read about it under What is selected.",
 
-    estateLabel: "Your estate — what your organisation writes and upgrades",
+    estateLabel: "Your estate: what your organisation writes and upgrades",
     boundaryLabel: "The platform boundary",
-    vendorLabel: "The vendor's product — what the vendor writes and upgrades",
+    vendorLabel: "The vendor's product: what the vendor writes and upgrades",
 
     zoneWhatLabel: "What it is",
     zoneSupportLabel: "Who supports it",
@@ -235,6 +240,8 @@ var COPY = {
     zoneEmpty: "Nothing here yet.",
 
     trayTitle: "Requirements to place",
+    trayLead: "Press Externalise, Extend or Configure under a card to put it " +
+      "in that zone. You can move it again afterwards.",
     placeIn: "Put it in",
     moveTo: "Move it to",
     notPlaced: "Not placed yet.",
@@ -301,9 +308,10 @@ var COPY = {
         "so meeting it here means changing what the vendor owns."
     },
     "zone-externalise": {
-      sound: "The requirement sits outside what the platform owns, or " +
-        "outside what it can be safely reached through. A service of your " +
-        "own, over the published interface, is the honest answer.",
+      sound: "The requirement is outside what the platform owns, or outside " +
+        "what its published extension points reach. A service of your own, " +
+        "talking to the platform over its published interface, is the right " +
+        "answer.",
       defensible: "It works, and a published extension point already reached " +
         "this. You have bought an integration and a second copy of the case " +
         "data to solve something the platform would have held.",
@@ -398,8 +406,9 @@ var COPY = {
     extension: {
       term: "Extension",
       definition:
-        "Code you write in a place the vendor publishes and tests. The code " +
-        "is yours; the place it runs is supported."
+        "Code you write in a place the vendor publishes and tests, called an " +
+        "extension point (or a seam). The code is yours; the place it runs is " +
+        "supported."
     },
     customisation: {
       term: "Customisation",
@@ -429,13 +438,15 @@ var COPY = {
       place: {},
       offer: [],
       body: [
-        "Your organisation bought the case platform. The vendor writes it and " +
-        "releases a new version twice a year.",
-        "Anything it is asked to do can be built in one of three places. Two " +
-        "of them are inside the [[platformBoundary|platform boundary]] and " +
-        "one is outside it.",
-        "Select each zone and read who supports what is in it, and who " +
-        "upgrades it."
+        "Your organisation has bought the case platform. The vendor (the " +
+        "company that sells it) writes it and releases a new version twice a " +
+        "year.",
+        "Anything it is asked to do can be built in one of three places, " +
+        "shown as three zones on the board. Two are inside the " +
+        "[[platformBoundary|platform boundary]]: Configure and Extend. One " +
+        "is outside it: Externalise.",
+        "Press each zone's name to read what it is, who supports what is put " +
+        "there, and who upgrades it. Then press See one placed."
       ],
       action: "See one placed"
     },
@@ -447,9 +458,10 @@ var COPY = {
       place: {},
       offer: [],
       body: [
-        "Three levels of urgency, and a reason required for the highest. The " +
-        "platform ships priority levels and required fields.",
-        "Watch where that fact puts it."
+        "The first requirement: three levels of urgency on a case, and a " +
+        "reason required before anyone picks the highest. The platform " +
+        "already ships priority levels and required fields.",
+        "Press Place the priority levels to see where that fact puts it."
       ],
       workedAction: "Place the priority levels",
       worked: {
@@ -481,26 +493,29 @@ var COPY = {
       place: { "req-priority": "zone-configure" },
       offer: ["req-routing"],
       body: [
-        "A case has to go to the team named in the customer's support " +
-        "contract, and the platform holds no contract at all.",
-        "Try it as configuration first, and read what the platform says back."
+        "The next requirement: a case has to go to the team named in the " +
+        "customer's support contract, and the platform holds no contract at " +
+        "all.",
+        "The card is under the board, in Requirements to place. Try Configure " +
+        "first, and read what the platform says back."
       ],
-      hint: "Every requirement carries the four facts that decide it.",
+      hint: "Press a card's name to read the four facts that decide where it " +
+        "can go.",
       tasks: [
         {
           id: "task-routing-configure",
           kind: "placedIn",
           requirement: "req-routing",
           zone: "zone-configure",
-          text: "Try the contract routing as configuration.",
+          text: "Put the contract routing in Configure.",
           done: {
             cue: "Nothing to configure",
             body: [
               "There is no setting for a field the platform does not hold, " +
               "and no rule to point at it. The requirement is not partly met " +
               "here; it is not met.",
-              "That is the first question, and it is answered by the product " +
-              "rather than by taste."
+              "That is the first question to ask, and the product answers " +
+              "it, not opinion."
             ]
           }
         },
@@ -508,24 +523,26 @@ var COPY = {
           id: "task-routing-fix",
           kind: "soundFor",
           requirement: "req-routing",
-          text: "Now put it somewhere defensible.",
+          text: "Now move it to a place marked Defensible.",
           done: {
             cue: "Your code, the vendor's place",
             body: [
               "The subject is the platform's own cases, and the vendor " +
-              "publishes an extension point that runs when a case is created.",
+              "publishes an extension point that runs when a case is created. " +
+              "That is a supported place for your code.",
               "The code is yours to write and to re-test at each release. " +
-              "Where it runs is supported, which is what makes that re-test a " +
-              "task rather than a discovery."
+              "Because the vendor knows the extension point exists, that " +
+              "re-test is a planned task, not a surprise."
             ]
           }
         }
       ],
       principle: {
-        cue: "Extend through the seams the vendor publishes",
+        cue: "Extend through the extension points the vendor publishes",
         body: [
-          "An [[extension]] is not a smaller customisation. It is code in a " +
-          "place the vendor knows about, tests, and tells you when it changes."
+          "An [[extension]] is not a smaller customisation. Customisation " +
+          "changes the vendor's own product; an extension is code in a place " +
+          "the vendor knows about, tests, and tells you when it changes."
         ]
       }
     },
@@ -543,10 +560,10 @@ var COPY = {
       showRelease: true,
       body: [
         "A regulator wants every change to every field on a case, with who " +
-        "made it. The platform's own history is fixed and there is no " +
-        "published way to add to it.",
-        "Build it inside anyway. Then run the vendor's next release over the " +
-        "board and read what happened."
+        "made it. The platform's own history is fixed, and the vendor " +
+        "publishes no extension point that reaches it.",
+        "Put it in Extend anyway. Then press Run the vendor's next release, " +
+        "under the board, and read what happened to the card."
       ],
       tasks: [
         {
@@ -554,15 +571,16 @@ var COPY = {
           kind: "placedIn",
           requirement: "req-audit",
           zone: "zone-extend",
-          text: "Build the change record inside the platform.",
+          text: "Put the change record in Extend.",
           done: {
             cue: "Past the seam",
             body: [
-              "Nothing published reaches the platform's write path, so meeting " +
-              "this inside means changing what the vendor owns. That is " +
-              "[[customisation]]. The card is now marked Unsupported, with a torn " +
-              "lower edge and the words Past the seam on it.",
-              "It works today. Everything about it works today."
+              "No published extension point reaches the platform's write " +
+              "path, so meeting this inside means changing what the vendor " +
+              "owns. That is [[customisation]]: a change past the seam, the " +
+              "edge of what the vendor lets you plug into. The card is now " +
+              "marked Unsupported, with a torn lower edge.",
+              "It works today."
             ]
           }
         },
@@ -571,13 +589,13 @@ var COPY = {
           kind: "released",
           text: "Run the vendor's next release.",
           done: {
-            cue: "Overwritten, and nobody to ring",
+            cue: "Overwritten, and unsupported",
             body: [
               "The release replaced the file that was changed. The vendor did " +
               "not know the change was there, will not put it back, and " +
               "[[vendorSupport|will not support]] what is left.",
-              "The regulator's record stops on a Tuesday morning and nobody " +
-              "finds out until somebody asks for it."
+              "The regulator's record has stopped, and nobody finds out until " +
+              "somebody asks for it."
             ]
           }
         },
@@ -600,11 +618,11 @@ var COPY = {
         }
       ],
       principle: {
-        cue: "Support stops at the published seam",
+        cue: "Support stops at the published extension point",
         body: [
           "Inside the platform, the question is not whether a change is " +
           "possible. It is whether the vendor published a way to make it, and " +
-          "will still be helping you after the next release."
+          "will still help you after the next release."
         ]
       }
     },
@@ -625,8 +643,8 @@ var COPY = {
         "Renewal pricing is worked out from the commercial terms an account " +
         "is on. It is the platform's own subject, and a published extension " +
         "point reaches it.",
-        "Put it inside, on that extension point. Then change how often it " +
-        "moves, and read the same requirement again."
+        "Put it in Extend. Then press the button under One thing about a " +
+        "requirement changed, and read the same card again."
       ],
       tasks: [
         {
@@ -634,7 +652,7 @@ var COPY = {
           kind: "placedIn",
           requirement: "req-pricing",
           zone: "zone-extend",
-          text: "Put the pricing rules on the extension point.",
+          text: "Put the pricing rules in Extend.",
           done: {
             cue: "Inside, and supported",
             body: [
@@ -649,7 +667,7 @@ var COPY = {
         {
           id: "task-pricing-change",
           kind: "changed",
-          text: "Apply the change to how often it moves.",
+          text: "Apply the change to how often the rules change.",
           done: {
             cue: "Same requirement, different answer",
             body: [
@@ -664,7 +682,7 @@ var COPY = {
           id: "task-pricing-move",
           kind: "soundFor",
           requirement: "req-pricing",
-          text: "Put it where its own clock is not somebody else's.",
+          text: "Now move it to a place marked Defensible.",
           done: {
             cue: "Outside, and it can move on its own",
             body: [
@@ -672,14 +690,14 @@ var COPY = {
               "published interface. The rules change on the commercial team's " +
               "clock and the platform is released on the vendor's.",
               "The cost is real: an integration, and a copy of what the " +
-              "account is on. It is worth paying here and it was not worth " +
-              "paying five minutes ago."
+              "account is on. It is worth paying now, and it was not worth " +
+              "paying before the change."
             ]
           }
         }
       ],
       principle: {
-        cue: "The lifecycle is part of the requirement",
+        cue: "How often it changes is part of the requirement",
         body: [
           "Two placements can both be defensible for the same requirement. " +
           "What separates them is how fast the thing changes against how fast " +
@@ -697,22 +715,27 @@ var COPY = {
       showRelease: true,
       collect: true,
       body: [
-        "Three requirements of the same platform. Nothing new: the same three " +
-        "zones and the same four facts on each card.",
-        "Place all three, run the release over them, and read what each " +
-        "choice cost."
+        "Three more requirements for the same platform. Same three zones, " +
+        "same four facts on each card.",
+        "1. Place all three. 2. Move any that is not marked Defensible. " +
+        "3. Press each placed card and read what its placement costs. Run " +
+        "the release whenever you like."
       ],
       tasks: [
         {
           id: "task-ch-place",
           kind: "placedAll",
           text: "Place all three requirements.",
-          done: { cue: "All three placed", body: ["Now check each of them."] }
+          done: {
+            cue: "All three placed",
+            body: ["Now check each card. Move any that is not marked " +
+              "Defensible."]
+          }
         },
         {
           id: "task-ch-sound",
           kind: "allSound",
-          text: "Get every one of them to a defensible place.",
+          text: "Get every one to a place marked Defensible.",
           done: {
             cue: "Three requirements, three different answers",
             body: [
@@ -727,21 +750,21 @@ var COPY = {
         {
           id: "task-ch-read",
           kind: "readAll",
-          text: "Read what each placement costs.",
+          text: "Press each placed card and read its cost.",
           done: {
-            cue: "Each one defensible out loud",
+            cue: "Each one, read as a consequence",
             body: [
-              "Say it as a consequence: this one the vendor keeps working, " +
-              "this one you re-test twice a year, this one you own outright."
+              "This one the vendor keeps working, this one you re-test twice " +
+              "a year, this one you own outright."
             ]
           }
         }
       ],
       principle: {
-        cue: "Ship, seam, subject, clock",
+        cue: "Shipped, extension point, subject, clock",
         body: [
-          "Four questions, in that order. The last two are the ones an " +
-          "argument about a platform usually skips."
+          "Four questions, in that order. The last two are the ones most " +
+          "often skipped."
         ]
       }
     },
@@ -753,16 +776,21 @@ var COPY = {
       recap: true,
       retrieval: true,
       ownWork: true,
+      collect: true,
       place: {},
       offer: [],
       body: [
-        "Four questions to ask of anything a platform is asked to do, and four " +
-        "things this does not settle."
+        "That is the end of the activity. This step lists the four questions " +
+        "to ask of anything a platform is asked to do, and four things this " +
+        "does not settle.",
+        "Your note is ready under Take this away, at the bottom of the page. " +
+        "The four quick checks and the three lines about a platform of your " +
+        "own are optional; the lines go into the note if you write them."
       ],
       closing: [
-        "Does the platform ship it, is there a published way in, is the " +
-        "subject the platform's, and does it change faster than the platform " +
-        "is released."
+        "Does the platform ship it? Is there a published way in? Is the " +
+        "subject the platform's own? Does it change faster than the platform " +
+        "is released?"
       ]
     }
   ],
@@ -789,9 +817,9 @@ var COPY = {
       "What it costs. Licences, seats, integration effort and the people to " +
         "run an external service are all absent, and all of them move a " +
         "borderline case.",
-      "Whether the vendor is telling the truth about a seam. A published " +
-        "extension point that changes without notice is a supplier problem, " +
-        "not an architecture one.",
+      "Whether the vendor keeps its word about an extension point. One that " +
+        "changes without notice is a supplier problem, not an architecture " +
+        "one.",
       "What leaving would cost. How much of this platform you could walk away " +
         "from, and how, is a different subject."
     ]
@@ -863,12 +891,13 @@ var COPY = {
       },
       {
         id: "ret-clock",
-        text: "A rule is the platform's subject, a seam reaches it, and it is " +
-          "rewritten most weeks. The platform is released twice a year.",
+        text: "A rule is the platform's subject, an extension point reaches " +
+          "it, and it is rewritten most weeks. The platform is released " +
+          "twice a year. Where does it belong?",
         options: [
           {
             id: "ret-clock-a",
-            text: "Extend: the seam exists, so use it.",
+            text: "Extend: the extension point exists, so use it.",
             why: "It works. Every rewrite then waits for a release window, " +
               "which is fifty weeks of waiting a year."
           },
@@ -923,8 +952,8 @@ var COPY = {
 
   found: {
     title: "Requirements you have placed",
-    lead: "Every requirement you placed and then read for yourself. The note " +
-      "carries them.",
+    lead: "Every requirement you placed and then pressed to read. These go " +
+      "into the note.",
     line: function (name, zone, verdict, release) {
       return name + " → " + zone + " — " + verdict + " — " + release;
     },
@@ -936,8 +965,8 @@ var COPY = {
   ownWork: {
     title: "Now one of yours",
     lead:
-      "Three lines about a platform you run. They go into the note as you " +
-      "type them; nothing here is checked.",
+      "Optional. Three lines about a platform you run. They go into the " +
+      "note as you type them; nothing here is checked.",
     fields: [
       { id: "platform", label: "A bought platform your organisation runs" },
       { id: "requirement", label: "Something it has been asked to do" },
@@ -977,15 +1006,16 @@ var COPY = {
 
   /* --- the artefact ------------------------------------------------------------------ */
 
-  artefactLeadPending: "Ready when you have worked through to the recap.",
+  artefactLeadPending: "Ready at step 7, once you have worked through the " +
+    "steps above.",
   artefactLead:
     "A note recording every requirement you placed, where you put it and what " +
     "the next release does to it. Fill in the three lines above and they go " +
     "in too.",
   artefactNotReady:
-    "Work through to the recap first. The note records the requirements you " +
+    "Work through to step 7 first. The note records the requirements you " +
     "placed and what each placement costs.",
-  artefactHeading: "Inside, at the seam, or outside",
+  artefactHeading: "Inside, on an extension point, or outside",
   artefactIntro:
     "Where each requirement of a bought platform belongs, judged from what " +
     "the platform ships, what it publishes a way into, whose subject it is, " +

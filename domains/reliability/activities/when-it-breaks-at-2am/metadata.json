@@ -3,7 +3,7 @@
   "title": "When it breaks at 2am",
   "domain": "reliability",
   "slug": "when-it-breaks-at-2am",
-  "summary": "An incident console with three panes of evidence. Start from an alert, use a metric to find the minute, a trace to find the hop, and a correlated log to find the line that says what happened — then do it again on an incident where nothing has errored at all, and once more with nothing opened for you.",
+  "summary": "An incident console with three panes of evidence. Start from an alert, use a metric to find the minute, a trace to find the hop, and a log to find the line that says what happened. Then work a second incident where nothing has errored at all, and a third with nothing opened for you.",
   "learningObjectives": [
     "Say what a metric, a trace and a log each answer during an incident, and what each one cannot answer.",
     "Read a metric series to find the minute a problem began, and tell a step from a slope.",
@@ -35,8 +35,8 @@
   "estimatedMinutes": 15,
   "difficulty": "Advanced",
   "status": "draft",
-  "version": "0.1.0",
-  "lastUpdated": "2026-08-11",
+  "version": "0.1.1",
+  "lastUpdated": "2026-08-19",
   "artefact": {
     "name": "Incident handoff",
     "description": "Markdown: the learner's own three-line handoff, one line for each incident they took to a named service and a named minute, the four questions in the order they are asked, and what the three sources do not settle. Nothing the learner did not produce is in it: the worked incident is absent because it was demonstrated rather than investigated, an incident they never narrowed to a service and a minute is absent, and a blank handoff line is dropped. The note states on its face that the incidents are invented and that every count, duration and log line in them was declared rather than measured.",

@@ -3,7 +3,7 @@
   "title": "What are we actually solving?",
   "domain": "discovery",
   "slug": "what-are-we-actually-solving",
-  "summary": "A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Say whether you would design from that, then spend your one meeting. Thirteen questions are available, some of which only become worth asking once an earlier one has been answered, and the problem statement on screen is rebuilt from whatever you establish rather than advanced in a fixed order. You then take the same interrogation to a request from your own working life and export it as a discovery and problem-framing note.",
+  "summary": "A retailer asks you to move their customer portal to microservices and Kubernetes before November. Say whether you would design from that, spend one meeting asking the client questions and watch the problem statement change, then apply the same questions to a request of your own and export a framing note.",
   "learningObjectives": [
     "Separate the problem, the constraints, the assumptions and the proposed solution inside a single stakeholder request.",
     "Turn an unmeasurable complaint into a statement that can be designed against.",
@@ -32,8 +32,8 @@
   "estimatedMinutes": 20,
   "difficulty": "Foundational",
   "status": "published",
-  "version": "1.3.0",
-  "lastUpdated": "2026-08-08",
+  "version": "1.3.1",
+  "lastUpdated": "2026-08-18",
   "artefact": {
     "name": "A discovery and problem-framing note",
     "description": "Markdown, structured as original request, current problem statement, confirmed requirements, constraints, assumptions to validate, proposed solutions under consideration, important unknowns, and next discovery questions. Built from the learner's own material, not from the fictional case, and it says on its face that it is the output of one framing exercise rather than a complete discovery pack."

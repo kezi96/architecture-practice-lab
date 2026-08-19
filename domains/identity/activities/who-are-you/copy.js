@@ -114,9 +114,10 @@ var COPY = {
   title: "Who are you, and who says so?",
 
   lead:
-    "Maya Patel opens the staff expenses application. Before it will do " +
-    "anything for her, two questions have to be answered — and the " +
-    "application answers only one of them itself.",
+    "Maya Patel is a member of staff. She signs in to an expenses " +
+    "application, and a separate service checks her password. Watch one " +
+    "sign-in run between the three, then break it in two different places " +
+    "and say which of two questions failed: who is this, or what may she do?",
 
   /* On screen from the first moment, and therefore written without any of the
      eight terms. Two reasons, and the second is the stronger. A definition for
@@ -146,6 +147,10 @@ var COPY = {
   /* The control that leads into the recap. "Continue" there implies another
      state is coming; this one says the teaching is done. */
   finishLabel: "Finish",
+
+  /* The control on the recap. Finish has already been pressed to get here,
+     so this one says what it does: it takes the learner to the note. */
+  takeAwayLabel: "Take this away",
 
   /* A learner who has just watched a worked example must never have to wonder
      whether that was the whole activity, so the panel names the next step by
@@ -584,7 +589,10 @@ var COPY = {
   /* TWO EMPTY BOARDS, BECAUSE THERE ARE TWO REASONS FOR ONE. On a state that
      offers a run, saying so is the instruction. On a state that does not, the
      same sentence would promise a control that is not there. */
-  flowEmptyReady: "Press Run the flow, and watch the board fill in from left to right.",
+  flowEmptyReady: function (label) {
+    return "Press " + label + " and watch the board fill in from left to " +
+      "right.";
+  },
 
   flowEmptyWaiting: "Nothing has run yet.",
 
@@ -760,8 +768,8 @@ var COPY = {
       term: "Token",
       definition:
         "Data the identity provider issues when a sign-in succeeds. It " +
-        "carries claims — statements about the account, such as which groups " +
-        "it is in — and the application validates it before using them."
+        "carries claims, statements about the account such as which groups " +
+        "it is in, and the application validates it before using them."
     },
     session: {
       term: "Session",
@@ -786,12 +794,11 @@ var COPY = {
       signal: null,
       title: "Two questions, not one",
       body: [
-        "Maya Patel opens the expenses application. Two questions have to be " +
-        "answered before it will do anything for her: who is this, and what " +
-        "may she do here?",
-        "Two of the parties are on the board. The expenses application answers " +
-        "only one of those two questions itself, and where the other answer " +
-        "comes from is the first thing you will watch."
+        "Maya Patel, a member of the finance team, opens the expenses " +
+        "application. Before it does anything for her, two questions have to " +
+        "be answered: who is this, and what may she do here?",
+        "The expenses application answers only one of those questions itself. " +
+        "Press Start to see where the other answer comes from."
       ],
       parties: 2,
       action: "Start"
@@ -813,9 +820,11 @@ var COPY = {
       signal: "Identity, authentication and authorisation",
       title: "Three words for three different things",
       body: [
-        "[[identity|Identity]], [[authentication]] and [[authorisation]] get " +
-        "run together into one word: login. They are three separate things, " +
-        "and the gap between them is what this activity is about."
+        "Signing in looks like one thing. It is three: who the account stands " +
+        "for ([[identity]]), whether the evidence, such as a password, really " +
+        "is theirs ([[authentication]]), and what they may then do " +
+        "([[authorisation]]). Press Split the question to see all three on " +
+        "Maya's case."
       ],
       action: "Split the question",
       reveal: {
@@ -864,14 +873,14 @@ var COPY = {
       body: [
         "The expenses application stores no staff passwords, so it cannot " +
         "answer the first question itself. It relies on the organisation's " +
-        "[[identity-provider|identity provider]] — the third lane on the " +
-        "board now — which holds staff accounts and the groups each account " +
-        "is in.",
+        "[[identity-provider|identity provider]]: a separate service that " +
+        "holds every staff account, checks passwords, and tells applications " +
+        "which account signed in. It is the third lane on the board.",
         "Microsoft Entra ID and Okta are both examples of identity providers. " +
-        "The flow below works the same way whichever provider an organisation " +
-        "uses.",
-        "Run it and watch the board fill in from left to right. Two stages " +
-        "are marked as checks: watch which lane each one lands in."
+        "The flow works the same way whichever provider an organisation uses.",
+        "Press Run worked example and watch the board fill in from left to " +
+        "right. Two stages are marked as checks: notice which lane each one " +
+        "lands in. Step through draws one stage per press instead."
       ],
       settingsMode: "values",
       run: "worked",
@@ -903,10 +912,11 @@ var COPY = {
       signal: "Authorisation",
       title: "Signed in, and refused",
       body: [
-        "The settings are yours now. Ask the expenses application to approve " +
-        "a colleague's claim, and run it again."
+        "The settings are yours now. Set “What Maya asks the expenses " +
+        "application to do” to “Approve a colleague's claim”, then press Run " +
+        "the flow."
       ],
-      hint: "The left half of the board is the sign-in you just watched, unchanged. The refusal is further right.",
+      hint: "The first six stages are the sign-in you just watched, unchanged. The refusal comes later in the flow.",
       settingsMode: "controls",
       run: true,
       expect: "out-denied",
@@ -914,8 +924,9 @@ var COPY = {
         cue: "Refused at the expenses application",
         body: [
           "Nothing in the sign-in changed. The evidence was checked, the " +
-          "token was issued, the [[session]] started — and the run still " +
-          "ended in a refusal, three stages later and one lane further up."
+          "token was issued, the [[session]] started. The run still ended " +
+          "in a refusal, three stages later, in the expenses application's " +
+          "lane."
         ]
       },
       principle: {
@@ -939,9 +950,9 @@ var COPY = {
       signal: null,
       title: "One fact changes, and the answer changes",
       body: [
-        "Her account has not moved, and the expenses application's rule has " +
-        "not changed. Add Expense approvers to the groups her account is in, " +
-        "ask for the same approval, and run it."
+        "Now change one fact at the identity provider. Set “The groups " +
+        "Maya's account is in” to “All staff, and Expense approvers”, keep " +
+        "the same approval request, and press Run the flow."
       ],
       hint: "Watch the token leave the identity provider, and then the authorisation check two stages later.",
       settingsMode: "controls",
@@ -969,8 +980,8 @@ var COPY = {
       signal: "Authentication",
       title: "A sign-in that does not get that far",
       body: [
-        "Set the password Maya types to the one she changed last week, and " +
-        "run it."
+        "Set “The password Maya types” to “One she changed last week”, and " +
+        "press Run the flow."
       ],
       settingsMode: "controls",
       run: true,
@@ -1007,8 +1018,8 @@ var COPY = {
       hideBoard: true,
       title: "Read the incident",
       body: [
-        "A ticket arrives from a colleague in the same team. Which of the two " +
-        "questions failed?"
+        "A ticket arrives from a colleague in the same team. Read it, then " +
+        "press the question that failed: Authentication or Authorisation."
       ],
       hint: "One line says how far the colleague got. Another says whether the identity provider is answering at all.",
       aside: {
@@ -1066,7 +1077,8 @@ var COPY = {
       title: "A second ticket, and the run that matches it",
       body: [
         "This ticket is from somebody who has been approving claims for " +
-        "months. Which question failed?"
+        "months. Read it, then press the question that failed. The settings " +
+        "open once you have."
       ],
       aside: {
         title: "Service desk ticket",
@@ -1097,10 +1109,11 @@ var COPY = {
             body: [
               "The sign-in succeeded, and the refusal came from the expenses " +
               "application's rule about who may approve. Something the rule " +
-              "reads has changed — most likely the groups their account is " +
+              "reads has changed, most likely the groups their account is " +
               "in, which is a fact the identity provider holds.",
-              "Produce it. Put the password back to her current one, leave " +
-              "her groups as All staff, ask to approve a claim, and run it."
+              "Now produce it. Set the password to “Her current one”, the " +
+              "groups to “All staff” and the request to “Approve a " +
+              "colleague's claim”, then press Run the flow."
             ]
           }
         }
@@ -1115,9 +1128,9 @@ var COPY = {
           "Signed in, and refused at the step where the expenses application " +
           "applies its rule. Changing the password would move the stop into " +
           "the other lane; changing her groups would remove it altogether.",
-          "That is what the diagnosis buys you: not “it is broken”, but " +
-          "which of the two questions was answered no, and therefore whose " +
-          "fact to go and look at."
+          "That is what the diagnosis gives you: not “it is broken”, but " +
+          "which question was answered no, and so whose fact to go and look " +
+          "at."
         ]
       }
     },
@@ -1131,8 +1144,9 @@ var COPY = {
       body: [
         "Applications do not have to work this way. The expenses application " +
         "could keep its own table of staff passwords and check them itself.",
-        "Switch where the password is checked, ask for something she is " +
-        "allowed to do, and run it."
+        "Set “Where the expenses application checks the password” to “In " +
+        "its own table of staff passwords”, set the request to “Submit her " +
+        "own claim”, and press Run the flow."
       ],
       settingsMode: "controls",
       placement: true,
@@ -1144,8 +1158,7 @@ var COPY = {
         body: [
           "The identity provider's lane is empty. The expenses application " +
           "checked the password itself and read its own list of her groups, " +
-          "so it is now the authentication authority for its own users as " +
-          "well as the authoriser."
+          "so it answered both questions itself."
         ]
       },
       principle: {
@@ -1159,8 +1172,8 @@ var COPY = {
           "management as well. With local passwords she keeps a password in " +
           "each application, sign-in policy is set once per application, and " +
           "when she leaves somebody has to remember every one of them. With " +
-          "one authentication authority there is one account to disable and " +
-          "one place the policy is set.",
+          "one identity provider there is one account to disable and one " +
+          "place to set the policy.",
           "One sign-in that several applications accept is called single " +
           "sign-on. The password is checked in one place; it is not sent to " +
           "each application."
@@ -1181,14 +1194,16 @@ var COPY = {
         "evidence presented and the account it holds. The expenses " +
         "application answered the second, from its own rule and what the " +
         "token told it.",
-        "A refusal is only useful once you know which of the two it was."
+        "A refusal is only useful once you know which of the two it was.",
+        "That is the activity complete. Your note is ready under Take this " +
+        "away at the foot of the page. The quick check is optional."
       ],
       recap: true,
       ownWork: true,
       closing: [
         "This is one fictional estate and one simplified flow. The messages " +
         "between an application and an identity provider follow a standard " +
-        "protocol — OpenID Connect, in this estate — and the shape above does " +
+        "protocol (OpenID Connect, in this estate), and the shape above does " +
         "not depend on which one it is.",
         "Nothing here was measured. No password was checked and no token was " +
         "issued: a run is a fixed consequence of three settings, which is why " +

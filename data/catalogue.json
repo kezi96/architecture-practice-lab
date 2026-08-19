@@ -14,7 +14,7 @@
   "project": {
     "name": "Architecture Practice Lab",
     "tagline": "Practise the method. Take the artefact to work.",
-    "description": "Free, accessible, self-contained browser activities for practising technical architecture: decision-making, distributed behaviour, scale, resilience, evolution and socio-technical design. Learn the method, practise on a realistic case, adapt it to your own problem, and export something you can use.",
+    "description": "Free, self-contained browser activities for practising technical architecture. Learn a method, try it on a realistic case, adapt it to your own system, and take away something you can use at work.",
     "identity": {
       "promise": [
         "Learn the method",
@@ -38,12 +38,76 @@
   },
   "domains": [
     {
+      "slug": "discovery",
+      "name": "Discovery and Framing",
+      "shortName": "Discovery",
+      "path": "domains/discovery/index.html",
+      "activitiesDirectory": "domains/discovery/activities/",
+      "summary": "Ask what a request is really for before you accept the solution inside it. Separate the problem from the proposal, turn vague words into measurable ones, and find the unanswered question that would change the decision.",
+      "practiceQuestion": "What are we actually solving?",
+      "artefact": "A discovery and problem-framing note.",
+      "accent": "#7166AC",
+      "status": "active",
+      "publishedCount": 1,
+      "activities": [
+        {
+          "id": "what-are-we-actually-solving",
+          "title": "What are we actually solving?",
+          "domain": "discovery",
+          "slug": "what-are-we-actually-solving",
+          "summary": "A retailer asks you to move their customer portal to microservices and Kubernetes before November. Say whether you would design from that, spend one meeting asking the client questions and watch the problem statement change, then apply the same questions to a request of your own and export a framing note.",
+          "learningObjectives": [
+            "Separate the problem, the constraints, the assumptions and the proposed solution inside a single stakeholder request.",
+            "Turn an unmeasurable complaint into a statement that can be designed against.",
+            "Recognise a solution-shaped requirement, and recover the outcome it was chosen to deliver rather than dismissing it.",
+            "Judge which unanswered question would change an architecture decision, and which would only confirm what you already suspect."
+          ],
+          "topics": [
+            "discovery",
+            "problem framing",
+            "requirements",
+            "constraints",
+            "assumptions",
+            "solution-shaped requirements",
+            "quality attributes",
+            "stakeholder analysis"
+          ],
+          "interactionTypes": [
+            "prediction-reveal",
+            "branching-reasoning",
+            "progressive-evidence",
+            "classification",
+            "contextual-guidance",
+            "learning-to-practice",
+            "artefact-export"
+          ],
+          "estimatedMinutes": 20,
+          "difficulty": "Foundational",
+          "status": "published",
+          "version": "1.3.1",
+          "lastUpdated": "2026-08-18",
+          "artefact": {
+            "name": "A discovery and problem-framing note",
+            "description": "Markdown, structured as original request, current problem statement, confirmed requirements, constraints, assumptions to validate, proposed solutions under consideration, important unknowns, and next discovery questions. Built from the learner's own material, not from the fictional case, and it says on its face that it is the output of one framing exercise rather than a complete discovery pack."
+          },
+          "modelNotes": "Marlow & Finch is fictional and every figure in the scenario is invented. They are internally consistent — the p95 latency, the share attributed to the promotions call, the abandonment rate and the campaign share of annual trade all hang together — and none of them is a measurement of anything. The state model is deliberately small: thirteen questions, each revealing one fact, with a question becoming available when the facts it names are known. The problem frame is derived from the set of known facts on every render rather than advanced by a step counter, so two different discovery paths produce two different frames, and each row's 'Why did this change?' is assembled from the question that produced its current wording and what the row said before — a row with no transition behind it carries no disclosure. Nothing the activity concludes is written into the page in advance: the opening layer establishes the situation and the task and stops there, and the debrief prose is built into the document from copy.js only once the four checks are met, then taken back out on reset — so what the case turns out to mean cannot be read before it has been worked for. Nothing the learner does is marked. There is no scoring, no weighting and no hidden model of discovery quality; the four qualitative checks simply report whether four named facts are yet known, and the opening judgement — which is the only route into the workspace, since evidence read without a position to hold it against is a document in order rather than a problem changing shape — is kept and quoted back at the end without being graded, because all three answers are defensible at the moment they are given. The classification exercise has no answer key either: a choice produces what that classification would commit the learner to, plus an observation about the statement that is the same whichever category was chosen. That is deliberate rather than a simplification avoided — statements of this kind are regularly two things at once, and marking one reading correct would teach that the categories are cleaner than they are. Two simplifications are worth stating. Every question has a straight answer and no stakeholder contradicts another, which is not what discovery is like. And the ordering constraints are only applied where the dependency is genuine — you cannot ask what the slow step calls before you know which step is slow — rather than being used to enforce a single intended path.",
+          "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the opening judgement, buttons for each question, a labelled select per classification item, and labelled textareas with associated hints for the own-work section. Asking a question moves focus to the answer that appeared, so it is read where it landed, while the polite live region is reserved for the consequence — the frame changing, or the debrief and own-work section opening — so progressive evidence does not produce a paragraph of speech on every click and never more than one announcement per press. Sorting a statement announces the response through the same region, because the response is rendered after the control that produced it and would otherwise be silent. Unavailable questions are rendered as plain text with a written reason rather than as disabled buttons, so nothing looks pressable that is not. The problem frame is a stack of rows, each labelled in words, and its colour coding is reinforcement only; in forced-colours mode the row colours collapse to one system colour and nothing is lost. The frame is bounded and scrollable at desktop widths so the sticky primary cannot fill the viewport, and unpins on short viewports. Clearing own-work notes takes two presses with a changed label rather than a modal dialog, which would block events in an embedded copy. Layout is usable at 320px with no horizontal page scrolling.",
+          "scenario": {
+            "type": "question-evidence"
+          },
+          "readmeTopic": "Interrogating a request before accepting the solution inside it",
+          "path": "domains/discovery/activities/what-are-we-actually-solving/index.html",
+          "standalone": "domains/discovery/activities/what-are-we-actually-solving/standalone.html"
+        }
+      ]
+    },
+    {
       "slug": "systems",
       "name": "Systems and Landscapes",
       "shortName": "Systems",
       "path": "domains/systems/index.html",
       "activitiesDirectory": "domains/systems/activities/",
-      "summary": "What the systems in an estate are actually for: what each one is authoritative for, which are bespoke, bought, rented or somebody else's entirely, and why a capability arrives as several systems rather than one application.",
+      "summary": "What each system in an estate is for. Which system is the authority for what, which are built, bought, rented or somebody else's, and why one business capability is usually delivered by several systems rather than one application.",
       "practiceQuestion": "What is this system responsible for, and what stops working without it?",
       "artefact": "A system responsibility and dependency note.",
       "accent": "#4A7397",
@@ -55,7 +119,7 @@
           "title": "Follow one order",
           "domain": "systems",
           "slug": "follow-one-order",
-          "summary": "A customer places an order on a website, and four systems complete it between them. Follow the order from one system to the next, see what each one is responsible for, and find out what stops when a system it needs does not answer.",
+          "summary": "Follow one customer order through the four systems that complete it. See what each system is responsible for, how it sends data to the next, and what stops when one of them does not answer.",
           "learningObjectives": [
             "Recognise that one capability is usually delivered by several systems rather than one application.",
             "State what a given system is responsible for in a particular estate, and what it is not.",
@@ -77,8 +141,8 @@
           "estimatedMinutes": 10,
           "difficulty": "Foundational",
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-09",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-18",
           "estate": "retail-reference",
           "artefact": {
             "name": "A short technical trace note",
@@ -100,7 +164,7 @@
       "shortName": "Integration",
       "path": "domains/integration/index.html",
       "activitiesDirectory": "domains/integration/activities/",
-      "summary": "How systems exchange data: choosing a mechanism for the timing and failure behaviour it gives you, writing a contract that can change, tolerating the message that arrives twice, and noticing what the topology costs when the tenth system arrives.",
+      "summary": "How systems exchange data. Choose a mechanism for the timing and failure behaviour it gives you, write a contract that can change, cope with a message that arrives twice, and see what the topology costs when the tenth system arrives.",
       "practiceQuestion": "What crosses this interface, and what does the receiver do when it arrives twice?",
       "artefact": "An interface catalogue with delivery expectations.",
       "accent": "#397977",
@@ -112,7 +176,7 @@
           "title": "Pick the pipe",
           "domain": "integration",
           "slug": "pick-the-pipe",
-          "summary": "Six ways for two systems to exchange the same information, run one at a time on a board with a clock. Watch who starts, watch what the starter can do while it waits, then choose a mechanism for six requirements this estate actually has — and find out that no single one of them wins.",
+          "summary": "Run six ways of moving information between two systems, from a REST call to a nightly file, and watch which system starts each exchange and whether it has to wait. Then choose a mechanism for each of six requirements.",
           "learningObjectives": [
             "Say which system starts an exchange: a push begins with the system holding the information, a pull with the system that wants it.",
             "Say whether the starter has to wait, and state accurately that asynchronous means it does not need the receiving work finished in the same interaction.",
@@ -144,8 +208,8 @@
           "estimatedMinutes": 20,
           "difficulty": "Foundational",
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-09",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-18",
           "artefact": {
             "name": "How this interface was chosen",
             "description": "Markdown: the two questions to ask about any interface — which system starts, and whether the starter has to wait — stated separately and with the cases that do not line up into a grid; the six mechanisms and what each is architecturally for; the mechanism the learner settled on for each of the six requirements together with the property of the requirement that decided it; and what each mechanism does when the far side stops answering, in conditional language. It records only requirements the learner actually settled, reads no control, and states on its face that the requirements come from one fictional estate and that this is a record of six decisions rather than an integration standard.",
@@ -164,7 +228,7 @@
           "title": "Read the API contract",
           "domain": "integration",
           "slug": "read-the-api-contract",
-          "summary": "One small order API, its two operations, and the three systems that call it. Build a request field by field and read what the order service answers, match four situations to their response class, then propose six changes and watch which consumers survive each one — because whether a change is breaking is a fact about the callers, not about the change.",
+          "summary": "One small order API, its two operations, and the three systems that call it. Build a request field by field and read what the order service answers, match four situations to their response class, then propose six changes and see which consumers survive each one. Whether a change is breaking is a fact about the callers, not about the change.",
           "learningObjectives": [
             "Read an operation off a contract: its method, its address, what goes in the request and what comes back.",
             "Tell a required field from an optional one, and say what an API does when a required one is missing.",
@@ -194,9 +258,10 @@
           ],
           "estimatedMinutes": 13,
           "difficulty": "Intermediate",
+          "sequence": 1,
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-19",
           "artefact": {
             "name": "Reading an API contract",
             "description": "Markdown: every proposed change the learner applied, with which of the three consumers it broke and which it did not; the learner's own three lines about an API they actually depend on; the four questions to ask of any contract; and what the inspector does not settle. Nothing the learner did not produce is in it: a change they never applied is absent, and a blank line of their own is dropped. The note states on its face that the API is invented, that no contract format was taught, and that no product or vendor is named.",
@@ -244,6 +309,7 @@
           ],
           "estimatedMinutes": 12,
           "difficulty": "Intermediate",
+          "sequence": 2,
           "status": "draft",
           "version": "0.1.0",
           "lastUpdated": "2026-08-11",
@@ -296,6 +362,7 @@
           ],
           "estimatedMinutes": 15,
           "difficulty": "Intermediate",
+          "sequence": 3,
           "status": "draft",
           "version": "0.1.0",
           "lastUpdated": "2026-08-11",
@@ -320,7 +387,7 @@
       "shortName": "Identity",
       "path": "domains/identity/index.html",
       "activitiesDirectory": "domains/identity/activities/",
-      "summary": "Who is calling, what proves it, and what they are then allowed to do — for people and for services alike — together with the boundaries where that proof has to be established again rather than assumed.",
+      "summary": "Who is calling, what proves it, and what they are then allowed to do, for people and for services. Where a trust boundary is crossed, that proof has to be established again rather than assumed.",
       "practiceQuestion": "Who is making this call, and who vouches for them?",
       "artefact": "A trust boundary and access map.",
       "accent": "#AB5561",
@@ -332,7 +399,7 @@
           "title": "Draw the boundary",
           "domain": "identity",
           "slug": "draw-the-boundary",
-          "summary": "Seven parts of one estate, and a line you place yourself. Move a part across the line and the same three flows meet it in different places — which is how a trust boundary stops being a box drawn around a diagram and becomes a claim about where your assumptions stop holding.",
+          "summary": "Seven parts of one estate, and a trust boundary you place yourself. Move a part across the line and the same three flows cross it in different places, so you can read what each crossing has to establish. A trust boundary is a claim about where your assumptions stop holding, not a box drawn around a diagram.",
           "learningObjectives": [
             "Place a trust boundary on a small estate using a criterion you can defend: what the organisation operates and can apply controls to.",
             "Read where a named flow crosses the boundary, and where both of its ends sit on the same side.",
@@ -361,9 +428,10 @@
           ],
           "estimatedMinutes": 13,
           "difficulty": "Intermediate",
+          "sequence": 2,
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-19",
           "artefact": {
             "name": "A trust boundary and its crossings",
             "description": "Markdown: the boundary the learner ended with as an inside and an outside list, every crossing they read for themselves with the control that protects it, the four questions to ask at any crossing, the four things a boundary does not settle, and three lines about an estate of their own — the system, one crossing named end to end, and what protects it today. Nothing the learner did not produce is in it: a leg the activity selected as a worked example is not recorded, a leg that does not cross is not a crossing, and a blank field is dropped. The note states on its face that the estate is invented and simplified and that nothing in it is measured.",
@@ -382,7 +450,7 @@
           "title": "The token that opened the wrong door",
           "domain": "identity",
           "slug": "the-token-that-opened-the-wrong-door",
-          "summary": "One invented finance API, one caller, and a token that has to get past three validation gates before the finance service will even be asked. Change the audience, the issuer, the expiry, the scope and the role one at a time, watch where the token comes to rest on the path, and read what it opens — because a valid token answers whether the evidence counts and nothing at all about what the caller may do.",
+          "summary": "One invented finance API, one caller, and a token that has to pass three validation gates before the finance service is asked anything. Change the audience, issuer, expiry, scope and role one at a time, and watch where the token stops. A valid token settles whether the evidence counts, and nothing about what the caller may do.",
           "learningObjectives": [
             "Read the claims on a token that an architect argues about: issuer, subject, audience, expiry, scope and role.",
             "Say where token validation ends and where the application's own authorisation decision begins.",
@@ -412,9 +480,10 @@
           ],
           "estimatedMinutes": 14,
           "difficulty": "Intermediate",
+          "sequence": 1,
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-19",
           "artefact": {
             "name": "Validating a token, and authorising the action",
             "description": "Markdown: every token the learner presented, where it stopped and how many of the six actions it opened; the learner's own three lines about an API their systems accept tokens for; the four questions to ask of any token; and what the scanner does not settle. Nothing the learner did not produce is in it: a token they never presented is absent, and a blank line of their own is dropped. The note states on its face that the API is invented, that no encoding, signature algorithm or sign-in protocol was taught, and that no product or vendor is named.",
@@ -433,7 +502,7 @@
           "title": "Who are you, and who says so?",
           "domain": "identity",
           "slug": "who-are-you",
-          "summary": "One member of staff, one application and one identity provider. Watch a sign-in run between the three of them, then break it in two different places and learn to say which of the two questions failed: who is this, or what may they do?",
+          "summary": "Watch one sign-in run between a member of staff, an expenses application and an identity provider. Then break it in two different places and say which question failed: who is this, or what may they do?",
           "learningObjectives": [
             "Distinguish identity, authentication and authorisation, and say which question each of them answers.",
             "Explain the architectural role of an identity provider: it authenticates identities and gives applications evidence of that authentication.",
@@ -465,8 +534,8 @@
           "estimatedMinutes": 20,
           "difficulty": "Foundational",
           "status": "draft",
-          "version": "0.2.0",
-          "lastUpdated": "2026-08-10",
+          "version": "0.2.1",
+          "lastUpdated": "2026-08-18",
           "artefact": {
             "name": "A trust boundary and access map for one sign-in",
             "description": "Markdown. Two lines of framing — which party answers 'who is this' and which answers 'what may they do' — and then the learner's own work: every run they actually produced, with where that run stopped and which party stopped it; the two service desk tickets and the classification they settled on for each; and their own answers to the same two questions about an application they work on. An outcome the learner never produced is not in it, and a field left blank is left out. It states on its face that it comes from one fictional estate and a simplified flow, and that it is a way of reading an access failure rather than a security standard.",
@@ -485,7 +554,7 @@
           "title": "Who can reach what?",
           "domain": "identity",
           "slug": "who-can-reach-what",
-          "summary": "One invented shop estate, four zones, five machines and six rules that can each be switched on and off. Every attempt on the board carries three answers side by side — whether a network path exists, whether the destination permits the identity, and what actually happened — so a row reading No path and Permitted at the same time settles the difference between reachability and permission without a sentence having to.",
+          "summary": "One invented shop estate: four zones, five machines and six firewall rules you can switch on and off. Every attempt shows three answers side by side: whether a network path exists, whether the destination permits the identity, and what actually happened. A row reading No path and Permitted at once shows why reachability and permission are two different controls.",
           "learningObjectives": [
             "Read a firewall rule as three things at once: a source, a destination and a port, all of which have to match.",
             "Say what makes an endpoint public and what makes one private, and why private is a fact about the rules rather than about the machine.",
@@ -515,9 +584,10 @@
           ],
           "estimatedMinutes": 13,
           "difficulty": "Intermediate",
+          "sequence": 3,
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-19",
           "artefact": {
             "name": "Reachability, identity and permission",
             "description": "Markdown: the rules the learner left switched on, what each of the six attempts does under exactly those rules, the learner's own three lines about a path in an estate they work on, the four questions to ask of any reachability rule, and what the map does not settle. The rule list and the attempt results are the state the learner left the board in and nothing else; a blank line of their own is dropped. The note states on its face that the estate is invented, that no address ranges, routing or product syntax were taught, and that no product or vendor is named.",
@@ -539,7 +609,7 @@
       "shortName": "Data",
       "path": "domains/data/index.html",
       "activitiesDirectory": "domains/data/activities/",
-      "summary": "Which system is authoritative for which attribute, where the copies live, how they got there, and how stale a copy is allowed to be before a decision taken from it is simply wrong.",
+      "summary": "Which system is the authority for each piece of data, where the copies are, how they got there, and how out of date a copy can be before a decision based on it is wrong.",
       "practiceQuestion": "Which system is authoritative for this field, and how old is the copy you are reading?",
       "artefact": "A data ownership and flow table.",
       "accent": "#527A3F",
@@ -551,7 +621,7 @@
           "title": "Same data, four places",
           "domain": "data",
           "slug": "same-data-four-places",
-          "summary": "One order status, held in four places, over one working day. Move the clock and watch the copies fall behind at four different rates, then decide which of them each reader should be looking at.",
+          "summary": "One order status, held in four places, over one working day. Move the clock and watch the copies fall behind at different rates, then choose which place each reader should read from.",
           "learningObjectives": [
             "Tell the authoritative value from the copies of it, without treating the copies as faults.",
             "Read a lineage: where a copy takes its value from, and what each step costs in time.",
@@ -582,8 +652,8 @@
           "estimatedMinutes": 13,
           "difficulty": "Intermediate",
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-18",
           "artefact": {
             "name": "Freshness, decided from the reader",
             "description": "Markdown: every reader the learner pointed at a place and then read for themselves, with how old that reader can afford its value to be and what the choice gives it; the four questions to ask of any value you read; the four things freshness does not settle; and three lines about a value of their own. Nothing the learner did not produce is in it: a reader pointed somewhere as a worked example is not recorded unless they read it, a reader pointed somewhere else drops out again until the new choice is read, and a blank field is dropped. The note states on its face that the order is invented, that the delays are declared rather than measured, and that nothing in it is a benchmark.",
@@ -602,7 +672,7 @@
           "title": "Who owns this record?",
           "domain": "data",
           "slug": "who-owns-this-record",
-          "summary": "One customer appears in three systems and the copies disagree. Work out which system should be trusted for each fact, and find out why the answer changes from one attribute to the next.",
+          "summary": "One customer is stored in three systems and the copies disagree. Work out which system to trust for each fact, then see what a service sends when it reads the wrong one.",
           "learningObjectives": [
             "Recognise that the same fact is often stored in more than one system, and that the copies can disagree.",
             "Identify the authoritative source for a given fact in a particular estate, and say what makes it authoritative.",
@@ -626,8 +696,8 @@
           "estimatedMinutes": 10,
           "difficulty": "Foundational",
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-09",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-18",
           "estate": "retail-reference",
           "artefact": {
             "name": "A short note on authoritative sources",
@@ -650,7 +720,7 @@
       "shortName": "Runtime",
       "path": "domains/runtime/index.html",
       "activitiesDirectory": "domains/runtime/activities/",
-      "summary": "Where software runs and how it is reached: hosting from a server in a cupboard to a function that exists for 200 milliseconds, the network between the parts, and the environments a change has to survive on its way to production.",
+      "summary": "Where software runs and how it is reached. Hosting from a server in a cupboard to a function that exists for 200 milliseconds, the network between the parts, and the environments a change passes through on its way to production.",
       "practiceQuestion": "Where does this run, and what is able to reach it?",
       "artefact": "A deployment and reachability view.",
       "accent": "#905C9D",
@@ -662,7 +732,7 @@
           "title": "Read the address",
           "domain": "runtime",
           "slug": "read-the-address",
-          "summary": "One request to one API, and five stages it has to pass through before any answer comes back. Break each of them in turn, and learn to read a symptom well enough to say which stage to investigate first.",
+          "summary": "Send one HTTPS request and watch it pass through five stages: DNS, the connection, TLS, HTTP and the application. Break each stage in turn, then use a symptom to say which stage to look at first.",
           "learningObjectives": [
             "Read the parts of a normal HTTPS URL: the scheme, the hostname, the port and the path.",
             "Explain what DNS does, and that resolving a hostname to an IP address is not the same as reaching a server.",
@@ -689,15 +759,16 @@
           ],
           "estimatedMinutes": 15,
           "difficulty": "Foundational",
+          "sequence": 1,
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-09",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-18",
           "artefact": {
             "name": "Where to start when a request fails",
             "description": "Markdown: the five stages a request to an HTTPS URL passes through, what each one establishes, the symptom that places a failure at each, and the rule that a status code is evidence everything before HTTP succeeded. There is no own-work form, because this is a foundational activity whose job is to establish the layering rather than to collect professional input. It states on its face that it is a simplified diagnostic model, that real failures do not always fall cleanly into one stage, and that the trace it came from is a simulation.",
             "format": "markdown"
           },
-          "accessibilityNotes": "The workspace is ordinary markup rather than a drawing, so it needs no separate text equivalent: the address is text in segments, the six settings are labelled selects, and the trace is an ordered list in which every stage carries its number, its name, its state, what it establishes and what it produced, all as text in reading order. Each stage has an inspect control — a real button with aria-expanded and aria-controls — that opens a fuller account of what that stage is for and what it did on the last request, so a stage's evidence is available while the trace is still running rather than only at the end. Every stage state is a word in the row — Succeeded, Failed, Not reached, Not sent yet, Waiting — and the mark, the tint and the rule beside it only reinforce that word; Not reached is additionally drawn as an unfilled row with a dashed rule, so it is distinguishable from Failed without colour. A forced-colours block redraws every state with system colour keywords. The stage progression is staggered so the order is visible, and collapses to a single instant update when the reader has asked for reduced motion; the request control is never disabled mid-flight, because a disabled element cannot hold focus and taking focus off the button just pressed would throw a keyboard reader to the top of the document. It is marked aria-disabled and ignores further presses instead. The settings are disabled until the worked example has run, with a note saying why rather than leaving a dead control. A choice ruled out by the evidence is taken out of play with aria-disabled for the same focus reason, and the question stays open. Focus moves to the panel heading on each state change and to the continue control when a step is complete. A polite live region carries one message per action: the outcome of a request, naming the stage it stopped at and the stages that were not reached, and the reason for an answered choice. The layout is a single column until 62rem and the settings become two columns only at 34rem, so nothing scrolls horizontally at 320px or at 400% zoom.",
+          "accessibilityNotes": "The workspace is ordinary markup rather than a drawing, so it needs no separate text equivalent: the address is text in segments, the six settings are labelled selects, and the trace is an ordered list in which every stage carries its number, its name, its state, what it establishes and what it produced, all as text in reading order. Each stage has an inspect control — a real button with aria-expanded and aria-controls — that opens a fuller account of what that stage is for and what it did on the last request, so a stage's evidence is available while the trace is still running rather than only at the end. Every stage state is a word in the row — Succeeded, Failed, Not reached, Not sent yet, Waiting — and the mark, the tint and the rule beside it only reinforce that word; Not reached is additionally drawn as an unfilled row with a dashed rule, so it is distinguishable from Failed without colour. A forced-colours block redraws every state with system colour keywords. The stage progression is staggered so the order is visible, and collapses to a single instant update when the reader has asked for reduced motion; the request control is never disabled mid-flight, because a disabled element cannot hold focus and taking focus off the button just pressed would throw a keyboard reader to the top of the document. It is marked aria-disabled and ignores further presses instead. The settings are shown as read-only values until the worked example has run, with a note saying when they open, and are then replaced by live controls, so nothing on the page is ever a disabled form control. A choice ruled out by the evidence is taken out of play with aria-disabled for the same focus reason, and the question stays open. Focus moves to the panel heading on each state change and to the continue control when a step is complete. A polite live region carries one message per action: the outcome of a request, naming the stage it stopped at and the stages that were not reached, and the reason for an answered choice. The layout is a single column until 62rem and the settings become two columns only at 34rem, so nothing scrolls horizontally at 320px or at 400% zoom.",
           "modelNotes": "Nothing here is measured and nothing is a benchmark. No name is resolved, no connection is made, no certificate is validated and no timing is modelled: the trace is a fixed consequence of six settings, computed by taking the first declared condition whose control is set to its breaking value, which is why the same settings always produce the same trace. The delay between stages exists to make the order visible and is not a latency figure. The hostnames use the reserved example domain and the addresses are from the RFC 5737 documentation ranges, so nothing points at a real host. The five-stage split is a diagnostic model rather than a description of how every network behaves; the activity says so in its recap and in the exported note, and shows the model's own edge — breaking two stages at once leaves the later fault invisible, because that stage is never reached. The application stage fails underneath a 200 rather than a 500, deliberately: an application failure carrying a 500 would be indistinguishable from an HTTP-layer failure for a beginner and would teach that a bad status is the only symptom worth reading. A 500 is discussed in state seven, where it is named as evidence that everything before HTTP worked.",
           "scenario": {
             "type": "request-trace"
@@ -710,7 +781,7 @@
           "title": "Read the deployment diagram",
           "domain": "runtime",
           "slug": "read-the-deployment-diagram",
-          "summary": "One system, twelve boxes, and three kinds of thing among them. Read where each component runs, follow a connection to both of its ends, count the copies the diagram actually draws, and separate what a deployment view shows from what you were about to assume.",
+          "summary": "Read the deployment diagram of an invented booking system: select boxes to find where each component runs, follow connections to both ends, count the running copies, and sort out what the view shows from what it does not settle.",
           "learningObjectives": [
             "Tell a deployed piece of software apart from the runtime that holds it, using what the view says about each box.",
             "Read a nested boundary correctly: a box drawn inside another runs inside it, and never the reverse.",
@@ -740,9 +811,10 @@
           ],
           "estimatedMinutes": 18,
           "difficulty": "Foundational",
+          "sequence": 2,
           "status": "draft",
-          "version": "0.2.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.2.1",
+          "lastUpdated": "2026-08-18",
           "artefact": {
             "name": "A reading of one deployment view",
             "description": "Markdown: the components the learner located and the containment path of each, the connections they traced, how they settled six statements into what the view shows and what it does not settle, and three lines about a system of their own — the system, one component and the runtime it runs in, and something its own deployment diagram does not tell them. Nothing the learner did not produce is in it: a box the activity selected as a worked example is not recorded, an unsettled statement is left out, and a blank field is dropped. The note states on its face that the views are invented and simplified and that nothing in it is measured.",
@@ -815,7 +887,7 @@
       "shortName": "Platforms",
       "path": "domains/platforms/index.html",
       "activitiesDirectory": "domains/platforms/activities/",
-      "summary": "Architecture inside somebody else's product: what a platform lets you configure, what it punishes at upgrade time, where its data really lives, which responsibilities belong in it and which belong beside it, and what leaving would cost.",
+      "summary": "Architecture inside a product you bought. What a platform lets you configure, what breaks at upgrade time, where its data really lives, which responsibilities belong inside it and which beside it, and what leaving would cost.",
       "practiceQuestion": "Does this belong inside the platform, beside it, or outside it altogether?",
       "artefact": "A platform fit and extension assessment.",
       "accent": "#7B6118",
@@ -827,14 +899,14 @@
           "title": "Inside or outside the platform?",
           "domain": "platforms",
           "slug": "inside-or-outside-the-platform",
-          "summary": "Seven things a bought case platform is asked to do, and three places each could be built: in its settings, on a published extension point, or in a service of your own outside it. Put one past the seam, run the vendor's next release over the board, and watch it overwritten.",
+          "summary": "Place seven requirements of an invented, bought case platform in one of three places: its own settings, a published extension point, or a service of your own outside it. Then run the vendor's next release and see which placements survive.",
           "learningObjectives": [
             "Tell configuration, a supported extension and an external service apart, and say what each costs.",
-            "Read four facts about a requirement and say which of the three places they argue for.",
+            "Read the facts on a requirement and say which of the three places they point to.",
             "Recognise a change made past a published extension point, and what the next release does to it.",
             "Explain why building something outside a platform is not automatically the safer answer.",
             "Use the platform boundary as a constraint: who supports what is on each side, and who upgrades it.",
-            "Explain why can be built inside is not the same as should be built inside."
+            "Explain why \"the platform can do this\" is not the same as \"this belongs in the platform\"."
           ],
           "topics": [
             "configuration, extension and customisation",
@@ -845,7 +917,7 @@
             "when to externalise, and what externalising costs"
           ],
           "interactionTypes": [
-            "a cutaway through a bought platform, built from ordinary HTML rather than a drawing",
+            "a layered view of a bought platform, built from ordinary HTML rather than a drawing",
             "requirement cards moved between three nested zones by labelled control",
             "a card placed past the seam marked with a torn lower edge and named in words",
             "running the vendor's next release over whatever is on the board",
@@ -859,10 +931,10 @@
           "estimatedMinutes": 15,
           "difficulty": "Advanced",
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-18",
           "artefact": {
-            "name": "Inside, at the seam, or outside",
+            "name": "Inside, on an extension point, or outside",
             "description": "Markdown: every requirement the learner placed and then read for themselves, with where they put it, what that placement is and what the vendor's next release does to it; the four questions to ask of anything a platform is asked to do; the four things this does not settle; and three lines about a platform of their own. Nothing the learner did not produce is in it: a requirement placed as a worked example is not recorded unless they read it, a requirement moved elsewhere drops out again until the new placement is read, and a blank field is dropped. The note states on its face that the platform is invented, that cost, licensing and exit are absent, and that nothing in it is advice about any real product.",
             "format": "markdown"
           },
@@ -882,7 +954,7 @@
       "shortName": "Reliability",
       "path": "domains/reliability/index.html",
       "activitiesDirectory": "domains/reliability/activities/",
-      "summary": "What a system does under load and under failure: redundancy, timeouts and retries, degradation that was designed rather than discovered, recovery objectives that have been tested, and whether anybody would find out before the customer did.",
+      "summary": "What a system does under load and under failure. Redundancy, timeouts and retries, degradation that was designed rather than discovered, recovery objectives that have been tested, and whether anybody would notice before the customer did.",
       "practiceQuestion": "When this degrades rather than dies, what happens next?",
       "artefact": "An availability and degradation plan.",
       "accent": "#9C4F73",
@@ -945,7 +1017,7 @@
           "title": "When it breaks at 2am",
           "domain": "reliability",
           "slug": "when-it-breaks-at-2am",
-          "summary": "An incident console with three panes of evidence. Start from an alert, use a metric to find the minute, a trace to find the hop, and a correlated log to find the line that says what happened — then do it again on an incident where nothing has errored at all, and once more with nothing opened for you.",
+          "summary": "An incident console with three panes of evidence. Start from an alert, use a metric to find the minute, a trace to find the hop, and a log to find the line that says what happened. Then work a second incident where nothing has errored at all, and a third with nothing opened for you.",
           "learningObjectives": [
             "Say what a metric, a trace and a log each answer during an incident, and what each one cannot answer.",
             "Read a metric series to find the minute a problem began, and tell a step from a slope.",
@@ -977,8 +1049,8 @@
           "estimatedMinutes": 15,
           "difficulty": "Advanced",
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-19",
           "artefact": {
             "name": "Incident handoff",
             "description": "Markdown: the learner's own three-line handoff, one line for each incident they took to a named service and a named minute, the four questions in the order they are asked, and what the three sources do not settle. Nothing the learner did not produce is in it: the worked incident is absent because it was demonstrated rather than investigated, an incident they never narrowed to a service and a minute is absent, and a blank handoff line is dropped. The note states on its face that the incidents are invented and that every count, duration and log line in them was declared rather than measured.",
@@ -1000,7 +1072,7 @@
       "shortName": "Decisions",
       "path": "domains/decisions/index.html",
       "activitiesDirectory": "domains/decisions/activities/",
-      "summary": "Comparing architectures honestly, naming the constraints that actually bind, recording why rather than merely what, representing the result so somebody else can act on it, and sequencing change through an estate that is not allowed to stop.",
+      "summary": "Compare architectures honestly, name the constraints that actually bind, record why and not only what, present the result so somebody else can act on it, and sequence change through an estate that cannot stop.",
       "practiceQuestion": "What would you have to believe for the other option to be right?",
       "artefact": "An architecture decision record and a migration sequence.",
       "accent": "#AF562C",
@@ -1012,7 +1084,7 @@
           "title": "Draw what you found",
           "domain": "decisions",
           "slug": "draw-what-you-found",
-          "summary": "A week of discovery notes and an empty architecture view. File each note by where the claim came from — a file somebody can open, somebody's memory, a decision nobody has built, or a question nobody could answer — and watch the view draw each one in a different notation, including the true fact that belongs in the note rather than on the drawing.",
+          "summary": "A week of discovery notes and an empty architecture view. File each note by where its claim came from: a file somebody can open, somebody's memory, a decision nobody has built yet, or a question nobody could answer. The view draws each kind in a different notation, so the drawing shows how much of it is actually known.",
           "learningObjectives": [
             "Tell a fact from an assumption by where the claim came from, rather than by how certain the person sounded.",
             "Tell a decision from both, and draw it as agreed rather than as built.",
@@ -1043,8 +1115,8 @@
           "estimatedMinutes": 14,
           "difficulty": "Intermediate",
           "status": "draft",
-          "version": "0.1.0",
-          "lastUpdated": "2026-08-11",
+          "version": "0.1.1",
+          "lastUpdated": "2026-08-19",
           "artefact": {
             "name": "Architecture view, with its claims",
             "description": "Markdown: every claim the learner put on a view, in the words the view carries — the two systems, what the connection is, and whether it is a fact, an assumption, a decision not yet built or an open question; the checked constraints deliberately kept off the views, with their sources; the learner's own three lines for a view of a system they work on; the four questions to ask of any line; and what the board does not settle. Nothing the learner did not produce is in it: the two notes filed for them in the worked example are absent, a note filed somewhere its source does not support it is absent, and a blank line of their own is dropped. The note states on its face that the estates are invented and that four line styles are not a modelling standard.",
@@ -1057,70 +1129,6 @@
           },
           "path": "domains/decisions/activities/draw-what-you-found/index.html",
           "standalone": "domains/decisions/activities/draw-what-you-found/standalone.html"
-        }
-      ]
-    },
-    {
-      "slug": "discovery",
-      "name": "Discovery and Framing",
-      "shortName": "Discovery",
-      "path": "domains/discovery/index.html",
-      "activitiesDirectory": "domains/discovery/activities/",
-      "summary": "Interrogating a request before accepting the solution inside it: separating the problem from the proposal, turning vague words into measurable ones, and finding the unanswered question that would change the decision.",
-      "practiceQuestion": "What are we actually solving?",
-      "artefact": "A discovery and problem-framing note.",
-      "accent": "#7166AC",
-      "status": "active",
-      "publishedCount": 1,
-      "activities": [
-        {
-          "id": "what-are-we-actually-solving",
-          "title": "What are we actually solving?",
-          "domain": "discovery",
-          "slug": "what-are-we-actually-solving",
-          "summary": "A retailer arrives with a clear request and a named technology: move the customer portal to microservices and Kubernetes before the November campaign. Say whether you would design from that, then spend your one meeting. Thirteen questions are available, some of which only become worth asking once an earlier one has been answered, and the problem statement on screen is rebuilt from whatever you establish rather than advanced in a fixed order. You then take the same interrogation to a request from your own working life and export it as a discovery and problem-framing note.",
-          "learningObjectives": [
-            "Separate the problem, the constraints, the assumptions and the proposed solution inside a single stakeholder request.",
-            "Turn an unmeasurable complaint into a statement that can be designed against.",
-            "Recognise a solution-shaped requirement, and recover the outcome it was chosen to deliver rather than dismissing it.",
-            "Judge which unanswered question would change an architecture decision, and which would only confirm what you already suspect."
-          ],
-          "topics": [
-            "discovery",
-            "problem framing",
-            "requirements",
-            "constraints",
-            "assumptions",
-            "solution-shaped requirements",
-            "quality attributes",
-            "stakeholder analysis"
-          ],
-          "interactionTypes": [
-            "prediction-reveal",
-            "branching-reasoning",
-            "progressive-evidence",
-            "classification",
-            "contextual-guidance",
-            "learning-to-practice",
-            "artefact-export"
-          ],
-          "estimatedMinutes": 20,
-          "difficulty": "Foundational",
-          "status": "published",
-          "version": "1.3.0",
-          "lastUpdated": "2026-08-08",
-          "artefact": {
-            "name": "A discovery and problem-framing note",
-            "description": "Markdown, structured as original request, current problem statement, confirmed requirements, constraints, assumptions to validate, proposed solutions under consideration, important unknowns, and next discovery questions. Built from the learner's own material, not from the fictional case, and it says on its face that it is the output of one framing exercise rather than a complete discovery pack."
-          },
-          "modelNotes": "Marlow & Finch is fictional and every figure in the scenario is invented. They are internally consistent — the p95 latency, the share attributed to the promotions call, the abandonment rate and the campaign share of annual trade all hang together — and none of them is a measurement of anything. The state model is deliberately small: thirteen questions, each revealing one fact, with a question becoming available when the facts it names are known. The problem frame is derived from the set of known facts on every render rather than advanced by a step counter, so two different discovery paths produce two different frames, and each row's 'Why did this change?' is assembled from the question that produced its current wording and what the row said before — a row with no transition behind it carries no disclosure. Nothing the activity concludes is written into the page in advance: the opening layer establishes the situation and the task and stops there, and the debrief prose is built into the document from copy.js only once the four checks are met, then taken back out on reset — so what the case turns out to mean cannot be read before it has been worked for. Nothing the learner does is marked. There is no scoring, no weighting and no hidden model of discovery quality; the four qualitative checks simply report whether four named facts are yet known, and the opening judgement — which is the only route into the workspace, since evidence read without a position to hold it against is a document in order rather than a problem changing shape — is kept and quoted back at the end without being graded, because all three answers are defensible at the moment they are given. The classification exercise has no answer key either: a choice produces what that classification would commit the learner to, plus an observation about the statement that is the same whichever category was chosen. That is deliberate rather than a simplification avoided — statements of this kind are regularly two things at once, and marking one reading correct would teach that the categories are cleaner than they are. Two simplifications are worth stating. Every question has a straight answer and no stakeholder contradicts another, which is not what discovery is like. And the ordering constraints are only applied where the dependency is genuine — you cannot ask what the slow step calls before you know which step is slow — rather than being used to enforce a single intended path.",
-          "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the opening judgement, buttons for each question, a labelled select per classification item, and labelled textareas with associated hints for the own-work section. Asking a question moves focus to the answer that appeared, so it is read where it landed, while the polite live region is reserved for the consequence — the frame changing, or the debrief and own-work section opening — so progressive evidence does not produce a paragraph of speech on every click and never more than one announcement per press. Sorting a statement announces the response through the same region, because the response is rendered after the control that produced it and would otherwise be silent. Unavailable questions are rendered as plain text with a written reason rather than as disabled buttons, so nothing looks pressable that is not. The problem frame is a stack of rows, each labelled in words, and its colour coding is reinforcement only; in forced-colours mode the row colours collapse to one system colour and nothing is lost. The frame is bounded and scrollable at desktop widths so the sticky primary cannot fill the viewport, and unpins on short viewports. Clearing own-work notes takes two presses with a changed label rather than a modal dialog, which would block events in an embedded copy. Layout is usable at 320px with no horizontal page scrolling.",
-          "scenario": {
-            "type": "question-evidence"
-          },
-          "readmeTopic": "Interrogating a request before accepting the solution inside it",
-          "path": "domains/discovery/activities/what-are-we-actually-solving/index.html",
-          "standalone": "domains/discovery/activities/what-are-we-actually-solving/standalone.html"
         }
       ]
     }

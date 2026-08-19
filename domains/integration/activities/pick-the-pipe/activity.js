@@ -88,6 +88,7 @@
     var farNote = shell.$('[data-hook="far-side-note"]');
     var farOptions = shell.$('[data-hook="far-side-options"]');
     var exchangeTitle = shell.$('[data-hook="exchange-title"]');
+    var transcriptTitle = shell.$('[data-hook="transcript-title"]');
     var lanes = shell.$('[data-hook="lanes"]');
     var bench = shell.$('[data-hook="bench"]');
     var nodeSource = shell.$('[data-hook="node-source"]');
@@ -199,6 +200,11 @@
     }
 
     function state() { return COPY.states[index]; }
+
+    /** Whether a state puts any mechanism in front of the learner. */
+    function offersMechanisms(current) {
+      return Boolean(current.offers || current.demos || current.requirement);
+    }
 
     function finished() { return index >= COPY.states.length - 1; }
 
@@ -368,7 +374,9 @@
       clear(bayItems);
       clear(pile);
       pile.removeAttribute("data-count");
-      slot.textContent = benchWords().slotEmpty;
+      /* Truthful before Start: no mechanism exists yet to press or drop. */
+      slot.textContent = offersMechanisms(state())
+        ? benchWords().slotEmpty : benchWords().slotBeforeStart;
       slot.removeAttribute("data-fitted");
       // Nothing in the channel, so nothing to run. Hidden, never disabled.
       runButton.hidden = true;
@@ -521,7 +529,7 @@
 
     function buildTray(current, offered) {
       clear(trayTiles);
-      trayLabel.textContent = benchWords().trayLabel;
+      trayLabel.textContent = benchWords().trayLabel(current.runKind);
       runButton.hidden = true;
 
       offered.forEach(function (id) {
@@ -857,10 +865,9 @@
        value, because a control the learner cannot move reads as a fault. */
 
     function buildFarSide() {
-      farLegend.textContent = COPY.farSide.legend;
-      farValueTitle.textContent = COPY.farSide.valueTitle;
       farValueTerm.textContent = COPY.farSide.valueTerm;
       farValueNote.textContent = COPY.farSide.valueNote;
+      farNote.textContent = COPY.farSide.note;
       clear(farOptions);
 
       [[ANSWERING, COPY.farSide.answering],
@@ -897,13 +904,12 @@
       });
       farValueState.textContent = far === ANSWERING
         ? COPY.farSide.answering : COPY.farSide.notAnswering;
-      /* The note names the two systems of THIS step rather than saying "the
-         far side", so the switch reads as being about Finance and inventory
-         or Stock forecasting and not about an abstraction. Which of the pair
-         a mechanism has to reach depends on the mechanism, so it names both
-         and the run shows which one the message went to. */
+      /* Both forms name the system on the right of the exchange, which is
+         the one the bench marks Not answering, so the box is never about an
+         abstraction called "the other end". */
       var ctx = context();
-      farNote.textContent = ctx ? COPY.farSide.note(ctx) : "";
+      farLegend.textContent = ctx ? COPY.farSide.legend(ctx) : "";
+      farValueTitle.textContent = ctx ? COPY.farSide.valueTitle(ctx) : "";
     }
 
     /* --- key terms, under the workbench -----------------------------------
@@ -1180,9 +1186,12 @@
          from the previous step would answer the next question before it was
          asked. */
       resetBench();
-      tray.hidden = !ctx;
+      /* Hidden until buildTray has tiles to put in it. A state that offers no
+         mechanisms, the first, must not show an empty tray with a label. */
+      tray.hidden = true;
 
       exchangeTitle.textContent = COPY.exchangeTitle;
+      transcriptTitle.textContent = COPY.transcriptTitle;
       runNote.textContent = COPY.runNote;
 
       /* THE SWITCH BELONGS TO ONE STEP, AND SO DOES THE SETTING.

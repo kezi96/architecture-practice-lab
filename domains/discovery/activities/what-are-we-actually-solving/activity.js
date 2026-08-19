@@ -567,6 +567,11 @@
         debriefSections.appendChild(make("h3", null, part.heading));
         debriefSections.appendChild(make("p", null, part.body));
       });
+      if (COPY.debrief.close) {
+        var close = make("p", "debrief__close");
+        close.appendChild(make("strong", null, COPY.debrief.close));
+        debriefSections.appendChild(close);
+      }
       COPY.debrief.limits.forEach(function (limit) {
         var item = make("li");
         item.appendChild(make("strong", null, limit.lead));

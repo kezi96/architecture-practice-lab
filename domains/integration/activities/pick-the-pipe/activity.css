@@ -491,6 +491,15 @@
   [data-activity="pick-the-pipe"] .bench__held { border: 1px solid CanvasText; }
 }
 
+[data-activity="pick-the-pipe"] .exchange__transcript-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+}
+
 [data-activity="pick-the-pipe"] .lanes {
   display: grid;
   gap: var(--space-2);

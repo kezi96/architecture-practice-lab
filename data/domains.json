@@ -17,29 +17,29 @@
     "judgement domains — framing, decisions, distributed behaviour, scale,",
     "resilience, evolution, socio-technical. That is what an architect does",
     "once they can already read an estate, and it left nowhere to teach the",
-    "reading. The eight domains below run from what systems are, through how",
-    "they connect and where they run, to the judgement that depends on all of",
-    "it. Distributed behaviour is deliberately absent as a domain: delivery",
-    "semantics belong to integration, consistency to data, and cascading",
-    "failure to reliability, and a separate domain would only guarantee an",
-    "overlap argument on every future activity.",
+    "reading. The eight technical domains run from what systems are, through",
+    "how they connect and where they run, to the judgement that depends on",
+    "all of it. Distributed behaviour is deliberately absent as a domain:",
+    "delivery semantics belong to integration, consistency to data, and",
+    "cascading failure to reliability, and a separate domain would only",
+    "guarantee an overlap argument on every future activity.",
     "",
     "'decisions' keeps the brand accent. It is where the other seven domains",
     "arrive rather than one more subject beside them.",
     "",
-    "'discovery' is retained unchanged except for its order. It holds the one",
-    "published activity, and moving that folder would change a live URL for no",
-    "benefit today. It becomes professional practice, after the technical",
-    "foundations, when that activity is next revised.",
+    "'discovery' comes FIRST in the order, and its group is listed first on",
+    "the home page, because it is where a new learner should begin: before",
+    "any technical domain applies there is the question of what is actually",
+    "being asked for. Its folder and URL are unchanged. It was previously",
+    "listed last, after the eight technical domains, and a learner had to",
+    "scroll past all of them to find the introductory activity.",
     "",
-    "GROUPS exist because 'discovery' is not a ninth peer of the eight. It is",
-    "the framing that runs before any of them applies, and presenting it as one",
-    "more technical subject beside them teaches the wrong shape. Each domain",
-    "declares its group and each group is rendered as its own block on the home",
-    "page, so the eight are counted and introduced together and discovery sits",
-    "below them under its own heading. Nothing counts the groups by hand: the",
-    "home page says 'eight technical domains' because eight domains declare",
-    "that group, and a ninth would change the sentence by being added here.",
+    "GROUPS exist because 'discovery' is not a ninth peer of the eight. Each",
+    "domain declares its group and each group is rendered as its own block on",
+    "the home page, in the order declared here, so the eight are counted and",
+    "introduced together. Nothing counts the groups by hand: the home page",
+    "says 'eight technical domains' because eight domains declare that group,",
+    "and a ninth would change the sentence by being added here.",
     "",
     "A domain with no group, or an unknown one, is a build failure rather than",
     "a card that quietly renders nowhere.",
@@ -53,15 +53,15 @@
   "provisional": true,
   "groups": [
     {
+      "slug": "practice",
+      "title": "Start here: discovery and practice",
+      "blurb": "New to this? Begin with one activity on working out what is actually being asked for. Everything in the technical domains builds on that question."
+    },
+    {
       "slug": "technical",
       "title": "Technical domains",
       "countNoun": "technical domains",
-      "blurb": "Each one teaches a method, gives you a realistic case to try it on, and ends with an artefact you can take to your own system."
-    },
-    {
-      "slug": "practice",
-      "title": "Discovery and practice",
-      "blurb": "Before any of the technical domains applies, there is the question of what is actually being asked for. This sits before them rather than among them."
+      "blurb": "Work through them in the order below. Each domain teaches one method, gives you a realistic case to try it on, and ends with an artefact you can take back to your own system."
     }
   ],
   "domains": [
@@ -74,7 +74,7 @@
       "status": "in-preparation",
       "accent": "#4A7397",
       "accentDark": "#719EC5",
-      "summary": "What the systems in an estate are actually for: what each one is authoritative for, which are bespoke, bought, rented or somebody else's entirely, and why a capability arrives as several systems rather than one application.",
+      "summary": "What each system in an estate is for. Which system is the authority for what, which are built, bought, rented or somebody else's, and why one business capability is usually delivered by several systems rather than one application.",
       "artefact": "A system responsibility and dependency note.",
       "practiceQuestion": "What is this system responsible for, and what stops working without it?"
     },
@@ -87,7 +87,7 @@
       "status": "in-preparation",
       "accent": "#397977",
       "accentDark": "#48A8A5",
-      "summary": "How systems exchange data: choosing a mechanism for the timing and failure behaviour it gives you, writing a contract that can change, tolerating the message that arrives twice, and noticing what the topology costs when the tenth system arrives.",
+      "summary": "How systems exchange data. Choose a mechanism for the timing and failure behaviour it gives you, write a contract that can change, cope with a message that arrives twice, and see what the topology costs when the tenth system arrives.",
       "artefact": "An interface catalogue with delivery expectations.",
       "practiceQuestion": "What crosses this interface, and what does the receiver do when it arrives twice?"
     },
@@ -100,7 +100,7 @@
       "status": "in-preparation",
       "accent": "#AB5561",
       "accentDark": "#CF858F",
-      "summary": "Who is calling, what proves it, and what they are then allowed to do — for people and for services alike — together with the boundaries where that proof has to be established again rather than assumed.",
+      "summary": "Who is calling, what proves it, and what they are then allowed to do, for people and for services. Where a trust boundary is crossed, that proof has to be established again rather than assumed.",
       "artefact": "A trust boundary and access map.",
       "practiceQuestion": "Who is making this call, and who vouches for them?"
     },
@@ -113,7 +113,7 @@
       "status": "in-preparation",
       "accent": "#527A3F",
       "accentDark": "#6DA94F",
-      "summary": "Which system is authoritative for which attribute, where the copies live, how they got there, and how stale a copy is allowed to be before a decision taken from it is simply wrong.",
+      "summary": "Which system is the authority for each piece of data, where the copies are, how they got there, and how out of date a copy can be before a decision based on it is wrong.",
       "artefact": "A data ownership and flow table.",
       "practiceQuestion": "Which system is authoritative for this field, and how old is the copy you are reading?"
     },
@@ -126,7 +126,7 @@
       "status": "in-preparation",
       "accent": "#905C9D",
       "accentDark": "#B988C5",
-      "summary": "Where software runs and how it is reached: hosting from a server in a cupboard to a function that exists for 200 milliseconds, the network between the parts, and the environments a change has to survive on its way to production.",
+      "summary": "Where software runs and how it is reached. Hosting from a server in a cupboard to a function that exists for 200 milliseconds, the network between the parts, and the environments a change passes through on its way to production.",
       "artefact": "A deployment and reachability view.",
       "practiceQuestion": "Where does this run, and what is able to reach it?"
     },
@@ -139,7 +139,7 @@
       "status": "in-preparation",
       "accent": "#7B6118",
       "accentDark": "#BE9F45",
-      "summary": "Architecture inside somebody else's product: what a platform lets you configure, what it punishes at upgrade time, where its data really lives, which responsibilities belong in it and which belong beside it, and what leaving would cost.",
+      "summary": "Architecture inside a product you bought. What a platform lets you configure, what breaks at upgrade time, where its data really lives, which responsibilities belong inside it and which beside it, and what leaving would cost.",
       "artefact": "A platform fit and extension assessment.",
       "practiceQuestion": "Does this belong inside the platform, beside it, or outside it altogether?"
     },
@@ -152,7 +152,7 @@
       "status": "in-preparation",
       "accent": "#9C4F73",
       "accentDark": "#C98BA6",
-      "summary": "What a system does under load and under failure: redundancy, timeouts and retries, degradation that was designed rather than discovered, recovery objectives that have been tested, and whether anybody would find out before the customer did.",
+      "summary": "What a system does under load and under failure. Redundancy, timeouts and retries, degradation that was designed rather than discovered, recovery objectives that have been tested, and whether anybody would notice before the customer did.",
       "artefact": "An availability and degradation plan.",
       "practiceQuestion": "When this degrades rather than dies, what happens next?"
     },
@@ -165,7 +165,7 @@
       "status": "in-preparation",
       "accent": "#AF562C",
       "accentDark": "#CD8A69",
-      "summary": "Comparing architectures honestly, naming the constraints that actually bind, recording why rather than merely what, representing the result so somebody else can act on it, and sequencing change through an estate that is not allowed to stop.",
+      "summary": "Compare architectures honestly, name the constraints that actually bind, record why and not only what, present the result so somebody else can act on it, and sequence change through an estate that cannot stop.",
       "artefact": "An architecture decision record and a migration sequence.",
       "practiceQuestion": "What would you have to believe for the other option to be right?"
     },
@@ -173,12 +173,12 @@
       "slug": "discovery",
       "name": "Discovery and Framing",
       "shortName": "Discovery",
-      "order": 8,
+      "order": -1,
       "group": "practice",
       "status": "in-preparation",
       "accent": "#7166AC",
       "accentDark": "#9C93C5",
-      "summary": "Interrogating a request before accepting the solution inside it: separating the problem from the proposal, turning vague words into measurable ones, and finding the unanswered question that would change the decision.",
+      "summary": "Ask what a request is really for before you accept the solution inside it. Separate the problem from the proposal, turn vague words into measurable ones, and find the unanswered question that would change the decision.",
       "artefact": "A discovery and problem-framing note.",
       "practiceQuestion": "What are we actually solving?"
     }

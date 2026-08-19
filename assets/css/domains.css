@@ -11,6 +11,7 @@
    ========================================================================= */
 
 :root {
+  --domain-discovery: #7166AC;
   --domain-systems: #4A7397;
   --domain-integration: #397977;
   --domain-identity: #AB5561;
@@ -19,11 +20,11 @@
   --domain-platforms: #7B6118;
   --domain-reliability: #9C4F73;
   --domain-decisions: #AF562C;
-  --domain-discovery: #7166AC;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --domain-discovery: #9C93C5;
     --domain-systems: #719EC5;
     --domain-integration: #48A8A5;
     --domain-identity: #CF858F;
@@ -32,8 +33,11 @@
     --domain-platforms: #BE9F45;
     --domain-reliability: #C98BA6;
     --domain-decisions: #CD8A69;
-    --domain-discovery: #9C93C5;
   }
+}
+
+.domain--discovery {
+  --card-accent: var(--domain-discovery);
 }
 
 .domain--systems {
@@ -66,8 +70,4 @@
 
 .domain--decisions {
   --card-accent: var(--domain-decisions);
-}
-
-.domain--discovery {
-  --card-accent: var(--domain-discovery);
 }

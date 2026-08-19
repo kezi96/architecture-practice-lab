@@ -7,7 +7,7 @@
   <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/runtime/activities/read-the-address. Rebuild with scripts/check-all.py --fix. -->
 
   <title>Read the address — Architecture Practice Lab</title>
-  <meta name="description" content="One request to one API, and five stages it has to pass through before any answer comes back. Break each of them in turn, and learn to read a symptom well enough to say which stage to investigate first.">
+  <meta name="description" content="Send one HTTPS request and watch it pass through five stages: DNS, the connection, TLS, HTTP and the application. Break each stage in turn, then use a symptom to say which stage to look at first.">
   <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
 
@@ -16,12 +16,12 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Architecture Practice Lab">
   <meta property="og:title" content="Read the address">
-  <meta property="og:description" content="One request to one API, and five stages it has to pass through before any answer comes back. Break each of them in turn, and learn to read a symptom well enough to say which stage to investigate first.">
+  <meta property="og:description" content="Send one HTTPS request and watch it pass through five stages: DNS, the connection, TLS, HTTP and the application. Break each stage in turn, then use a symptom to say which stage to look at first.">
   <meta property="og:url" content="https://kezi96.github.io/architecture-practice-lab/domains/runtime/activities/read-the-address/">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Read the address">
-  <meta name="twitter:description" content="One request to one API, and five stages it has to pass through before any answer comes back. Break each of them in turn, and learn to read a symptom well enough to say which stage to investigate first.">
+  <meta name="twitter:description" content="Send one HTTPS request and watch it pass through five stages: DNS, the connection, TLS, HTTP and the application. Break each stage in turn, then use a symptom to say which stage to look at first.">
 
   <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
@@ -73,6 +73,7 @@
       <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
         <ul class="site-nav__list">
           <li><a class="site-nav__link" href="../../../../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/discovery/index.html">Discovery</a></li>
           <li><a class="site-nav__link" href="../../../../domains/systems/index.html">Systems</a></li>
           <li><a class="site-nav__link" href="../../../../domains/integration/index.html">Integration</a></li>
           <li><a class="site-nav__link" href="../../../../domains/identity/index.html">Identity</a></li>
@@ -81,7 +82,6 @@
           <li><a class="site-nav__link" href="../../../../domains/platforms/index.html">Platforms</a></li>
           <li><a class="site-nav__link" href="../../../../domains/reliability/index.html">Reliability</a></li>
           <li><a class="site-nav__link" href="../../../../domains/decisions/index.html">Decisions</a></li>
-          <li><a class="site-nav__link" href="../../../../domains/discovery/index.html">Discovery</a></li>
         </ul>
       </nav>
 
@@ -136,6 +136,7 @@
           Runtime and Infrastructure
         </p>
         <h1 id="rt-heading">Read the address</h1>
+        <p class="activity-facts"><span class="level" data-level="1"><span class="level__meter" aria-hidden="true"><i class="level__cell level__cell--on"></i><i class="level__cell"></i><i class="level__cell"></i></span>Foundational</span><span>About 15 minutes</span><span>Produces: Where to start when a request fails</span></p>
         <p class="hero__lead" data-hook="lead"></p>
 
         <!-- Filled from COPY.objectives, and hidden until it is. Stated here
@@ -344,6 +345,7 @@
         <div>
           <h2>Domains</h2>
           <ul>
+            <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
             <li><a href="../../../../domains/systems/index.html">Systems and Landscapes</a></li>
             <li><a href="../../../../domains/integration/index.html">Integration and Interfaces</a></li>
             <li><a href="../../../../domains/identity/index.html">Identity and Security</a></li>
@@ -352,7 +354,6 @@
             <li><a href="../../../../domains/platforms/index.html">Platforms and Vendors</a></li>
             <li><a href="../../../../domains/reliability/index.html">Reliability and Operations</a></li>
             <li><a href="../../../../domains/decisions/index.html">Decisions and Evolution</a></li>
-            <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
           </ul>
         </div>
 

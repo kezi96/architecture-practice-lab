@@ -1094,7 +1094,7 @@ var COPY = {
     lineCount: function (written, total) {
       return written + " of " + total + " lines written.";
     },
-    action: "Put these in the note",
+    action: "Go to the note",
     confirmed: function (count) {
       return count + " lines are in the note below. Copy or download it.";
     },

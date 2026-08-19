@@ -3,7 +3,7 @@
   "title": "Read the deployment diagram",
   "domain": "runtime",
   "slug": "read-the-deployment-diagram",
-  "summary": "One system, twelve boxes, and three kinds of thing among them. Read where each component runs, follow a connection to both of its ends, count the copies the diagram actually draws, and separate what a deployment view shows from what you were about to assume.",
+  "summary": "Read the deployment diagram of an invented booking system: select boxes to find where each component runs, follow connections to both ends, count the running copies, and sort out what the view shows from what it does not settle.",
   "learningObjectives": [
     "Tell a deployed piece of software apart from the runtime that holds it, using what the view says about each box.",
     "Read a nested boundary correctly: a box drawn inside another runs inside it, and never the reverse.",
@@ -33,9 +33,10 @@
   ],
   "estimatedMinutes": 18,
   "difficulty": "Foundational",
+  "sequence": 2,
   "status": "draft",
-  "version": "0.2.0",
-  "lastUpdated": "2026-08-11",
+  "version": "0.2.1",
+  "lastUpdated": "2026-08-18",
   "artefact": {
     "name": "A reading of one deployment view",
     "description": "Markdown: the components the learner located and the containment path of each, the connections they traced, how they settled six statements into what the view shows and what it does not settle, and three lines about a system of their own — the system, one component and the runtime it runs in, and something its own deployment diagram does not tell them. Nothing the learner did not produce is in it: a box the activity selected as a worked example is not recorded, an unsettled statement is left out, and a blank field is dropped. The note states on its face that the views are invented and simplified and that nothing in it is measured.",

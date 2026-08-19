@@ -77,6 +77,18 @@ domains/<domain>/activities/<slug>/
 Nothing else in the repository is allowed to know a domain's name, so adding
 or renaming one is an edit to that file plus a rebuild.
 
+**Level and order.** `difficulty` is one of `Foundational`, `Intermediate`
+or `Advanced`, and it is what a learner sees on the card and under the title.
+A domain page lists its activities Foundational first and Advanced last, and
+the previous/next links at the foot of every activity page follow the same
+order. Within one level the order is by an optional integer `sequence` in
+`metadata.json`, then by `estimatedMinutes`. Set `sequence` only when the
+order among activities of the same level matters for the teaching.
+
+Every fragment opens with its title in an `<h1>`; the build writes the level,
+the length and the artefact in directly under it, so do not repeat them in
+the lead.
+
 **There is no `index.html` to write.** Site chrome — header, navigation,
 breadcrumbs, footer, the utility controls — is generated around your fragment
 by `scripts/build-pages.py`. That is why the header exists once in this

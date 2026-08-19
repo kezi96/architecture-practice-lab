@@ -122,8 +122,9 @@ var COPY = {
      The cases make that point by themselves: six requirements, six different
      mechanisms, each winning on what its exchange needs. */
   lead:
-    "Two systems, one thing to move between them, and six ways to move it. " +
-    "Build each one on the bench and watch what it does.",
+    "Six ways to move one piece of information between two systems. Run " +
+    "each one, watch what it does, then choose one for each of six " +
+    "requirements.",
 
   /* Three sentences a learner could say out loud afterwards. They are on
      screen from the first moment, so they carry no marked terms: a definition
@@ -309,6 +310,11 @@ var COPY = {
 
   exchangeTitle: "The exchange",
 
+  /* Above the transcript. The bench above it names the same two systems,
+     so this says what the block underneath is: the same run, written out
+     tick by tick. */
+  transcriptTitle: "The run, tick by tick",
+
   runEmpty: "Nothing has run yet.",
 
   /* Always under the board, because it settles two things at once. A run of a
@@ -317,10 +323,9 @@ var COPY = {
      it is where "and it is not on offer here" belongs. */
   runNote:
     "A run shows what a mechanism would do between these two systems, " +
-    "whether or not the other system offers it. That is a separate " +
-    "question, and the feedback beside the run answers it. The times are " +
-    "part of the scenario, so that order and gaps are visible; nothing here " +
-    "is measured.",
+    "whether or not the other system offers it; the feedback beside the run " +
+    "says whether it is on offer. The times are part of the scenario, so " +
+    "that order and gaps are visible. Nothing here is measured.",
 
   previousLine: function (name, summary) {
     return "Previous run — " + name + ": " + summary;
@@ -382,8 +387,18 @@ var COPY = {
 
     held: "Waiting to be processed",
 
-    slotEmpty: "Drop a mechanism here, or press one",
-    trayLabel: "Mechanisms",
+    /* Two empty-slot lines, because the truth changes. Before Start there
+       are no mechanisms to press or drop, so the slot must not invite it. */
+    slotBeforeStart: "Press Start to load the mechanisms",
+    slotEmpty: "Press a mechanism below, or drag one here",
+
+    /* The tray label says what to do, because the tiles sit below the
+       exchange and "Mechanisms" alone did not say that pressing one and then
+       pressing Run is the flow. */
+    trayLabel: function (kind) {
+      return (kind === "demo" ? "Worked examples" : "Mechanisms") +
+        ": press one, then press Run";
+    },
 
     run: function (name) { return "Run " + name; },
     runAgain: function (name) { return "Run " + name + " again"; },
@@ -425,17 +440,23 @@ var COPY = {
      which of them the message went to. */
 
   farSide: {
-    legend: "The system at the other end",
-    note: function (ctx) {
-      return "Whichever of " + ctx.source + " and " + ctx.target +
-        " the mechanism you run has to reach.";
+    /* Named. "The system at the other end" on its own left the learner to
+       work out which system that was; the box now names the system on the
+       right of the exchange, which is the one the bench marks Not answering. */
+    legend: function (ctx) {
+      return "The system at the other end: " + ctx.target;
     },
+    note:
+      "Set it to Not answering, then run a mechanism. Each run shows what " +
+      "that mechanism does when the system it has to reach is not there.",
     answering: "Answering",
     notAnswering: "Not answering",
-    valueTitle: "The system at the other end",
+    valueTitle: function (ctx) {
+      return "The system at the other end: " + ctx.target;
+    },
     valueNote:
-      "It is answering in these worked examples. At the next step you set " +
-      "it yourself, and can watch what changes when it stops answering.",
+      "It is answering in these worked examples. In a later step you set " +
+      "it yourself and watch what changes when it stops answering.",
     valueTerm: "Right now"
   },
 
@@ -1654,13 +1675,16 @@ var COPY = {
       signal: null,
       title: "Six ways to move the same thing",
       case: "change",
+      /* Task first. The learner needs to know what to do before the axes
+         and the lanes are explained; those arrive at the steps that use
+         them. */
       body: [
-        "Every step here shows one interface. The system that has the " +
-        "information is on the left, the system that needs it is on the " +
-        "right, and anything that sits between the two goes in the middle.",
-        "You will run each of the six mechanisms and watch what it does. " +
-        "Then you will choose one for each of six requirements this estate " +
-        "actually has."
+        "You will run six mechanisms for moving information between two " +
+        "systems, watch what each one does, then choose one for each of " +
+        "six requirements.",
+        "1. Press Start to load the first two mechanisms.",
+        "2. Press a mechanism below the exchange, or drag one onto it.",
+        "3. Press Run and watch what happens."
       ],
       action: "Start"
     },
@@ -1676,7 +1700,8 @@ var COPY = {
       demos: ["pat-poll", "pat-webhook"],
       body: [
         "Run both worked examples, and watch which system sends the first " +
-        "message each time."
+        "message each time. The two are below the exchange: press one, then " +
+        "press Run."
       ],
       /* The four words this screen is about, defined under the workbench that
          has just shown them. The feedback below NAMES each one against what
@@ -1878,9 +1903,8 @@ var COPY = {
       requirement: "req-stock-check",
       runKind: "choose",
       body: [
-        "Choose a mechanism and run it. You can run as many of them as you " +
-        "like before you settle on one, and each run shows you what that " +
-        "mechanism would actually do here."
+        "Choose a mechanism and run it. Run as many as you like before you " +
+        "settle on one; each run shows what that mechanism would do here."
       ],
       /* NOT `rest`. This is a choose state, so the REST tile on the bench is
          already showing its own one-line description a few inches above —
@@ -1981,11 +2005,11 @@ var COPY = {
          other — the left is what each mechanism DID here, the right is the
          pair of questions to ask of any interface. */
       body: [
-        "Who sends the first message? [[push|Push]] — the system that has " +
-        "the information sends it. [[pull|Pull]] — the system that wants it " +
+        "Who sends the first message? [[push|Push]]: the system that has " +
+        "the information sends it. [[pull|Pull]]: the system that wants it " +
         "asks for it.",
-        "Who has to wait? [[synchronous|Synchronous]] — the calling system " +
-        "waits for the exchange to finish. [[asynchronous|Asynchronous]] — " +
+        "Who has to wait? [[synchronous|Synchronous]]: the calling system " +
+        "waits for the exchange to finish. [[asynchronous|Asynchronous]]: " +
         "it does not need the receiving work finished in the same " +
         "interaction."
       ],
@@ -1998,7 +2022,7 @@ var COPY = {
         "end and a pull at the other. A queue takes the wait off the " +
         "receiving system and leaves a short one on whatever accepts the " +
         "message. A grid that puts each of those in one box is wrong about " +
-        "the mechanism, not the other way round.",
+        "the mechanism.",
         "There is no generally correct mechanism here. Six requirements, six " +
         "different answers, each decided by a property of the requirement.",
         "This is one fictional estate. Nothing here is measured."
@@ -2046,7 +2070,7 @@ var COPY = {
   replayLabel: "Run another mechanism",
 
   finished: {
-    cue: "That is the activity",
+    cue: "Activity complete",
     body: [
       "Your note is ready below, under Take this away. It records the " +
       "mechanism you chose for each requirement and what decided it."
@@ -2184,13 +2208,12 @@ var COPY = {
   /* --- what a run is answered with in a step that is not about it ------- */
 
   offTarget: {
-    cue: "Worth seeing, and not what this step is waiting for",
+    cue: "Worth seeing, but not what this step needs",
     body: [
-      "That run is real and the reading beside it is true. Every mechanism " +
-      "does something different when the system it has to reach stops " +
-      "answering, and this is one of them.",
-      "The step carries on once you have run the request and response, and " +
-      "then the queue, with finance and inventory not answering."
+      "Every mechanism does something different when the system it has to " +
+      "reach stops answering, and this is one of them.",
+      "To finish the step, run the REST API and the message queue with " +
+      "Finance and inventory set to Not answering."
     ]
   },
 
