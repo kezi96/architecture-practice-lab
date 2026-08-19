@@ -251,9 +251,9 @@ var APL_PATHWAY = {
           "slug": "wire-them-up",
           "domain": "integration",
           "title": "Wire them up",
-          "summary": "Six systems, five things the business needs them to do, and one estate to wire. Choose which published interface carries each requirement, run the estate, and watch the second wire lengthen the first one's wait.",
-          "difficulty": "Intermediate",
-          "minutes": 15,
+          "summary": "Six systems, five things the business needs them to do, and one estate to wire. Choose which published interface carries each requirement, run the estate, and watch the second wire lengthen the first one's wait — then do the whole thing again on a trade you have never seen, with nothing telling you the order to work in or which interface to reach for.",
+          "difficulty": "Advanced",
+          "minutes": 22,
           "artefact": "Wires, and what each one costs",
           "status": "draft",
           "href": "../domains/integration/activities/wire-them-up/index.html"
@@ -297,17 +297,6 @@ var APL_PATHWAY = {
           "href": "../domains/identity/activities/the-token-that-opened-the-wrong-door/index.html"
         },
         {
-          "slug": "draw-the-boundary",
-          "domain": "identity",
-          "title": "Draw the boundary",
-          "summary": "Seven parts of one estate, and a trust boundary you place yourself. Move a part across the line and the same three flows cross it in different places, so you can read what each crossing has to establish. A trust boundary is a claim about where your assumptions stop holding, not a box drawn around a diagram.",
-          "difficulty": "Intermediate",
-          "minutes": 13,
-          "artefact": "A trust boundary and its crossings",
-          "status": "draft",
-          "href": "../domains/identity/activities/draw-the-boundary/index.html"
-        },
-        {
           "slug": "who-can-reach-what",
           "domain": "identity",
           "title": "Who can reach what?",
@@ -317,6 +306,17 @@ var APL_PATHWAY = {
           "artefact": "Reachability, identity and permission",
           "status": "draft",
           "href": "../domains/identity/activities/who-can-reach-what/index.html"
+        },
+        {
+          "slug": "draw-the-boundary",
+          "domain": "identity",
+          "title": "Draw the boundary",
+          "summary": "Seven parts of one estate, and a trust boundary you place yourself. Move a part across the line and the same three flows cross it in different places, so you can read what each crossing has to establish. A trust boundary is a claim about where your assumptions stop holding, not a box drawn around a diagram.",
+          "difficulty": "Advanced",
+          "minutes": 20,
+          "artefact": "A trust boundary and its crossings",
+          "status": "draft",
+          "href": "../domains/identity/activities/draw-the-boundary/index.html"
         }
       ]
     },

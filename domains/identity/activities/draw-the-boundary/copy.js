@@ -765,37 +765,42 @@ var COPY = {
       movable: true,
       collect: true,
       body: [
-        "A refund moves money out. Somebody has drawn the payments company " +
-        "inside the boundary.",
-        "Correct the line, run the flow, and read every crossing it makes."
+        "A refund moves money out. The boundary on this estate was drawn by " +
+        "somebody else, and nothing here says whether it is right.",
+        "Produce a line you could defend, and a reason for every crossing " +
+        "the refund flow makes against it.",
+        "Nothing will tell you which part to look at, or how many crossings " +
+        "there are."
       ],
+      /* TWO OUTCOMES, NOT A ROUTE. The earlier states walk a learner through
+         move, run, read, and this one used to say which part had been drawn
+         on the wrong side. It now states what has to be true at the end and
+         names nothing — which is the difference between the Intermediate
+         version of this activity and this one.
+
+         `boundary` still has to be satisfied before the crossings can be,
+         because a flow run against the wrong line produces the wrong
+         crossings. The learner is not told that; they find it by running it. */
       tasks: [
         {
           id: "task-fix",
           kind: "boundary",
-          text: "Correct the boundary.",
+          text: "A line that matches who operates what.",
           done: {
             cue: "Close integration is not operation",
             body: [
               "Riverside calls the payments company constantly and operates " +
               "none of it. How often two parties talk says nothing about " +
-              "where the line goes."
+              "where the line goes.",
+              "Nothing on the page said which part was on the wrong side. " +
+              "Every card's Operated by line did."
             ]
-          }
-        },
-        {
-          id: "task-refund-run",
-          kind: "run",
-          text: "Run the refund flow.",
-          done: {
-            cue: "Two legs meet the line",
-            body: ["One at each end of the flow."]
           }
         },
         {
           id: "task-refund-cross",
           kind: "crossings",
-          text: "Read every crossing this flow makes.",
+          text: "A reason for every crossing this flow makes.",
           done: {
             cue: "Two crossings, two different questions",
             body: [
@@ -865,13 +870,22 @@ var COPY = {
   },
 
   /* --- the retrieval check -------------------------------------------------
-     Four items, unscored, nothing counted. The fitting answer sits in a
+     Six items, unscored, nothing counted. The fitting answer sits in a
      different position in each, authored rather than shuffled, so the order
-     is the same on a reload and the same for two learners. */
+     is the same on a reload and the same for two learners.
+
+     THE LAST TWO CANNOT BE ANSWERED FROM THIS ACTIVITY. One needs the
+     reachability model from Who can reach what?, and one needs the claims
+     model from The token that opened the wrong door. A boundary drawn
+     correctly can still be crossed by a caller who reached something they
+     should not, or by a token that proved the right identity and carried the
+     wrong scope, and neither of those is visible on this board. */
 
   retrieval: {
-    title: "Four quick checks",
-    lead: "Nothing is counted. Pick one and read why.",
+    title: "Six quick checks",
+    lead:
+      "Nothing is counted. Two of these need what the other Identity " +
+      "activities taught; the rest are about the line you drew.",
     progress: function (done, total) {
       return done + " of " + total + " answered.";
     },
@@ -975,6 +989,66 @@ var COPY = {
               "question.",
             why: "The credentials on that leg are now the only thing " +
               "standing at a boundary, which is a different job from before."
+          }
+        ]
+      },
+      {
+        id: "ret-reach",
+        text: "A part inside your boundary cannot be reached from outside " +
+          "the network at all. What does that establish about crossings?",
+        options: [
+          {
+            id: "ret-reach-a",
+            text: "Nothing crosses the boundary to reach it.",
+            why: "A flow that starts outside and ends there still crosses, " +
+              "however many hops it takes. What cannot reach it directly is " +
+              "one thing; what eventually acts on it is another."
+          },
+          {
+            id: "ret-reach-b",
+            fits: true,
+            text: "Only that one route to it is closed. The crossing " +
+              "happens wherever the flow first enters.",
+            why: "Reachability tells you which doors exist. A boundary tells " +
+              "you where your assumptions stop holding, and a flow can pass " +
+              "the second without ever touching the first."
+          },
+          {
+            id: "ret-reach-c",
+            text: "It is no longer inside the boundary.",
+            why: "Where a thing sits is about who operates it. Whether " +
+              "anything can connect to it is a separate question with a " +
+              "separate answer."
+          }
+        ]
+      },
+      {
+        id: "ret-scope",
+        text: "A crossing carries a token, issued by the right provider, " +
+          "for the right person, and still lets them do something they " +
+          "should not. What was missing?",
+        options: [
+          {
+            id: "ret-scope-a",
+            text: "Nothing. The crossing was protected.",
+            why: "It established who was calling and stopped there. That is " +
+              "half of what a crossing has to answer."
+          },
+          {
+            id: "ret-scope-b",
+            text: "The token should have been checked against the boundary.",
+            why: "A boundary is not something a token is checked against. It " +
+              "is the place at which somebody has to decide what checking " +
+              "means."
+          },
+          {
+            id: "ret-scope-c",
+            fits: true,
+            text: "What the token said they were allowed to do, and whether " +
+              "the receiver read it.",
+            why: "Identity established and authority granted are two " +
+              "questions. A crossing that answers the first and assumes the " +
+              "second is exactly how a valid token opens the wrong door."
           }
         ]
       }

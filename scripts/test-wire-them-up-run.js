@@ -876,31 +876,39 @@ console.log("\n=== The challenge ===============================================
   check("four requirements are handed over",
     page.root.querySelectorAll("[data-req-row]").length === 4);
 
+  /* THE CHALLENGE ASKS FOR OUTCOMES, NOT STEPS. Wiring everything ticks
+     nothing on its own: the first task is an estate that RUNS clean, so a
+     learner who has drawn four wires and not looked at what they cost has
+     completed none of it. That is the difference between this activity and
+     the Intermediate version of itself. */
   page.wire("req-place", "if-sales-place");
   page.wire("req-despatch", "if-depot-create");
   page.wire("req-tell", "if-msg-send");
   page.wire("req-report", "if-salesdb-tables");
-  check("all four wired completes the first reading",
-    page.tasks()[0].done === "yes");
+  check("two outcomes are asked for, not three steps", page.tasks().length === 2);
+  check("wiring everything ticks nothing on its own",
+    page.tasks()[0].done === "no" && page.tasks()[1].done === "no");
   page.run();
   check("the quickest four wires are not the cheapest four",
     page.findings().length >= 4,
     JSON.stringify(page.findings().map((f) => f.severity)));
+  check("and running a coupled estate still ticks nothing",
+    page.tasks()[0].done === "no");
 
   page.wire("req-despatch", "if-depot-queue");
   page.wire("req-tell", "if-depot-events");
   page.wire("req-report", "if-sales-extract");
   page.run();
   check("a defensible arrangement runs clean",
-    page.findings().length === 0 && page.tasks()[1].done === "yes",
+    page.findings().length === 0 && page.tasks()[0].done === "yes",
     JSON.stringify(page.findings()));
-  check("reading each wire is still outstanding",
-    page.tasks()[2].done === "no" && page.advanceVisible() === false);
+  check("a reason for every wire is still outstanding",
+    page.tasks()[1].done === "no" && page.advanceVisible() === false);
 
   ["req-place", "req-despatch", "req-tell", "req-report"].forEach((id) =>
     page.selectWire("wire-" + id));
   check("reading all four completes the challenge",
-    page.tasks()[2].done === "yes" && page.advanceVisible() &&
+    page.tasks()[1].done === "yes" && page.advanceVisible() &&
     page.advanceLabel() === "Finish");
   check("and they are collected as the learner's own",
     page.foundShown() === true && page.foundLines().length === 4);
@@ -927,7 +935,7 @@ console.log("\n=== The recap, the checks and the note ==========================
   check("what to ask and what it does not settle are separate lists",
     page.hook("recap-ask").children.length === 4 &&
     page.hook("recap-limits").children.length === 4);
-  check("four unscored checks are offered", page.checkIds().length === 4);
+  check("six unscored checks are offered", page.checkIds().length === 6);
 
   const positions = DATA.COPY.retrieval.items.map((item) =>
     item.options.findIndex((o) => o.fits));

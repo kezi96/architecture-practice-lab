@@ -137,12 +137,12 @@ for title in TITLES:
 
 check("the activity declares its interaction as an integration topology",
       meta["scenario"]["type"] == "integration-topology")
-check("it is an intermediate activity in the integration domain",
-      meta["difficulty"] == "Intermediate" and meta["domain"] == "integration")
+check("it is an advanced activity in the integration domain",
+      meta["difficulty"] == "Advanced" and meta["domain"] == "integration")
 check("and it is not marked published before it is finished",
       meta["status"] == "draft")
-check("the estimate matches the brief's twelve to sixteen minutes",
-      12 <= meta["estimatedMinutes"] <= 16, f"{meta['estimatedMinutes']}")
+check("the estimate covers the unguided challenge as well as the teaching",
+      20 <= meta["estimatedMinutes"] <= 26, f"{meta['estimatedMinutes']}")
 
 WORKED = [at for at, b in enumerate(STATES) if "\n      worked:" in b]
 check("exactly one state carries a worked example", len(WORKED) == 1)
@@ -155,6 +155,34 @@ check("and the challenge has neither a hint nor a demonstration",
       "\n      hint:" not in STATES[6] and "\n      worked:" not in STATES[6])
 check("the challenge is a different estate from the taught one",
       field(STATES[6], "set") == "parts" and field(STATES[2], "set") == "retail")
+
+# --- what makes it Advanced rather than Intermediate ---------------------
+# The challenge used to be three sequenced tasks — wire, then run, then read
+# — each with its own tick, which is a walkthrough with the answers left out.
+# It now states two OUTCOMES and says nothing about the route. These hold
+# that in place, because the difference is the whole reason the activity is
+# labelled Advanced.
+CHALLENGE_TASK_IDS = re.findall(r'\n          id: "(task-ch-[^"]+)"', STATES[6])
+check("the challenge asks for outcomes rather than a sequence of steps",
+      len(CHALLENGE_TASK_IDS) == 2, f"{CHALLENGE_TASK_IDS}")
+check("and neither of them tells the learner what to do next",
+      not any(word in STATES[6].lower()
+              for word in ("now run the estate", "then read", "first,")),
+      "the challenge sequences the work for the learner")
+check("the challenge says there is no order to work in",
+      "no order to do this in" in STATES[6].lower())
+
+# Two retrieval items exist that this activity alone cannot answer. A
+# correctly drawn topology can still be wrong, and finding that out needs the
+# other activities in the domain.
+check("the retrieval reaches outside this activity",
+      'id: "ret-twice"' in copy_code and 'id: "ret-contract"' in copy_code)
+check("one of them is about a message arriving twice",
+      "delivered twice" in copy_code)
+check("and one is about what a published contract survives",
+      "adds a field" in copy_code)
+check("the retrieval says which of its checks come from elsewhere",
+      "other Integration" in copy_raw)
 
 
 print("\n=== The estate ======================================================")
@@ -326,6 +354,7 @@ FITS = [len(re.findall(r"fits:\s*true", b))
         for b in re.split(r'\n      \{\n        id: "ret-', copy_code)[1:]]
 check("each retrieval item has exactly one option that fits",
       FITS and all(n == 1 for n in FITS), f"{FITS}")
+check("there are six retrieval items", len(FITS) == 6, f"{len(FITS)}")
 
 
 print("\n=== Asking looks different from explaining ===========================")

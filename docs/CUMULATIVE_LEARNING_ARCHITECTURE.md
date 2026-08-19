@@ -384,30 +384,53 @@ Every domain must end with at least one of each.
 
 ---
 
-## 12. Current coverage and the gaps
+## 12. Current coverage
 
-Where each domain stands. `metadata.json` is the source; this table is a
-working note and will go stale — check the domain pages, not this.
+Every domain now ends with at least one of each level. `metadata.json` is the
+source; this table is a working note and will go stale — check the domain
+pages, not this.
 
 | Domain | Foundational | Intermediate | Advanced |
 | --- | --- | --- | --- |
-| Discovery | What are we actually solving? | *gap* | *gap* |
-| Decisions | *gap* | Draw what you found | *gap* |
-| Systems | Follow one order | *gap* | *gap* |
-| Integration | Pick the pipe | Read the API contract; The message that arrived twice | Wire them up *(to be strengthened, not relabelled)* |
-| Identity | Who are you, and who says so? | The token that opened the wrong door; Who can reach what? | Draw the boundary *(to be strengthened, not relabelled)* |
-| Data | Who owns this record? | Same data, four places | *gap* |
-| Runtime | Read the address; Read the deployment diagram | Where does it run? | *gap* |
-| Platforms | *gap* | *gap* | Inside or outside the platform? |
-| Reliability | *gap* | It got slow, not broken | When it breaks at 2am |
+| Discovery | What are we actually solving? | Which facts change the design? | Frame it when people disagree |
+| Decisions | Fact, assumption, decision, or question? | Draw what you found | Make the trade-off visible |
+| Systems | Follow one order | Who owns the work? | Redraw the boundary |
+| Integration | Pick the pipe | Read the API contract; The message that arrived twice | Wire them up |
+| Identity | Who are you, and who says so? | The token that opened the wrong door; Who can reach what? | Draw the boundary |
+| Data | Who owns this record? | Same data, four places | Two writers, one truth |
+| Runtime | Read the address; Read the deployment diagram | Where does it run? | Design the deployment |
+| Platforms | Read the platform seam | Fit the requirement | Inside or outside the platform? |
+| Reliability | What fails with it? | It got slow, not broken | When it breaks at 2am |
 
-Two of the entries above are reclassifications rather than new work, and both
-carry the same condition: **the activity is strengthened first and relabelled
-second.** Reducing scaffolding in the later challenge and requiring the
-integration of several previously taught ideas is the work; changing
-`difficulty` in `metadata.json` without doing it would be a lie on a card.
+### The two reclassifications, and what they cost
 
----
+*Wire them up* and *Draw the boundary* moved from Intermediate to Advanced.
+Both were **strengthened first and relabelled second**; changing `difficulty`
+without doing the work would have been a lie on a card.
+
+What changed in each:
+
+* the closing challenge stated a **sequence** — wire, then run, then read;
+  move, then run, then read — with a tick on each step. It now states two
+  **outcomes** and says nothing about the route, which interface to reach
+  for, or which part is on the wrong side.
+* two retrieval items were added to each that the activity **cannot answer
+  from itself**. *Wire them up* needs the duplicate-delivery model from
+  *The message that arrived twice* and the contract-change model from
+  *Read the API contract*. *Draw the boundary* needs the reachability model
+  from *Who can reach what?* and the claims model from *The token that opened
+  the wrong door*.
+
+The point of both additions is the same: a topology can be correctly drawn
+and still wrong, and a boundary can be correctly placed and still crossed by
+something it does not see. Neither activity could ask for that judgement
+before.
+
+Their test suites were updated to hold the new shape rather than the old one:
+`scripts/test-wire-them-up.py` and `scripts/test-draw-the-boundary.py` now
+assert that the challenge asks for outcomes rather than steps, that it names
+neither the answer nor the count, and that the retrieval reaches outside the
+activity.
 
 ## 13. What this layer must not become
 

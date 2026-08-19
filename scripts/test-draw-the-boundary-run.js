@@ -851,7 +851,11 @@ console.log("\n=== The challenge ===============================================
     page.insideIds().indexOf("sys-pay") !== -1);
   check("no hint and no demonstration",
     page.hook("hint").hidden === true && page.advanceVisible() === false);
-  check("three readings are asked for", page.tasks().length === 3);
+  /* THE CHALLENGE ASKS FOR OUTCOMES, NOT STEPS. It no longer says which part
+     is on the wrong side, and there is no separate "run the flow" reading:
+     the crossings are the reading, and a flow run against the wrong line
+     produces the wrong ones. */
+  check("two readings are asked for", page.tasks().length === 2);
 
   page.move("sys-pay");
   check("correcting the line completes the first",
@@ -863,21 +867,21 @@ console.log("\n=== The challenge ===============================================
     page.crossings().join(",") === wanted.join(",") && wanted.length === 2,
     page.crossings().join(","));
   check("the task counts them without having said how many first",
-    page.tasks()[2].state === DATA.COPY.tasks.crossingsProgress(0, 2),
-    page.tasks()[2].state);
+    page.tasks()[1].state === DATA.COPY.tasks.crossingsProgress(0, 2),
+    page.tasks()[1].state);
   check("and the task text does not name the count",
-    !/\btwo\b|\b2\b/i.test(page.tasks()[2].text), page.tasks()[2].text);
+    !/\btwo\b|\b2\b/i.test(page.tasks()[1].text), page.tasks()[1].text);
 
   page.selectCrossing("leg-r1");
   check("reading one of them counts one",
-    page.tasks()[2].state === DATA.COPY.tasks.crossingsProgress(1, 2) &&
-    page.tasks()[2].done === "no", page.tasks()[2].state);
+    page.tasks()[1].state === DATA.COPY.tasks.crossingsProgress(1, 2) &&
+    page.tasks()[1].done === "no", page.tasks()[1].state);
   check("and it is collected as the learner's own",
     page.foundShown() === true && page.foundLines().length === 1);
 
   page.selectCrossing("leg-r3");
   check("reading the other completes the challenge",
-    page.tasks()[2].done === "yes" && page.advanceVisible());
+    page.tasks()[1].done === "yes" && page.advanceVisible());
   check("the two crossings raise different questions",
     LEGS["leg-r1"].raises !== LEGS["leg-r3"].raises);
   check("and the control into the recap says the teaching is done",
@@ -897,8 +901,8 @@ console.log("\n=== The recap, the checks and the note ==========================
     page.hook("recap").hidden === false &&
     page.hook("recap-ask").children.length === 4 &&
     page.hook("recap-limits").children.length === 4);
-  check("four unscored checks are offered",
-    page.checkIds().length === 4, page.checkIds().join(","));
+  check("six unscored checks are offered",
+    page.checkIds().length === 6, page.checkIds().join(","));
 
   // APL-OUT-03. Authored order, and not the same position every time.
   const positions = DATA.COPY.retrieval.items.map((item) =>

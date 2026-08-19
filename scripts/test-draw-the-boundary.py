@@ -160,12 +160,12 @@ for title in TITLES:
 
 check("the activity declares its interaction as a trust boundary",
       meta["scenario"]["type"] == "trust-boundary")
-check("it is an intermediate activity in the identity domain",
-      meta["difficulty"] == "Intermediate" and meta["domain"] == "identity")
+check("it is an advanced activity in the identity domain",
+      meta["difficulty"] == "Advanced" and meta["domain"] == "identity")
 check("and it is not marked published before it is finished",
       meta["status"] == "draft")
-check("the estimate matches the brief's ten to fourteen minutes",
-      10 <= meta["estimatedMinutes"] <= 14, f"{meta['estimatedMinutes']}")
+check("the estimate covers the unguided challenge as well as the teaching",
+      18 <= meta["estimatedMinutes"] <= 24, f"{meta['estimatedMinutes']}")
 
 # APL-INT-05. One worked example, before anything is asked unaided.
 WORKED = [at for at, block in enumerate(STATES) if "\n      worked:" in block]
@@ -179,6 +179,25 @@ check("the worked state asks for nothing itself",
       WORKED and "\n      tasks:" not in STATES[WORKED[0]])
 check("and the challenge has neither a hint nor a demonstration",
       "\n      hint:" not in STATES[6] and "\n      worked:" not in STATES[6])
+
+# --- what makes it Advanced rather than Intermediate ---------------------
+# The challenge used to name the misplaced part and then walk the learner
+# through move, run, read. It now states two outcomes and names nothing.
+CHALLENGE_TASK_IDS = re.findall(r'\n          id: "(task-[^"]+)"', STATES[6])
+check("the challenge asks for outcomes rather than a sequence of steps",
+      len(CHALLENGE_TASK_IDS) == 2, f"{CHALLENGE_TASK_IDS}")
+check("and it does not say which part is on the wrong side",
+      "payments company inside" not in STATES[6])
+check("nor how many crossings there are",
+      "nothing will tell you which part" in STATES[6].lower())
+
+# Two retrieval items exist that this activity alone cannot answer: a
+# boundary drawn correctly can still be crossed by a caller who reached what
+# they should not, or by a token carrying the wrong scope.
+check("the retrieval reaches outside this activity",
+      'id: "ret-reach"' in copy_code and 'id: "ret-scope"' in copy_code)
+check("the retrieval says which of its checks come from elsewhere",
+      "other Identity" in copy_raw)
 
 
 print("\n=== The estate =======================================================")
@@ -388,6 +407,7 @@ check("the order of the retrieval options is authored, not shuffled",
 
 FITS = [len(re.findall(r'fits:\s*true', block))
         for block in re.split(r'\n      \{\n        id: "ret-', copy_code)[1:]]
+check("there are six retrieval items", len(FITS) == 6, f"{len(FITS)}")
 check("each retrieval item has exactly one option that fits",
       FITS and all(count == 1 for count in FITS), f"{FITS}")
 

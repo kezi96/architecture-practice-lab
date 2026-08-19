@@ -1002,40 +1002,45 @@ var COPY = {
       open: ["req-place", "req-despatch", "req-tell", "req-report"],
       collect: true,
       body: [
-        "A different trade, the same four shapes: a live order, a picking " +
-        "handoff, a message when the van is loaded, and a nightly feed.",
-        "Wire all four, run the estate with nothing unmet and nothing " +
-        "coupled, then read each wire."
+        "A different trade, and nothing here says which shapes it needs. " +
+        "Four things the business wants, six systems, and whatever each of " +
+        "them publishes.",
+        "Produce an estate you could defend: nothing unmet, nothing " +
+        "coupled, and a reason you could say out loud for every wire on it.",
+        "There is no order to do this in, and nothing will tell you which " +
+        "interface to use."
       ],
+      /* TWO OUTCOMES, NOT A ROUTE. The earlier states walk a learner
+         through wire, run, read. This one states what has to be true at the
+         end and says nothing about how to get there — which is the whole
+         difference between the Intermediate version of this activity and
+         this one. Neither task names an interface, a system or a step. */
       tasks: [
-        {
-          id: "task-ch-wire",
-          kind: "wiredAll",
-          text: "Wire all four requirements.",
-          done: { cue: "All four drawn", body: ["Now run the estate."] }
-        },
         {
           id: "task-ch-run",
           kind: "ranClean",
-          text: "Run it with nothing unmet and nothing coupled.",
+          text: "An estate that runs with nothing unmet and nothing coupled.",
           done: {
             cue: "An estate you could defend",
             body: [
               "The garage gets an answer, the depot is told without anybody " +
               "waiting, the message goes out when the van is loaded, and " +
-              "reporting reads something the sales service publishes."
+              "reporting reads something the sales service publishes.",
+              "Nothing about that was in front of you. You read what each " +
+              "system published and chose."
             ]
           }
         },
         {
           id: "task-ch-read",
           kind: "readAll",
-          text: "Read each wire's direction and owner.",
+          text: "A reason you could say out loud for every wire.",
           done: {
             cue: "Four wires, four reasons",
             body: [
-              "Each one can be said out loud: what it carries, which way it " +
-              "goes, and whose contract has to keep working."
+              "Each one can be said out loud. That sentence is the thing " +
+              "somebody will ask you for in six months, and it is the only " +
+              "part of this that survives the estate changing."
             ]
           }
         }
@@ -1096,8 +1101,10 @@ var COPY = {
   /* --- the retrieval check ------------------------------------------------ */
 
   retrieval: {
-    title: "Four quick checks",
-    lead: "Nothing is counted. Pick one and read why.",
+    title: "Six quick checks",
+    lead:
+      "Nothing is counted. Two of these need what the other Integration " +
+      "activities taught; the rest are about what you just wired.",
     progress: function (done, total) {
       return done + " of " + total + " answered.";
     },
@@ -1178,6 +1185,72 @@ var COPY = {
             text: "Nobody. Fan-out is free.",
             why: "It is free to one end and not the other. Which end depends " +
               "on the interface."
+          }
+        ]
+      },
+      /* Needs The message that arrived twice. A wire that is drawn
+         correctly and delivered twice is still wrong, and nothing on this
+         board would show it. */
+      {
+        id: "ret-twice",
+        text: "The depot's picking handoff is delivered twice, an hour " +
+          "apart, because the sender retried. The wire is correct. What " +
+          "decides whether that matters?",
+        options: [
+          {
+            id: "ret-twice-a",
+            text: "It cannot happen if the wire is drawn correctly.",
+            why: "Redelivery is a property of how the message got there, " +
+              "not of which interface it landed on. A correct wire and a " +
+              "duplicate arrival are entirely compatible."
+          },
+          {
+            id: "ret-twice-b",
+            fits: true,
+            text: "Whether the receiver can recognise it as the same work.",
+            why: "If the handoff carries something the depot can recognise " +
+              "— the same job, not the same message — the second arrival " +
+              "changes nothing. If it does not, the van is loaded twice."
+          },
+          {
+            id: "ret-twice-c",
+            text: "Whether the sender waited for an answer.",
+            why: "Waiting affects who is delayed. It does nothing about the " +
+              "second copy, and a sender that waited is if anything more " +
+              "likely to retry."
+          }
+        ]
+      },
+      /* Needs Read the API contract. Direction and ownership are this
+         activity's subject; what an owner may safely change is the other
+         activity's, and a topology is only as stable as that answer. */
+      {
+        id: "ret-contract",
+        text: "Reporting reads a published event from the sales service. " +
+          "The sales service adds a field to it. Who has to do anything?",
+        options: [
+          {
+            id: "ret-contract-a",
+            text: "Reporting, before the field appears.",
+            why: "A reader that breaks when a field it does not use is " +
+              "added has a problem of its own. Adding is the change a " +
+              "published contract is meant to survive."
+          },
+          {
+            id: "ret-contract-b",
+            fits: true,
+            text: "Nobody, if the reader ignores what it does not " +
+              "recognise.",
+            why: "That is the whole value of an owner publishing a contract " +
+              "rather than a reader querying a store: the owner can add, " +
+              "and everything downstream carries on."
+          },
+          {
+            id: "ret-contract-c",
+            text: "Everybody who reads it, every time.",
+            why: "That is what happens when the wire goes into somebody " +
+              "else's tables instead. It is the cost this activity's coupled " +
+              "finding is about."
           }
         ]
       },
