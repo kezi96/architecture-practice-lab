@@ -29,5 +29,27 @@
   "licenceContent": "CC BY 4.0",
   "accessibilityTarget": "WCAG 2.2 AA",
   "exportWrapperClass": "apl-activity",
-  "privacy": "Nothing is collected, stored or transmitted. Every activity runs entirely in the browser tab, asks nothing about the person using it, and makes no network request of any kind."
+  "privacy": {
+    "$comment": [
+      "TWO STATEMENTS, BECAUSE THERE ARE TWO THINGS.",
+      "",
+      "An activity stores nothing. That was true of the whole product until",
+      "the guided pathway existed, and it is still true of every activity,",
+      "including a downloaded standalone copy.",
+      "",
+      "The guided pathway keeps ONE thing: the learner's cumulative",
+      "architecture project, in their own browser, because work that",
+      "accumulates over nine stages cannot be forgotten at every reload. It",
+      "is still never transmitted, there is still no account and no server,",
+      "and the learner can export or delete it from the pathway page.",
+      "",
+      "Saying 'nothing is stored' across the whole product once that exists",
+      "would be inaccurate, and inaccuracy in a privacy claim is the one",
+      "kind this project cannot afford. So the claim is split rather than",
+      "softened."
+    ],
+    "shared": "No accounts, no analytics, no external fonts, no telemetry and no network request of any kind. Nothing you do here is ever transmitted.",
+    "activities": "An activity stores nothing at all. What you type into one is gone when you close the tab, and a downloaded copy behaves the same way.",
+    "pathway": "The guided pathway keeps your architecture project in your own browser, on your own device, so that it is still there next time. It is never sent anywhere. You can export it as a file or delete it entirely from the pathway page, and if the browser will not let the page store anything the pathway carries on for the session instead of failing."
+  }
 }

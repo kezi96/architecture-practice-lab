@@ -11,7 +11,9 @@ has to answer from memory. This is what .github/workflows/checks.yml runs.
 
 ORDER MATTERS, ONCE
     build-domains must run before build-pages, because a page references the
-    generated domain classes. Everything else is independent — in particular,
+    generated domain classes, and build-pathway must run before it too,
+    because the pathway page will not build without its runtime data.
+    Everything else is independent — in particular,
     regenerating pages does not staleify a single export, because exports are
     built from activity.html, which the page builder never touches.
 
@@ -32,6 +34,9 @@ import aplbuild as apl
 STEPS = [
     ("build-domains.py", ["--check"], [], "domain stylesheet"),
     ("build-estates.py", ["--check"], [], "shared estates"),
+    # Before build-pages, because the pathway page references the runtime
+    # data this generates and refuses to build without it.
+    ("build-pathway.py", ["--check"], [], "pathway data"),
     ("build-pages.py", ["--check"], [], "pages"),
     ("build-catalogue.py", ["--check"], [], "catalogue"),
     ("build-standalone.py", ["--all", "--check"], ["--all", "--quiet"], "exports"),
@@ -61,6 +66,9 @@ STEPS = [
     ("test-the-token-that-opened-the-wrong-door.py", [], None,
      "teaching shape"),
     ("test-who-can-reach-what.py", [], None, "teaching shape"),
+    # The guided pathway: its data, its project store, its coherence rules,
+    # its pressure profile, its canvas geometry and its pack.
+    ("test-pathway.py", [], None, "guided pathway"),
 ]
 
 

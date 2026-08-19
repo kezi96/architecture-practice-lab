@@ -149,6 +149,7 @@
 /* assets/css/domains.css */
 .apl-activity.apl-activity.apl-activity {
   --domain-discovery: #7166AC;
+  --domain-decisions: #AF562C;
   --domain-systems: #4A7397;
   --domain-integration: #397977;
   --domain-identity: #AB5561;
@@ -156,11 +157,11 @@
   --domain-runtime: #905C9D;
   --domain-platforms: #7B6118;
   --domain-reliability: #9C4F73;
-  --domain-decisions: #AF562C;
 }
 @media (prefers-color-scheme: dark) {
 .apl-activity.apl-activity.apl-activity {
   --domain-discovery: #9C93C5;
+  --domain-decisions: #CD8A69;
   --domain-systems: #719EC5;
   --domain-integration: #48A8A5;
   --domain-identity: #CF858F;
@@ -168,11 +169,13 @@
   --domain-runtime: #B988C5;
   --domain-platforms: #BE9F45;
   --domain-reliability: #C98BA6;
-  --domain-decisions: #CD8A69;
 }
 }
 .apl-activity.apl-activity.apl-activity .domain--discovery {
   --card-accent: var(--domain-discovery);
+}
+.apl-activity.apl-activity.apl-activity .domain--decisions {
+  --card-accent: var(--domain-decisions);
 }
 .apl-activity.apl-activity.apl-activity .domain--systems {
   --card-accent: var(--domain-systems);
@@ -194,9 +197,6 @@
 }
 .apl-activity.apl-activity.apl-activity .domain--reliability {
   --card-accent: var(--domain-reliability);
-}
-.apl-activity.apl-activity.apl-activity .domain--decisions {
-  --card-accent: var(--domain-decisions);
 }
 
 /* assets/css/site.css */
@@ -567,6 +567,9 @@
   outline: 3px solid Highlight;
     outline-offset: 2px;
 }
+}
+.apl-activity.apl-activity.apl-activity .section--route {
+  border-top: 3px solid var(--colour-accent-warm);
 }
 
 /* components/activity-shell.css */

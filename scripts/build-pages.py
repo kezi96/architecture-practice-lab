@@ -9,6 +9,7 @@
 What is generated:
 
     index.html                                     the home page
+    pathway/index.html                             the guided pathway
     domains/<domain>/index.html                    a domain landing page
     domains/<domain>/activities/<slug>/index.html  an activity page
 
@@ -112,10 +113,14 @@ class Build:
     external_docs   send footer docs links to the repository on GitHub rather
                     than to the Markdown beside the page, for builds that do
                     not ship docs/
+    pathway         generate pathway/index.html. The review build does not:
+                    it writes listings only, and its "Build an architecture"
+                    link resolves to the one committed pathway page, which is
+                    the same page a learner would meet
     """
 
     def __init__(self, key, out, *, root_home, root_domain, drafts, badges,
-                 preview_links, noindex, banner, external_docs):
+                 preview_links, noindex, banner, external_docs, pathway=True):
         self.key = key
         self.out = out
         self.root_home = root_home
@@ -126,6 +131,7 @@ class Build:
         self.noindex = noindex
         self.banner = banner
         self.external_docs = external_docs
+        self.pathway = pathway
 
     @property
     def head_extra(self):
@@ -144,7 +150,7 @@ SITE = Build(
 REVIEW = Build(
     "review", PREVIEW_DIR, root_home="../", root_domain="../../../",
     drafts=True, badges="all", preview_links=True, noindex=True,
-    banner="review", external_docs=False)
+    banner="review", external_docs=False, pathway=False)
 
 #: The public beta artefact in _site/. Mirrors the site's shape exactly, so
 #: its roots are the site's roots; it lists drafts and labels them.
@@ -270,9 +276,21 @@ def docs_href(root, name, build):
     return f"{root}docs/{name}"
 
 
+def pathway_href(root):
+    """Where the guided pathway lives.
+
+    One page, and the same one from every build: the review build writes
+    listings rather than a whole site, and sending a reviewer to a pathway
+    page that does not exist under preview/ would be worse than sending them
+    to the real one.
+    """
+    return f"{root}pathway/index.html"
+
+
 def nav(root, current, build):
-    """Main navigation. `current` is a domain slug, 'home', or None."""
-    items = [(home_href(root, build), 'Home', 'home')]
+    """Main navigation. `current` is a domain slug, 'home', 'pathway', or None."""
+    items = [(home_href(root, build), 'Home', 'home'),
+             (pathway_href(root), 'Pathway', 'pathway')]
     items += [(domain_href(root, d['slug'], build), d['shortName'], d['slug'])
               for d in apl.domains()]
 
@@ -508,6 +526,67 @@ def home(all_activities, build):
 """)
     domain_sections = "".join(blocks)
 
+    # The two routes. The guided pathway first, because a learner arriving
+    # with no idea where to start needs one obvious door rather than nine.
+    # The library stays exactly where it was and keeps working on its own:
+    # this product is a course AND a reference, and neither is a mode of the
+    # other.
+    #
+    # Deliberately NO "continue where you left off" here. The pathway's
+    # progress lives in the learner's browser storage, and a root page that
+    # read it would have to guess before the pathway page had run — over
+    # file:// in particular, where a stored project belongs to whatever
+    # origin the browser decided the file has. The pathway itself knows
+    # whether it is starting or resuming, and says so on arrival.
+    pathway_section = f"""
+    <section class="section section--route" aria-labelledby="pathway-heading">
+      <div class="container">
+        <div class="split split--wide">
+          <div>
+            <p class="hero__eyebrow" style="color: var(--colour-accent)">Start here</p>
+            <h2 id="pathway-heading">Build an architecture</h2>
+            <p class="prose">Follow one guided pathway through all nine domains, applying each
+              method to the same fictional retail estate. Your decisions accumulate: what you
+              record at Discovery becomes the thing a connection conflicts with at Integration,
+              and a placement at Runtime is judged against a driver you kept in the first ten
+              minutes.</p>
+            <p class="prose">It finishes in the Architecture Studio, where you can switch lens,
+              stress the design, revise it, and export an Architecture Design Pack built from
+              your own work.</p>
+            <p>
+              <a class="button button--primary" href="{pathway_href(root)}">Start architecture pathway</a>
+            </p>
+            <p class="text-muted">No account. The project is stored in your own browser, never
+              sent anywhere, and you can export or delete it whenever you like.</p>
+          </div>
+          <div class="panel">
+            <h3 class="panel__title">What you end up with</h3>
+            <ul>
+              <li>A problem statement and the drivers behind it</li>
+              <li>Decision records with their trade-offs and revisit triggers</li>
+              <li>Responsibility, integration, identity, data and runtime views</li>
+              <li>A degradation plan tested against failure scenarios</li>
+              <li>A coherence review, and an evolution sequence</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+"""
+
+    library_intro = """
+    <section class="section" aria-labelledby="library-heading">
+      <div class="container">
+        <div class="section__header">
+          <p class="hero__eyebrow">Or</p>
+          <h2 id="library-heading">Practise a concept</h2>
+          <p class="prose">Jump straight to an individual architecture lab. Each one teaches one
+            idea, takes about twenty minutes, stands entirely on its own, and stores nothing.</p>
+        </div>
+      </div>
+    </section>
+"""
+
     main = f"""{banner(build, listed_everywhere)}
     <section class="section" aria-labelledby="page-heading">
       <div class="container">
@@ -519,8 +598,7 @@ def home(all_activities, build):
         </ol>
       </div>
     </section>
-
-{domain_sections}
+{pathway_section}{library_intro}{domain_sections}
     <section class="section" aria-labelledby="how-heading">
       <div class="container">
         <div class="section__header">
@@ -528,9 +606,13 @@ def home(all_activities, build):
         </div>
         <div class="split">
           <div class="prose">
-            <p>Every activity runs entirely in your browser. Nothing is collected, stored
-              or sent anywhere, there is no account, and no activity makes a network
-              request of any kind.</p>
+            <p>Everything runs entirely in your browser. There is no account, no analytics,
+              and no network request of any kind &mdash; from an activity or from the pathway.</p>
+            <p>An individual activity stores nothing at all: what you type into one is gone
+              when you close the tab. The guided pathway is the one exception, and only
+              because work has to accumulate across nine stages: it keeps your project in
+              your own browser, on your own device, and you can export or delete it from
+              the pathway page at any time. Nothing is transmitted either way.</p>
             <p>Each one can be downloaded as a single self-contained HTML file and used
               offline, embedded in a course page, or adapted for your own teaching. The
               styling is scoped so that an embedded activity cannot disturb the page
@@ -815,10 +897,83 @@ def activity_page(activity, domain, build, siblings=()):
 
 
 # ---------------------------------------------------------------------------
+# The guided pathway
+# ---------------------------------------------------------------------------
+
+#: The fragment the pathway page is built from — the contents of <main>, in
+#: exactly the way an activity's activity.html is.
+PATHWAY_FRAGMENT = apl.REPO / "pathway" / "pathway.html"
+
+#: Written by scripts/build-pathway.py from data/pathway.json and the guided
+#: project. Referenced here so that the page fails to build when it is
+#: missing, rather than loading a page whose data global is undefined.
+PATHWAY_DATA = apl.REPO / "pathway" / "pathway-data.js"
+
+
+def pathway_page(build):
+    """The one page the guided architecture project lives on.
+
+    It is a site page rather than an activity: it has no prediction gate, no
+    standalone export and no artefact block, it is never embedded twice on
+    somebody else's page, and it is the only page in the product that stores
+    anything. So it is built here, from its own fragment, rather than being
+    squeezed into the activity pipeline it does not fit.
+    """
+    cfg = apl.site()
+    root = "../"
+
+    for required in (PATHWAY_FRAGMENT, PATHWAY_DATA):
+        if not required.exists():
+            raise SystemExit(
+                f"missing {apl.rel(required)}. Run: python "
+                "scripts/build-pathway.py")
+
+    head_extra = "\n".join([
+        f'  <link rel="stylesheet" href="{root}components/activity-shell.css">',
+        f'  <link rel="stylesheet" href="{root}components/activity-kit.css">',
+        '  <link rel="stylesheet" href="pathway.css">',
+    ])
+
+    # Order matters: the data global, then the pieces that read it, then the
+    # page that wires them together. All deferred, so they run in order after
+    # parsing rather than blocking it.
+    scripts = "\n".join([
+        f'  <script src="{root}components/project-store.js" defer></script>',
+        f'  <script src="{root}components/architecture-canvas.js" defer></script>',
+        f'  <script src="{root}components/architecture-coherence.js" defer></script>',
+        f'  <script src="{root}components/architecture-profile.js" defer></script>',
+        f'  <script src="{root}components/project-pack.js" defer></script>',
+        '  <script src="pathway-data.js" defer></script>',
+        '  <script src="pathway.js" defer></script>',
+    ])
+
+    home_page = home_href(root, build)
+    return page(
+        path=build.out / "pathway" / "index.html",
+        title=f"Build an architecture — {cfg['name']}",
+        description=(
+            "A guided pathway through nine architecture domains, applied to "
+            "one fictional retail estate. Your decisions accumulate, earlier "
+            "choices become later constraints, and it ends with an "
+            "Architecture Design Pack built from your own work."),
+        canonical_path="pathway/",
+        root=root,
+        current="pathway",
+        main=PATHWAY_FRAGMENT.read_text(encoding="utf-8"),
+        build=build,
+        trail=[(home_page, "Home"), (None, "Build an architecture")],
+        head_extra=head_extra,
+        body_scripts=scripts,
+    )
+
+
+# ---------------------------------------------------------------------------
 
 def listing_pages(found, build, result):
     """The home page and one page per domain, for any build."""
     result.emit(build.out / "index.html", home(found, build))
+    if build.pathway:
+        result.emit(build.out / "pathway" / "index.html", pathway_page(build))
     for domain in apl.domains():
         result.emit(build.out / "domains" / domain["slug"] / "index.html",
                     domain_page(domain, found, build))

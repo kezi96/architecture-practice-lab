@@ -6,8 +6,8 @@
 
   <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/decisions. Rebuild with scripts/check-all.py --fix. -->
 
-  <title>Decisions and Evolution — Architecture Practice Lab</title>
-  <meta name="description" content="Compare architectures honestly, name the constraints that actually bind, record why and not only what, present the result so somebody else can act on it, and sequence change through an estate that cannot stop.">
+  <title>Decisions and Trade-offs — Architecture Practice Lab</title>
+  <meta name="description" content="Make a decision explicit before implementation locks it in. Separate evidence from assumption, compare options against the constraints that actually bind, record why a choice was made and not only what it was, and say what would have to change for it to be revisited.">
   <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
 
@@ -15,13 +15,13 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Architecture Practice Lab">
-  <meta property="og:title" content="Decisions and Evolution">
-  <meta property="og:description" content="Compare architectures honestly, name the constraints that actually bind, record why and not only what, present the result so somebody else can act on it, and sequence change through an estate that cannot stop.">
+  <meta property="og:title" content="Decisions and Trade-offs">
+  <meta property="og:description" content="Make a decision explicit before implementation locks it in. Separate evidence from assumption, compare options against the constraints that actually bind, record why a choice was made and not only what it was, and say what would have to change for it to be revisited.">
   <meta property="og:url" content="https://kezi96.github.io/architecture-practice-lab/domains/decisions/">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Decisions and Evolution">
-  <meta name="twitter:description" content="Compare architectures honestly, name the constraints that actually bind, record why and not only what, present the result so somebody else can act on it, and sequence change through an estate that cannot stop.">
+  <meta name="twitter:title" content="Decisions and Trade-offs">
+  <meta name="twitter:description" content="Make a decision explicit before implementation locks it in. Separate evidence from assumption, compare options against the constraints that actually bind, record why a choice was made and not only what it was, and say what would have to change for it to be revisited.">
 
   <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
@@ -66,7 +66,9 @@
       <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
         <ul class="site-nav__list">
           <li><a class="site-nav__link" href="../../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../../pathway/index.html">Pathway</a></li>
           <li><a class="site-nav__link" href="../../domains/discovery/index.html">Discovery</a></li>
+          <li><a class="site-nav__link" href="../../domains/decisions/index.html" aria-current="page">Decisions</a></li>
           <li><a class="site-nav__link" href="../../domains/systems/index.html">Systems</a></li>
           <li><a class="site-nav__link" href="../../domains/integration/index.html">Integration</a></li>
           <li><a class="site-nav__link" href="../../domains/identity/index.html">Identity</a></li>
@@ -74,7 +76,6 @@
           <li><a class="site-nav__link" href="../../domains/runtime/index.html">Runtime</a></li>
           <li><a class="site-nav__link" href="../../domains/platforms/index.html">Platforms</a></li>
           <li><a class="site-nav__link" href="../../domains/reliability/index.html">Reliability</a></li>
-          <li><a class="site-nav__link" href="../../domains/decisions/index.html" aria-current="page">Decisions</a></li>
         </ul>
       </nav>
 
@@ -86,7 +87,7 @@
     <ol>
         <li><a href="../../index.html">Home</a></li>
         <li><a href="../../index.html#domains">Domains</a></li>
-        <li aria-current="page">Decisions and Evolution</li>
+        <li aria-current="page">Decisions and Trade-offs</li>
     </ol>
   </nav>
 
@@ -95,8 +96,8 @@
     <section class="section domain--decisions" aria-labelledby="page-heading">
       <div class="container">
         <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">Decisions</p>
-        <h1 id="page-heading">Decisions and Evolution</h1>
-        <p class="hero__lead">Compare architectures honestly, name the constraints that actually bind, record why and not only what, present the result so somebody else can act on it, and sequence change through an estate that cannot stop.</p>
+        <h1 id="page-heading">Decisions and Trade-offs</h1>
+        <p class="hero__lead">Make a decision explicit before implementation locks it in. Separate evidence from assumption, compare options against the constraints that actually bind, record why a choice was made and not only what it was, and say what would have to change for it to be revisited.</p>
       </div>
     </section>
 
@@ -111,7 +112,7 @@
           <p class="prose">No activities have been published in this domain yet. The
             question this domain teaches people to ask is
             <em>What would you have to believe for the other option to be right?</em>, and the artefact it
-            produces is an architecture decision record and a migration sequence.</p>
+            produces is an architecture decision record with its trade-offs and its revisit trigger.</p>
         </div>
       </div>
     </section>
@@ -131,6 +132,7 @@
           <h2>Domains</h2>
           <ul>
             <li><a href="../../domains/discovery/index.html">Discovery and Framing</a></li>
+            <li><a href="../../domains/decisions/index.html">Decisions and Trade-offs</a></li>
             <li><a href="../../domains/systems/index.html">Systems and Landscapes</a></li>
             <li><a href="../../domains/integration/index.html">Integration and Interfaces</a></li>
             <li><a href="../../domains/identity/index.html">Identity and Security</a></li>
@@ -138,7 +140,6 @@
             <li><a href="../../domains/runtime/index.html">Runtime and Infrastructure</a></li>
             <li><a href="../../domains/platforms/index.html">Platforms and Vendors</a></li>
             <li><a href="../../domains/reliability/index.html">Reliability and Operations</a></li>
-            <li><a href="../../domains/decisions/index.html">Decisions and Evolution</a></li>
           </ul>
         </div>
 

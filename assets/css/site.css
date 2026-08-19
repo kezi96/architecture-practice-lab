@@ -832,3 +832,16 @@ hr {
     outline-offset: 2px;
   }
 }
+
+/* =========================================================================
+   The two routes on the home page
+   -------------------------------------------------------------------------
+   The guided pathway and the activity library are peers, not a heading and
+   its contents, so the first of them gets a rule above it rather than a
+   tint: the tinted band is already how the domain groups are separated, and
+   a second tint immediately above them read as one long block.
+   ========================================================================= */
+
+.section--route {
+  border-top: 3px solid var(--colour-accent-warm);
+}

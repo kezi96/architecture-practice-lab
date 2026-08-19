@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- GENERATED FILE — do not edit. Source: templates/page.html + pathway. Rebuild with scripts/check-all.py --fix. -->
+
+  <title>Build an architecture — Architecture Practice Lab</title>
+  <meta name="description" content="A guided pathway through nine architecture domains, applied to one fictional retail estate. Your decisions accumulate, earlier choices become later constraints, and it ends with an Architecture Design Pack built from your own work.">
+  <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://kezi96.github.io/architecture-practice-lab/pathway/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Architecture Practice Lab">
+  <meta property="og:title" content="Build an architecture">
+  <meta property="og:description" content="A guided pathway through nine architecture domains, applied to one fictional retail estate. Your decisions accumulate, earlier choices become later constraints, and it ends with an Architecture Design Pack built from your own work.">
+  <meta property="og:url" content="https://kezi96.github.io/architecture-practice-lab/pathway/">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Build an architecture">
+  <meta name="twitter:description" content="A guided pathway through nine architecture domains, applied to one fictional retail estate. Your decisions accumulate, earlier choices become later constraints, and it ends with an Architecture Design Pack built from your own work.">
+
+  <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/domains.css">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../components/activity-shell.css">
+  <link rel="stylesheet" href="../components/activity-kit.css">
+  <link rel="stylesheet" href="pathway.css">
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../components/project-store.js" defer></script>
+  <script src="../components/architecture-canvas.js" defer></script>
+  <script src="../components/architecture-coherence.js" defer></script>
+  <script src="../components/architecture-profile.js" defer></script>
+  <script src="../components/project-pack.js" defer></script>
+  <script src="pathway-data.js" defer></script>
+  <script src="pathway.js" defer></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+
+      <a class="brand" href="../index.html" aria-label="Architecture Practice Lab, home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="2"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+          <rect x="9" y="9" width="14" height="14" rx="1"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+        </svg>
+        <span>
+          <span class="brand__name">Architecture Practice Lab</span>
+          <span class="brand__tagline">Practise the method. Take the artefact to work.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="site-nav" hidden>
+        <svg class="nav-toggle__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../pathway/index.html" aria-current="page">Pathway</a></li>
+          <li><a class="site-nav__link" href="../domains/discovery/index.html">Discovery</a></li>
+          <li><a class="site-nav__link" href="../domains/decisions/index.html">Decisions</a></li>
+          <li><a class="site-nav__link" href="../domains/systems/index.html">Systems</a></li>
+          <li><a class="site-nav__link" href="../domains/integration/index.html">Integration</a></li>
+          <li><a class="site-nav__link" href="../domains/identity/index.html">Identity</a></li>
+          <li><a class="site-nav__link" href="../domains/data/index.html">Data</a></li>
+          <li><a class="site-nav__link" href="../domains/runtime/index.html">Runtime</a></li>
+          <li><a class="site-nav__link" href="../domains/platforms/index.html">Platforms</a></li>
+          <li><a class="site-nav__link" href="../domains/reliability/index.html">Reliability</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="../index.html">Home</a></li>
+        <li aria-current="page">Build an architecture</li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- =====================================================================
+         The guided architecture pathway.
+
+         This file is the contents of <main>. scripts/build-pages.py wraps it
+         in the site chrome and writes pathway/index.html. There is no
+         index.html here to edit.
+
+         ONE PAGE, NINE STAGES AND A STUDIO
+         Every stage lives in this document and the page shows one at a time.
+         That is not a styling choice: the project state lives in the
+         learner's browser, and a set of separate pages passing it between
+         them would depend on cross-page storage behaviour that file:// does
+         not reliably give. One page owns the project; the Concept Labs open
+         separately and know nothing about it.
+
+         Everything the learner types is written back with textContent. There
+         is no innerHTML anywhere in pathway/pathway.js.
+         ===================================================================== -->
+
+    <div data-pathway>
+
+    <!-- ===================== What this is ===================== -->
+    <section class="section" aria-labelledby="page-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--colour-accent)">
+          The guided pathway
+        </p>
+        <h1 id="page-heading">Build an architecture</h1>
+        <p class="hero__lead" data-hook="intro-lead"></p>
+
+        <p>
+          <span class="badge">
+            <span class="badge__dot" aria-hidden="true"></span>
+            Fictional organisation &mdash; invented scenario
+          </span>
+        </p>
+
+        <div class="split split--wide">
+
+          <div class="panel">
+            <h2 class="panel__title">How it works</h2>
+            <ol class="steps" data-hook="how-steps"></ol>
+          </div>
+
+          <div class="panel" data-hook="storage-panel">
+            <h2 class="panel__title">Where your work is kept</h2>
+            <p data-hook="storage-note"></p>
+            <p class="text-muted" data-hook="storage-mode"></p>
+          </div>
+
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h2 class="placeholder__title">This pathway needs JavaScript</h2>
+            <p class="prose">
+              The guided project runs entirely in your browser, so it cannot
+              work with JavaScript switched off. The individual labs listed on
+              the domain pages are the same material in smaller pieces, and
+              several of them read perfectly well without it.
+            </p>
+          </div>
+        </noscript>
+
+      </div>
+    </section>
+
+    <!-- ===================== Progress ===================== -->
+    <section class="section section--tinted" aria-labelledby="progress-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="progress-heading">Your architecture so far</h2>
+          <p class="prose" data-hook="progress-lead"></p>
+        </div>
+
+        <!-- Every stage is reachable at any time. There is a recommended
+             next one and there is nothing locked: an experienced learner
+             who wants to go straight to Identity should be able to. -->
+        <nav class="pathway-progress" aria-label="Pathway stages">
+          <ol class="pathway-progress__list" data-hook="progress-list"></ol>
+        </nav>
+
+        <p class="pathway-progress__key text-muted" data-hook="progress-key"></p>
+
+      </div>
+    </section>
+
+    <!-- ===================== The current stage ===================== -->
+    <section class="section" data-hook="stage" aria-labelledby="stage-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" data-hook="stage-eyebrow"
+           style="color: var(--card-accent, var(--colour-accent))"></p>
+        <h2 id="stage-heading" data-hook="stage-heading" tabindex="-1"></h2>
+        <p class="hero__lead" data-hook="stage-lead"></p>
+        <p class="text-muted" data-hook="stage-produces"></p>
+
+        <!-- Learn it first. The labs are generated from the catalogue, so a
+             new activity in the domain appears here by existing. -->
+        <section class="pathway-labs" data-hook="labs-block"
+                 aria-labelledby="labs-heading">
+          <h3 id="labs-heading" class="pathway-labs__title">Learn the method</h3>
+          <p class="text-muted" data-hook="labs-note"></p>
+          <ul class="pathway-labs__list" data-hook="labs-list"></ul>
+        </section>
+
+        <!-- Apply it. This is where the architecture changes. -->
+        <section class="pathway-apply" data-hook="apply-block"
+                 aria-labelledby="apply-heading">
+          <h3 id="apply-heading" data-hook="apply-heading"
+              class="pathway-apply__title">
+            Apply it to your architecture
+          </h3>
+          <div data-hook="apply"></div>
+        </section>
+
+        <!-- What changed. Rewritten from the project every time it changes,
+             so the learner sees the consequence rather than being told one. -->
+        <section class="pathway-changed" data-hook="changed-block"
+                 aria-labelledby="changed-heading">
+          <h3 id="changed-heading" class="pathway-changed__title">
+            What changed in your architecture
+          </h3>
+          <p data-hook="changed-summary"></p>
+          <ul class="pathway-changed__list" data-hook="changed-list"></ul>
+        </section>
+
+        <p class="activity__status" data-hook="live" role="status"></p>
+
+        <nav class="pathway-move" aria-label="Move through the pathway">
+          <button type="button" class="button button--secondary"
+                  data-hook="go-previous"></button>
+          <button type="button" class="button button--primary"
+                  data-hook="go-next"></button>
+        </nav>
+
+      </div>
+    </section>
+
+    <!-- ===================== Your project ===================== -->
+    <section class="section section--tinted" aria-labelledby="project-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="project-heading">Your project</h2>
+          <p class="prose" data-hook="project-lead"></p>
+        </div>
+
+        <div class="split split--wide">
+
+          <form class="own-form" data-hook="project-form">
+            <div class="control">
+              <div class="control__header">
+                <label class="control__label" for="project-title">
+                  Give this project a name
+                </label>
+              </div>
+              <input type="text" id="project-title" data-hook="project-title"
+                     maxlength="90" autocomplete="off">
+              <p class="control__hint" data-hook="project-title-hint"></p>
+            </div>
+          </form>
+
+          <div class="panel">
+            <h3 class="panel__title">Take it away, or start again</h3>
+            <div class="artefact__actions">
+              <button type="button" data-hook="export-project">
+                Export project (JSON)
+              </button>
+              <button type="button" data-variant="secondary"
+                      data-hook="import-project">
+                Import project
+              </button>
+              <button type="button" data-variant="secondary"
+                      data-hook="delete-project"></button>
+            </div>
+            <p class="artefact__note" data-hook="project-note"></p>
+
+            <!-- Import is a file input rather than a paste box: a project is
+                 a file the learner already has, and a textarea would ask
+                 them to handle JSON by hand. The label is the visible
+                 control; the input itself is off-screen but focusable. -->
+            <p class="pathway-import" data-hook="import-row" hidden>
+              <label class="control__label" for="import-file">
+                Choose the project file you exported
+              </label>
+              <input type="file" id="import-file" data-hook="import-file"
+                     accept="application/json,.json">
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+
+        <div>
+          <h2>Architecture Practice Lab</h2>
+          <p class="text-muted">Practise technical architecture in the browser. Every activity is self-contained, openly licensed, and ends with something you can take to work.</p>
+        </div>
+
+        <div>
+          <h2>Domains</h2>
+          <ul>
+            <li><a href="../domains/discovery/index.html">Discovery and Framing</a></li>
+            <li><a href="../domains/decisions/index.html">Decisions and Trade-offs</a></li>
+            <li><a href="../domains/systems/index.html">Systems and Landscapes</a></li>
+            <li><a href="../domains/integration/index.html">Integration and Interfaces</a></li>
+            <li><a href="../domains/identity/index.html">Identity and Security</a></li>
+            <li><a href="../domains/data/index.html">Data and Ownership</a></li>
+            <li><a href="../domains/runtime/index.html">Runtime and Infrastructure</a></li>
+            <li><a href="../domains/platforms/index.html">Platforms and Vendors</a></li>
+            <li><a href="../domains/reliability/index.html">Reliability and Operations</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/kezi96/architecture-practice-lab">Repository</a></li>
+            <!-- docs/ is contributor material rather than a website file. In the
+                 repository these resolve to the Markdown beside this page; in the
+                 deployment artefact they resolve to the rendered copy on GitHub,
+                 because docs/ is not deployed. scripts/build-pages.py decides. -->
+            <li><a href="../docs/authoring-an-activity.md">Authoring an activity</a></li>
+            <li><a href="../docs/accessibility.md">Accessibility</a></li>
+            <li><a href="https://github.com/kezi96/architecture-practice-lab/blob/main/LICENSE">MIT licence</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>&copy; <span data-current-year>2026</span> Architecture Practice Lab. Released under the MIT licence.</p>
+        <p>Built as plain HTML, CSS and JavaScript. No accounts, no trackers, no network requests.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

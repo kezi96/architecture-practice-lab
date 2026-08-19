@@ -66,7 +66,9 @@
       <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
         <ul class="site-nav__list">
           <li><a class="site-nav__link" href="index.html" aria-current="page">Home</a></li>
+          <li><a class="site-nav__link" href="pathway/index.html">Pathway</a></li>
           <li><a class="site-nav__link" href="domains/discovery/index.html">Discovery</a></li>
+          <li><a class="site-nav__link" href="domains/decisions/index.html">Decisions</a></li>
           <li><a class="site-nav__link" href="domains/systems/index.html">Systems</a></li>
           <li><a class="site-nav__link" href="domains/integration/index.html">Integration</a></li>
           <li><a class="site-nav__link" href="domains/identity/index.html">Identity</a></li>
@@ -74,7 +76,6 @@
           <li><a class="site-nav__link" href="domains/runtime/index.html">Runtime</a></li>
           <li><a class="site-nav__link" href="domains/platforms/index.html">Platforms</a></li>
           <li><a class="site-nav__link" href="domains/reliability/index.html">Reliability</a></li>
-          <li><a class="site-nav__link" href="domains/decisions/index.html">Decisions</a></li>
         </ul>
       </nav>
 
@@ -98,6 +99,50 @@
       </div>
     </section>
 
+    <section class="section section--route" aria-labelledby="pathway-heading">
+      <div class="container">
+        <div class="split split--wide">
+          <div>
+            <p class="hero__eyebrow" style="color: var(--colour-accent)">Start here</p>
+            <h2 id="pathway-heading">Build an architecture</h2>
+            <p class="prose">Follow one guided pathway through all nine domains, applying each
+              method to the same fictional retail estate. Your decisions accumulate: what you
+              record at Discovery becomes the thing a connection conflicts with at Integration,
+              and a placement at Runtime is judged against a driver you kept in the first ten
+              minutes.</p>
+            <p class="prose">It finishes in the Architecture Studio, where you can switch lens,
+              stress the design, revise it, and export an Architecture Design Pack built from
+              your own work.</p>
+            <p>
+              <a class="button button--primary" href="pathway/index.html">Start architecture pathway</a>
+            </p>
+            <p class="text-muted">No account. The project is stored in your own browser, never
+              sent anywhere, and you can export or delete it whenever you like.</p>
+          </div>
+          <div class="panel">
+            <h3 class="panel__title">What you end up with</h3>
+            <ul>
+              <li>A problem statement and the drivers behind it</li>
+              <li>Decision records with their trade-offs and revisit triggers</li>
+              <li>Responsibility, integration, identity, data and runtime views</li>
+              <li>A degradation plan tested against failure scenarios</li>
+              <li>A coherence review, and an evolution sequence</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="library-heading">
+      <div class="container">
+        <div class="section__header">
+          <p class="hero__eyebrow">Or</p>
+          <h2 id="library-heading">Practise a concept</h2>
+          <p class="prose">Jump straight to an individual architecture lab. Each one teaches one
+            idea, takes about twenty minutes, stands entirely on its own, and stores nothing.</p>
+        </div>
+      </div>
+    </section>
 
     <section class="section section--tinted" id="domains" aria-labelledby="group-practice-heading">
       <div class="container">
@@ -124,6 +169,13 @@
           <p class="prose">Eight technical domains. Work through them in the order below. Each domain teaches one method, gives you a realistic case to try it on, and ends with an artefact you can take back to your own system.</p>
         </div>
         <ul class="card-grid">
+            <li class="card domain--decisions">
+              <p class="card__eyebrow">Decisions</p>
+              <h3 class="card__title"><a href="domains/decisions/index.html">Decisions and Trade-offs</a></h3>
+              <p class="card__summary">Make a decision explicit before implementation locks it in. Separate evidence from assumption, compare options against the constraints that actually bind, record why a choice was made and not only what it was, and say what would have to change for it to be revisited.</p>
+              <p class="card__question">What would you have to believe for the other option to be right?</p>
+              <p class="card__meta"><span>In preparation</span><span>Artefact: An architecture decision record with its trade-offs and its revisit trigger.</span></p>
+            </li>
             <li class="card domain--systems">
               <p class="card__eyebrow">Systems</p>
               <h3 class="card__title"><a href="domains/systems/index.html">Systems and Landscapes</a></h3>
@@ -173,13 +225,6 @@
               <p class="card__question">When this degrades rather than dies, what happens next?</p>
               <p class="card__meta"><span>In preparation</span><span>Artefact: An availability and degradation plan.</span></p>
             </li>
-            <li class="card domain--decisions">
-              <p class="card__eyebrow">Decisions</p>
-              <h3 class="card__title"><a href="domains/decisions/index.html">Decisions and Evolution</a></h3>
-              <p class="card__summary">Compare architectures honestly, name the constraints that actually bind, record why and not only what, present the result so somebody else can act on it, and sequence change through an estate that cannot stop.</p>
-              <p class="card__question">What would you have to believe for the other option to be right?</p>
-              <p class="card__meta"><span>In preparation</span><span>Artefact: An architecture decision record and a migration sequence.</span></p>
-            </li>
         </ul>
       </div>
     </section>
@@ -191,9 +236,13 @@
         </div>
         <div class="split">
           <div class="prose">
-            <p>Every activity runs entirely in your browser. Nothing is collected, stored
-              or sent anywhere, there is no account, and no activity makes a network
-              request of any kind.</p>
+            <p>Everything runs entirely in your browser. There is no account, no analytics,
+              and no network request of any kind &mdash; from an activity or from the pathway.</p>
+            <p>An individual activity stores nothing at all: what you type into one is gone
+              when you close the tab. The guided pathway is the one exception, and only
+              because work has to accumulate across nine stages: it keeps your project in
+              your own browser, on your own device, and you can export or delete it from
+              the pathway page at any time. Nothing is transmitted either way.</p>
             <p>Each one can be downloaded as a single self-contained HTML file and used
               offline, embedded in a course page, or adapted for your own teaching. The
               styling is scoped so that an embedded activity cannot disturb the page
@@ -224,6 +273,7 @@
           <h2>Domains</h2>
           <ul>
             <li><a href="domains/discovery/index.html">Discovery and Framing</a></li>
+            <li><a href="domains/decisions/index.html">Decisions and Trade-offs</a></li>
             <li><a href="domains/systems/index.html">Systems and Landscapes</a></li>
             <li><a href="domains/integration/index.html">Integration and Interfaces</a></li>
             <li><a href="domains/identity/index.html">Identity and Security</a></li>
@@ -231,7 +281,6 @@
             <li><a href="domains/runtime/index.html">Runtime and Infrastructure</a></li>
             <li><a href="domains/platforms/index.html">Platforms and Vendors</a></li>
             <li><a href="domains/reliability/index.html">Reliability and Operations</a></li>
-            <li><a href="domains/decisions/index.html">Decisions and Evolution</a></li>
           </ul>
         </div>
 

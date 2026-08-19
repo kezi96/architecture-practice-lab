@@ -28,6 +28,8 @@ source, and the site's own listing is generated from it.
 
 | Domain | The question it teaches you to ask | Artefact |
 | --- | --- | --- |
+| Discovery and Framing | What are we actually solving? | A discovery and problem-framing note |
+| Decisions and Trade-offs | What would you have to believe for the other option to be right? | An architecture decision record with its trade-offs and its revisit trigger |
 | Systems and Landscapes | What is this system responsible for, and what stops working without it? | A system responsibility and dependency note |
 | Integration and Interfaces | What crosses this interface, and what does the receiver do when it arrives twice? | An interface catalogue with delivery expectations |
 | Identity and Security | Who is making this call, and who vouches for them? | A trust boundary and access map |
@@ -35,8 +37,34 @@ source, and the site's own listing is generated from it.
 | Runtime and Infrastructure | Where does this run, and what is able to reach it? | A deployment and reachability view |
 | Platforms and Vendors | Does this belong inside the platform, beside it, or outside it altogether? | A platform fit and extension assessment |
 | Reliability and Operations | When this degrades rather than dies, what happens next? | An availability and degradation plan |
-| Decisions and Evolution | What would you have to believe for the other option to be right? | An architecture decision record and a migration sequence |
-| Discovery and Framing | What are we actually solving? | A discovery and problem-framing note |
+
+Discovery comes first, and Decisions immediately after it: recording a choice
+with its rationale and its revisit trigger is a discipline you need *before*
+you start choosing mechanisms, not a summary of having chosen them. Sequencing
+change through an estate that cannot stop is the part that genuinely needs
+everything else, and it lives in the Architecture Studio at the end of the
+guided pathway rather than in a domain near the beginning.
+
+---
+
+## Two ways in
+
+**Build an architecture.** [`pathway/`](pathway/index.html) is a guided
+pathway through all nine domains applied to one fictional retail estate. You
+learn a method in a Concept Lab, apply it to the same continuing project, and
+watch what an earlier choice costs you three stages later — a driver you keep
+at Discovery is what a synchronous connection conflicts with at Integration,
+and a placement at Runtime is judged against it again. It ends in the
+Architecture Studio: switch lens, stress the design against failure scenarios,
+revise it, and export an Architecture Design Pack built from your own work.
+
+**Practise a concept.** The activity library is unchanged. Every activity
+still stands entirely on its own, teaches one idea, and can be downloaded and
+used without any of the rest of this.
+
+The pathway is a course over the library, not a replacement for it. No
+activity reads or writes the pathway's project, which is what keeps a
+downloaded copy self-contained.
 
 ---
 
@@ -63,8 +91,20 @@ scenario to match your own architecture and use it with your team.
 ## Nothing leaves your browser
 
 No accounts, no analytics, no external fonts, no CDN, no telemetry, and no
-network request of any kind. Activities run entirely in the tab. Nothing you
-type or choose is stored or transmitted.
+network request of any kind. Nothing you do here is ever transmitted, and
+there is no server for it to be transmitted to.
+
+Two different things happen to what you type, and they are worth stating
+separately:
+
+| | What is kept |
+| --- | --- |
+| **An activity** | Nothing. What you type into one is gone when you close the tab, and a downloaded copy behaves the same way. |
+| **The guided pathway** | Your architecture project, in your own browser, on your own device — because work that accumulates over nine stages cannot be forgotten at every reload. Export it as a file or delete it entirely, from the pathway page. If the browser will not let the page store anything, the pathway carries on for the session rather than failing. |
+
+That is the whole of the difference. It is stated here rather than softened
+into a single sentence because a privacy claim that is nearly true is worse
+than one that is longer.
 
 ---
 
@@ -111,9 +151,11 @@ listings that ignores it, locally, on purpose.
 
 The site published at
 <https://kezi96.github.io/architecture-practice-lab/> is a **public beta**.
-Eighteen of the nineteen activities are still `draft`, and the beta lists them
-so that they can be used and commented on before they are finished. Each one
-is labelled Draft on its card and on its own page.
+Almost every activity is still `draft`, and the beta lists them so that they
+can be used and commented on before they are finished. Each one is labelled
+Draft on its card and on its own page. The guided pathway is listed too: it is
+a property of the build, not of any activity's status, and no status is
+changed to expose it.
 
 No status was changed to make that happen. Listing unpublished work is a
 property of the *build*, declared once in `scripts/build-pages.py` as `BETA`
@@ -152,7 +194,11 @@ assets/css/site.css        site chrome, layout, typography
 components/                the shared activity engine
 data/site.json             project identity
 data/domains.json          THE taxonomy — the only place domains are named
+data/pathway.json          what each domain contributes to the guided project
+data/projects/             the guided project scenarios
+data/estates/              the shared fictional estates
 data/catalogue.json        GENERATED from the per-activity metadata
+pathway/                   the guided pathway page; pathway-data.js GENERATED
 templates/page.html        the site chrome, once
 scripts/                   build and check scripts, all with --check
 scripts/build-site.py      the deployment artefact — _site/, git-ignored
@@ -187,6 +233,7 @@ are opposites and share no code.
 | [`docs/authoring-an-activity.md`](docs/authoring-an-activity.md) | The markup contract, the shell API, and how to build or adapt an activity |
 | [`LEARNER_COPY_STYLE.md`](LEARNER_COPY_STYLE.md) | The writing standard. Read it before writing any learner-facing prose |
 | [`docs/accessibility.md`](docs/accessibility.md) | What is implemented, what every activity must do, and what is still missing |
+| [`docs/CUMULATIVE_LEARNING_ARCHITECTURE.md`](docs/CUMULATIVE_LEARNING_ARCHITECTURE.md) | How the guided pathway, the project state, the coherence rules and the Architecture Studio fit together |
 | [`docs/automated-loop.md`](docs/automated-loop.md) | The optional build-and-independent-review loop: how to start it, watch it, and read where it stopped |
 | [`CLAUDE.md`](CLAUDE.md) | Working instructions for this repository |
 

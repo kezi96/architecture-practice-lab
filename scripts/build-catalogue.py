@@ -86,7 +86,8 @@ def build():
             "licenceCode": cfg["licenceCode"],
             "licenceContent": cfg["licenceContent"],
             "accessibilityTarget": cfg["accessibilityTarget"],
-            "privacy": cfg["privacy"],
+            "privacy": {k: v for k, v in cfg["privacy"].items()
+                        if not k.startswith("$")},
         },
         "counts": {
             "domains": len(modules),

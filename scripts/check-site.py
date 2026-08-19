@@ -16,6 +16,10 @@ What is checked
        to it — all eight technical domains and Discovery alike.
     3. Every non-reference activity has a page, and its domain page links to
        it. Drafts included: that is the whole point of the beta.
+    3a. The guided pathway is deployed, the home page links to it, its
+       runtime data is beside it, and every activity link that data carries
+       resolves inside the artefact — those are written by the page rather
+       than into it, so scripts/linkcheck.py never sees them.
     4. Every draft is labelled, on the card and on its own page.
     5. No development material is present: scripts/, loop/, docs/, data/,
        templates/, examples/, preview/, .github/, metadata.json,
@@ -45,7 +49,10 @@ FORBIDDEN_DIRS = ("scripts", "loop", "docs", "templates", "data", "examples",
                   "preview", ".github", ".claude")
 
 #: Per-activity files that are development material rather than website files.
-FORBIDDEN_FILES = ("metadata.json", "teaching-notes.md", "activity.html")
+#: pathway.html is the same idea: it is the fragment the pathway page is
+#: generated from, not a page.
+FORBIDDEN_FILES = ("metadata.json", "teaching-notes.md", "activity.html",
+                   "pathway.html")
 
 HREF_RE = re.compile(r'\bhref\s*=\s*"([^"]*)"', re.I)
 
@@ -96,6 +103,45 @@ def check_structure(problems):
     drafts = [a for a in found if not a.published]
     print(f"  {len(apl.domains())} domain pages, {len(found)} activity pages "
           f"({len(drafts)} draft, {len(found) - len(drafts)} published)")
+
+
+def check_pathway(problems):
+    """The guided pathway is deployed, reachable, and its labs resolve.
+
+    The lab links on a pathway stage are written by the page at runtime from
+    pathway-data.js, so scripts/linkcheck.py — which reads .html — cannot see
+    them. An unreachable activity behind a generated link is exactly as broken
+    as one behind a written link, so they are resolved here instead.
+    """
+    page = OUT / "pathway" / "index.html"
+    if not check(problems, page.is_file(),
+                 "the guided pathway is not in the artefact"):
+        return
+
+    home = OUT / "index.html"
+    if home.is_file():
+        check(problems, "pathway/index.html" in links(home),
+              "the home page does not link to the guided pathway")
+
+    data = OUT / "pathway" / "pathway-data.js"
+    if not check(problems, data.is_file(),
+                 "pathway/pathway-data.js was not deployed, so the pathway "
+                 "page would load with no data at all"):
+        return
+
+    text = data.read_text(encoding="utf-8")
+    hrefs = sorted(set(re.findall(r'"href":\s*"([^"]+)"', text)))
+    check(problems, bool(hrefs),
+          "pathway-data.js lists no activity links at all")
+    for href in hrefs:
+        check(problems, not href.startswith("/") and "://" not in href,
+              f"pathway-data.js: {href} is not a relative reference")
+        target = (OUT / "pathway" / href).resolve()
+        check(problems, str(target).startswith(str(OUT.resolve())),
+              f"pathway-data.js: {href} escapes the artefact")
+        check(problems, target.is_file(),
+              f"pathway-data.js: {href} does not resolve inside the artefact")
+    print(f"  the guided pathway, and {len(hrefs)} lab links from it")
 
 
 def check_labels(problems):
@@ -191,8 +237,9 @@ def main():
 
     problems = []
     print(f"Checking the deployment artefact in {apl.rel(OUT)}/")
-    for step in (check_structure, check_labels, check_nothing_internal,
-                 check_base_path, check_statuses_unchanged):
+    for step in (check_structure, check_pathway, check_labels,
+                 check_nothing_internal, check_base_path,
+                 check_statuses_unchanged):
         step(problems)
 
     total = sum(1 for p in OUT.rglob("*") if p.is_file())

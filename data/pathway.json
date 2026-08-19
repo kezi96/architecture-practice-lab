@@ -1,0 +1,164 @@
+{
+  "$comment": [
+    "THE guided pathway. What each domain contributes to one cumulative",
+    "architecture project, and what the Architecture Studio does with the",
+    "result.",
+    "",
+    "WHAT IS NOT HERE, DELIBERATELY:",
+    "",
+    "  domain names          data/domains.json. Referred to by slug only.",
+    "  domain ORDER          data/domains.json. scripts/build-pathway.py sorts",
+    "                        the stages by the taxonomy's own order, so this",
+    "                        file cannot disagree with the home page about",
+    "                        which domain comes second.",
+    "  activity titles       the per-activity metadata.json. The labs listed",
+    "                        on a stage are every activity in that domain, in",
+    "                        the same learning order the domain page uses.",
+    "                        There is no second catalogue to keep in step.",
+    "  the scenario          data/projects/retail-guided.json.",
+    "",
+    "So `stages` is a MAP keyed by domain slug rather than a list. A list would",
+    "have an order in it, and that order would be the second copy of the",
+    "taxonomy that this file exists to avoid.",
+    "",
+    "A stage whose domain slug is not in the taxonomy is a build failure, and",
+    "so is a domain in the taxonomy with no stage: the pathway claims to cover",
+    "the curriculum, and a silently skipped domain would make that untrue.",
+    "",
+    "focusLab names the one activity whose method the stage's project work",
+    "applies most directly. It is emphasis, not a filter — every activity in",
+    "the domain is still listed. It must resolve to an activity in that",
+    "domain.",
+    "",
+    "lens is which view of components/architecture-canvas.js this stage",
+    "changes. Several stages share one lens; the Studio offers all of them."
+  ],
+  "schemaVersion": 1,
+  "scenarioId": "retail-guided",
+
+  "lenses": [
+    { "id": "context", "label": "Context", "shows": "The estate, the people outside it, and what this project is for." },
+    { "id": "systems", "label": "Systems", "shows": "Systems, what each is responsible for, and what depends on what." },
+    { "id": "integration", "label": "Integration", "shows": "Connections: direction, mechanism, and whether the caller waits." },
+    { "id": "identity", "label": "Identity", "shows": "Zones, trust boundaries, and what protects each crossing." },
+    { "id": "data", "label": "Data", "shows": "Which system is authoritative for each value, and where the copies are." },
+    { "id": "runtime", "label": "Runtime", "shows": "Where each component runs, and what can reach it." },
+    { "id": "reliability", "label": "Reliability", "shows": "The critical path, what degrades, and what is watched." }
+  ],
+
+  "stages": {
+    "discovery": {
+      "title": "Frame the request",
+      "lead": "Contoso has told you what to build. Read the evidence behind it, decide what changes the design, and write the problem down.",
+      "kind": "evidence-board",
+      "stateSection": "discovery",
+      "lens": "context",
+      "focusLab": "what-are-we-actually-solving",
+      "produces": "A problem statement, the outcomes wanted, the constraints that bind, the assumptions nobody has checked, and the drivers your architecture will be judged against."
+    },
+    "decisions": {
+      "title": "Decide it explicitly",
+      "lead": "The request contains a solution. Turn the choice underneath it into a decision with options, a rationale and a trigger to revisit it.",
+      "kind": "decision-record",
+      "stateSection": "decisions",
+      "lens": "context",
+      "focusLab": "draw-what-you-found",
+      "produces": "One or more decision records, each tied to the drivers it serves and the ones it costs."
+    },
+    "systems": {
+      "title": "Give the work an owner",
+      "lead": "Assign each business responsibility to a system, and see what stops when one of them does.",
+      "kind": "responsibility-map",
+      "stateSection": "systems",
+      "lens": "systems",
+      "focusLab": "follow-one-order",
+      "produces": "A responsibility map with its gaps and overlaps, and the dependencies the acceptance path runs through."
+    },
+    "integration": {
+      "title": "Connect the architecture",
+      "lead": "Wire the systems that have to exchange something, and say what each connection does when the other end is not there.",
+      "kind": "interface-board",
+      "stateSection": "integration",
+      "lens": "integration",
+      "focusLab": "wire-them-up",
+      "produces": "An interface catalogue: direction, mechanism, whether the caller waits, who owns the contract, and the behaviour on failure."
+    },
+    "identity": {
+      "title": "Establish trust",
+      "lead": "Put your systems in trust zones, and say what proves who is calling wherever a connection leaves one zone for another.",
+      "kind": "trust-board",
+      "stateSection": "identity",
+      "lens": "identity",
+      "focusLab": "draw-the-boundary",
+      "produces": "A trust model: zones, the actors in them, and a recorded control on every crossing."
+    },
+    "data": {
+      "title": "Settle authority and copies",
+      "lead": "Name the authority for each value that matters, say who may write it, and state how old a copy is allowed to be.",
+      "kind": "authority-board",
+      "stateSection": "data",
+      "lens": "data",
+      "focusLab": "who-owns-this-record",
+      "produces": "A data ownership table with writers, copies and a stated freshness expectation for each value."
+    },
+    "runtime": {
+      "title": "Place the architecture",
+      "lead": "Put each component somewhere it can actually run, and check what is able to reach it.",
+      "kind": "placement-board",
+      "stateSection": "runtime",
+      "lens": "runtime",
+      "focusLab": "where-does-it-run",
+      "produces": "A deployment and reachability view, with the placements that fight a driver called out."
+    },
+    "platforms": {
+      "title": "Fit the platform",
+      "lead": "Decide where each requirement belongs relative to a product Contoso bought, and see what the choice costs at upgrade time.",
+      "kind": "platform-board",
+      "stateSection": "platforms",
+      "lens": "systems",
+      "focusLab": "inside-or-outside-the-platform",
+      "produces": "A platform fit assessment: what is configured, what is extended, what is owned beside it, and where upgrade pressure has been accepted."
+    },
+    "reliability": {
+      "title": "Stress the architecture",
+      "lead": "Run failure scenarios against the architecture you have built, decide what should happen, then change the design if you do not like the answer.",
+      "kind": "stress-board",
+      "stateSection": "reliability",
+      "lens": "reliability",
+      "focusLab": "when-it-breaks-at-2am",
+      "produces": "A degradation plan: what continues, what stops, what is held and caught up, and what anybody would notice."
+    }
+  },
+
+  "studio": {
+    "title": "Architecture Studio",
+    "lead": "Everything you have decided, in one place. Switch the lens, read the coherence review, stress it, revise it, and take the pack away.",
+    "sections": [
+      { "id": "canvas", "title": "The architecture" },
+      { "id": "coherence", "title": "Coherence review" },
+      { "id": "profile", "title": "Architecture pressure profile" },
+      { "id": "evolution", "title": "Evolution and sequencing" },
+      { "id": "pack", "title": "Architecture Design Pack" }
+    ],
+    "packSections": [
+      { "id": "brief", "title": "Architecture brief", "from": "discovery.problemStatement" },
+      { "id": "drivers", "title": "Architectural drivers", "from": "discovery.drivers" },
+      { "id": "context", "title": "Context view", "from": "canvas.context" },
+      { "id": "responsibilities", "title": "System responsibility map", "from": "systems.responsibilities" },
+      { "id": "dependencies", "title": "Key dependencies", "from": "systems.dependencies" },
+      { "id": "decisions", "title": "Architecture decisions", "from": "decisions" },
+      { "id": "integration", "title": "Integration view", "from": "integration.interfaces" },
+      { "id": "identity", "title": "Identity and trust model", "from": "identity" },
+      { "id": "data", "title": "Data ownership and flow", "from": "data.authorities" },
+      { "id": "runtime", "title": "Runtime and deployment view", "from": "runtime.placements" },
+      { "id": "platforms", "title": "Platform decisions", "from": "platforms.placements" },
+      { "id": "reliability", "title": "Reliability and degradation", "from": "reliability.responses" },
+      { "id": "profile", "title": "Architecture pressure profile", "from": "derived.profile" },
+      { "id": "risks", "title": "Risks", "from": "derived.risks" },
+      { "id": "assumptions", "title": "Assumptions", "from": "discovery.assumptions" },
+      { "id": "questions", "title": "Open questions", "from": "discovery.openQuestions" },
+      { "id": "coherence", "title": "Coherence review", "from": "derived.findings" },
+      { "id": "evolution", "title": "Evolution roadmap", "from": "evolution.placements" }
+    ]
+  }
+}

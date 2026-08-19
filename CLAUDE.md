@@ -36,6 +36,19 @@ That fourth step is what separates this from a tutorial. Every activity ends
 with an artefact the learner can put in a repository, a wiki or a meeting. An
 activity whose `metadata.json` has no `artefact` will not build.
 
+### Three layers
+
+| Layer | What it is | Where |
+| --- | --- | --- |
+| **Concept Labs** | The activities. One idea each, self-contained, downloadable, storing nothing. | `domains/<domain>/activities/<slug>/` |
+| **Guided Architecture Project** | One continuing architecture the learner applies each domain's method to. Decisions accumulate; earlier choices become later constraints. | `pathway/`, `data/pathway.json`, `data/projects/` |
+| **Architecture Studio** | The synthesis at the end of the pathway: lenses, coherence findings, pressure profile, evolution sequencing, and the Architecture Design Pack. | the last stage of `pathway/` |
+
+The pathway sits **above** the activity system and never inside it. No
+activity reads or writes project state, and no activity may be changed to do
+so: that is what keeps a downloaded folder self-contained. See
+`docs/CUMULATIVE_LEARNING_ARCHITECTURE.md`.
+
 ## Combined role
 
 Act as:
@@ -66,8 +79,19 @@ Act as:
 - No account, API key, paid package or server.
 - Each activity folder must work when downloaded on its own.
 - British English in learner-facing text.
-- Do not collect, transmit or store anything. No analytics, no external fonts,
-  no network requests of any kind.
+- Do not collect or transmit anything. No analytics, no external fonts, no
+  network requests of any kind, anywhere in the product.
+- **Storage has exactly one exception**, and it is scoped:
+
+  | | Stores |
+  | --- | --- |
+  | An activity, on the site or downloaded | nothing at all |
+  | The guided pathway | the learner's own architecture project, in their own browser, exportable and deletable, never transmitted |
+
+  Do not widen it. Do not add storage to an activity, and do not write the
+  claim "nothing is stored" anywhere that covers the whole product — the
+  wording lives in `data/site.json` under `privacy`, split three ways, and
+  that file is the source for it.
 - No copyrighted media, vendor logos or unlicensed diagrams.
 
 ## Structure
@@ -86,6 +110,24 @@ domains/<domain>/activities/<slug>/
 
 `<domain>` must be a slug from `data/domains.json`. The taxonomy is
 provisional and expected to change; that is why nothing hard-codes it.
+
+The guided pathway is a site page rather than an activity, and has its own
+shape:
+
+```
+pathway/
+├── pathway.html       contents of <main>                ← authored
+├── pathway.css        the pathway's own styling         ← authored
+├── pathway.js         behaviour and stage applications  ← authored
+├── pathway-data.js    GENERATED — never edit
+└── index.html         GENERATED — never edit
+```
+
+`pathway-data.js` is compiled by `scripts/build-pathway.py` from
+`data/pathway.json`, `data/projects/<id>.json`, `data/estates/<id>.json`,
+`data/domains.json` and the per-activity metadata. Nothing is copied by hand
+and nothing is fetched at runtime, for the same reason activities embed their
+estate: the page has to work over `file://`.
 
 ## The standard activity arc
 
@@ -193,6 +235,9 @@ optional extension, and reference values a facilitator can verify.
 Instructor material belongs here and never on the learner page.
 
 ## Building and checking
+
+The pathway participates in the same one command as everything else, and its
+generated data has the same `--check` guard.
 
 ```sh
 python scripts/check-all.py --fix    # regenerate, then verify
