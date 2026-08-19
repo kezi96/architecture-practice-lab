@@ -156,6 +156,158 @@
       return assigned + " of " + total + " responsibilities now have an owner.";
     },
 
+    /* --- Shared ------------------------------------------------------- */
+    choose: "Choose one",
+    notStated: "Not stated",
+
+    /* --- Integration --------------------------------------------------- */
+    integrationIntro:
+      "Draw the connections this architecture needs. For each one, say " +
+      "which way it goes, whether the caller waits, who owns what crosses " +
+      "it, and what the caller does when the other end is not there.",
+    wiresTitle: "The connections you have drawn",
+    wiresNote:
+      "Everything here is on the architecture above, and the review below " +
+      "reads it.",
+    wiresEmpty:
+      "Nothing drawn yet. Nothing has to be, and an architecture with no " +
+      "connections is one system.",
+    addWireTitle: "Draw a connection",
+    addWireNote:
+      "Both ends are systems in the estate. Drawing the same pair twice with " +
+      "the same style replaces the first.",
+    wireFrom: "From",
+    wireTo: "To",
+    wireStyle: "Does the caller wait?",
+    wireOwner: "Who owns what crosses it?",
+    wireFails: "What does the caller do when the other end is not there?",
+    addWire: "Add it to the architecture",
+    removeWire: "Remove",
+    wireIncomplete: "Choose two different systems.",
+    wireAdded: function (from, to, style) {
+      return from + " to " + to + ", " + style.toLowerCase() + ".";
+    },
+    wireRemoved: function (from, to) {
+      return "Removed: " + from + " to " + to + ".";
+    },
+    integrationChanged: function (count, waiting) {
+      return count + " connection" + (count === 1 ? "" : "s") + " drawn, " +
+        waiting + " of which make the caller wait.";
+    },
+
+    /* --- Identity ------------------------------------------------------- */
+    identityIntro:
+      "Put each system in a trust zone, admit the actors this architecture " +
+      "has to deal with, and say what proves who is calling wherever a " +
+      "connection leaves one zone for another.",
+    zonesTitle: "Which zone is each system in?",
+    zonesNote:
+      "The estate's own answer is already here. Change it where you would " +
+      "draw the line differently.",
+    actorsTitle: "Who is calling",
+    actorsNote:
+      "Admit the ones this architecture has to deal with. An actor you have " +
+      "not admitted is one nobody has designed for.",
+    crossingsTitle: "Crossings",
+    crossingsNote:
+      "A connection between two zones is a crossing. It appears here by " +
+      "itself, from the zones and the connections you have already recorded.",
+    crossingsNone:
+      "None of your connections leaves the zone it starts in. That is worth " +
+      "knowing and is unlikely to survive the next stage.",
+    crossingsNoWires:
+      "No connections drawn yet. Crossings appear here when there is " +
+      "something to cross.",
+    crossingControl: "What proves who is calling?",
+    identityChanged: function (crossings, actors) {
+      return crossings + " crossing" + (crossings === 1 ? "" : "s") +
+        " recorded, and " + actors + " actor" + (actors === 1 ? "" : "s") +
+        " admitted.";
+    },
+
+    /* --- Data ----------------------------------------------------------- */
+    dataIntro:
+      "For each value that matters, name the system that decides it, say " +
+      "which systems may write it, and state how old a copy of it is allowed " +
+      "to be.",
+    dataAuthority: "Which system decides this value?",
+    dataWriters: "Which systems may write it?",
+    dataFreshness: "How current does a reader's copy have to be?",
+    dataChanged: function (count) {
+      return count + " value" + (count === 1 ? "" : "s") +
+        " now have an authority recorded.";
+    },
+
+    /* --- Runtime -------------------------------------------------------- */
+    runtimeIntro:
+      "Put each component somewhere it can actually run, and say what has " +
+      "to be able to reach it.",
+    runtimeWhere: "Where does it run?",
+    runtimeReach: "What has to be able to reach it?",
+    needsUnattended: "Runs with nobody signed in.",
+    needsAvailable: "Has to stay available.",
+    needsReachable: "Something outside has to reach it.",
+    runtimeChanged: function (placed, total) {
+      return placed + " of " + total + " components placed.";
+    },
+
+    /* --- Platforms ------------------------------------------------------- */
+    platformIntro:
+      "Contoso bought a customer platform. For each of these requirements, " +
+      "decide where it belongs relative to it — and read what that costs " +
+      "before you move on.",
+    platformWhere: "Where does this belong?",
+    platformInside:
+      "Inside what the product supports. It survives an upgrade, and " +
+      "somebody still owns whatever was written.",
+    platformBeyond:
+      "Upgrade pressure. This depends on behaviour outside the platform's " +
+      "published extension model.",
+    platformPlaced: function (label) { return label + "."; },
+    platformChanged: function (placed, total) {
+      return placed + " of " + total + " requirements placed.";
+    },
+
+    /* --- Reliability ----------------------------------------------------- */
+    reliabilityIntro:
+      "Run each failure against the architecture you have built. What stops " +
+      "is worked out from your own connections, so it changes when you " +
+      "change one. Then decide what should happen instead.",
+    runFailure: "Run it against my architecture",
+    runFailureDone: function (name) {
+      return name + ". What stops is below.";
+    },
+    failureEffect: "What should happen?",
+    failureFallback: "What happens instead?",
+    failureFallbackHint:
+      "The behaviour you would design. A fallback is a second thing to " +
+      "build, operate and test.",
+    failureMonitoring: "Who finds out, and how?",
+    failureMonitoringHint:
+      "Before or after the customer. A plan nobody would notice failing is " +
+      "not a plan.",
+    stressResult: "What your architecture does",
+    stressNoWires:
+      "Nothing to run against. Draw some connections at the Integration " +
+      "stage and this will have something to say.",
+    stressStopped: function (names) {
+      return "Cannot complete: " + names + ".";
+    },
+    stressNothingStopped:
+      "Nothing on your architecture stops. Either this failure does not " +
+      "touch anything you have connected, or every caller has already said " +
+      "what it does without the other end.",
+    stressLost: function (names) {
+      return "Responsibilities that stop with them: " + names + ".";
+    },
+    stressNoResponsibilities:
+      "No responsibility you assigned sits on a system that stops. Assigning " +
+      "them at the Systems stage is what makes this sentence useful.",
+    reliabilityChanged: function (answered, total) {
+      return answered + " of " + total + " failure scenarios have a recorded " +
+        "behaviour.";
+    },
+
     /* --- The Studio --------------------------------------------------- */
     studioReady: "Your architecture is ready to inspect.",
     studioIntro:
@@ -999,6 +1151,764 @@
     label.appendChild(el("span", "pathway-choice__source", dependency.note));
     row.appendChild(label);
     return row;
+  }
+
+  /* =======================================================================
+     Integration — connect the architecture
+     ===================================================================== */
+
+  Pathway.register("interface-board", {
+    render: function (container, stage) {
+      container.appendChild(el("p", "prose", COPY.integrationIntro));
+
+      var split = board(container, true);
+      var left = el("div");
+      left.setAttribute("data-hook", "wires");
+      var right = el("div");
+      split.appendChild(left);
+      split.appendChild(right);
+
+      drawWires(left);
+
+      var add = panel(COPY.addWireTitle, COPY.addWireNote);
+      add.appendChild(newWireForm());
+      right.appendChild(add);
+
+      var decisions = el("div", "pathway-board");
+      decisions.setAttribute("data-hook", "decisions");
+      right.appendChild(decisions);
+      drawDecisions(decisions, stage.id);
+    },
+    changed: function (stage) {
+      var wires = ctl.state().integration.interfaces || [];
+      if (!wires.length) { return []; }
+      var lines = [COPY.integrationChanged(wires.length,
+        wires.filter(function (w) { return w.style === "sync"; }).length)];
+      for (var i = 0; i < wires.length; i += 1) {
+        lines.push(systemName(wires[i].from) + " to " +
+          systemName(wires[i].to) + " — " + styleLabel(wires[i].style));
+      }
+      return lines.concat(decisionLines(stage.id));
+    }
+  });
+
+  function styleLabel(id) {
+    var found = index(SCENARIO.interactionStyles)[id];
+    return found ? found.label : id;
+  }
+
+  function behaviourLabel(id) {
+    var found = index(SCENARIO.failureBehaviours)[id];
+    return found ? found.label : COPY.notStated;
+  }
+
+  function systemChoices() {
+    var out = [];
+    for (var i = 0; i < ESTATE.systems.length; i += 1) {
+      out.push({ value: ESTATE.systems[i].id, label: ESTATE.systems[i].name });
+    }
+    return out;
+  }
+
+  /** The draft a learner is building. Kept out of the project until it is
+      complete, because a half-drawn wire is not an architecture. */
+  var draft = { from: "", to: "", style: "sync", contractOwner: "",
+    onUnavailable: "" };
+
+  function newWireForm() {
+    var form = el("div");
+
+    function bind(key) {
+      return function (value) { draft[key] = value; };
+    }
+
+    form.appendChild(selectField(COPY.wireFrom,
+      [{ value: "", label: COPY.choose }].concat(systemChoices()),
+      draft.from, bind("from")).node);
+    form.appendChild(selectField(COPY.wireTo,
+      [{ value: "", label: COPY.choose }].concat(systemChoices()),
+      draft.to, bind("to")).node);
+
+    form.appendChild(radioGroup(COPY.wireStyle,
+      SCENARIO.interactionStyles.map(function (style) {
+        return { value: style.id, label: style.label, note: style.note };
+      }), draft.style, bind("style")));
+
+    form.appendChild(selectField(COPY.wireOwner,
+      [{ value: "", label: COPY.notStated }].concat(systemChoices()),
+      draft.contractOwner, bind("contractOwner")).node);
+
+    form.appendChild(selectField(COPY.wireFails,
+      [{ value: "", label: COPY.notStated }].concat(
+        SCENARIO.failureBehaviours.map(function (item) {
+          return { value: item.id, label: item.label };
+        })),
+      draft.onUnavailable, bind("onUnavailable")).node);
+
+    var error = el("p", "pathway-panel__note", "");
+    var actions = el("div", "pathway-choice__actions");
+    actions.appendChild(button(COPY.addWire, "button button--primary",
+      function () {
+        if (!draft.from || !draft.to || draft.from === draft.to) {
+          error.textContent = COPY.wireIncomplete;
+          return;
+        }
+        error.textContent = "";
+        var wire = {
+          id: "int-" + draft.from + "-" + draft.to + "-" + draft.style,
+          from: draft.from, to: draft.to, style: draft.style,
+          contractOwner: draft.contractOwner,
+          onUnavailable: draft.onUnavailable, note: ""
+        };
+        ctl.update(function (project) {
+          var kept = [];
+          for (var i = 0; i < project.integration.interfaces.length; i += 1) {
+            if (project.integration.interfaces[i].id !== wire.id) {
+              kept.push(project.integration.interfaces[i]);
+            }
+          }
+          kept.push(wire);
+          project.integration.interfaces = kept;
+        }, "interface");
+        ctl.markApplied("integration");
+        ctl.announce(COPY.wireAdded(systemName(wire.from),
+          systemName(wire.to), styleLabel(wire.style)));
+        var holder = ctl.hook("wires");
+        if (holder) { drawWires(holder); }
+      }));
+    form.appendChild(actions);
+    form.appendChild(error);
+    return form;
+  }
+
+  function drawWires(holder) {
+    clear(holder);
+    var node = panel(COPY.wiresTitle, COPY.wiresNote);
+    var wires = ctl.state().integration.interfaces || [];
+
+    if (!wires.length) {
+      node.appendChild(el("p", "pathway-panel__note", COPY.wiresEmpty));
+      holder.appendChild(node);
+      return;
+    }
+
+    var list = el("ul", "pathway-choices");
+    for (var i = 0; i < wires.length; i += 1) {
+      list.appendChild(wireRow(wires[i], holder));
+    }
+    node.appendChild(list);
+    holder.appendChild(node);
+  }
+
+  function wireRow(wire, holder) {
+    var row = el("li", "pathway-choice pathway-choice--kept");
+    row.appendChild(el("p", "pathway-choice__label",
+      systemName(wire.from) + " to " + systemName(wire.to)));
+    var detail = el("dl", "pathway-record");
+    detail.appendChild(el("dt", null, COPY.wireStyle));
+    detail.appendChild(el("dd", null, styleLabel(wire.style)));
+    detail.appendChild(el("dt", null, COPY.wireOwner));
+    detail.appendChild(el("dd", null, wire.contractOwner
+      ? systemName(wire.contractOwner) : COPY.notStated));
+    detail.appendChild(el("dt", null, COPY.wireFails));
+    detail.appendChild(el("dd", null, behaviourLabel(wire.onUnavailable)));
+    row.appendChild(detail);
+
+    var actions = el("div", "pathway-choice__actions");
+    actions.appendChild(button(COPY.removeWire, null, function () {
+      ctl.update(function (project) {
+        project.integration.interfaces =
+          project.integration.interfaces.filter(function (item) {
+            return item.id !== wire.id;
+          });
+      }, "interface");
+      ctl.announce(COPY.wireRemoved(systemName(wire.from),
+        systemName(wire.to)));
+      drawWires(holder);
+    }));
+    row.appendChild(actions);
+    return row;
+  }
+
+  /* =======================================================================
+     Identity — establish trust
+     ===================================================================== */
+
+  Pathway.register("trust-board", {
+    render: function (container, stage) {
+      container.appendChild(el("p", "prose", COPY.identityIntro));
+      var split = board(container, true);
+      var left = el("div");
+      left.setAttribute("data-hook", "crossings");
+      var right = el("div");
+      split.appendChild(left);
+      split.appendChild(right);
+
+      drawCrossings(left);
+
+      var zonePanel = panel(COPY.zonesTitle, COPY.zonesNote);
+      zonePanel.appendChild(zoneControls());
+      right.appendChild(zonePanel);
+
+      var actorPanel = panel(COPY.actorsTitle, COPY.actorsNote);
+      actorPanel.appendChild(actorControls());
+      right.appendChild(actorPanel);
+    },
+    changed: function () {
+      var crossings = ctl.state().identity.crossings || {};
+      var keys = Object.keys(crossings);
+      var actors = ctl.state().identity.actors || [];
+      if (!keys.length && !actors.length) { return []; }
+      var lines = [COPY.identityChanged(keys.length, actors.length)];
+      var controls = index(SCENARIO.controls);
+      var wires = index(ctl.state().integration.interfaces || []);
+      for (var i = 0; i < keys.length; i += 1) {
+        var wire = wires[keys[i]];
+        if (!wire) { continue; }
+        lines.push(systemName(wire.from) + " to " + systemName(wire.to) +
+          " — " + (controls[crossings[keys[i]]]
+            ? controls[crossings[keys[i]]].label : COPY.notStated));
+      }
+      return lines;
+    }
+  });
+
+  function zoneOf(systemId) {
+    return (ctl.state().identity.zones || {})[systemId] ||
+      (SCENARIO.estateZones || {})[systemId] || "";
+  }
+
+  function zoneControls() {
+    var holder = el("div");
+    var zones = SCENARIO.zones.map(function (zone) {
+      return { value: zone.id, label: zone.name };
+    });
+    var ids = Object.keys(SCENARIO.estateZones);
+    for (var i = 0; i < ids.length; i += 1) {
+      holder.appendChild(selectField(systemName(ids[i]), zones,
+        zoneOf(ids[i]), (function (systemId) {
+          return function (value) {
+            ctl.update(function (project) {
+              project.identity.zones[systemId] = value;
+            }, "zone");
+            ctl.markApplied("identity");
+            var holderNode = ctl.hook("crossings");
+            if (holderNode) { drawCrossings(holderNode); }
+          };
+        }(ids[i]))).node);
+    }
+    return holder;
+  }
+
+  function actorControls() {
+    var list = el("ul", "pathway-choices");
+    for (var i = 0; i < SCENARIO.actors.length; i += 1) {
+      list.appendChild(actorRow(SCENARIO.actors[i]));
+    }
+    return list;
+  }
+
+  function actorRow(actor) {
+    var admitted = has(ctl.state().identity.actors, actor.id);
+    var row = el("li", "pathway-choice" +
+      (admitted ? " pathway-choice--kept" : ""));
+    var label = el("label", "pathway-choice__label");
+    var input = doc.createElement("input");
+    input.type = "checkbox";
+    input.checked = admitted;
+    input.addEventListener("change", function () {
+      ctl.update(function (project) {
+        project.identity.actors = input.checked
+          ? project.identity.actors.concat([actor.id])
+          : without(project.identity.actors, actor.id);
+      }, "actor");
+      ctl.markApplied("identity");
+      row.className = "pathway-choice" +
+        (input.checked ? " pathway-choice--kept" : "");
+    });
+    label.appendChild(input);
+    label.appendChild(doc.createTextNode(" " + actor.name));
+    label.appendChild(el("span", "pathway-choice__source",
+      actor.identitySource));
+    row.appendChild(label);
+    return row;
+  }
+
+  function drawCrossings(holder) {
+    clear(holder);
+    var node = panel(COPY.crossingsTitle, COPY.crossingsNote);
+    var wires = ctl.state().integration.interfaces || [];
+    var crossing = [];
+
+    for (var i = 0; i < wires.length; i += 1) {
+      var from = zoneOf(wires[i].from);
+      var to = zoneOf(wires[i].to);
+      if (from && to && from !== to) { crossing.push(wires[i]); }
+    }
+
+    if (!crossing.length) {
+      node.appendChild(el("p", "pathway-panel__note",
+        wires.length ? COPY.crossingsNone : COPY.crossingsNoWires));
+      holder.appendChild(node);
+      return;
+    }
+
+    var zones = index(SCENARIO.zones);
+    for (var c = 0; c < crossing.length; c += 1) {
+      var wire = crossing[c];
+      var block = el("div", "pathway-choice");
+      block.appendChild(el("p", "pathway-choice__label",
+        systemName(wire.from) + " to " + systemName(wire.to)));
+      block.appendChild(el("p", "pathway-choice__source",
+        zones[zoneOf(wire.from)].name + " to " + zones[zoneOf(wire.to)].name));
+      block.appendChild(selectField(COPY.crossingControl,
+        SCENARIO.controls.map(function (control) {
+          return { value: control.id, label: control.label };
+        }),
+        (ctl.state().identity.crossings || {})[wire.id] || "ctl-none",
+        (function (wireId) {
+          return function (value) {
+            ctl.update(function (project) {
+              project.identity.crossings[wireId] = value;
+            }, "crossing");
+            ctl.markApplied("identity");
+          };
+        }(wire.id))).node);
+      node.appendChild(block);
+    }
+    holder.appendChild(node);
+  }
+
+  /* =======================================================================
+     Data — authority and copies
+     ===================================================================== */
+
+  Pathway.register("authority-board", {
+    render: function (container, stage) {
+      container.appendChild(el("p", "prose", COPY.dataIntro));
+      var holder = el("div", "pathway-board");
+      holder.setAttribute("data-hook", "authorities");
+      container.appendChild(holder);
+      drawAuthorities(holder);
+
+      var decisions = el("div", "pathway-board");
+      decisions.setAttribute("data-hook", "decisions");
+      container.appendChild(decisions);
+      drawDecisions(decisions, stage.id);
+    },
+    changed: function (stage) {
+      var records = ctl.state().data.authorities || [];
+      if (!records.length) { return decisionLines(stage.id); }
+      var values = index(SCENARIO.values);
+      var freshness = index(SCENARIO.freshnessLevels);
+      var lines = [COPY.dataChanged(records.length)];
+      for (var i = 0; i < records.length; i += 1) {
+        var record = records[i];
+        lines.push((values[record.valueId] ? values[record.valueId].name
+          : record.valueId) + " — " +
+          (record.authority ? systemName(record.authority) : COPY.notStated) +
+          ", " + (freshness[record.freshness]
+            ? freshness[record.freshness].label.toLowerCase()
+            : COPY.notStated.toLowerCase()));
+      }
+      return lines.concat(decisionLines(stage.id));
+    }
+  });
+
+  function authorityFor(valueId) {
+    var records = ctl.state().data.authorities || [];
+    for (var i = 0; i < records.length; i += 1) {
+      if (records[i].valueId === valueId) { return records[i]; }
+    }
+    return null;
+  }
+
+  function writeAuthority(valueId, change) {
+    ctl.update(function (project) {
+      var found = null;
+      for (var i = 0; i < project.data.authorities.length; i += 1) {
+        if (project.data.authorities[i].valueId === valueId) {
+          found = project.data.authorities[i];
+        }
+      }
+      if (!found) {
+        found = { id: "auth-" + valueId, valueId: valueId, authority: "",
+          writers: [], readers: [], freshness: "" };
+        project.data.authorities.push(found);
+      }
+      change(found);
+    }, "authority");
+    ctl.markApplied("data");
+  }
+
+  function drawAuthorities(holder) {
+    clear(holder);
+    for (var v = 0; v < SCENARIO.values.length; v += 1) {
+      holder.appendChild(valuePanel(SCENARIO.values[v]));
+    }
+  }
+
+  function valuePanel(value) {
+    var record = authorityFor(value.id) || {};
+    var node = panel(value.name, value.note || "");
+
+    node.appendChild(selectField(COPY.dataAuthority,
+      [{ value: "", label: COPY.choose }].concat(systemChoices()),
+      record.authority || "", function (chosen) {
+        writeAuthority(value.id, function (found) { found.authority = chosen; });
+        ctl.announce(value.name + ": " + systemName(chosen));
+      }).node);
+
+    node.appendChild(el("p", "pathway-panel__note", COPY.dataWriters));
+    var writers = el("ul", "pathway-choices");
+    for (var i = 0; i < ESTATE.systems.length; i += 1) {
+      var system = ESTATE.systems[i];
+      if (!has((value.readers || []).concat([value.estateAuthority]),
+          system.id)) { continue; }
+      writers.appendChild(writerRow(value, system, record));
+    }
+    node.appendChild(writers);
+
+    node.appendChild(selectField(COPY.dataFreshness,
+      [{ value: "", label: COPY.notStated }].concat(
+        SCENARIO.freshnessLevels.map(function (level) {
+          return { value: level.id, label: level.label };
+        })),
+      record.freshness || "", function (chosen) {
+        writeAuthority(value.id, function (found) { found.freshness = chosen; });
+      }).node);
+
+    return node;
+  }
+
+  function writerRow(value, system, record) {
+    var writing = has(record.writers, system.id);
+    var row = el("li", "pathway-choice" + (writing ? " pathway-choice--kept" : ""));
+    var label = el("label", "pathway-choice__label");
+    var input = doc.createElement("input");
+    input.type = "checkbox";
+    input.checked = writing;
+    input.addEventListener("change", function () {
+      writeAuthority(value.id, function (found) {
+        found.writers = input.checked
+          ? found.writers.concat([system.id])
+          : without(found.writers, system.id);
+        found.readers = (value.readers || []).slice();
+      });
+      row.className = "pathway-choice" +
+        (input.checked ? " pathway-choice--kept" : "");
+    });
+    label.appendChild(input);
+    label.appendChild(doc.createTextNode(" " + system.name));
+    row.appendChild(label);
+    return row;
+  }
+
+  /* =======================================================================
+     Runtime — place the architecture
+     ===================================================================== */
+
+  Pathway.register("placement-board", {
+    render: function (container) {
+      container.appendChild(el("p", "prose", COPY.runtimeIntro));
+      var holder = el("div", "pathway-board");
+      holder.setAttribute("data-hook", "placements");
+      container.appendChild(holder);
+      drawPlacements(holder);
+    },
+    changed: function () {
+      var placements = ctl.state().runtime.placements || {};
+      var keys = Object.keys(placements);
+      if (!keys.length) { return []; }
+      var components = index(SCENARIO.components);
+      var runtimes = index(SCENARIO.runtimes);
+      var zones = index(SCENARIO.zones);
+      var reach = ctl.state().runtime.reachability || {};
+      var lines = [COPY.runtimeChanged(keys.length,
+        SCENARIO.components.length)];
+      for (var i = 0; i < keys.length; i += 1) {
+        var component = components[keys[i]];
+        if (!component) { continue; }
+        lines.push(component.name + " — " +
+          (runtimes[placements[keys[i]]]
+            ? runtimes[placements[keys[i]]].name : COPY.notStated) +
+          (reach[keys[i]] && zones[reach[keys[i]]]
+            ? ", reached from " + zones[reach[keys[i]]].name : ""));
+      }
+      return lines;
+    }
+  });
+
+  function drawPlacements(holder) {
+    clear(holder);
+    for (var c = 0; c < SCENARIO.components.length; c += 1) {
+      holder.appendChild(componentPanel(SCENARIO.components[c]));
+    }
+  }
+
+  function componentPanel(component) {
+    var node = panel(component.name, component.note || "");
+    var needs = component.needs || {};
+    var wants = [];
+    if (needs.withoutUserSession) { wants.push(COPY.needsUnattended); }
+    if (needs.mustRemainAvailable) { wants.push(COPY.needsAvailable); }
+    if (needs.reachableFrom) { wants.push(COPY.needsReachable); }
+    if (wants.length) {
+      node.appendChild(el("p", "pathway-panel__note", wants.join(" ")));
+    }
+
+    node.appendChild(selectField(COPY.runtimeWhere,
+      [{ value: "", label: COPY.choose }].concat(
+        SCENARIO.runtimes.map(function (runtime) {
+          return { value: runtime.id, label: runtime.name };
+        })),
+      (ctl.state().runtime.placements || {})[component.id] || "",
+      function (chosen) {
+        ctl.update(function (project) {
+          if (chosen) { project.runtime.placements[component.id] = chosen; }
+          else { delete project.runtime.placements[component.id]; }
+        }, "placement");
+        ctl.markApplied("runtime");
+        ctl.announce(component.name + ": " +
+          (index(SCENARIO.runtimes)[chosen]
+            ? index(SCENARIO.runtimes)[chosen].name : COPY.notStated));
+      }).node);
+
+    if (needs.reachableFrom) {
+      node.appendChild(selectField(COPY.runtimeReach,
+        [{ value: "", label: COPY.notStated }].concat(
+          SCENARIO.zones.map(function (zone) {
+            return { value: zone.id, label: zone.name };
+          })),
+        (ctl.state().runtime.reachability || {})[component.id] || "",
+        function (chosen) {
+          ctl.update(function (project) {
+            if (chosen) {
+              project.runtime.reachability[component.id] = chosen;
+            } else {
+              delete project.runtime.reachability[component.id];
+            }
+          }, "reachability");
+          ctl.markApplied("runtime");
+        }).node);
+    }
+    return node;
+  }
+
+  /* =======================================================================
+     Platforms — fit the platform
+     ===================================================================== */
+
+  Pathway.register("platform-board", {
+    render: function (container) {
+      container.appendChild(el("p", "prose", COPY.platformIntro));
+      var holder = el("div", "pathway-board");
+      holder.setAttribute("data-hook", "platform");
+      container.appendChild(holder);
+      drawPlatform(holder);
+    },
+    changed: function () {
+      var placements = ctl.state().platforms.placements || {};
+      var keys = Object.keys(placements);
+      if (!keys.length) { return []; }
+      var requirements = index(SCENARIO.platform.requirements);
+      var seams = index(SCENARIO.platform.seams);
+      var lines = [COPY.platformChanged(keys.length,
+        SCENARIO.platform.requirements.length)];
+      for (var i = 0; i < keys.length; i += 1) {
+        var requirement = requirements[keys[i]];
+        if (!requirement) { continue; }
+        lines.push(requirement.text + " — " +
+          (seams[placements[keys[i]]] ? seams[placements[keys[i]]].label
+            : COPY.notStated));
+      }
+      return lines;
+    }
+  });
+
+  function drawPlatform(holder) {
+    clear(holder);
+    holder.appendChild(el("p", "pathway-panel__note",
+      SCENARIO.platform.note));
+    for (var r = 0; r < SCENARIO.platform.requirements.length; r += 1) {
+      holder.appendChild(requirementPanel(SCENARIO.platform.requirements[r]));
+    }
+  }
+
+  function requirementPanel(requirement) {
+    var node = panel(requirement.text, requirement.note || "");
+    var chosen = (ctl.state().platforms.placements || {})[requirement.id] || "";
+    var pressure = el("p", "pathway-panel__note", "");
+
+    node.appendChild(radioGroup(COPY.platformWhere,
+      SCENARIO.platform.seams.map(function (seam) {
+        return { value: seam.id, label: seam.label, note: seam.note };
+      }), chosen, function (value) {
+        ctl.update(function (project) {
+          project.platforms.placements[requirement.id] = value;
+        }, "platform");
+        ctl.markApplied("platforms");
+        paintPressure(requirement, pressure, value);
+        ctl.announce(COPY.platformPlaced(
+          index(SCENARIO.platform.seams)[value].label));
+      }));
+
+    node.appendChild(pressure);
+    paintPressure(requirement, pressure, chosen);
+    return node;
+  }
+
+  /* The one immediate consequence this stage owes the learner: whether the
+     placement they just made depends on behaviour the vendor never
+     published. Shown in place, beside the control. */
+  function paintPressure(requirement, node, seam) {
+    if (!seam) { node.textContent = ""; return; }
+    node.textContent = has(requirement.beyondSeam || [], seam)
+      ? COPY.platformBeyond + " " + (requirement.beyondReason || "")
+      : COPY.platformInside;
+  }
+
+  /* =======================================================================
+     Reliability — stress the architecture
+     ===================================================================== */
+
+  Pathway.register("stress-board", {
+    render: function (container) {
+      container.appendChild(el("p", "prose", COPY.reliabilityIntro));
+      var holder = el("div", "pathway-board");
+      holder.setAttribute("data-hook", "failures");
+      container.appendChild(holder);
+      drawFailures(holder);
+    },
+    changed: function () {
+      var responses = ctl.state().reliability.responses || [];
+      if (!responses.length) { return []; }
+      var failures = index(SCENARIO.failureScenarios);
+      var effects = index(SCENARIO.responseOptions);
+      var lines = [COPY.reliabilityChanged(responses.length,
+        SCENARIO.failureScenarios.length)];
+      for (var i = 0; i < responses.length; i += 1) {
+        var failure = failures[responses[i].scenarioId];
+        if (!failure) { continue; }
+        lines.push(failure.name + " — " +
+          (effects[responses[i].effect] ? effects[responses[i].effect].label
+            : COPY.notStated));
+      }
+      return lines;
+    }
+  });
+
+  function responseFor(failureId) {
+    var responses = ctl.state().reliability.responses || [];
+    for (var i = 0; i < responses.length; i += 1) {
+      if (responses[i].scenarioId === failureId) { return responses[i]; }
+    }
+    return null;
+  }
+
+  function writeResponse(failureId, change) {
+    ctl.update(function (project) {
+      var found = null;
+      for (var i = 0; i < project.reliability.responses.length; i += 1) {
+        if (project.reliability.responses[i].scenarioId === failureId) {
+          found = project.reliability.responses[i];
+        }
+      }
+      if (!found) {
+        found = { id: "resp-" + failureId, scenarioId: failureId,
+          effect: "", fallback: "", monitoring: "" };
+        project.reliability.responses.push(found);
+      }
+      change(found);
+    }, "response");
+    ctl.markApplied("reliability");
+  }
+
+  /* Both derivations live in components/architecture-coherence.js, with the
+     rules, because both are functions of the project and the scenario with
+     no DOM near them — which is what lets scripts/test-pathway-run.js
+     exercise them rather than take them on trust. */
+
+  function stress(failedSystems) {
+    return global.ArchitectureCoherence.stress(ctl.state(), ctl.pathway,
+      failedSystems);
+  }
+
+  function responsibilitiesLost(stopped) {
+    return global.ArchitectureCoherence.responsibilitiesLost(ctl.state(),
+      ctl.pathway, stopped);
+  }
+
+  function drawFailures(holder) {
+    clear(holder);
+    for (var f = 0; f < SCENARIO.failureScenarios.length; f += 1) {
+      holder.appendChild(failurePanel(SCENARIO.failureScenarios[f]));
+    }
+  }
+
+  function failurePanel(failure) {
+    var record = responseFor(failure.id) || {};
+    var node = panel(failure.name, failure.prompt || "");
+    var result = el("div", "pathway-panel__note");
+
+    var actions = el("div", "pathway-choice__actions");
+    actions.appendChild(button(COPY.runFailure, "button button--primary",
+      function () {
+        paintStress(failure, result);
+        ctl.announce(COPY.runFailureDone(failure.name));
+      }));
+    node.appendChild(actions);
+    node.appendChild(result);
+
+    node.appendChild(selectField(COPY.failureEffect,
+      [{ value: "", label: COPY.choose }].concat(
+        SCENARIO.responseOptions.map(function (option) {
+          return { value: option.id, label: option.label };
+        })),
+      record.effect || "", function (chosen) {
+        writeResponse(failure.id, function (found) { found.effect = chosen; });
+      }).node);
+
+    node.appendChild(textField(COPY.failureFallback, record.fallback,
+      COPY.failureFallbackHint, function (value) {
+        writeResponse(failure.id, function (found) {
+          found.fallback = global.ProjectStore.text(value, 700);
+        });
+      }, { multiline: true, maxLength: 700, prefix: "fallback" }).node);
+
+    node.appendChild(textField(COPY.failureMonitoring, record.monitoring,
+      COPY.failureMonitoringHint, function (value) {
+        writeResponse(failure.id, function (found) {
+          found.monitoring = global.ProjectStore.line(value, 300);
+        });
+      }, { maxLength: 300, prefix: "watch" }).node);
+
+    return node;
+  }
+
+  /* What the learner's own architecture does under this failure, derived on
+     every press rather than stored: it has to change when they change a
+     connection, and a stored answer would not. */
+  function paintStress(failure, node) {
+    clear(node);
+    var wires = ctl.state().integration.interfaces || [];
+    if (!wires.length) {
+      node.appendChild(el("p", null, COPY.stressNoWires));
+      return;
+    }
+
+    var stopped = stress(failure.touches || []);
+    var lost = responsibilitiesLost(stopped);
+    var names = [];
+    for (var i = 0; i < stopped.length; i += 1) {
+      names.push(systemName(stopped[i]));
+    }
+
+    node.appendChild(el("p", "pathway-finding__severity", COPY.stressResult));
+    node.appendChild(el("p", null, names.length
+      ? COPY.stressStopped(names.join(", ")) : COPY.stressNothingStopped));
+    node.appendChild(el("p", null, lost.length
+      ? COPY.stressLost(lost.join("; ")) : COPY.stressNoResponsibilities));
   }
 
   /* =======================================================================

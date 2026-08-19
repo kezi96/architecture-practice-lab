@@ -669,6 +669,57 @@ section("coherence properties");
 })();
 
 /* =========================================================================
+   3b. Running a failure against the architecture
+   ========================================================================= */
+
+section("failure propagation");
+
+(function () {
+  const chain = blank();
+  /* Neither caller has said what it does without the far end, which is the
+     state a connection starts in. */
+  chain.integration.interfaces = [
+    wire({ id: "int-orders-wh", from: "sys-orders", to: "sys-warehouse",
+      onUnavailable: "" }),
+    wire({ id: "int-web-orders", from: "sys-web", to: "sys-orders",
+      onUnavailable: "" })
+  ];
+
+  const stopped = Coherence.stress(chain, PATHWAY, ["sys-warehouse"]).sort();
+  check("unavailability travels backwards along connections that wait",
+    stopped.join(",") === "sys-orders,sys-warehouse,sys-web", stopped.join(","));
+
+  const held = JSON.parse(JSON.stringify(chain));
+  held.integration.interfaces[1].onUnavailable = "on-hold";
+  const shorter = Coherence.stress(held, PATHWAY, ["sys-warehouse"]).sort();
+  check("and stops at a caller that says what it does without the far end",
+    shorter.join(",") === "sys-orders,sys-warehouse", shorter.join(","));
+
+  const loose = JSON.parse(JSON.stringify(chain));
+  loose.integration.interfaces[0].style = "batch";
+  check("a connection whose caller does not wait propagates nothing",
+    Coherence.stress(loose, PATHWAY, ["sys-warehouse"]).join(",") ===
+      "sys-warehouse");
+
+  check("a failure that touches nothing connected stops nothing",
+    Coherence.stress(chain, PATHWAY, ["sys-itsm"]).join(",") === "sys-itsm");
+
+  check("nothing connected at all means nothing to stop",
+    Coherence.stress(blank(), PATHWAY, ["sys-warehouse"]).join(",") ===
+      "sys-warehouse");
+
+  const owned = JSON.parse(JSON.stringify(chain));
+  owned.systems.responsibilities["cap-accept-order"] = "sys-orders";
+  owned.systems.responsibilities["cap-take-payment"] = "sys-pay";
+  const lost = Coherence.responsibilitiesLost(owned, PATHWAY, stopped);
+  check("the responsibilities that stop are the ones on a stopped system",
+    lost.length === 1 && lost[0] === "Accepting a customer order",
+    JSON.stringify(lost));
+  check("and an architecture with no owners recorded says it loses nothing",
+    Coherence.responsibilitiesLost(chain, PATHWAY, stopped).length === 0);
+})();
+
+/* =========================================================================
    4. The pressure profile
    ========================================================================= */
 

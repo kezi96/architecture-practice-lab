@@ -1231,6 +1231,72 @@
     return out;
   }
 
+  /* -----------------------------------------------------------------------
+     Running a failure against the architecture
+     -----------------------------------------------------------------------
+     Not a coherence rule, and it lives here for the same reason the rules
+     do: it is a function of the project and the scenario, with no DOM and no
+     storage anywhere near it, so it can be exercised in node rather than
+     believed.
+
+     THE MODEL, IN FULL. Unavailability travels backwards along connections
+     whose caller waits, and stops at every connection whose caller has said
+     what it does when the far end is not there. Nothing about it is
+     authored: change one connection from waiting to not waiting, or give it
+     a failure behaviour that holds, and the answer changes with it.
+     --------------------------------------------------------------------- */
+
+  /**
+   * @param {object} state    the learner's project
+   * @param {object} pathway  APL_PATHWAY
+   * @param {string[]} failed the systems that are unavailable
+   * @returns {string[]} every system that cannot complete its work
+   */
+  function stress(state, pathway, failed) {
+    var behaviours = index(pathway.scenario.failureBehaviours);
+    var wires = state.integration.interfaces || [];
+    var stopped = {};
+    var i;
+
+    for (i = 0; i < (failed || []).length; i += 1) {
+      stopped[failed[i]] = true;
+    }
+
+    var moved = true;
+    while (moved) {
+      moved = false;
+      for (i = 0; i < wires.length; i += 1) {
+        var wire = wires[i];
+        if (wire.style !== "sync") { continue; }
+        if (!stopped[wire.to] || stopped[wire.from]) { continue; }
+        var behaviour = behaviours[wire.onUnavailable];
+        if (behaviour && behaviour.holds) { continue; }
+        stopped[wire.from] = true;
+        moved = true;
+      }
+    }
+
+    return keys(stopped);
+  }
+
+  /**
+   * Which recorded responsibilities stop, given the systems that stopped.
+   * Empty until the learner has assigned some, which is the honest answer:
+   * an architecture with no owners recorded cannot say what it loses.
+   */
+  function responsibilitiesLost(state, pathway, stopped) {
+    var capabilities = index(pathway.scenario.capabilities);
+    var assigned = state.systems.responsibilities || {};
+    var out = [];
+    var listed = keys(assigned);
+    for (var i = 0; i < listed.length; i += 1) {
+      if (has(stopped, assigned[listed[i]]) && capabilities[listed[i]]) {
+        out.push(capabilities[listed[i]].name);
+      }
+    }
+    return out;
+  }
+
   global.ArchitectureCoherence = {
     SEVERITIES: SEVERITIES,
     SEVERITY_LABEL: SEVERITY_LABEL,
@@ -1239,6 +1305,8 @@
     ruleIds: function () {
       return RULES.map(function (item) { return item.id; });
     },
-    review: review
+    review: review,
+    stress: stress,
+    responsibilitiesLost: responsibilitiesLost
   };
 })(typeof window !== "undefined" ? window : this);

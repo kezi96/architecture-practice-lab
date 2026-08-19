@@ -442,6 +442,19 @@
     "sys-pay": "zone-external"
   },
 
+  "failureBehaviours": [
+    { "id": "on-wait", "label": "Wait, and fail if it does not answer", "holds": false, "note": "The caller's own work stops with it." },
+    { "id": "on-hold", "label": "Hold the work and catch up later", "holds": true, "note": "Somebody has to decide how long is too long, and what happens then." },
+    { "id": "on-skip", "label": "Carry on without it", "holds": true, "note": "Only honest where the work is genuinely optional." },
+    { "id": "on-fallback", "label": "Use a fallback", "holds": true, "note": "A fallback is a second thing to build, operate and test." }
+  ],
+
+  "interactionStyles": [
+    { "id": "sync", "label": "The caller waits for an answer", "note": "Whatever the receiver's availability is, the caller has now inherited it." },
+    { "id": "async", "label": "The caller hands it over and continues", "note": "The work still has to happen; the caller is no longer waiting for it." },
+    { "id": "batch", "label": "An exchange of files on a schedule", "note": "Nothing is current, and nothing waits." }
+  ],
+
   "controls": [
     { "id": "ctl-none", "label": "Nothing recorded", "protects": false },
     { "id": "ctl-network", "label": "Network reachability only", "protects": false, "note": "A firewall rule says who may connect. It says nothing about who is calling." },

@@ -416,11 +416,13 @@
         mark(wire.from, null, "primary");
         mark(wire.to, null, "secondary");
       }
+      var waiting = wires.filter(function (item) {
+        return item.style === "sync";
+      }).length;
       summary = wires.length
         ? wires.length + " connection" + (wires.length === 1 ? "" : "s") +
-          " drawn; " + wires.filter(function (item) {
-            return item.style === "sync";
-          }).length + " make the caller wait."
+          " drawn; " + waiting + (waiting === 1 ? " makes" : " make") +
+          " the caller wait."
         : LENS_COPY.integration.empty;
 
     } else if (lens === "identity") {

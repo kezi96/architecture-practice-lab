@@ -349,9 +349,37 @@ check("every stage kind that is built is registered exactly once",
       len(REGISTERED) == len(re.findall(r"Pathway\.register\(", STAGES_JS)))
 check("the registered kinds are kinds the pathway actually declares",
       REGISTERED <= KINDS, ", ".join(sorted(REGISTERED - KINDS)))
-check("the Discovery, Decisions and Systems stages are built",
-      {"evidence-board", "decision-record", "responsibility-map"} <= REGISTERED)
+check("every stage the pathway declares has an application",
+      KINDS <= REGISTERED | {"studio"},
+      f"missing {sorted(KINDS - REGISTERED)}")
 check("the Studio is built", "studio" in REGISTERED)
+
+# The six stages added after the vertical slice.
+check("Integration draws connections rather than describing them",
+      "interface-board" in REGISTERED and "wireStyle" in STAGES_JS)
+check("Identity derives its crossings from the connections and the zones",
+      "trust-board" in REGISTERED and "drawCrossings" in STAGES_JS)
+check("Data records an authority, its writers and a freshness expectation",
+      "authority-board" in REGISTERED and "dataFreshness" in STAGES_JS)
+check("Runtime places components and asks what reaches them",
+      "placement-board" in REGISTERED and "runtimeReach" in STAGES_JS)
+check("Platforms reports upgrade pressure beside the control that caused it",
+      "platform-board" in REGISTERED and "paintPressure" in STAGES_JS)
+check("Reliability runs a failure against the learner's own architecture",
+      "stress-board" in REGISTERED and
+      "ArchitectureCoherence.stress" in STAGES_JS)
+
+# The derivation itself lives with the rules, not in the page, so that it can
+# be exercised without a browser — see scripts/test-pathway-run.js.
+COHERENCE = COMPONENTS["architecture-coherence.js"]
+check("and what stops is derived from the learner's connections, not authored",
+      'wire.style !== "sync"' in COHERENCE and
+      "function responsibilitiesLost" in COHERENCE)
+check("a caller that says what it does without the far end is not stopped",
+      "behaviour && behaviour.holds" in COHERENCE)
+check("the page holds no second copy of the derivation",
+      "function stress(failedSystems)" in STAGES_JS and
+      'wire.style !== "sync"' not in STAGES_JS)
 
 check("a statement has to be classified before its consequence is offered",
       "if (!ctl.state().discovery.classified[evidence.id]) { return; }"
