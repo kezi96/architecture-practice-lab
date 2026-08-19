@@ -83,8 +83,10 @@ SITE = json.loads(read(REPO / "data" / "site.json"))
 
 PATHWAY_HTML = read(PATHWAY_DIR / "pathway.html")
 PATHWAY_JS = read(PATHWAY_DIR / "pathway.js")
+STAGES_JS = read(PATHWAY_DIR / "stages.js")
 PATHWAY_CSS = read(PATHWAY_DIR / "pathway.css")
 PATHWAY_JS_CODE = strip_comments(PATHWAY_JS)
+STAGES_JS_CODE = strip_comments(STAGES_JS)
 
 COMPONENTS = {
     name: read(REPO / "components" / name)
@@ -282,6 +284,7 @@ print("\n=== Nothing is fetched, and nothing becomes markup ==================")
 
 new_sources = dict(COMPONENTS)
 new_sources["pathway.js"] = PATHWAY_JS
+new_sources["stages.js"] = STAGES_JS
 
 for name, source in sorted(new_sources.items()):
     body = strip_comments(source)
@@ -296,7 +299,7 @@ for name, source in sorted(new_sources.items()):
 
 check("the pathway looks nothing up by id",
       not re.search(r"getElementById|querySelector\w*\(\s*[\"'`]#",
-                    PATHWAY_JS_CODE))
+                    PATHWAY_JS_CODE + STAGES_JS_CODE))
 check("no inline event handler is written into the markup",
       not re.search(r"\son[a-z]+\s*=\s*[\"']", PATHWAY_HTML))
 check("the learner's own text is written with textContent",
@@ -338,6 +341,45 @@ check("the pathway is not built as an activity",
       and not (PATHWAY_DIR / "standalone.html").exists())
 
 
+print("\n=== The stage applications ==========================================")
+
+REGISTERED = set(re.findall(r'Pathway\.register\("([^"]+)"', STAGES_JS))
+KINDS = {stage["kind"] for stage in PATHWAY["stages"].values()} | {"studio"}
+check("every stage kind that is built is registered exactly once",
+      len(REGISTERED) == len(re.findall(r"Pathway\.register\(", STAGES_JS)))
+check("the registered kinds are kinds the pathway actually declares",
+      REGISTERED <= KINDS, ", ".join(sorted(REGISTERED - KINDS)))
+check("the Discovery, Decisions and Systems stages are built",
+      {"evidence-board", "decision-record", "responsibility-map"} <= REGISTERED)
+check("the Studio is built", "studio" in REGISTERED)
+
+check("a statement has to be classified before its consequence is offered",
+      "if (!ctl.state().discovery.classified[evidence.id]) { return; }"
+      in STAGES_JS)
+check("provenance is on the card rather than hidden from the learner",
+      "provenanceSummary" in STAGES_JS and "evidence.provenance" in STAGES_JS)
+check("an option says which of the learner's own drivers it would cost",
+      "opposesKept" in STAGES_JS and "supportsKept" in STAGES_JS)
+check("the estate's answer is offered after the choice, not before",
+      "paintEstate" in STAGES_JS and "answer key" in STAGES_JS)
+
+check("no control rebuilds the section its own focus is in",
+      "update: function" not in
+      STAGES_JS_CODE.split('Pathway.register("studio"')[0],
+      "a stage application rebuilds itself on every change")
+check("the Studio's pack is built from the project rather than a template",
+      "ProjectPack.build(ctl.state()" in STAGES_JS)
+check("the profile meter is hidden from assistive technology",
+      'meter.setAttribute("aria-hidden", "true")' in STAGES_JS)
+check("the profile's position is written in words beside it",
+      "levelLabel" in STAGES_JS)
+check("a finding can be jumped to from the Studio",
+      "findingCard(review.ordered[i], true)" in STAGES_JS)
+
+check("clipboard access has a file:// fallback",
+      "execCommand" in STAGES_JS and "isSecureContext" in STAGES_JS)
+
+
 print("\n=== Learner copy ====================================================")
 
 check("substantial prose lives in a COPY block",
@@ -355,6 +397,17 @@ long_strings = [
 check("no long learner sentence is stranded outside it",
       not long_strings,
       "; ".join(run["text"][:60] for run in long_strings[:2]))
+
+stages_region = CHECK_COPY.copy_region(STAGES_JS)
+check("the stage applications keep their prose in a COPY block too",
+      stages_region is not None)
+stages_long = [
+    run for run in CHECK_COPY.merged_runs(STAGES_JS)
+    if not (stages_region and stages_region[0] <= run["start"] < stages_region[1])
+    and CHECK_COPY.words(run["text"]) > CHECK_COPY.DEFAULT_MAX_WORDS]
+check("and no long sentence is stranded outside it",
+      not stages_long,
+      "; ".join(run["text"][:60] for run in stages_long[:2]))
 
 check("the copy explains where the work is kept",
       "storageStored" in copy_block and "storageSession" in copy_block)

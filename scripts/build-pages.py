@@ -922,7 +922,8 @@ def pathway_page(build):
     cfg = apl.site()
     root = "../"
 
-    for required in (PATHWAY_FRAGMENT, PATHWAY_DATA):
+    for required in (PATHWAY_FRAGMENT, PATHWAY_DATA,
+                     apl.REPO / "pathway" / "stages.js"):
         if not required.exists():
             raise SystemExit(
                 f"missing {apl.rel(required)}. Run: python "
@@ -945,6 +946,10 @@ def pathway_page(build):
         f'  <script src="{root}components/project-pack.js" defer></script>',
         '  <script src="pathway-data.js" defer></script>',
         '  <script src="pathway.js" defer></script>',
+        # After pathway.js, which exposes the registry it fills. Deferred
+        # scripts run in order and before DOMContentLoaded, so every stage
+        # application is registered by the time the page boots.
+        '  <script src="stages.js" defer></script>',
     ])
 
     home_page = home_href(root, build)

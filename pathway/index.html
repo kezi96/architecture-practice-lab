@@ -40,6 +40,7 @@
   <script src="../components/project-pack.js" defer></script>
   <script src="pathway-data.js" defer></script>
   <script src="pathway.js" defer></script>
+  <script src="stages.js" defer></script>
 </head>
 
 <body>
@@ -217,6 +218,29 @@
           <div data-hook="apply"></div>
         </section>
 
+        <!-- The architecture itself. One diagram, and a readout that says
+             everything the diagram says; the readout is never hidden, at any
+             width, because it is the representation rather than a fallback.
+             A domain stage shows its own lens; the Studio switches between
+             all seven. -->
+        <section class="pathway-canvas-block" data-hook="canvas-block"
+                 aria-labelledby="canvas-heading">
+          <h3 id="canvas-heading" class="pathway-apply__title">
+            Your architecture
+          </h3>
+          <p class="text-muted" data-hook="canvas-lens"></p>
+          <ul class="arch-lenses" data-hook="lens-list" hidden></ul>
+          <div class="arch-canvas" data-arch-canvas>
+            <div class="arch-canvas__frame">
+              <svg class="arch-canvas__svg" data-arch-svg
+                   aria-hidden="true" focusable="false"></svg>
+            </div>
+            <p class="arch-canvas__summary" data-arch-summary></p>
+            <ul class="arch-canvas__legend" data-arch-legend></ul>
+            <dl class="arch-canvas__readout" data-arch-readout></dl>
+          </div>
+        </section>
+
         <!-- What changed. Rewritten from the project every time it changes,
              so the learner sees the consequence rather than being told one. -->
         <section class="pathway-changed" data-hook="changed-block"
@@ -226,6 +250,15 @@
           </h3>
           <p data-hook="changed-summary"></p>
           <ul class="pathway-changed__list" data-hook="changed-list"></ul>
+
+          <!-- Findings this stage raised or resolved. Cross-stage ones
+               appear where the choice that raised them was made, which is
+               the point: the tension shows up when you draw the wire, not in
+               a report at the end. -->
+          <div data-hook="findings-block" hidden>
+            <h4 class="pathway-changed__title" data-hook="findings-heading"></h4>
+            <ul class="pathway-findings" data-hook="findings-list"></ul>
+          </div>
         </section>
 
         <p class="activity__status" data-hook="live" role="status"></p>

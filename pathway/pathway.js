@@ -84,9 +84,6 @@
     labsNote:
       "Short, self-contained, and none of them touches your project. Open " +
       "one in a new tab if you would rather not lose your place.",
-    labsNoteStudio:
-      "Nothing new to learn here. This stage works on what you have already " +
-      "decided.",
 
     applyHeading: "Apply it to your architecture",
     applyHeadingStudio: "Your architecture, in one place",
@@ -98,6 +95,17 @@
 
     changedEmpty:
       "Nothing recorded for this stage yet. What you do above will appear here.",
+
+    canvasLens: function (label, shows) {
+      return "You are looking at the " + label.toLowerCase() + " view. " + shows;
+    },
+    canvasStudio:
+      "The same architecture, seven ways. Switching the lens changes what is " +
+      "written on each system and which connections are drawn, never where " +
+      "anything is.",
+    findingsHeading: "Worth looking at, here",
+    findingsGood: "Nothing to review at this stage.",
+    jumpTo: function (label) { return "Go to " + label; },
 
     projectLead:
       "Your project is yours. Take it away as a file, bring it back on " +
@@ -326,9 +334,11 @@
     var listNode = hook("labs-list");
     clear(listNode);
 
+    /* The Studio teaches nothing new: it works on what has already been
+       decided. A "Learn the method" heading over an empty list would be a
+       section that exists to say it is empty. */
     if (!stage.labs || !stage.labs.length) {
-      hook("labs-note").textContent = COPY.labsNoteStudio;
-      show(block, stage.id === STUDIO_ID);
+      show(block, false);
       return;
     }
 
@@ -378,6 +388,125 @@
     application.render(container, stage, controller);
   }
 
+  /* The canvas is created once and re-rendered, rather than rebuilt: it
+     listens for resize, and a fresh control per stage change would stack a
+     listener each time. */
+  var canvas = null;
+  var studioLens = PATHWAY.lenses[0].id;
+
+  function lensById(identifier) {
+    for (var i = 0; i < PATHWAY.lenses.length; i += 1) {
+      if (PATHWAY.lenses[i].id === identifier) { return PATHWAY.lenses[i]; }
+    }
+    return PATHWAY.lenses[0];
+  }
+
+  function currentLens(stage) {
+    return stage.id === STUDIO_ID ? studioLens : stage.lens;
+  }
+
+  function renderLensButtons(stage) {
+    var list = hook("lens-list");
+    clear(list);
+    if (stage.id !== STUDIO_ID) {
+      show(list, false);
+      return;
+    }
+    for (var i = 0; i < PATHWAY.lenses.length; i += 1) {
+      var lens = PATHWAY.lenses[i];
+      var item = el("li");
+      var button = el("button", "arch-lens", lens.label);
+      button.type = "button";
+      button.setAttribute("data-lens", lens.id);
+      button.setAttribute("aria-pressed", lens.id === studioLens
+        ? "true" : "false");
+      item.appendChild(button);
+      list.appendChild(item);
+    }
+    show(list, true);
+  }
+
+  function renderCanvas(stage) {
+    if (!canvas) {
+      canvas = global.ArchitectureCanvas.control($("[data-arch-canvas]"));
+    }
+    var lens = lensById(currentLens(stage));
+    hook("canvas-lens").textContent = stage.id === STUDIO_ID
+      ? COPY.canvasStudio : COPY.canvasLens(lens.label, lens.shows);
+    renderLensButtons(stage);
+    canvas.render(lens.id, state(), PATHWAY, {
+      failure: controller.failure
+    });
+  }
+
+  /**
+   * The findings this stage is responsible for.
+   *
+   * A finding appears where the choice that raised it was made, not in a
+   * report at the end: the tension between an early driver and a synchronous
+   * connection belongs on the Integration stage, beside the connection.
+   */
+  function renderFindings(stage) {
+    var block = hook("findings-block");
+    var list = hook("findings-list");
+    clear(list);
+
+    var review = global.ArchitectureCoherence.review(state(), PATHWAY);
+    controller.lastReview = review;
+
+    var mine = stage.id === STUDIO_ID ? [] : review.ordered.filter(
+      function (item) {
+        return item.stage === stage.id && item.severity !== "good";
+      });
+    if (!mine.length) {
+      show(block, false);
+      return;
+    }
+
+    hook("findings-heading").textContent = COPY.findingsHeading;
+    for (var i = 0; i < mine.length; i += 1) {
+      list.appendChild(findingCard(mine[i], false));
+    }
+    show(block, true);
+  }
+
+  /**
+   * One finding. The severity is a word before it is a colour, the choices
+   * it rests on are listed, and the question is the last thing read.
+   */
+  function findingCard(item, withJump) {
+    var card = el("li", "pathway-finding");
+    card.setAttribute("data-severity", item.severity);
+    card.appendChild(el("p", "pathway-finding__severity", item.severityLabel));
+    card.appendChild(el("h5", "pathway-finding__title", item.title));
+    card.appendChild(el("p", "pathway-finding__detail", item.detail));
+
+    var reasons = item.because.filter(Boolean);
+    if (reasons.length) {
+      var why = el("ul", "pathway-finding__because");
+      for (var i = 0; i < reasons.length; i += 1) {
+        why.appendChild(el("li", null, reasons[i]));
+      }
+      card.appendChild(why);
+    }
+    if (item.question) {
+      card.appendChild(el("p", "pathway-finding__question", item.question));
+    }
+    if (withJump) {
+      var target = stageById(item.stage);
+      if (target) {
+        var jump = el("p", "pathway-finding__jump");
+        var button = el("button", "button button--secondary",
+          COPY.jumpTo(target.shortName || target.title));
+        button.type = "button";
+        button.setAttribute("data-stage", item.stage);
+        jump.appendChild(button);
+        card.appendChild(jump);
+      }
+    }
+    return card;
+  }
+
   function renderChanged(stage) {
     var summary = hook("changed-summary");
     var list = hook("changed-list");
@@ -387,6 +516,12 @@
     var lines = application && application.changed
       ? application.changed(stage, controller) : [];
 
+    /* The Studio's whole content IS what changed, so it has no separate
+       section for it. */
+    if (stage.id === STUDIO_ID) {
+      show(hook("changed-block"), false);
+      return;
+    }
     if (!lines.length) {
       summary.textContent = COPY.changedEmpty;
       show(hook("changed-block"), true);
@@ -446,7 +581,9 @@
 
     renderLabs(stage);
     renderApply(stage);
+    renderCanvas(stage);
     renderChanged(stage);
+    renderFindings(stage);
     renderMove(stage);
     renderProgress();
 
@@ -466,7 +603,9 @@
       if (application && application.update) {
         application.update(stage, controller);
       }
+      renderCanvas(stage);
       renderChanged(stage);
+      renderFindings(stage);
       renderProgress();
     }
     renderStorage();
@@ -607,6 +746,17 @@
     goTo: goTo,
     refresh: refresh,
     register: register,
+    findingCard: findingCard,
+    /** The last review this page computed, for an application that lists it. */
+    lastReview: null,
+    /** Which failure scenario the reliability lens is showing, if any. */
+    failure: null,
+    lens: function (identifier) {
+      if (identifier) { studioLens = lensById(identifier).id; }
+      return studioLens;
+    },
+    lenses: PATHWAY.lenses,
+    studioId: STUDIO_ID,
     stages: function () { return STAGES; },
     stageById: stageById,
     COPY: COPY
@@ -618,6 +768,20 @@
 
   function wireNavigation() {
     root.addEventListener("click", function (event) {
+      var lensButton = event.target;
+      while (lensButton && lensButton !== root) {
+        if (lensButton.getAttribute &&
+            lensButton.getAttribute("data-lens")) {
+          event.preventDefault();
+          studioLens = lensButton.getAttribute("data-lens");
+          renderCanvas(stageById(current));
+          announce(lensById(studioLens).label + " view. " +
+            lensById(studioLens).shows);
+          return;
+        }
+        lensButton = lensButton.parentNode;
+      }
+
       var target = event.target;
       while (target && target !== root && !target.getAttribute) {
         target = target.parentNode;
@@ -669,9 +833,18 @@
     COPY: COPY
   };
 
-  if (doc.readyState === "loading") {
-    doc.addEventListener("DOMContentLoaded", init);
-  } else {
+  /* DOMContentLoaded, not readyState === "loading".
+     -----------------------------------------------------------------------
+     This script is deferred, so by the time it runs the document has been
+     parsed and readyState is already "interactive" — but DOMContentLoaded
+     has NOT fired, and the deferred scripts after this one have not run.
+     Booting here would render the first stage before pathway/stages.js had
+     registered a single application, and every stage would say it was still
+     being built. Found in a browser; the symptom was a placeholder on a
+     stage whose application was demonstrably loaded. */
+  if (doc.readyState === "complete") {
     init();
+  } else {
+    doc.addEventListener("DOMContentLoaded", init);
   }
 })(window);
