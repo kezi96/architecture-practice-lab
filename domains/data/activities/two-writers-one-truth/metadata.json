@@ -1,0 +1,44 @@
+{
+  "id": "two-writers-one-truth",
+  "title": "Two writers, one truth",
+  "domain": "data",
+  "slug": "two-writers-one-truth",
+  "summary": "Six values in the Contoso Retail estate that two systems have written differently, with no mistake in any of them. Say what you think should usually happen, then work each case and find that naming the system of record settles almost none of them, that two of the six are not conflicts at all, and that keeping the later write needs an ordering the estate cannot produce.",
+  "learningObjectives": [
+    "Choose a reconciliation strategy from what the value means and what being wrong costs, rather than from what is easiest to implement.",
+    "Explain why keeping the later write needs an ordering over the writes that the estate may not be able to establish.",
+    "Recognise two writes that accumulate rather than compete, and the cost of applying a resolution strategy to them.",
+    "Distinguish a divergence to resolve from one that should have been prevented, and say what preventing it would mean."
+  ],
+  "topics": [
+    "data ownership",
+    "consistency",
+    "reconciliation",
+    "ordering",
+    "system of record",
+    "conflict resolution"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "classification",
+    "branching-reasoning",
+    "explanatory-feedback",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 26,
+  "difficulty": "Advanced",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A reconciliation note",
+    "description": "Markdown: each divergence, the strategy the learner chose, any second strategy the activity also accepts, and what each kind of strategy then needs before it can be relied on. Built from the learner's own choices."
+  },
+  "modelNotes": "Contoso Retail is fictional and every divergence in it is invented. Nothing here is a distributed systems result: there are no vector clocks, no consensus protocol and no formal consistency model, and the six cases are deliberately chosen to be decidable by reading rather than by algorithm. Nothing is scored. Four of the six cases declare two defensible strategies, and in every one the two answer different questions rather than competing — for the stock count, reconciling to the physical figure and raising the discrepancy are both correct and are not alternatives. Two cases turn on ordering, and the model's position is that the estate cannot establish one: clocks differ, and the order writes arrive is not the order events happen. That is stated as a property of this scenario rather than as a general impossibility. Every case has exactly two writes, which is the largest simplification; real divergences arrive several at a time and some are still arriving during reconciliation. The cost of being wrong is described and never quantified, so the choice between asking a person and deciding automatically — which in practice is usually made on volume — cannot be made on the evidence the activity provides, and it says so.",
+  "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per strategy with its meaning as an associated hint, so the trade-off sits beside the control rather than only in the feedback. Opening the ledger moves focus to the workspace heading, and advancing moves focus to the divergence itself. The polite live region carries the consequence cue on every choice. The chosen strategy is marked with aria-pressed and a filled control, and the running list beside it says the same in words, so nothing depends on the mark or on colour. The list is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout rather than appearing on completion.",
+  "scenario": {
+    "type": "pattern-fit"
+  },
+  "readmeTopic": "What to do once two legitimate writes have already disagreed"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "redraw-the-boundary",
+  "title": "Redraw the boundary",
+  "domain": "systems",
+  "slug": "redraw-the-boundary",
+  "summary": "Six proposals to move one responsibility from one system to another in the Contoso Retail estate, each put forward by somebody with a real problem. Predict how many are straightforward, work out what each move would drag along with it, and find that two of the six are not boundary problems at all.",
+  "learningObjectives": [
+    "Say what a responsibility brings with it when it moves: its data, its callers, and its failure behaviour.",
+    "Find the caller nobody mentioned who was depending on the line where it was.",
+    "Tell a boundary problem from a freshness, timing or presentation problem that has been proposed as one.",
+    "Choose which of several defensible changes to make first, and defend the order rather than the answer."
+  ],
+  "topics": [
+    "systems",
+    "responsibility",
+    "boundaries",
+    "dependencies",
+    "migration",
+    "estate",
+    "availability"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "classification",
+    "branching-reasoning",
+    "explanatory-feedback",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 26,
+  "difficulty": "Advanced",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A boundary change assessment",
+    "description": "Markdown: each proposed move, the main consequence the learner identified, any second consequence the activity also accepts, and what each kind of consequence then needs before the move can be costed. Built from the learner's own readings."
+  },
+  "modelNotes": "Contoso Retail is fictional and every statement about which system holds what is a fact about that estate rather than a property of any product category. Each proposal is judged on its MAIN consequence, and every one of them has others; a real assessment lists all of them and prices each, and the activity says so in its limits panel. Three of the six declare two consequences, and in each of those the second is the one usually missed rather than a technicality. Two of the six declare that the move would not fix the complaint at all, which is the activity's argument: a boundary change proposed by somebody with a real problem is the commonest way an estate acquires a line nobody can justify. Nothing here is costed, sequenced or released; sequencing change through an estate that cannot stop is the Architecture Studio at the end of the guided pathway. The word boundary is used in Identity and Security for something else entirely, and the page says which one it means before anything else. The largest simplification is that nobody defends the current line: in practice the team holding a responsibility usually does, and that part of the work cannot be rehearsed here.",
+  "accessibilityNotes": "The clarification that this is a system boundary rather than a trust boundary is a paragraph on the page, marked with a rule that repeats nothing the words do not already say. Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per consequence with its meaning as an associated hint. Opening the estate moves focus to the workspace heading, and advancing moves focus to the proposal itself. The polite live region carries the consequence cue on every reading. The chosen consequence is marked with aria-pressed and a filled control, and the running list beside it says the same in words. The list is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling.",
+  "scenario": {
+    "type": "pattern-fit"
+  },
+  "readmeTopic": "What a responsibility drags with it when you move it between systems"
+}

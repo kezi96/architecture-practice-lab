@@ -175,6 +175,17 @@ var APL_PATHWAY = {
           "artefact": "A responsibility map",
           "status": "draft",
           "href": "../domains/systems/activities/who-owns-the-work/index.html"
+        },
+        {
+          "slug": "redraw-the-boundary",
+          "domain": "systems",
+          "title": "Redraw the boundary",
+          "summary": "Six proposals to move one responsibility from one system to another in the Contoso Retail estate, each put forward by somebody with a real problem. Predict how many are straightforward, work out what each move would drag along with it, and find that two of the six are not boundary problems at all.",
+          "difficulty": "Advanced",
+          "minutes": 26,
+          "artefact": "A boundary change assessment",
+          "status": "draft",
+          "href": "../domains/systems/activities/redraw-the-boundary/index.html"
         }
       ]
     },
@@ -333,6 +344,17 @@ var APL_PATHWAY = {
           "artefact": "Freshness, decided from the reader",
           "status": "draft",
           "href": "../domains/data/activities/same-data-four-places/index.html"
+        },
+        {
+          "slug": "two-writers-one-truth",
+          "domain": "data",
+          "title": "Two writers, one truth",
+          "summary": "Six values in the Contoso Retail estate that two systems have written differently, with no mistake in any of them. Say what you think should usually happen, then work each case and find that naming the system of record settles almost none of them, that two of the six are not conflicts at all, and that keeping the later write needs an ordering the estate cannot produce.",
+          "difficulty": "Advanced",
+          "minutes": 26,
+          "artefact": "A reconciliation note",
+          "status": "draft",
+          "href": "../domains/data/activities/two-writers-one-truth/index.html"
         }
       ]
     },
@@ -399,6 +421,28 @@ var APL_PATHWAY = {
       "shortName": "Platforms",
       "practiceQuestion": "Does this belong inside the platform, beside it, or outside it altogether?",
       "labs": [
+        {
+          "slug": "read-the-platform-seam",
+          "domain": "platforms",
+          "title": "Read the platform seam",
+          "summary": "Eight changes have already been made to a bought service management platform, and all eight work. Predict how many will survive the next release, read each one, and find out that the same visible outcome can be reached four ways with four different fates.",
+          "difficulty": "Foundational",
+          "minutes": 18,
+          "artefact": "A platform seam reading",
+          "status": "draft",
+          "href": "../domains/platforms/activities/read-the-platform-seam/index.html"
+        },
+        {
+          "slug": "fit-the-requirement",
+          "domain": "platforms",
+          "title": "Fit the requirement",
+          "summary": "Six things the business wants, one bought service management platform, and four places each of them could go. Predict where most will land, place each one, and find out what the choice commits the organisation to at upgrade time, in who operates it, and in how hard it would be to leave.",
+          "difficulty": "Intermediate",
+          "minutes": 24,
+          "artefact": "A platform fit assessment",
+          "status": "draft",
+          "href": "../domains/platforms/activities/fit-the-requirement/index.html"
+        },
         {
           "slug": "inside-or-outside-the-platform",
           "domain": "platforms",

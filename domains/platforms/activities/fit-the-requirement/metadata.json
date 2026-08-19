@@ -1,0 +1,45 @@
+{
+  "id": "fit-the-requirement",
+  "title": "Fit the requirement",
+  "domain": "platforms",
+  "slug": "fit-the-requirement",
+  "summary": "Six things the business wants, one bought service management platform, and four places each of them could go. Predict where most will land, place each one, and find out what the choice commits the organisation to at upgrade time, in who operates it, and in how hard it would be to leave.",
+  "learningObjectives": [
+    "Place a requirement against a platform's published seam rather than against what a settings screen is called.",
+    "Say who would operate the result and who would be woken by it.",
+    "Weigh upgrade friction against fit, instead of treating either as the only cost.",
+    "Recognise a requirement that is defensible in two places, and name what each of them gives up."
+  ],
+  "topics": [
+    "platforms",
+    "vendors",
+    "extension model",
+    "supportability",
+    "upgrade",
+    "operational ownership",
+    "vendor lock-in"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "classification",
+    "branching-reasoning",
+    "explanatory-feedback",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 24,
+  "difficulty": "Intermediate",
+  "sequence": 2,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A platform fit assessment",
+    "description": "Markdown: each requirement, where the learner placed it, any second placement the activity also accepts, and what each kind of placement then needs. Built from the learner's own choices, and it records that three of the six have more than one defensible home."
+  },
+  "modelNotes": "Larkfield is the same invented service management platform as Read the platform seam, and every fact about what it publishes, ships and versions is invented with it. Nothing is scored. A placement that is not among the declared ones produces what that placement would cost rather than a mark, and the learner continues either way. Three of the six requirements declare two defensible placements each, and in every one of those the activity names the question that would decide between them rather than deciding — for the major incident page that question is whether the page should depend on the platform the incident may be about, and nobody in the activity has asked it. Four judgements the model does NOT make: it costs nothing, so build cost, licence cost and the price of a second supplier are all absent although all three regularly decide these choices; no requirement pulls against another; nothing has a date; and no placement is sequenced into a release. Those are the Advanced activity's subject. The rate-of-change argument in the debrief — that anything changing faster than its container's release cycle is in the wrong container — is presented as close to a general rule and still worth testing rather than applying, which is how it is worded on the page.",
+  "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per placement with its consequence as an associated hint, so the trade-off is beside the control rather than only in the feedback. Opening the backlog moves focus to its heading, and advancing moves focus to the requirement itself. The polite live region carries the consequence cue on every placement. The chosen placement is marked with aria-pressed and a filled control, and the running list beside it says the same in words, so nothing depends on the mark or on colour. The list of placements is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout rather than appearing on completion.",
+  "scenario": {
+    "type": "pattern-fit"
+  },
+  "readmeTopic": "Deciding where a requirement belongs relative to a product you bought"
+}

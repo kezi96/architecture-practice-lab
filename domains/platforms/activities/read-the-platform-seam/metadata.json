@@ -1,0 +1,43 @@
+{
+  "id": "read-the-platform-seam",
+  "title": "Read the platform seam",
+  "domain": "platforms",
+  "slug": "read-the-platform-seam",
+  "summary": "Eight changes have already been made to a bought service management platform, and all eight work. Predict how many will survive the next release, read each one, and find out that the same visible outcome can be reached four ways with four different fates.",
+  "learningObjectives": [
+    "Tell configuration from code somebody wrote and has to own.",
+    "Recognise a supported extension by what the vendor publishes and versions, rather than by how much code it contains.",
+    "Spot a change that reaches past the seam the vendor offered, including one that runs outside the platform entirely.",
+    "Say what each kind of change costs at upgrade time, before the upgrade."
+  ],
+  "topics": [
+    "platforms",
+    "vendors",
+    "configuration",
+    "extension model",
+    "upgrade",
+    "supportability"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "classification",
+    "explanatory-feedback",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 18,
+  "difficulty": "Foundational",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A platform seam reading",
+    "description": "Markdown: each change, how the learner read it, any second reading the activity also accepts, and what each kind of change then needs. Built from the learner's own readings, and it says on its face that one of the eight is genuinely two things at once."
+  },
+  "modelNotes": "Larkfield is an invented service management platform and every fact about what it publishes, versions and ships is invented with it. The four categories are general; every example of them here is fiction, and a real product's boundary is only ever found in its own documentation. Nothing is scored: a reading that is not among the declared ones produces an explanation of what that reading would miss, and the learner continues either way. One change — signing in against the organisation's existing identity provider — declares two readings, because from inside the platform it is configuration and from the estate it is a dependency on something the platform cannot work without, and both answers are useful because they answer different questions. Two pairs of changes deliberately produce the same visible outcome by different routes, so that the route rather than the result is what the learner has to read. The model's largest simplification is that the seam is treated as fixed: real vendors move it in both directions, and the activity says so in its limits panel rather than modelling it. Nothing here estimates what a change costs to build, only what it costs to keep.",
+  "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per category with its meaning as an associated hint. Opening the workspace moves focus to its heading, and advancing moves focus to the change itself, so a keyboard user reads what appeared where it landed. The polite live region carries the consequence cue on every reading. The chosen category is marked with aria-pressed and a filled control, and the running list beside it says the same in words, so nothing depends on the mark or on colour. The list of readings is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout rather than appearing on completion.",
+  "scenario": {
+    "type": "pattern-fit"
+  },
+  "readmeTopic": "Telling configuration, extension and customisation apart before an upgrade finds them"
+}
