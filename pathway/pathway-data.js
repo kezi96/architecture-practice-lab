@@ -137,6 +137,17 @@ var APL_PATHWAY = {
           "artefact": "Architecture view, with its claims",
           "status": "draft",
           "href": "../domains/decisions/activities/draw-what-you-found/index.html"
+        },
+        {
+          "slug": "make-the-trade-off-visible",
+          "domain": "decisions",
+          "title": "Make the trade-off visible",
+          "summary": "Three defensible ways to get job information to a field engineer, four things that matter, and a ranking that moves every time you say what matters most. Weight the criteria, watch the arithmetic, answer five people who each want something different, then record a decision — and only then find out what would have to change for the runner-up to lead.",
+          "difficulty": "Advanced",
+          "minutes": 28,
+          "artefact": "A decision record with its trade-off",
+          "status": "draft",
+          "href": "../domains/decisions/activities/make-the-trade-off-visible/index.html"
         }
       ]
     },
@@ -404,6 +415,17 @@ var APL_PATHWAY = {
           "artefact": "Placement, argued from need",
           "status": "draft",
           "href": "../domains/runtime/activities/where-does-it-run/index.html"
+        },
+        {
+          "slug": "design-the-deployment",
+          "domain": "runtime",
+          "title": "Design the deployment",
+          "summary": "Six components of Contoso Retail's order capture, five runtimes to put them on, and needs that do not all fit in the same place. Predict how many components have one possible home, place all six, and read what each placement leaves unmet and who ends up operating the result.",
+          "difficulty": "Advanced",
+          "minutes": 26,
+          "artefact": "A deployment and reachability view",
+          "status": "draft",
+          "href": "../domains/runtime/activities/design-the-deployment/index.html"
         }
       ]
     },
@@ -470,6 +492,17 @@ var APL_PATHWAY = {
       "shortName": "Reliability",
       "practiceQuestion": "When this degrades rather than dies, what happens next?",
       "labs": [
+        {
+          "slug": "what-fails-with-it",
+          "domain": "reliability",
+          "title": "What fails with it?",
+          "summary": "Seven systems complete one order in the Contoso Retail estate. Predict how far one system's unavailability travels, then make three of them unavailable in turn and read what the trace does — including the failure that stops nothing at all and leaves every monitoring screen green.",
+          "difficulty": "Foundational",
+          "minutes": 18,
+          "artefact": "A blast-radius note",
+          "status": "draft",
+          "href": "../domains/reliability/activities/what-fails-with-it/index.html"
+        },
         {
           "slug": "it-got-slow-not-broken",
           "domain": "reliability",

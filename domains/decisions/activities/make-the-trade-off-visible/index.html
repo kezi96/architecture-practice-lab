@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/decisions/activities/make-the-trade-off-visible. Rebuild with scripts/check-all.py --fix. -->
+
+  <title>Make the trade-off visible — Architecture Practice Lab</title>
+  <meta name="description" content="Three defensible ways to get job information to a field engineer, four things that matter, and a ranking that moves every time you say what matters most. Weight the criteria, watch the arithmetic, answer five people who each want something different, then record a decision — and only then find out what would have to change for the runner-up to lead.">
+  <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://kezi96.github.io/architecture-practice-lab/domains/decisions/activities/make-the-trade-off-visible/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Architecture Practice Lab">
+  <meta property="og:title" content="Make the trade-off visible">
+  <meta property="og:description" content="Three defensible ways to get job information to a field engineer, four things that matter, and a ranking that moves every time you say what matters most. Weight the criteria, watch the arithmetic, answer five people who each want something different, then record a decision — and only then find out what would have to change for the runner-up to lead.">
+  <meta property="og:url" content="https://kezi96.github.io/architecture-practice-lab/domains/decisions/activities/make-the-trade-off-visible/">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Make the trade-off visible">
+  <meta name="twitter:description" content="Three defensible ways to get job information to a field engineer, four things that matter, and a ranking that moves every time you say what matters most. Weight the criteria, watch the arithmetic, answer five people who each want something different, then record a decision — and only then find out what would have to change for the runner-up to lead.">
+
+  <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="../../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../../assets/css/domains.css">
+  <link rel="stylesheet" href="../../../../assets/css/site.css">
+  <link rel="stylesheet" href="../../../../components/activity-shell.css">
+  <link rel="stylesheet" href="../../../../components/activity-kit.css">
+  <link rel="stylesheet" href="activity.css">
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../components/activity-shell.js" defer></script>
+  <script src="../../../../components/activity-fullscreen.js" defer></script>
+  <script src="../../../../components/copy-activity.js" defer></script>
+  <script src="../../../../components/artefact-export.js" defer></script>
+  <script src="copy.js" defer></script>
+  <script src="activity.js" defer></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+
+      <a class="brand" href="../../../../index.html" aria-label="Architecture Practice Lab, home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="2"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+          <rect x="9" y="9" width="14" height="14" rx="1"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+        </svg>
+        <span>
+          <span class="brand__name">Architecture Practice Lab</span>
+          <span class="brand__tagline">Practise the method. Take the artefact to work.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="site-nav" hidden>
+        <svg class="nav-toggle__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="../../../../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../../../../pathway/index.html">Pathway</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/discovery/index.html">Discovery</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/decisions/index.html" aria-current="page">Decisions</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/systems/index.html">Systems</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/integration/index.html">Integration</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/identity/index.html">Identity</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/data/index.html">Data</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/runtime/index.html">Runtime</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/platforms/index.html">Platforms</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/reliability/index.html">Reliability</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="../../../../index.html">Home</a></li>
+        <li><a href="../../../../index.html#domains">Domains</a></li>
+        <li><a href="../../../../domains/decisions/index.html">Decisions and Trade-offs</a></li>
+        <li aria-current="page">Make the trade-off visible</li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- =====================================================================
+         Make the trade-off visible — the contents of <main>.
+
+         scripts/build-pages.py wraps this in the site chrome to make
+         index.html; scripts/build-standalone.py builds the embeddable copy
+         from the same file.
+
+         THE COMPARISON IS A TABLE, and the arithmetic under it is written
+         out. A chart of the same three totals would be a picture of a number
+         this activity spends its whole length arguing is not the point, and
+         it would need a text equivalent saying exactly what the working
+         already says.
+
+         Nothing is dragged and nothing is a slider. Each criterion is a
+         three-option radio group, which is keyboard operable by
+         construction and has no intermediate values to imply precision the
+         model does not have.
+         ===================================================================== -->
+
+    <div data-activity="make-the-trade-off-visible"
+         data-reset-message="Every criterion is unweighted again and your own answer is cleared.">
+
+    <section class="section domain--decisions" aria-labelledby="mttv-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">
+          Decisions and Trade-offs
+        </p>
+        <h1 id="mttv-heading">Make the trade-off visible</h1>
+        <p class="activity-facts"><span class="level" data-level="3"><span class="level__meter" aria-hidden="true"><i class="level__cell level__cell--on"></i><i class="level__cell level__cell--on"></i><i class="level__cell level__cell--on"></i></span>Advanced</span><span>About 28 minutes</span><span>Produces: A decision record with its trade-off</span></p>
+        <p class="hero__lead" data-hook="lead"></p>
+
+        <p>
+          <span class="badge">
+            <span class="badge__dot" aria-hidden="true"></span>
+            <span data-hook="scenario-badge"></span>
+          </span>
+        </p>
+
+        <aside class="objectives" data-hook="objectives"
+               aria-labelledby="mttv-objectives-title" hidden>
+          <h2 class="objectives__title" id="mttv-objectives-title"
+              data-hook="objectives-title"></h2>
+          <p class="objectives__lead" data-hook="objectives-lead"></p>
+          <ul class="objectives__list" data-hook="objectives-list"></ul>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="mttv-brief-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="mttv-brief-heading" data-hook="brief-title"></h2>
+          <div class="prose" data-hook="brief-body"></div>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The comparison is worked out in your browser, so it cannot run
+              with JavaScript switched off. Everything else on this page is
+              readable without it.
+            </p>
+          </div>
+        </noscript>
+
+        <form class="panel prediction" data-hook="gate-form">
+          <fieldset class="prediction__group">
+            <legend class="prediction__legend" data-hook="gate-legend"></legend>
+            <div data-hook="gate-options"></div>
+          </fieldset>
+
+          <p class="prediction__error" data-hook="gate-error" role="alert" hidden></p>
+
+          <div class="prediction__actions">
+            <button class="button button--primary" type="submit"
+                    data-hook="gate-submit"></button>
+          </div>
+
+          <div class="feedback" data-hook="gate-feedback" hidden></div>
+        </form>
+
+      </div>
+    </section>
+
+    <section class="section" data-hook="workspace"
+             aria-labelledby="mttv-workspace-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="mttv-workspace-heading" data-hook="workspace-heading"
+              tabindex="-1">The comparison</h2>
+          <p class="prose" data-hook="workspace-lead"></p>
+        </div>
+
+        <!-- The model, said before it is used and again in the working. -->
+        <p class="prose model-warning" data-hook="model-warning"></p>
+
+        <section class="options" aria-labelledby="mttv-options-heading">
+          <h3 id="mttv-options-heading" data-hook="options-title"></h3>
+          <div class="options__grid" data-hook="options"></div>
+        </section>
+
+        <section class="activity">
+
+          <div class="activity__body">
+
+            <form class="activity__controls" data-activity-controls>
+              <h4 class="stage__heading" data-hook="criteria-title"></h4>
+              <div data-hook="criteria"></div>
+            </form>
+
+            <div class="activity__stage" data-activity-stage>
+
+              <div class="stage__primary">
+                <h4 class="stage__heading" data-hook="ranking-title"></h4>
+                <ol class="ranking" data-hook="ranking"></ol>
+                <p class="text-muted" data-hook="ranking-empty"></p>
+              </div>
+
+              <div class="feedback" data-hook="tie" hidden></div>
+
+              <div class="table-scroll">
+                <h4 class="stage__heading" data-hook="working-title"></h4>
+                <table class="data-table" data-hook="working"></table>
+              </div>
+
+            </div>
+
+          </div>
+
+          <p class="activity__status" data-activity-status role="status"></p>
+
+          <div class="activity__actions">
+            <button type="button" data-variant="secondary" data-activity-reset>
+              Start again
+            </button>
+          </div>
+
+        </section>
+
+        <!-- The five stances. Each is somebody in the room saying what
+             matters to them, and the learner says which option that person
+             would end up with. -->
+        <section class="panel challenge" data-hook="stances"
+                 aria-labelledby="mttv-stances-heading">
+          <h3 class="panel__title" id="mttv-stances-heading"
+              data-hook="stances-title"></h3>
+          <p class="text-muted" data-hook="stances-lead"></p>
+          <div data-hook="stance-list"></div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ===================== The decision ===================== -->
+    <section class="section section--tinted" data-hook="decision-block"
+             aria-labelledby="mttv-decision-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="mttv-decision-heading" data-hook="decision-title"
+              tabindex="-1"></h2>
+          <p class="prose" data-hook="decision-lead"></p>
+        </div>
+
+        <form class="panel own-form" data-hook="decision-form">
+          <fieldset>
+            <legend data-hook="decision-legend"></legend>
+            <div data-hook="decision-options"></div>
+          </fieldset>
+
+          <div class="control">
+            <div class="control__header">
+              <label class="control__label" for="mttv-rationale"
+                     data-hook="rationale-label"></label>
+            </div>
+            <textarea id="mttv-rationale" data-hook="rationale" rows="3"
+                      maxlength="600"></textarea>
+            <p class="control__hint" data-hook="rationale-hint"></p>
+          </div>
+
+          <div class="control">
+            <div class="control__header">
+              <label class="control__label" for="mttv-trigger"
+                     data-hook="trigger-label"></label>
+            </div>
+            <input type="text" id="mttv-trigger" data-hook="trigger"
+                   maxlength="300" autocomplete="off">
+            <p class="control__hint" data-hook="trigger-hint"></p>
+          </div>
+
+          <div class="own-form__actions">
+            <button class="button button--primary" type="button"
+                    data-hook="confirm"></button>
+          </div>
+
+          <p class="prediction__error" data-hook="decision-error" role="alert"
+             hidden></p>
+        </form>
+
+        <div class="panel" data-hook="flip-panel" hidden>
+          <h3 class="panel__title" data-hook="flip-title"></h3>
+          <p data-hook="flip-lead"></p>
+          <ul data-hook="flip-steps"></ul>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section" data-hook="debrief"
+             aria-labelledby="mttv-debrief-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="mttv-debrief-heading" data-hook="debrief-title"></h2>
+        </div>
+
+        <div class="panel recall" data-hook="recall" hidden>
+          <p class="recall__choice" data-hook="recall-choice"></p>
+          <p class="recall__note" data-hook="recall-note"></p>
+        </div>
+
+        <div class="split split--wide">
+          <div class="prose" data-hook="debrief-sections"></div>
+          <aside class="panel panel--caution" aria-labelledby="mttv-limits">
+            <h3 class="panel__title" id="mttv-limits" data-hook="limits-title"></h3>
+            <ul data-hook="limits"></ul>
+          </aside>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="section section--tinted">
+      <div class="container">
+        <div class="artefact" data-artefact-export data-phase="pending">
+          <h3 class="artefact__title" data-hook="artefact-title"></h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note></p>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- Utility controls, last inside <main> so they do not sit in a section
+         that starts hidden: somebody reusing this should not have to work
+         through the activity to expand or copy it. Full screen travels into an
+         exported copy; Copy and Download do not. Both blocks are generated —
+         see scripts/aplbuild.py. -->
+    <div class="section" data-activity-utilities>
+      <div class="container">
+        <div class="activity-utilities">
+        <div class="activity-utilities__viewing" data-activity-fullscreen>
+          <button type="button" data-fullscreen-toggle aria-pressed="false">
+            Full screen
+          </button>
+        </div>
+        <div class="activity-utilities__trainer" data-activity-export>
+          <button type="button" data-copy-activity="standalone.html">
+            Copy activity HTML
+          </button>
+          <!-- A plain link, deliberately. The browser fetches the committed
+               artefact itself, so this needs no script, keeps working with
+               scripting unavailable, and cannot drift from what Copy puts on
+               the clipboard, because there is no second code path. -->
+          <a class="activity-utilities__download" href="standalone.html"
+             download="make-the-trade-off-visible.html" data-download-activity>
+            Download activity HTML
+          </a>
+          <p class="activity-utilities__note" data-copy-activity-note>
+            Reusing this elsewhere? Take the activity as one self-contained
+            block of HTML, on the clipboard or as a file. Either way it is
+            scoped so it will not disturb the page you put it into.
+          </p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+
+        <div>
+          <h2>Architecture Practice Lab</h2>
+          <p class="text-muted">Practise technical architecture in the browser. Every activity is self-contained, openly licensed, and ends with something you can take to work.</p>
+        </div>
+
+        <div>
+          <h2>Domains</h2>
+          <ul>
+            <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
+            <li><a href="../../../../domains/decisions/index.html">Decisions and Trade-offs</a></li>
+            <li><a href="../../../../domains/systems/index.html">Systems and Landscapes</a></li>
+            <li><a href="../../../../domains/integration/index.html">Integration and Interfaces</a></li>
+            <li><a href="../../../../domains/identity/index.html">Identity and Security</a></li>
+            <li><a href="../../../../domains/data/index.html">Data and Ownership</a></li>
+            <li><a href="../../../../domains/runtime/index.html">Runtime and Infrastructure</a></li>
+            <li><a href="../../../../domains/platforms/index.html">Platforms and Vendors</a></li>
+            <li><a href="../../../../domains/reliability/index.html">Reliability and Operations</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/kezi96/architecture-practice-lab">Repository</a></li>
+            <!-- docs/ is contributor material rather than a website file. In the
+                 repository these resolve to the Markdown beside this page; in the
+                 deployment artefact they resolve to the rendered copy on GitHub,
+                 because docs/ is not deployed. scripts/build-pages.py decides. -->
+            <li><a href="../../../../docs/authoring-an-activity.md">Authoring an activity</a></li>
+            <li><a href="../../../../docs/accessibility.md">Accessibility</a></li>
+            <li><a href="https://github.com/kezi96/architecture-practice-lab/blob/main/LICENSE">MIT licence</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>&copy; <span data-current-year>2026</span> Architecture Practice Lab. Released under the MIT licence.</p>
+        <p>Built as plain HTML, CSS and JavaScript. No accounts, no trackers, no network requests.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

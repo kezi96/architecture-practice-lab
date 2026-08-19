@@ -1,0 +1,44 @@
+{
+  "id": "what-fails-with-it",
+  "title": "What fails with it?",
+  "domain": "reliability",
+  "slug": "what-fails-with-it",
+  "estate": "retail-reference",
+  "summary": "Seven systems complete one order in the Contoso Retail estate. Predict how far one system's unavailability travels, then make three of them unavailable in turn and read what the trace does — including the failure that stops nothing at all and leaves every monitoring screen green.",
+  "learningObjectives": [
+    "Read what depends on what from a trace, and name a dependency by what hands work to what.",
+    "Name the systems on the path an order cannot complete without, and see that everything on it inherits everything upstream.",
+    "Tell what stops from what carries on without part of its job.",
+    "Say why a system being available is not the same as the customer being served."
+  ],
+  "topics": [
+    "reliability",
+    "dependencies",
+    "blast radius",
+    "critical path",
+    "degradation",
+    "estate"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "progressive-evidence",
+    "explanatory-feedback",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 18,
+  "difficulty": "Foundational",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A blast-radius note",
+    "description": "Markdown: the order trace, and for each of the three failures what stops, what carries on and why, with the learner's own prediction recorded beside the outcomes they expected to survive. Built from the trace rather than from an answer key."
+  },
+  "modelNotes": "Contoso Retail is fictional and the trace is one order through it. The model is deliberately binary: a system is available or it is not, nothing is slow, and nothing is partly working. That is not an oversight — a system that answers eventually behaves differently from one that does not answer at all, and it is the whole subject of the Intermediate activity in this domain, so mixing the two here would teach two failure modes to somebody still learning to read one. Which systems remain reachable is DERIVED by walking the trace from its start with the failed system removed, so the marks beside the trace cannot disagree with the graph the checker verifies. The four business outcomes per failure are authored rather than derived, because each is a sentence about what a customer gets rather than about a hop. Nothing is scored: the outcomes are reported whatever the learner ticked, and the ticks are carried into the artefact as what they expected rather than as a result. One system fails at a time, and two unavailable systems are not the union of two blast radiuses. Nothing here makes anything better — timeouts, retries, queues, redundancy and recovery objectives are all absent, and every one of them would change these answers.",
+  "accessibilityNotes": "The trace is an ordered list, not a diagram, so there is no picture to pair with a text equivalent: the list is the representation. Every row's state is written out in words once a failure has been run, and the rule down its left repeats what the words say. Native controls throughout: radios in a fieldset for the prediction, and a checkbox per outcome inside a fieldset with a legend. Opening the trace moves focus to the workspace heading, and advancing moves focus to the failure itself. The polite live region announces which failure was run. Checkboxes are disabled after checking, which is the one place a control becomes unusable, and it is because the commitment has been made rather than because the answer was wrong. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout.",
+  "scenario": {
+    "type": "hop-graph"
+  },
+  "readmeTopic": "Reading how far one system's unavailability travels"
+}

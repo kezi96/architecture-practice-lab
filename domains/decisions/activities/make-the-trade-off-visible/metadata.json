@@ -1,0 +1,45 @@
+{
+  "id": "make-the-trade-off-visible",
+  "title": "Make the trade-off visible",
+  "domain": "decisions",
+  "slug": "make-the-trade-off-visible",
+  "summary": "Three defensible ways to get job information to a field engineer, four things that matter, and a ranking that moves every time you say what matters most. Weight the criteria, watch the arithmetic, answer five people who each want something different, then record a decision — and only then find out what would have to change for the runner-up to lead.",
+  "learningObjectives": [
+    "Make a preference explicit, so that an argument about options turns into a disagreement about priorities.",
+    "Say what would have to change for the runner-up to be the right answer.",
+    "Recognise a tie, and say why a weighted comparison is worst at reporting one.",
+    "Record a decision so that somebody can disagree with the reasoning rather than with the person."
+  ],
+  "topics": [
+    "decision records",
+    "trade-offs",
+    "options appraisal",
+    "constraints",
+    "prioritisation",
+    "rationale"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "parameter-manipulation",
+    "derived-consequence",
+    "classification",
+    "explanatory-feedback",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 28,
+  "difficulty": "Advanced",
+  "sequence": 2,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A decision record with its trade-off",
+    "description": "Markdown: the options considered, what the learner said mattered and how much, the option they recorded with their own reason and revisit trigger, and the computed list of what would have to change for the runner-up to lead. It carries the model warning with it, so nobody reading the record mistakes the ranking for a measurement."
+  },
+  "modelNotes": "Deniston Water is fictional and every rating in the comparison is invented. The arithmetic is deliberately tiny and entirely visible: each option is rated strong, adequate or weak against four criteria; the learner weights each criterion ignore, matters or decisive; the total is the sum of rating value times weight factor, and the working is written out on the page beside the result. It is NOT a measure of architecture quality — it scores the learner's own stated priorities, and the page says so before the arithmetic is used and again in the working and the artefact. Three rating levels is the largest simplification, and the limits panel names it as the thing to be most careful about carrying into real work: real options are better at some volumes and worse at others, and a weighted scale cannot represent anything with a threshold in it. A tie is reported as a tie rather than resolved, because that is the case a weighted model is worst at and quietly picking a winner would teach the model rather than the subject. Two of the five stances declare two fitting options for exactly that reason. What would have to change for the runner-up is COMPUTED by trying every single weight increase, and it is withheld until the learner has committed to a decision, because being told what would change your mind before you have made it up is a different exercise. The four criteria are given; choosing which four is most of the job in practice, and a criterion nobody wrote down weighs nothing whatever anybody believes.",
+  "accessibilityNotes": "Nothing is a slider and nothing is dragged: each criterion is a three-option radio group inside a fieldset with a legend, which is keyboard operable by construction and has no intermediate values to imply precision the model does not have. How each option rates sits beside the weight control rather than in a separate table, and each rating is named in words with the rule beside it repeating what the word said. The arithmetic is a real table with row and column headers, inside a horizontally scrollable container so a narrow viewport scrolls the table rather than the page. Changing a weight announces the new leader, or the tie, through the polite live region, debounced so that moving through the radios does not queue a paragraph of speech. The decision form has real labels and reports what is missing through an alert region. Usable at 320px and at 400% zoom with no horizontal page scrolling.",
+  "scenario": {
+    "type": "pattern-fit"
+  },
+  "readmeTopic": "Turning an argument about options into a disagreement about priorities"
+}

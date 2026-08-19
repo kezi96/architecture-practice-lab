@@ -1,0 +1,44 @@
+{
+  "id": "design-the-deployment",
+  "title": "Design the deployment",
+  "domain": "runtime",
+  "slug": "design-the-deployment",
+  "summary": "Six components of Contoso Retail's order capture, five runtimes to put them on, and needs that do not all fit in the same place. Predict how many components have one possible home, place all six, and read what each placement leaves unmet and who ends up operating the result.",
+  "learningObjectives": [
+    "Place a component from what it needs rather than from where things usually go.",
+    "Tell a blocking need from one that is only worth recording, and accept an unmet need deliberately.",
+    "Choose between two runtimes that meet exactly the same needs, on something other than capability.",
+    "Say who operates each part of the finished deployment, and what that commits them to."
+  ],
+  "topics": [
+    "runtime",
+    "deployment",
+    "reachability",
+    "hosting",
+    "operational ownership",
+    "availability"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "placement",
+    "derived-consequence",
+    "explanatory-feedback",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 26,
+  "difficulty": "Advanced",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A deployment and reachability view",
+    "description": "Markdown: where each component runs, every declared need its placement does not meet with what the gap would cost, and who operates each runtime that ended up in use. Built from the learner's own placements, including any unmet need they chose to accept."
+  },
+  "modelNotes": "Contoso Retail is fictional and every runtime in it is invented; what each one can do is a fact about this fiction rather than about any hosting model. No placement on this board has an authored verdict. Every finding is computed by comparing the tags a component declares it needs against the tags a runtime declares it meets, which is why the page cannot disagree with the graph scripts/check-scenario.py verifies — that checker proves every needed tag is met by some runtime and every offered tag is needed by some component. Two of the five runtimes meet exactly the same needs, deliberately: they differ in who operates them, what else is on them and what a restart costs, and an activity where capability decided every placement would teach that a deployment is a lookup table. Nothing is refused: a placement that leaves a need unmet is recorded with the cost, and the learner moves on, because accepting an unmet need in writing is a real architectural act. The largest simplification is that needs are met or unmet rather than matters of degree, and most real arguments about a deployment are about how much of one is enough. Nothing here is costed, and nothing here says how the components reach each other, what proves who is calling, or what happens when a runtime is unavailable.",
+  "accessibilityNotes": "Nothing is operated by dragging: every placement is a labelled select, which is keyboard operable by construction. The five runtimes are a grid of cards on the page throughout, each listing what it meets and who operates it, so the comparison never has half of itself off-screen. Findings name their severity in words before any colour, and the rule beside one repeats what the word said; in forced-colours mode the rules collapse to one system colour with nothing lost. Changing a placement announces it through the polite live region. Advancing a step moves focus to the step's own heading, and every component placed earlier stays movable rather than becoming read-only. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout.",
+  "scenario": {
+    "type": "runtime-placement"
+  },
+  "readmeTopic": "Placing components across runtimes when their needs compete"
+}

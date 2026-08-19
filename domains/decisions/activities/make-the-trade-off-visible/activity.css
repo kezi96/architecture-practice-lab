@@ -1,0 +1,252 @@
+/* =========================================================================
+   Make the trade-off visible — activity-specific styling
+   -------------------------------------------------------------------------
+   Only what this activity needs. The shell frame, the feedback box, the
+   prediction gate, the artefact block and the choice controls all come from
+   components/activity-shell.css and components/activity-kit.css.
+
+   No raw colours, and no id selectors: every id in an activity is renamed at
+   attach time so the same activity can appear twice on one page, and
+   scripts/build-standalone.py refuses to export a stylesheet containing one.
+   ========================================================================= */
+
+/* The objectives box: what the learner will be able to do, said once before
+   they agree to spend twenty minutes on it. */
+.apl-activity .objectives,
+.objectives {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-md);
+  background: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+.objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+.objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+.objectives__list {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+/* The model warning. Said before the arithmetic is used, and again in the
+   working: a number is persuasive out of proportion to what produced it. */
+.model-warning {
+  margin: var(--space-4) 0;
+  padding-left: var(--space-4);
+  border-left: 4px solid var(--tone-caution);
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+}
+
+/* =========================================================================
+   The three options
+   ========================================================================= */
+
+.options {
+  margin-bottom: var(--space-6);
+}
+
+.options__grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  margin-top: var(--space-3);
+}
+
+.option-card {
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background: var(--colour-surface-raised);
+  padding: var(--space-4);
+}
+
+.option-card__name {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.option-card__what,
+.option-card__for {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.option-card__for {
+  color: var(--colour-text-muted);
+  margin-bottom: 0;
+}
+
+/* =========================================================================
+   The criteria and their weights
+   ========================================================================= */
+
+.criterion {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--colour-border);
+}
+
+.criterion:last-child {
+  border-bottom: 0;
+}
+
+.criterion__name {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+.criterion__note {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+.criterion__ratings {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.criterion__ratings dt {
+  font-weight: 600;
+  margin-top: var(--space-2);
+}
+
+.criterion__ratings dd {
+  margin: 0;
+  color: var(--colour-text-muted);
+}
+
+/* A rating is a word first. The rule beside it repeats what the word says
+   and carries nothing on its own. */
+.criterion__ratings dd[data-rating] {
+  border-left: 3px solid var(--tone-neutral);
+  padding-left: var(--space-3);
+}
+
+.criterion__ratings dd[data-rating="strong"] {
+  border-left-color: var(--tone-affirm);
+}
+
+.criterion__ratings dd[data-rating="adequate"] {
+  border-left-color: var(--tone-caution);
+}
+
+.criterion__ratings dd[data-rating="weak"] {
+  border-left-color: var(--tone-warn);
+}
+
+/* =========================================================================
+   The ranking and the arithmetic
+   ========================================================================= */
+
+.ranking {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  counter-reset: rank;
+}
+
+.ranking__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--colour-border);
+}
+
+.ranking__row:first-child {
+  font-weight: 600;
+}
+
+.ranking__name {
+  flex: 1 1 auto;
+}
+
+.ranking__total {
+  font-family: var(--font-mono);
+}
+
+/* =========================================================================
+   The five stances
+   ========================================================================= */
+
+.stance {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--colour-border);
+}
+
+.stance:last-child {
+  border-bottom: 0;
+}
+
+.stance__says {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+  border-left: 4px solid var(--colour-border-strong);
+  padding-left: var(--space-3);
+}
+
+.stance__who {
+  margin: 0 0 var(--space-3) var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+
+/* The running record.
+ Never hidden at any width: it is what a screen-reader
+   user reads instead of glancing back up the page, and it is what the
+   artefact is built from. */
+.activity__readout[data-hook="sorted"] dt {
+  font-weight: 600;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.activity__readout[data-hook="sorted"] dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* The artefact is present from the start and quiet until a decision has
+   been recorded. */
+.artefact[data-phase="pending"] {
+  opacity: 0.75;
+}
+
+.artefact[data-phase="pending"]:hover,
+.artefact[data-phase="pending"]:focus-within {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artefact {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .objectives {
+    border-left-color: Highlight;
+  }
+
+  .model-warning,
+  .criterion__ratings dd[data-rating] {
+    border-left-color: CanvasText;
+  }
+
+  .artefact[data-phase="pending"] {
+    opacity: 1;
+  }
+}

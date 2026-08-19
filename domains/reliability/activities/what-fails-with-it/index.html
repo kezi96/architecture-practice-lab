@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- GENERATED FILE — do not edit. Source: templates/page.html + domains/reliability/activities/what-fails-with-it. Rebuild with scripts/check-all.py --fix. -->
+
+  <title>What fails with it? — Architecture Practice Lab</title>
+  <meta name="description" content="Seven systems complete one order in the Contoso Retail estate. Predict how far one system's unavailability travels, then make three of them unavailable in turn and read what the trace does — including the failure that stops nothing at all and leaves every monitoring screen green.">
+  <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130E" media="(prefers-color-scheme: dark)">
+
+  <link rel="canonical" href="https://kezi96.github.io/architecture-practice-lab/domains/reliability/activities/what-fails-with-it/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Architecture Practice Lab">
+  <meta property="og:title" content="What fails with it?">
+  <meta property="og:description" content="Seven systems complete one order in the Contoso Retail estate. Predict how far one system's unavailability travels, then make three of them unavailable in turn and read what the trace does — including the failure that stops nothing at all and leaves every monitoring screen green.">
+  <meta property="og:url" content="https://kezi96.github.io/architecture-practice-lab/domains/reliability/activities/what-fails-with-it/">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="What fails with it?">
+  <meta name="twitter:description" content="Seven systems complete one order in the Contoso Retail estate. Predict how far one system's unavailability travels, then make three of them unavailable in turn and read what the trace does — including the failure that stops nothing at all and leaves every monitoring screen green.">
+
+  <!-- Nested boundaries: the wordmark, as a data URI so nothing is fetched. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C9683A'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='1.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' fill='white'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="../../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../../assets/css/domains.css">
+  <link rel="stylesheet" href="../../../../assets/css/site.css">
+  <link rel="stylesheet" href="../../../../components/activity-shell.css">
+  <link rel="stylesheet" href="../../../../components/activity-kit.css">
+  <link rel="stylesheet" href="activity.css">
+  <script src="../../../../assets/js/site.js" defer></script>
+  <script src="../../../../components/activity-shell.js" defer></script>
+  <script src="../../../../components/activity-fullscreen.js" defer></script>
+  <script src="../../../../components/copy-activity.js" defer></script>
+  <script src="../../../../components/artefact-export.js" defer></script>
+  <script src="estate.js" defer></script>
+  <script src="copy.js" defer></script>
+  <script src="activity.js" defer></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+
+      <a class="brand" href="../../../../index.html" aria-label="Architecture Practice Lab, home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="2"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+          <rect x="9" y="9" width="14" height="14" rx="1"
+                fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+        </svg>
+        <span>
+          <span class="brand__name">Architecture Practice Lab</span>
+          <span class="brand__tagline">Practise the method. Take the artefact to work.</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle
+              aria-expanded="false" aria-controls="site-nav" hidden>
+        <svg class="nav-toggle__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="../../../../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../../../../pathway/index.html">Pathway</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/discovery/index.html">Discovery</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/decisions/index.html">Decisions</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/systems/index.html">Systems</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/integration/index.html">Integration</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/identity/index.html">Identity</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/data/index.html">Data</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/runtime/index.html">Runtime</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/platforms/index.html">Platforms</a></li>
+          <li><a class="site-nav__link" href="../../../../domains/reliability/index.html" aria-current="page">Reliability</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="../../../../index.html">Home</a></li>
+        <li><a href="../../../../index.html#domains">Domains</a></li>
+        <li><a href="../../../../domains/reliability/index.html">Reliability and Operations</a></li>
+        <li aria-current="page">What fails with it?</li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <!-- =====================================================================
+         What fails with it? — the contents of <main>.
+
+         scripts/build-pages.py wraps this in the site chrome to make
+         index.html; scripts/build-standalone.py builds the embeddable copy
+         from the same file.
+
+         The trace is a LIST, not a diagram. It is what the whole activity is
+         read off, it is never hidden, and it does not need a picture: seven
+         rows saying what hands work to what is the representation, and a
+         diagram of the same seven rows would need a text equivalent that
+         said exactly this.
+         ===================================================================== -->
+
+    <div data-activity="what-fails-with-it"
+         data-reset-message="Every system is available again and your own answer is cleared.">
+
+    <section class="section domain--reliability" aria-labelledby="wfwi-heading">
+      <div class="container">
+
+        <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">
+          Reliability and Operations
+        </p>
+        <h1 id="wfwi-heading">What fails with it?</h1>
+        <p class="activity-facts"><span class="level" data-level="1"><span class="level__meter" aria-hidden="true"><i class="level__cell level__cell--on"></i><i class="level__cell"></i><i class="level__cell"></i></span>Foundational</span><span>About 18 minutes</span><span>Produces: A blast-radius note</span></p>
+        <p class="hero__lead" data-hook="lead"></p>
+
+        <p>
+          <span class="badge">
+            <span class="badge__dot" aria-hidden="true"></span>
+            <span data-hook="estate-note"></span>
+          </span>
+        </p>
+
+        <aside class="objectives" data-hook="objectives"
+               aria-labelledby="wfwi-objectives-title" hidden>
+          <h2 class="objectives__title" id="wfwi-objectives-title"
+              data-hook="objectives-title"></h2>
+          <p class="objectives__lead" data-hook="objectives-lead"></p>
+          <ul class="objectives__list" data-hook="objectives-list"></ul>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="wfwi-brief-heading">
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="wfwi-brief-heading" data-hook="brief-title"></h2>
+          <div class="prose" data-hook="brief-body"></div>
+        </div>
+
+        <noscript>
+          <div class="placeholder">
+            <h3 class="placeholder__title">This activity needs JavaScript</h3>
+            <p class="prose">
+              The trace is built in your browser, so this cannot run with
+              JavaScript switched off. Everything else on this page is
+              readable without it.
+            </p>
+          </div>
+        </noscript>
+
+        <form class="panel prediction" data-hook="gate-form">
+          <fieldset class="prediction__group">
+            <legend class="prediction__legend" data-hook="gate-legend"></legend>
+            <div data-hook="gate-options"></div>
+          </fieldset>
+
+          <p class="prediction__error" data-hook="gate-error" role="alert" hidden></p>
+
+          <div class="prediction__actions">
+            <button class="button button--primary" type="submit"
+                    data-hook="gate-submit"></button>
+          </div>
+
+          <div class="feedback" data-hook="gate-feedback" hidden></div>
+        </form>
+
+      </div>
+    </section>
+
+    <section class="section" data-hook="workspace"
+             aria-labelledby="wfwi-workspace-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="wfwi-workspace-heading" data-hook="workspace-heading"
+              tabindex="-1">The trace</h2>
+          <p class="prose" data-hook="workspace-lead"></p>
+        </div>
+
+        <section class="activity">
+
+          <header class="activity__header">
+            <p class="activity__brief" data-hook="signal" hidden></p>
+            <h3 class="activity__title" data-hook="failure-title" tabindex="-1"></h3>
+            <div class="prose" data-hook="failure-body"></div>
+          </header>
+
+          <div class="activity__body">
+
+            <form class="activity__controls" data-activity-controls>
+              <fieldset>
+                <legend data-hook="outcomes-legend"></legend>
+                <div data-hook="outcomes"></div>
+              </fieldset>
+              <div class="activity__actions">
+                <button class="button button--primary" type="button"
+                        data-hook="check"></button>
+              </div>
+            </form>
+
+            <div class="activity__stage" data-activity-stage>
+
+              <!-- The trace. Always visible, and marked as the failure
+                   propagates through it. -->
+              <div class="stage__primary">
+                <h4 class="stage__heading" data-hook="trace-title"></h4>
+                <p class="text-muted" data-hook="trace-lead"></p>
+                <ol class="trace" data-hook="trace"></ol>
+              </div>
+
+              <div class="feedback" data-hook="result" hidden></div>
+
+            </div>
+
+          </div>
+
+          <p class="activity__status" data-activity-status role="status"></p>
+
+          <div class="activity__actions">
+            <button class="button button--primary" type="button"
+                    data-hook="advance" hidden></button>
+            <button type="button" data-variant="secondary" data-activity-reset>
+              Start again
+            </button>
+          </div>
+
+          <p class="estate-panel__progress" data-hook="progress"></p>
+
+        </section>
+
+        <section class="panel" aria-labelledby="wfwi-record-heading">
+          <h3 class="panel__title" id="wfwi-record-heading"
+              data-hook="record-title"></h3>
+          <dl class="activity__readout" data-hook="record"></dl>
+          <p class="text-muted" data-hook="record-empty"></p>
+        </section>
+
+      </div>
+    </section>
+
+    <section class="section section--tinted" data-hook="debrief"
+             aria-labelledby="wfwi-debrief-heading" hidden>
+      <div class="container">
+
+        <div class="section__header">
+          <h2 id="wfwi-debrief-heading" data-hook="debrief-title"></h2>
+        </div>
+
+        <div class="split split--wide">
+          <div class="prose" data-hook="debrief-sections"></div>
+          <aside class="panel panel--caution" aria-labelledby="wfwi-limits">
+            <h3 class="panel__title" id="wfwi-limits" data-hook="limits-title"></h3>
+            <ul data-hook="limits"></ul>
+          </aside>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="section">
+      <div class="container">
+        <div class="artefact" data-artefact-export data-phase="pending">
+          <h3 class="artefact__title" data-hook="artefact-title"></h3>
+          <p class="artefact__lead" data-hook="artefact-lead"></p>
+          <div class="artefact__actions">
+            <button type="button" data-artefact-copy>Copy as Markdown</button>
+            <button type="button" data-variant="secondary" data-artefact-download>
+              Download .md
+            </button>
+          </div>
+          <p class="artefact__note" data-artefact-note></p>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- Utility controls, last inside <main> so they do not sit in a section
+         that starts hidden: somebody reusing this should not have to work
+         through the activity to expand or copy it. Full screen travels into an
+         exported copy; Copy and Download do not. Both blocks are generated —
+         see scripts/aplbuild.py. -->
+    <div class="section" data-activity-utilities>
+      <div class="container">
+        <div class="activity-utilities">
+        <div class="activity-utilities__viewing" data-activity-fullscreen>
+          <button type="button" data-fullscreen-toggle aria-pressed="false">
+            Full screen
+          </button>
+        </div>
+        <div class="activity-utilities__trainer" data-activity-export>
+          <button type="button" data-copy-activity="standalone.html">
+            Copy activity HTML
+          </button>
+          <!-- A plain link, deliberately. The browser fetches the committed
+               artefact itself, so this needs no script, keeps working with
+               scripting unavailable, and cannot drift from what Copy puts on
+               the clipboard, because there is no second code path. -->
+          <a class="activity-utilities__download" href="standalone.html"
+             download="what-fails-with-it.html" data-download-activity>
+            Download activity HTML
+          </a>
+          <p class="activity-utilities__note" data-copy-activity-note>
+            Reusing this elsewhere? Take the activity as one self-contained
+            block of HTML, on the clipboard or as a file. Either way it is
+            scoped so it will not disturb the page you put it into.
+          </p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+
+        <div>
+          <h2>Architecture Practice Lab</h2>
+          <p class="text-muted">Practise technical architecture in the browser. Every activity is self-contained, openly licensed, and ends with something you can take to work.</p>
+        </div>
+
+        <div>
+          <h2>Domains</h2>
+          <ul>
+            <li><a href="../../../../domains/discovery/index.html">Discovery and Framing</a></li>
+            <li><a href="../../../../domains/decisions/index.html">Decisions and Trade-offs</a></li>
+            <li><a href="../../../../domains/systems/index.html">Systems and Landscapes</a></li>
+            <li><a href="../../../../domains/integration/index.html">Integration and Interfaces</a></li>
+            <li><a href="../../../../domains/identity/index.html">Identity and Security</a></li>
+            <li><a href="../../../../domains/data/index.html">Data and Ownership</a></li>
+            <li><a href="../../../../domains/runtime/index.html">Runtime and Infrastructure</a></li>
+            <li><a href="../../../../domains/platforms/index.html">Platforms and Vendors</a></li>
+            <li><a href="../../../../domains/reliability/index.html">Reliability and Operations</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/kezi96/architecture-practice-lab">Repository</a></li>
+            <!-- docs/ is contributor material rather than a website file. In the
+                 repository these resolve to the Markdown beside this page; in the
+                 deployment artefact they resolve to the rendered copy on GitHub,
+                 because docs/ is not deployed. scripts/build-pages.py decides. -->
+            <li><a href="../../../../docs/authoring-an-activity.md">Authoring an activity</a></li>
+            <li><a href="../../../../docs/accessibility.md">Accessibility</a></li>
+            <li><a href="https://github.com/kezi96/architecture-practice-lab/blob/main/LICENSE">MIT licence</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>&copy; <span data-current-year>2026</span> Architecture Practice Lab. Released under the MIT licence.</p>
+        <p>Built as plain HTML, CSS and JavaScript. No accounts, no trackers, no network requests.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
