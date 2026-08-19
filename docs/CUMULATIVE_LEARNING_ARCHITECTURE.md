@@ -362,6 +362,50 @@ context, systems, integration, identity, data, runtime, reliability.
 
 ---
 
+## 10a. The Architecture Studio
+
+Six panels over the accumulated project, and none of them starts blank.
+
+| Panel | What it does |
+| --- | --- |
+| **Inspect one system** | Everything the project records about one system, in one place. Seven lenses cannot do this: the runtime view knows where it runs, the data view knows what it decides, and neither can show both. It also lists the findings that mention it. |
+| **Coherence review** | Every finding, severity-first, each with the choices it rests on and a jump back to the stage that would resolve it. |
+| **Pressure profile** | Six ordinal pressures with the reasons each moved. |
+| **Stress it again** | The same derivation the Reliability stage uses, offered here so that revising a decision and seeing what it did do not need two pages. |
+| **Evolution and sequencing** | Change cards generated from the findings the architecture actually raised, placed into Now / Next / Later / Revisit by a labelled select. |
+| **Architecture Design Pack** | Eighteen sections, built from the project, with "Not yet developed" where the learner has not worked yet. |
+
+### Evolution: generated, not templated
+
+The change cards come from `candidateChanges` in
+`components/architecture-coherence.js`, keyed on the **rule ids of findings
+the project actually raised**. An architecture with no findings gets no
+cards and is told why. A roadmap that recommends work the architecture does
+not need is a template.
+
+One change — retiring the interface a replacement makes redundant — declares
+a `requires`, and the `evolution-sequence` rule raises a tension when it is
+placed in a wave at or before its prerequisite. Correcting the order clears
+it. That is the smallest complete example of the whole layer: a choice, a
+consequence, a revision, and the consequence going away.
+
+Sequencing is a **select**, not a drag. There is no drag-and-drop anywhere in
+the pathway.
+
+### The three exports, still not conflated
+
+| | Contains | Built | Where |
+| --- | --- | --- | --- |
+| Activity export | the activity, no learner state | offline, committed | `components/copy-activity.js` |
+| Artefact export | one activity's work | in the browser | `components/artefact-export.js` |
+| Architecture Design Pack | the whole project | in the browser | `components/project-pack.js` |
+
+They share no code. The pack is a third shape — many stages, one document —
+and folding it into the artefact exporter would have muddled "the thing I
+just made" with "everything I have decided".
+
+---
+
 ## 11. What Foundational, Intermediate and Advanced mean
 
 Cognitive demand, never visual complexity. More buttons is not Advanced.

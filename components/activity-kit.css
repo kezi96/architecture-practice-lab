@@ -47,9 +47,16 @@
    on purpose so that no `[data-activity="…"] .thing { display: grid }` in an
    activity's own stylesheet can win on order. Seventeen activities carried a
    private copy of this rule; this is the shared one they were copying.
+
+   THE PATHWAY IS IN IT TOO. Its root is [data-pathway] rather than
+   [data-activity], and it hid a Back control on the first stage that went on
+   being drawn, taking space and taking focus with no accessible name. Found
+   by a headless sweep of every page rather than by reasoning, which is the
+   only way this class of defect is ever found.
    ---------------------------------------------------------------------- */
 
-[data-activity] [hidden][hidden] {
+[data-activity] [hidden][hidden],
+[data-pathway] [hidden][hidden] {
   display: none;
 }
 

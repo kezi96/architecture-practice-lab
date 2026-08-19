@@ -404,6 +404,27 @@ check("the profile's position is written in words beside it",
 check("a finding can be jumped to from the Studio",
       "findingCard(review.ordered[i], true)" in STAGES_JS)
 
+# --- the Architecture Studio ---------------------------------------------
+check("the Studio can inspect one system across every lens at once",
+      "function inspectPanel" in STAGES_JS and
+      "inspectDecides" in STAGES_JS and "inspectRuns" in STAGES_JS)
+check("and it lists the findings that mention the system being inspected",
+      "inspectFindings" in STAGES_JS)
+check("the Studio can run a failure without leaving the page",
+      "function stressPanel" in STAGES_JS)
+check("the Studio sequences changes into waves",
+      "function evolutionPanel" in STAGES_JS and "function wavesList" in STAGES_JS)
+check("the change cards come from the findings, not from a list",
+      "review.changes" in STAGES_JS and "evolutionEmpty" in STAGES_JS)
+check("sequencing is a labelled select rather than a drag",
+      "COPY.evolutionWhen" in STAGES_JS and
+      not re.search(r"dragstart|dragover|draggable", STAGES_JS))
+check("the pathway offers all three of the project's own controls",
+      all(name in PATHWAY_HTML for name in
+          ("export-project", "import-project", "delete-project")))
+check("and the pack's copy and print are separate from them",
+      "packCopy" in STAGES_JS and "packPrint" in STAGES_JS)
+
 check("clipboard access has a file:// fallback",
       "execCommand" in STAGES_JS and "isSecureContext" in STAGES_JS)
 
@@ -462,6 +483,15 @@ check("state is never carried by colour alone",
       "pathway-progress__state" in PATHWAY_CSS)
 check("forced colours are handled",
       "forced-colors" in PATHWAY_CSS)
+# `[hidden]` is a user-agent rule and any author `display` beats it. The
+# pathway hides controls by attribute and .button sets display: inline-flex,
+# so without this the Back control on the first stage is drawn, focusable and
+# unnamed. The rule is the shared one in activity-kit.css, not a private copy.
+KIT = read(REPO / "components" / "activity-kit.css")
+check("hidden means hidden inside the pathway as well as an activity",
+      "[data-pathway] [hidden][hidden]" in KIT)
+check("and the pathway keeps no private copy of that rule",
+      "[hidden]" not in PATHWAY_CSS)
 check("reduced motion is honoured",
       "prefers-reduced-motion" in PATHWAY_CSS)
 check("the diagram's two connection kinds differ by more than colour",

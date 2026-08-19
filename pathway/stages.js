@@ -313,6 +313,49 @@
     studioIntro:
       "Everything you have decided, in one place. Switch the lens above, " +
       "read the review, and go back to any stage that needs another look.",
+    inspectTitle: "Inspect one system",
+    inspectNote:
+      "Everything the project records about one system, in one place. Seven " +
+      "lenses cannot do this: the runtime view knows where it runs and the " +
+      "data view knows what it decides, and neither can show you both.",
+    inspectChoose: "Which system?",
+    inspectNothing: "Choose a system to see what your project says about it.",
+    inspectAnnounce: function (name) {
+      return name + ". Everything recorded about it is below.";
+    },
+    inspectZone: "Trust zone",
+    inspectResponsible: "Answerable for",
+    inspectConnections: "Connections",
+    inspectDecides: "Authoritative for",
+    inspectRuns: "Components and where they run",
+    inspectFindings: "Findings that mention it",
+    inspectNone: "Nothing recorded",
+    inspectNoFindings: "None",
+    inspectCalls: function (other, style) {
+      return "calls " + other + " (" + style + ")";
+    },
+    inspectCalledBy: function (other, style) {
+      return "called by " + other + " (" + style + ")";
+    },
+
+    studioStressTitle: "Stress it again",
+    studioStressNote:
+      "The same run as the Reliability stage, here so that revising a " +
+      "decision and seeing what it did do not need two pages.",
+    studioStressChoose: "Which failure?",
+
+    evolutionTitle: "Evolution and sequencing",
+    evolutionNote:
+      "These are generated from the findings your architecture actually " +
+      "raised. Put them in an order, and read what the order costs.",
+    evolutionEmpty:
+      "Nothing suggested. Either the architecture has no findings to act on " +
+      "yet, or everything raised has been resolved rather than deferred.",
+    evolutionWhen: "When?",
+    evolutionUnplaced: "Not sequenced",
+    evolutionPlanTitle: "The plan as it stands",
+    evolutionWaveEmpty: "Nothing here yet.",
+
     coherenceTitle: "Architecture coherence",
     coherenceNote:
       "Deterministic, and not a mark. Each line names the choices it rests " +
@@ -1934,9 +1977,228 @@
 
   function drawStudio(holder) {
     clear(holder);
+    holder.appendChild(inspectPanel());
     holder.appendChild(coherencePanel());
     holder.appendChild(profilePanel());
+    holder.appendChild(stressPanel());
+    holder.appendChild(evolutionPanel());
     holder.appendChild(packPanel());
+  }
+
+  /* -----------------------------------------------------------------------
+     Inspect
+     -----------------------------------------------------------------------
+     One system at a time, and everything the project records about it, in
+     one place. This is the thing seven separate lenses cannot do: the
+     Runtime view knows where it runs and the Data view knows what it
+     decides, and nobody looking at either can see both.
+     --------------------------------------------------------------------- */
+
+  function inspectPanel() {
+    var node = panel(COPY.inspectTitle, COPY.inspectNote);
+    var readout = el("dl", "pathway-record");
+
+    node.appendChild(selectField(COPY.inspectChoose,
+      [{ value: "", label: COPY.choose }].concat(systemChoices()),
+      "", function (chosen) {
+        paintInspect(readout, chosen);
+        if (chosen) { ctl.announce(COPY.inspectAnnounce(systemName(chosen))); }
+      }).node);
+
+    node.appendChild(readout);
+    paintInspect(readout, "");
+    return node;
+  }
+
+  function paintInspect(node, systemId) {
+    clear(node);
+    if (!systemId) {
+      node.appendChild(el("dt", null, COPY.inspectNothing));
+      return;
+    }
+    var state = ctl.state();
+    var rows = [];
+
+    var zone = index(SCENARIO.zones)[zoneOf(systemId)];
+    rows.push([COPY.inspectZone, zone ? zone.name : COPY.notStated]);
+
+    var responsible = [];
+    var assigned = state.systems.responsibilities || {};
+    var capabilities = index(SCENARIO.capabilities);
+    var keys = Object.keys(assigned);
+    for (var k = 0; k < keys.length; k += 1) {
+      if (assigned[keys[k]] === systemId && capabilities[keys[k]]) {
+        responsible.push(capabilities[keys[k]].name);
+      }
+    }
+    rows.push([COPY.inspectResponsible,
+      responsible.join("; ") || COPY.inspectNone]);
+
+    var wires = state.integration.interfaces || [];
+    var connections = [];
+    for (var w = 0; w < wires.length; w += 1) {
+      if (wires[w].from === systemId) {
+        connections.push(COPY.inspectCalls(systemName(wires[w].to),
+          styleLabel(wires[w].style).toLowerCase()));
+      } else if (wires[w].to === systemId) {
+        connections.push(COPY.inspectCalledBy(systemName(wires[w].from),
+          styleLabel(wires[w].style).toLowerCase()));
+      }
+    }
+    rows.push([COPY.inspectConnections,
+      connections.join("; ") || COPY.inspectNone]);
+
+    var values = index(SCENARIO.values);
+    var decides = [];
+    var authorities = state.data.authorities || [];
+    for (var a = 0; a < authorities.length; a += 1) {
+      if (authorities[a].authority !== systemId) { continue; }
+      var value = values[authorities[a].valueId];
+      decides.push(value ? value.name : authorities[a].valueId);
+    }
+    rows.push([COPY.inspectDecides, decides.join("; ") || COPY.inspectNone]);
+
+    var runs = [];
+    var placements = state.runtime.placements || {};
+    var components = index(SCENARIO.components);
+    var runtimes = index(SCENARIO.runtimes);
+    var placed = Object.keys(placements);
+    for (var pl = 0; pl < placed.length; pl += 1) {
+      var component = components[placed[pl]];
+      if (!component || component.system !== systemId) { continue; }
+      runs.push(component.name + " — " +
+        (runtimes[placements[placed[pl]]]
+          ? runtimes[placements[placed[pl]]].name : COPY.notStated));
+    }
+    rows.push([COPY.inspectRuns, runs.join("; ") || COPY.inspectNone]);
+
+    var review = global.ArchitectureCoherence.review(state, ctl.pathway);
+    var mentions = [];
+    var name = systemName(systemId);
+    for (var f = 0; f < review.findings.length; f += 1) {
+      var finding = review.findings[f];
+      if (finding.severity === "good") { continue; }
+      var text = finding.because.join(" ") + " " + finding.detail;
+      if (text.indexOf(name) >= 0) { mentions.push(finding.title); }
+    }
+    rows.push([COPY.inspectFindings,
+      mentions.join("; ") || COPY.inspectNoFindings]);
+
+    for (var r = 0; r < rows.length; r += 1) {
+      node.appendChild(el("dt", null, rows[r][0]));
+      node.appendChild(el("dd", null, rows[r][1]));
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     Stress, in the Studio
+     -----------------------------------------------------------------------
+     The same derivation the Reliability stage uses, offered here so that a
+     learner revising a decision can see what it did without leaving the page
+     they are revising it on.
+     --------------------------------------------------------------------- */
+
+  function stressPanel() {
+    var node = panel(COPY.studioStressTitle, COPY.studioStressNote);
+    var result = el("div", "pathway-panel__note");
+    var chosen = SCENARIO.failureScenarios[0].id;
+
+    node.appendChild(selectField(COPY.studioStressChoose,
+      SCENARIO.failureScenarios.map(function (failure) {
+        return { value: failure.id, label: failure.name };
+      }), chosen, function (value) { chosen = value; clear(result); }).node);
+
+    var actions = el("div", "pathway-choice__actions");
+    actions.appendChild(button(COPY.runFailure, "button button--secondary",
+      function () {
+        paintStress(index(SCENARIO.failureScenarios)[chosen], result);
+        ctl.announce(COPY.runFailureDone(
+          index(SCENARIO.failureScenarios)[chosen].name));
+      }));
+    node.appendChild(actions);
+    node.appendChild(result);
+    return node;
+  }
+
+  /* -----------------------------------------------------------------------
+     Evolution
+     -----------------------------------------------------------------------
+     The change cards are GENERATED from the findings the architecture
+     actually raised. A roadmap that recommends work the architecture does
+     not need is a template rather than a plan, so an architecture with no
+     findings gets no cards and is told why.
+     --------------------------------------------------------------------- */
+
+  function evolutionPanel() {
+    var review = global.ArchitectureCoherence.review(ctl.state(), ctl.pathway);
+    var node = panel(COPY.evolutionTitle, COPY.evolutionNote);
+
+    if (!review.changes.length) {
+      node.appendChild(el("p", "pathway-panel__note", COPY.evolutionEmpty));
+      return node;
+    }
+
+    var waves = [{ value: "", label: COPY.evolutionUnplaced }].concat(
+      SCENARIO.waves.map(function (wave) {
+        return { value: wave.id, label: wave.label };
+      }));
+
+    for (var c = 0; c < review.changes.length; c += 1) {
+      node.appendChild(changeRow(review.changes[c], waves));
+    }
+
+    node.appendChild(el("h5", "pathway-panel__title", COPY.evolutionPlanTitle));
+    node.appendChild(wavesList());
+    return node;
+  }
+
+  function changeRow(change, waves) {
+    var row = el("div", "pathway-choice");
+    row.appendChild(el("p", "pathway-choice__label", change.label));
+    if (change.note) {
+      row.appendChild(el("p", "pathway-choice__source", change.note));
+    }
+    row.appendChild(selectField(COPY.evolutionWhen, waves,
+      (ctl.state().evolution.waves || {})[change.id] || "",
+      function (value) {
+        ctl.update(function (project) {
+          if (value) { project.evolution.waves[change.id] = value; }
+          else { delete project.evolution.waves[change.id]; }
+        }, "wave");
+        var holder = ctl.hook("studio");
+        if (holder) { drawStudio(holder); }
+        ctl.announce(change.label + ": " + (value
+          ? index(SCENARIO.waves)[value].label : COPY.evolutionUnplaced));
+      }).node);
+    return row;
+  }
+
+  function wavesList() {
+    var placements = ctl.state().evolution.waves || {};
+    var changes = index(SCENARIO.changeTemplates);
+    var list = el("ul", "pathway-waves");
+    var placed = Object.keys(placements);
+
+    for (var w = 0; w < SCENARIO.waves.length; w += 1) {
+      var wave = SCENARIO.waves[w];
+      var card = el("li", "pathway-wave");
+      card.appendChild(el("h6", "pathway-wave__title", wave.label));
+      card.appendChild(el("p", "pathway-wave__note", wave.note));
+      var inner = el("ul", "pathway-wave__list");
+      var any = false;
+      for (var p = 0; p < placed.length; p += 1) {
+        if (placements[placed[p]] !== wave.id) { continue; }
+        any = true;
+        inner.appendChild(el("li", null,
+          changes[placed[p]] ? changes[placed[p]].label : placed[p]));
+      }
+      if (!any) {
+        inner.appendChild(el("li", null, COPY.evolutionWaveEmpty));
+      }
+      card.appendChild(inner);
+      list.appendChild(card);
+    }
+    return list;
   }
 
   function coherencePanel() {
