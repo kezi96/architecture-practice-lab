@@ -1,0 +1,44 @@
+{
+  "id": "which-facts-change-the-design",
+  "title": "Which facts change the design?",
+  "domain": "discovery",
+  "slug": "which-facts-change-the-design",
+  "summary": "A fortnight of discovery has produced nine true, well-sourced facts, and three decisions are still open. Predict how many of the nine will matter, hold each one against the three decisions, and export a triage that says which facts moved something, which moved two things at once, and which moved nothing.",
+  "learningObjectives": [
+    "Hold a new fact against the decisions that are actually open, rather than against the systems it mentions.",
+    "Say that a true, well-sourced and interesting fact changes nothing you would do.",
+    "Recognise a fact that bears on two decisions at once, and what that says about the two decisions.",
+    "Distinguish a constraint on delivery from a constraint on design, and file each where it belongs."
+  ],
+  "topics": [
+    "discovery",
+    "problem framing",
+    "evidence",
+    "constraints",
+    "requirements",
+    "triage"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "classification",
+    "explanatory-feedback",
+    "progressive-evidence",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 22,
+  "difficulty": "Intermediate",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A discovery triage note",
+    "description": "Markdown: each fact, which open decision the learner placed it against, and any second decision the activity also accepts, followed by what each kind of placement then needs. Built from the learner's own placements, and it records that a fact moving nothing today may move a decision that is not open yet."
+  },
+  "modelNotes": "Meridian Health is fictional and every fact, source and figure in it is invented. The model is deliberately small: three open decisions, nine facts, and a fourth control meaning none of them. Nothing is scored. A placement that is not among the declared ones produces an explanation of what that placement gives up rather than a mark, and the learner continues either way. Three of the nine facts are declared as moving no open decision, which is the activity's argument rather than an accident of the case: an activity where every fact mattered would teach that discovery is collection. One fact is declared as moving two decisions, and one — the board's stated preference — accepts a second placement for an opposite reason, because a strict reading that a preference is not evidence is defensible and has a cost. What the activity does NOT model is the decisions themselves: the learner never chooses hosting, a record access method or an availability behaviour, because making those choices belongs to other domains and would need evidence this case does not carry. The nine facts arrive one at a time and already written down, which is not what discovery is like; the isolation is a teaching device and is stated as one on the page.",
+  "accessibilityNotes": "The three open decisions are rendered as a description list on the page from before the gate and are never removed, so the comparison the activity asks for never has half of itself off-screen. Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per decision with its meaning as an associated hint. Opening the board moves focus to its heading; advancing moves focus to the fact itself, so a keyboard user reads what changed where it landed. The polite live region carries the consequence cue on every placement. The chosen decision is marked with aria-pressed and a filled control, and the board beside it says the same in words, so nothing depends on the mark or on colour. The board is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout rather than appearing on completion.",
+  "scenario": {
+    "type": "pattern-fit"
+  },
+  "readmeTopic": "Triaging discovery findings against the decisions that are actually open"
+}

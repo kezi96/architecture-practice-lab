@@ -1,0 +1,45 @@
+{
+  "id": "who-owns-the-work",
+  "title": "Who owns the work?",
+  "domain": "systems",
+  "slug": "who-owns-the-work",
+  "estate": "retail-reference",
+  "summary": "Six pieces of work in the Contoso Retail estate, each with three or four systems taking part in it. Predict how far responsibility is spread, choose which system should be answerable for each, and see what stops without it — including the piece of work owned by a system that stores nothing at all.",
+  "learningObjectives": [
+    "Tell taking part in a piece of work from being answerable for it.",
+    "Name the one system that decides when several systems disagree about the same work.",
+    "Say what stops when the answerable system is unavailable, and what carries on regardless.",
+    "Recognise that a system owning no data at all can still be answerable for work."
+  ],
+  "topics": [
+    "systems",
+    "responsibility",
+    "ownership",
+    "dependencies",
+    "estate",
+    "blast radius"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "classification",
+    "explanatory-feedback",
+    "learning-to-practice",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 20,
+  "difficulty": "Intermediate",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A responsibility map",
+    "description": "Markdown: each piece of work, the system the learner made answerable, the other systems that take part, and what stops when the answerable one is unavailable. Built from the learner's own assignments rather than from the estate's, and it says that every ownership statement in it is a fact about this fictional estate."
+  },
+  "modelNotes": "Contoso Retail is fictional, and every statement about which system does what is a fact about that estate rather than a property of any product category — the activity says so wherever it makes an ownership claim, and again in its limits panel. Nothing is scored. Choosing a system other than the one the estate settled on produces the estate's answer as a fact plus what the learner's choice would cost, in those words, because moving a responsibility is a decision rather than a mistake. What stops when the answerable system is unavailable is shown whichever system was chosen, because it is a property of the work and not a reward for agreement. Only systems that take part in a piece of work are offered as candidates: a system playing no part cannot be answerable for work it does not do, and offering it would be offering an answer with no meaning. The model is deliberately coarse. It says nothing about how the systems exchange anything, nothing about which system holds the true value of a field, and nothing about timeouts, retries or queues; those are Integration, Data and Reliability respectively. Six pieces of work is not an estate, and the genuinely awkward cases — work two teams both claim, and work nobody does — are absent because a fixed candidate list cannot represent them.",
+  "accessibilityNotes": "What each system does towards the work is a description list beside the choice, so the comparison never has half of itself off-screen, and a system that plays no part says so in words with the italic as a second signal rather than the only one. Native controls: radios in a fieldset with a legend for the prediction, and a button per candidate system with its category as an associated hint. Opening the estate moves focus to the workspace heading; advancing moves focus to the piece of work itself. The polite live region carries the assignment on every choice. The chosen system is marked with aria-pressed and a filled control, and the map beside it says the same in words, so nothing depends on the mark or on colour. The map is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout rather than appearing on completion.",
+  "scenario": {
+    "type": "attribute-authority"
+  },
+  "readmeTopic": "Telling taking part in work from being answerable for it"
+}

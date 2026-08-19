@@ -1,0 +1,44 @@
+{
+  "id": "fact-assumption-decision-question",
+  "title": "Fact, assumption, decision, or question?",
+  "domain": "decisions",
+  "slug": "fact-assumption-decision-question",
+  "summary": "One page of handover notes from an architect who has left, six sentences written with identical confidence, and four kinds of statement inside them. Predict how much of it is established, sort each statement, read what that filing would commit you to, and export a sorted reading you can hand back.",
+  "learningObjectives": [
+    "Tell an established fact from something being taken on trust, using where you would look rather than how confident the sentence sounds.",
+    "Recognise a decision that has already been made in passing and never recorded as one.",
+    "Find the open question inside a sentence that reads as settled, and say what its answer would change.",
+    "State what it costs when a statement is filed as the wrong kind, in each direction."
+  ],
+  "topics": [
+    "decision records",
+    "assumptions",
+    "evidence",
+    "problem framing",
+    "requirements",
+    "handover"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "classification",
+    "explanatory-feedback",
+    "progressive-evidence",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 18,
+  "difficulty": "Foundational",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A sorted reading of a handover note",
+    "description": "Markdown: each statement, how the learner filed it, and any second reading the activity also accepts, followed by what each kind of statement then needs. Built from the learner's own filings, not from an answer key, and it says on its face that two of the six statements have more than one defensible reading."
+  },
+  "modelNotes": "Northmoor Mutual is fictional and every statement in the notes is invented. There is no scoring, no weighting and no hidden model of sorting quality: a filing that is not among the declared readings produces an explanation of what that filing would cost, and the learner moves on either way. Two of the six statements declare more than one defensible reading, which is a deliberate teaching decision rather than a limitation of the model — statements written in a hurry are regularly two things at once, and marking one reading correct would teach that the four categories are cleaner than they are. The consequence text for a filing that does not fit is written per statement and per category rather than generated, so it says what THAT filing would cost rather than repeating a general warning. The categories themselves are a simplification: real notes also contain constraints, opinions, and statements that are simply wrong, and this activity deliberately does not offer those, because four categories is the most a Foundational activity can teach in one sitting. The prediction at the start is kept and quoted into the artefact without being marked, because all three answers are reasonable in front of a page nobody has read.",
+  "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per category with its meaning as an associated hint. Opening the workspace moves focus to its heading, and advancing to the next statement moves focus to the statement itself, so a keyboard user reads what changed where it landed rather than hunting for it. The polite live region carries the consequence cue on every filing, which is the one thing that is not already visible where the learner is looking. The chosen category is marked with aria-pressed and a filled control, and the running sorted list beside it says the same thing in words, so nothing depends on the mark or on colour. The feedback box's tone rule is reinforcement only; every box also states its cue in text. The sorted list is never hidden at any width. Layout is usable at 320px with no horizontal page scrolling, and the artefact block is present throughout rather than appearing on completion.",
+  "scenario": {
+    "type": "pattern-fit"
+  },
+  "readmeTopic": "Telling four kinds of statement apart before designing from any of them"
+}

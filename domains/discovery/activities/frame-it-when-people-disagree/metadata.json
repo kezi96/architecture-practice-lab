@@ -1,0 +1,45 @@
+{
+  "id": "frame-it-when-people-disagree",
+  "title": "Frame it when people disagree",
+  "domain": "discovery",
+  "slug": "frame-it-when-people-disagree",
+  "summary": "A housing association's business case says one thing; the three people who signed it mean three different things. Say whose description you would design from, ask what you think is worth asking, watch the frame and the three positions fill in with evidence that cuts both ways, then choose which framing you would put on the wall and see what it leaves unserved.",
+  "learningObjectives": [
+    "Separate several problems hiding inside one agreed request, without deciding which of them is the real one.",
+    "Test a stated position against evidence, and report what complicates it as readily as what supports it.",
+    "Find the question underneath a disagreement that has to be answered before either side's problem can be worked on.",
+    "Write a frame that names a disagreement rather than smoothing it, and say what the chosen framing leaves unserved."
+  ],
+  "topics": [
+    "discovery",
+    "problem framing",
+    "stakeholder analysis",
+    "evidence",
+    "conflicting requirements",
+    "data ownership"
+  ],
+  "interactionTypes": [
+    "prediction-reveal",
+    "progressive-evidence",
+    "branching-reasoning",
+    "explanatory-feedback",
+    "learning-to-practice",
+    "artefact-export"
+  ],
+  "estimatedMinutes": 30,
+  "difficulty": "Advanced",
+  "sequence": 1,
+  "status": "draft",
+  "version": "1.0.0",
+  "lastUpdated": "2026-08-19",
+  "artefact": {
+    "name": "A problem frame for a contested request",
+    "description": "Markdown: the frame the learner established, each of the three positions with the evidence found for and against it, the framing they would take into the room, and the positions that framing leaves unserved. Built from the learner's own questioning, so two learners who asked different questions export different documents."
+  },
+  "modelNotes": "Ashcombe Trust is fictional and every figure in it — nine thousand homes, four minutes, one tenant in fourteen, two hundred and forty staff — is invented and internally consistent rather than measured. The state model is small and derived: twelve questions, each revealing one fact, with a question becoming available when the facts it names are known; the frame is rebuilt from the set of known facts on every render rather than advanced by a counter, so two different lines of questioning produce two different frames and the same set of answers always produces the same frame. Two of the twelve questions reveal facts that drive nothing, which is deliberate and is what the checker's context-fact exemption exists for. Nothing is scored. No position is marked right: evidence appears under a position labelled as supporting, complicating or opposing it, and every position collects some of each. The closing task offers three framings and marks none of them; each reports what it would do in the room and which positions it leaves unserved, and the one that leaves nobody unserved is also described as the hardest to say. Two simplifications are worth stating. Every question has a straight answer and nobody contradicts themselves between answers, which is not what discovery is like and is the largest simplification here. And the three positions are held by exactly three people, where a real disagreement has factions and absentees.",
+  "accessibilityNotes": "Unavailable questions are rendered as plain text with a written reason rather than as disabled buttons, so nothing looks pressable that is not. Asking a question moves focus to the answer that appeared, which carries tabindex=\"-1\" for the purpose, and the polite live region is reserved for the consequence — which frame row moved, or that nothing did — so progressive evidence does not produce a paragraph of speech on every press. The three positions are a grid of cards, each naming its bearing in words before any colour: the rule beside a piece of evidence repeats what the label already said, and in forced-colours mode the rules collapse to one system colour with nothing lost. The frame is a description list, labelled in words. The framing task uses radios in a fieldset with a legend, and its consequence is announced. Reset clears the prediction, every question, the frame, the positions, the framing and the debrief. Layout is usable at 320px with no horizontal page scrolling.",
+  "scenario": {
+    "type": "question-evidence"
+  },
+  "readmeTopic": "Framing a request that three people understood three different ways"
+}

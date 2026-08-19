@@ -37,7 +37,7 @@
   },
   "counts": {
     "domains": 9,
-    "activities": 19,
+    "activities": 23,
     "published": 1
   },
   "domains": [
@@ -54,6 +54,53 @@
       "status": "active",
       "publishedCount": 1,
       "activities": [
+        {
+          "id": "frame-it-when-people-disagree",
+          "title": "Frame it when people disagree",
+          "domain": "discovery",
+          "slug": "frame-it-when-people-disagree",
+          "summary": "A housing association's business case says one thing; the three people who signed it mean three different things. Say whose description you would design from, ask what you think is worth asking, watch the frame and the three positions fill in with evidence that cuts both ways, then choose which framing you would put on the wall and see what it leaves unserved.",
+          "learningObjectives": [
+            "Separate several problems hiding inside one agreed request, without deciding which of them is the real one.",
+            "Test a stated position against evidence, and report what complicates it as readily as what supports it.",
+            "Find the question underneath a disagreement that has to be answered before either side's problem can be worked on.",
+            "Write a frame that names a disagreement rather than smoothing it, and say what the chosen framing leaves unserved."
+          ],
+          "topics": [
+            "discovery",
+            "problem framing",
+            "stakeholder analysis",
+            "evidence",
+            "conflicting requirements",
+            "data ownership"
+          ],
+          "interactionTypes": [
+            "prediction-reveal",
+            "progressive-evidence",
+            "branching-reasoning",
+            "explanatory-feedback",
+            "learning-to-practice",
+            "artefact-export"
+          ],
+          "estimatedMinutes": 30,
+          "difficulty": "Advanced",
+          "sequence": 1,
+          "status": "draft",
+          "version": "1.0.0",
+          "lastUpdated": "2026-08-19",
+          "artefact": {
+            "name": "A problem frame for a contested request",
+            "description": "Markdown: the frame the learner established, each of the three positions with the evidence found for and against it, the framing they would take into the room, and the positions that framing leaves unserved. Built from the learner's own questioning, so two learners who asked different questions export different documents."
+          },
+          "modelNotes": "Ashcombe Trust is fictional and every figure in it — nine thousand homes, four minutes, one tenant in fourteen, two hundred and forty staff — is invented and internally consistent rather than measured. The state model is small and derived: twelve questions, each revealing one fact, with a question becoming available when the facts it names are known; the frame is rebuilt from the set of known facts on every render rather than advanced by a counter, so two different lines of questioning produce two different frames and the same set of answers always produces the same frame. Two of the twelve questions reveal facts that drive nothing, which is deliberate and is what the checker's context-fact exemption exists for. Nothing is scored. No position is marked right: evidence appears under a position labelled as supporting, complicating or opposing it, and every position collects some of each. The closing task offers three framings and marks none of them; each reports what it would do in the room and which positions it leaves unserved, and the one that leaves nobody unserved is also described as the hardest to say. Two simplifications are worth stating. Every question has a straight answer and nobody contradicts themselves between answers, which is not what discovery is like and is the largest simplification here. And the three positions are held by exactly three people, where a real disagreement has factions and absentees.",
+          "accessibilityNotes": "Unavailable questions are rendered as plain text with a written reason rather than as disabled buttons, so nothing looks pressable that is not. Asking a question moves focus to the answer that appeared, which carries tabindex=\"-1\" for the purpose, and the polite live region is reserved for the consequence — which frame row moved, or that nothing did — so progressive evidence does not produce a paragraph of speech on every press. The three positions are a grid of cards, each naming its bearing in words before any colour: the rule beside a piece of evidence repeats what the label already said, and in forced-colours mode the rules collapse to one system colour with nothing lost. The frame is a description list, labelled in words. The framing task uses radios in a fieldset with a legend, and its consequence is announced. Reset clears the prediction, every question, the frame, the positions, the framing and the debrief. Layout is usable at 320px with no horizontal page scrolling.",
+          "scenario": {
+            "type": "question-evidence"
+          },
+          "readmeTopic": "Framing a request that three people understood three different ways",
+          "path": "domains/discovery/activities/frame-it-when-people-disagree/index.html",
+          "standalone": "domains/discovery/activities/frame-it-when-people-disagree/standalone.html"
+        },
         {
           "id": "what-are-we-actually-solving",
           "title": "What are we actually solving?",
@@ -102,6 +149,52 @@
           "readmeTopic": "Interrogating a request before accepting the solution inside it",
           "path": "domains/discovery/activities/what-are-we-actually-solving/index.html",
           "standalone": "domains/discovery/activities/what-are-we-actually-solving/standalone.html"
+        },
+        {
+          "id": "which-facts-change-the-design",
+          "title": "Which facts change the design?",
+          "domain": "discovery",
+          "slug": "which-facts-change-the-design",
+          "summary": "A fortnight of discovery has produced nine true, well-sourced facts, and three decisions are still open. Predict how many of the nine will matter, hold each one against the three decisions, and export a triage that says which facts moved something, which moved two things at once, and which moved nothing.",
+          "learningObjectives": [
+            "Hold a new fact against the decisions that are actually open, rather than against the systems it mentions.",
+            "Say that a true, well-sourced and interesting fact changes nothing you would do.",
+            "Recognise a fact that bears on two decisions at once, and what that says about the two decisions.",
+            "Distinguish a constraint on delivery from a constraint on design, and file each where it belongs."
+          ],
+          "topics": [
+            "discovery",
+            "problem framing",
+            "evidence",
+            "constraints",
+            "requirements",
+            "triage"
+          ],
+          "interactionTypes": [
+            "prediction-reveal",
+            "classification",
+            "explanatory-feedback",
+            "progressive-evidence",
+            "artefact-export"
+          ],
+          "estimatedMinutes": 22,
+          "difficulty": "Intermediate",
+          "sequence": 1,
+          "status": "draft",
+          "version": "1.0.0",
+          "lastUpdated": "2026-08-19",
+          "artefact": {
+            "name": "A discovery triage note",
+            "description": "Markdown: each fact, which open decision the learner placed it against, and any second decision the activity also accepts, followed by what each kind of placement then needs. Built from the learner's own placements, and it records that a fact moving nothing today may move a decision that is not open yet."
+          },
+          "modelNotes": "Meridian Health is fictional and every fact, source and figure in it is invented. The model is deliberately small: three open decisions, nine facts, and a fourth control meaning none of them. Nothing is scored. A placement that is not among the declared ones produces an explanation of what that placement gives up rather than a mark, and the learner continues either way. Three of the nine facts are declared as moving no open decision, which is the activity's argument rather than an accident of the case: an activity where every fact mattered would teach that discovery is collection. One fact is declared as moving two decisions, and one — the board's stated preference — accepts a second placement for an opposite reason, because a strict reading that a preference is not evidence is defensible and has a cost. What the activity does NOT model is the decisions themselves: the learner never chooses hosting, a record access method or an availability behaviour, because making those choices belongs to other domains and would need evidence this case does not carry. The nine facts arrive one at a time and already written down, which is not what discovery is like; the isolation is a teaching device and is stated as one on the page.",
+          "accessibilityNotes": "The three open decisions are rendered as a description list on the page from before the gate and are never removed, so the comparison the activity asks for never has half of itself off-screen. Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per decision with its meaning as an associated hint. Opening the board moves focus to its heading; advancing moves focus to the fact itself, so a keyboard user reads what changed where it landed. The polite live region carries the consequence cue on every placement. The chosen decision is marked with aria-pressed and a filled control, and the board beside it says the same in words, so nothing depends on the mark or on colour. The board is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout rather than appearing on completion.",
+          "scenario": {
+            "type": "pattern-fit"
+          },
+          "readmeTopic": "Triaging discovery findings against the decisions that are actually open",
+          "path": "domains/discovery/activities/which-facts-change-the-design/index.html",
+          "standalone": "domains/discovery/activities/which-facts-change-the-design/standalone.html"
         }
       ]
     },
@@ -168,6 +261,52 @@
           },
           "path": "domains/decisions/activities/draw-what-you-found/index.html",
           "standalone": "domains/decisions/activities/draw-what-you-found/standalone.html"
+        },
+        {
+          "id": "fact-assumption-decision-question",
+          "title": "Fact, assumption, decision, or question?",
+          "domain": "decisions",
+          "slug": "fact-assumption-decision-question",
+          "summary": "One page of handover notes from an architect who has left, six sentences written with identical confidence, and four kinds of statement inside them. Predict how much of it is established, sort each statement, read what that filing would commit you to, and export a sorted reading you can hand back.",
+          "learningObjectives": [
+            "Tell an established fact from something being taken on trust, using where you would look rather than how confident the sentence sounds.",
+            "Recognise a decision that has already been made in passing and never recorded as one.",
+            "Find the open question inside a sentence that reads as settled, and say what its answer would change.",
+            "State what it costs when a statement is filed as the wrong kind, in each direction."
+          ],
+          "topics": [
+            "decision records",
+            "assumptions",
+            "evidence",
+            "problem framing",
+            "requirements",
+            "handover"
+          ],
+          "interactionTypes": [
+            "prediction-reveal",
+            "classification",
+            "explanatory-feedback",
+            "progressive-evidence",
+            "artefact-export"
+          ],
+          "estimatedMinutes": 18,
+          "difficulty": "Foundational",
+          "sequence": 1,
+          "status": "draft",
+          "version": "1.0.0",
+          "lastUpdated": "2026-08-19",
+          "artefact": {
+            "name": "A sorted reading of a handover note",
+            "description": "Markdown: each statement, how the learner filed it, and any second reading the activity also accepts, followed by what each kind of statement then needs. Built from the learner's own filings, not from an answer key, and it says on its face that two of the six statements have more than one defensible reading."
+          },
+          "modelNotes": "Northmoor Mutual is fictional and every statement in the notes is invented. There is no scoring, no weighting and no hidden model of sorting quality: a filing that is not among the declared readings produces an explanation of what that filing would cost, and the learner moves on either way. Two of the six statements declare more than one defensible reading, which is a deliberate teaching decision rather than a limitation of the model — statements written in a hurry are regularly two things at once, and marking one reading correct would teach that the four categories are cleaner than they are. The consequence text for a filing that does not fit is written per statement and per category rather than generated, so it says what THAT filing would cost rather than repeating a general warning. The categories themselves are a simplification: real notes also contain constraints, opinions, and statements that are simply wrong, and this activity deliberately does not offer those, because four categories is the most a Foundational activity can teach in one sitting. The prediction at the start is kept and quoted into the artefact without being marked, because all three answers are reasonable in front of a page nobody has read.",
+          "accessibilityNotes": "Native controls throughout: radios in a fieldset with a legend for the prediction, and a button per category with its meaning as an associated hint. Opening the workspace moves focus to its heading, and advancing to the next statement moves focus to the statement itself, so a keyboard user reads what changed where it landed rather than hunting for it. The polite live region carries the consequence cue on every filing, which is the one thing that is not already visible where the learner is looking. The chosen category is marked with aria-pressed and a filled control, and the running sorted list beside it says the same thing in words, so nothing depends on the mark or on colour. The feedback box's tone rule is reinforcement only; every box also states its cue in text. The sorted list is never hidden at any width. Layout is usable at 320px with no horizontal page scrolling, and the artefact block is present throughout rather than appearing on completion.",
+          "scenario": {
+            "type": "pattern-fit"
+          },
+          "readmeTopic": "Telling four kinds of statement apart before designing from any of them",
+          "path": "domains/decisions/activities/fact-assumption-decision-question/index.html",
+          "standalone": "domains/decisions/activities/fact-assumption-decision-question/standalone.html"
         }
       ]
     },
@@ -225,6 +364,53 @@
           },
           "path": "domains/systems/activities/follow-one-order/index.html",
           "standalone": "domains/systems/activities/follow-one-order/standalone.html"
+        },
+        {
+          "id": "who-owns-the-work",
+          "title": "Who owns the work?",
+          "domain": "systems",
+          "slug": "who-owns-the-work",
+          "estate": "retail-reference",
+          "summary": "Six pieces of work in the Contoso Retail estate, each with three or four systems taking part in it. Predict how far responsibility is spread, choose which system should be answerable for each, and see what stops without it — including the piece of work owned by a system that stores nothing at all.",
+          "learningObjectives": [
+            "Tell taking part in a piece of work from being answerable for it.",
+            "Name the one system that decides when several systems disagree about the same work.",
+            "Say what stops when the answerable system is unavailable, and what carries on regardless.",
+            "Recognise that a system owning no data at all can still be answerable for work."
+          ],
+          "topics": [
+            "systems",
+            "responsibility",
+            "ownership",
+            "dependencies",
+            "estate",
+            "blast radius"
+          ],
+          "interactionTypes": [
+            "prediction-reveal",
+            "classification",
+            "explanatory-feedback",
+            "learning-to-practice",
+            "artefact-export"
+          ],
+          "estimatedMinutes": 20,
+          "difficulty": "Intermediate",
+          "sequence": 1,
+          "status": "draft",
+          "version": "1.0.0",
+          "lastUpdated": "2026-08-19",
+          "artefact": {
+            "name": "A responsibility map",
+            "description": "Markdown: each piece of work, the system the learner made answerable, the other systems that take part, and what stops when the answerable one is unavailable. Built from the learner's own assignments rather than from the estate's, and it says that every ownership statement in it is a fact about this fictional estate."
+          },
+          "modelNotes": "Contoso Retail is fictional, and every statement about which system does what is a fact about that estate rather than a property of any product category — the activity says so wherever it makes an ownership claim, and again in its limits panel. Nothing is scored. Choosing a system other than the one the estate settled on produces the estate's answer as a fact plus what the learner's choice would cost, in those words, because moving a responsibility is a decision rather than a mistake. What stops when the answerable system is unavailable is shown whichever system was chosen, because it is a property of the work and not a reward for agreement. Only systems that take part in a piece of work are offered as candidates: a system playing no part cannot be answerable for work it does not do, and offering it would be offering an answer with no meaning. The model is deliberately coarse. It says nothing about how the systems exchange anything, nothing about which system holds the true value of a field, and nothing about timeouts, retries or queues; those are Integration, Data and Reliability respectively. Six pieces of work is not an estate, and the genuinely awkward cases — work two teams both claim, and work nobody does — are absent because a fixed candidate list cannot represent them.",
+          "accessibilityNotes": "What each system does towards the work is a description list beside the choice, so the comparison never has half of itself off-screen, and a system that plays no part says so in words with the italic as a second signal rather than the only one. Native controls: radios in a fieldset with a legend for the prediction, and a button per candidate system with its category as an associated hint. Opening the estate moves focus to the workspace heading; advancing moves focus to the piece of work itself. The polite live region carries the assignment on every choice. The chosen system is marked with aria-pressed and a filled control, and the map beside it says the same in words, so nothing depends on the mark or on colour. The map is never hidden at any width. Usable at 320px and at 400% zoom with no horizontal page scrolling; the artefact block is present throughout rather than appearing on completion.",
+          "scenario": {
+            "type": "attribute-authority"
+          },
+          "readmeTopic": "Telling taking part in work from being answerable for it",
+          "path": "domains/systems/activities/who-owns-the-work/index.html",
+          "standalone": "domains/systems/activities/who-owns-the-work/standalone.html"
         }
       ]
     },

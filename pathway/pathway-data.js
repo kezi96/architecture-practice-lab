@@ -77,6 +77,28 @@ var APL_PATHWAY = {
           "artefact": "A discovery and problem-framing note",
           "status": "published",
           "href": "../domains/discovery/activities/what-are-we-actually-solving/index.html"
+        },
+        {
+          "slug": "which-facts-change-the-design",
+          "domain": "discovery",
+          "title": "Which facts change the design?",
+          "summary": "A fortnight of discovery has produced nine true, well-sourced facts, and three decisions are still open. Predict how many of the nine will matter, hold each one against the three decisions, and export a triage that says which facts moved something, which moved two things at once, and which moved nothing.",
+          "difficulty": "Intermediate",
+          "minutes": 22,
+          "artefact": "A discovery triage note",
+          "status": "draft",
+          "href": "../domains/discovery/activities/which-facts-change-the-design/index.html"
+        },
+        {
+          "slug": "frame-it-when-people-disagree",
+          "domain": "discovery",
+          "title": "Frame it when people disagree",
+          "summary": "A housing association's business case says one thing; the three people who signed it mean three different things. Say whose description you would design from, ask what you think is worth asking, watch the frame and the three positions fill in with evidence that cuts both ways, then choose which framing you would put on the wall and see what it leaves unserved.",
+          "difficulty": "Advanced",
+          "minutes": 30,
+          "artefact": "A problem frame for a contested request",
+          "status": "draft",
+          "href": "../domains/discovery/activities/frame-it-when-people-disagree/index.html"
         }
       ]
     },
@@ -94,6 +116,17 @@ var APL_PATHWAY = {
       "shortName": "Decisions",
       "practiceQuestion": "What would you have to believe for the other option to be right?",
       "labs": [
+        {
+          "slug": "fact-assumption-decision-question",
+          "domain": "decisions",
+          "title": "Fact, assumption, decision, or question?",
+          "summary": "One page of handover notes from an architect who has left, six sentences written with identical confidence, and four kinds of statement inside them. Predict how much of it is established, sort each statement, read what that filing would commit you to, and export a sorted reading you can hand back.",
+          "difficulty": "Foundational",
+          "minutes": 18,
+          "artefact": "A sorted reading of a handover note",
+          "status": "draft",
+          "href": "../domains/decisions/activities/fact-assumption-decision-question/index.html"
+        },
         {
           "slug": "draw-what-you-found",
           "domain": "decisions",
@@ -131,6 +164,17 @@ var APL_PATHWAY = {
           "artefact": "A short technical trace note",
           "status": "draft",
           "href": "../domains/systems/activities/follow-one-order/index.html"
+        },
+        {
+          "slug": "who-owns-the-work",
+          "domain": "systems",
+          "title": "Who owns the work?",
+          "summary": "Six pieces of work in the Contoso Retail estate, each with three or four systems taking part in it. Predict how far responsibility is spread, choose which system should be answerable for each, and see what stops without it — including the piece of work owned by a system that stores nothing at all.",
+          "difficulty": "Intermediate",
+          "minutes": 20,
+          "artefact": "A responsibility map",
+          "status": "draft",
+          "href": "../domains/systems/activities/who-owns-the-work/index.html"
         }
       ]
     },

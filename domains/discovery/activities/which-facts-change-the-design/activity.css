@@ -1,0 +1,135 @@
+/* =========================================================================
+   Which facts change the design? — activity-specific styling
+   -------------------------------------------------------------------------
+   Only what this activity needs. The shell frame, the feedback box, the
+   prediction gate, the artefact block and the choice controls all come from
+   components/activity-shell.css and components/activity-kit.css.
+
+   No raw colours, and no id selectors: every id in an activity is renamed at
+   attach time so the same activity can appear twice on one page, and
+   scripts/build-standalone.py refuses to export a stylesheet containing one.
+   ========================================================================= */
+
+/* The objectives box: what the learner will be able to do, said once before
+   they agree to spend twenty minutes on it. */
+.apl-activity .objectives,
+.objectives {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-md);
+  background: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+
+.objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+
+.objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+.objectives__list {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+/* The three open decisions, on the page throughout. Recessed rather than
+   raised: it is a reference the learner reads across at, not the thing they
+   are working on. */
+.open-decisions {
+  margin-top: var(--space-5);
+  background: var(--colour-surface);
+}
+
+.open-decisions__list {
+  margin: 0;
+}
+
+.open-decisions__list dt {
+  font-weight: 600;
+  margin-top: var(--space-3);
+}
+
+.open-decisions__list dd {
+  margin: 0;
+  color: var(--colour-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The fact under examination. Larger than body text because it is the thing
+   being read, not the thing being read about. */
+.activity__title[data-hook="statement"] {
+  font-size: var(--text-xl);
+  max-width: var(--measure);
+}
+
+.activity__title[data-hook="statement"]:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 4px;
+}
+
+/* The four filing controls, stacked so the category and its one-line meaning
+   read as a pair rather than as a row of buttons with captions. */
+.control--choice__outcome {
+  margin-bottom: var(--space-3);
+}
+
+.control--choice__outcome .control__hint {
+  margin: var(--space-1) 0 0;
+}
+
+.control--choice__outcome .button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* The running record. Never hidden at any width: it is what a screen-reader
+   user reads instead of glancing back up the page, and it is what the
+   artefact is built from. */
+.activity__readout[data-hook="sorted"] dt {
+  font-weight: 600;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.activity__readout[data-hook="sorted"] dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+
+/* The artefact is present from the start and quiet until the sorting is
+   done. Nobody should be weighing up Markdown while they are still working
+   out what an assumption is. */
+.artefact[data-phase="pending"] {
+  opacity: 0.75;
+}
+
+.artefact[data-phase="pending"]:hover,
+.artefact[data-phase="pending"]:focus-within {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artefact {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .objectives {
+    border-left-color: Highlight;
+  }
+
+  .artefact[data-phase="pending"] {
+    opacity: 1;
+  }
+}

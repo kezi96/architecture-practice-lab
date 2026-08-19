@@ -1,0 +1,4330 @@
+<!-- Frame it when people disagree
+     From Architecture Practice Lab - https://github.com/kezi96/architecture-practice-lab
+     Self-contained: no stylesheets, scripts, fonts, images or network requests.
+     Styles are scoped to .apl-activity and do not affect the page around them.
+     Nothing is saved, sent or tracked. MIT licensed; please keep this notice.
+     Paste anywhere that accepts HTML, or save as a .html file and open it. -->
+<div class="apl-activity">
+<style>
+/* Defensive baseline. See scripts/build-standalone.py for why this
+   is `revert` rather than an enumerated reset, and how the specificity ladder
+   keeps the activity's own styling on top of it. */
+.apl-activity *:not(svg *) {
+  all: revert;
+}
+.apl-activity, .apl-activity *, .apl-activity *::before, .apl-activity *::after {
+  box-sizing: border-box;
+}
+.apl-activity {
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  text-transform: none;
+  text-indent: 0;
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  white-space: normal;
+  visibility: visible;
+  float: none;
+  max-width: none;
+}
+.apl-activity svg { max-width: 100%; }
+.apl-activity img { max-width: 100%; height: auto; }
+.apl-activity [hidden] { display: none !important; }
+
+/* Host resistance: the colours the stylesheets leave to
+   inheritance, stated explicitly. See scripts/build-standalone.py. */
+.apl-activity.apl-activity.apl-activity :where(
+  table, thead, tbody, tfoot, tr, th, td, caption, colgroup, col,
+  p, ul, ol, li, dl, dt, dd, blockquote, figure, figcaption,
+  h1, h2, h3, h4, h5, h6, span, strong, b, em, i, small, sub, sup,
+  div, section, article, aside, header, footer, main, form, fieldset,
+  legend, label, output, details, summary, abbr, cite, q, time, mark
+) {
+  color: inherit;
+}
+.apl-activity.apl-activity.apl-activity :where(
+  table, thead, tbody, tfoot, tr, th, td, caption,
+  p, ul, ol, li, dl, dt, dd, figure, figcaption, legend, label, output,
+  h1, h2, h3, h4, h5, h6, div, section, article, aside, header, footer, main
+) {
+  background-color: transparent;
+}
+/* Form controls are coloured by class rules throughout this product, which
+   outrank this; the fallback matters only for a control no rule reaches. */
+.apl-activity.apl-activity.apl-activity :where(button, input, select, textarea) {
+  color: inherit;
+}
+
+/* assets/css/tokens.css */
+.apl-activity.apl-activity.apl-activity {
+  color-scheme: light dark;
+  --colour-page: #F7F3EC;
+  --colour-surface: #F1EBE1;
+  --colour-surface-raised: #FFFDFC;
+  --colour-text: #292522;
+  --colour-text-muted: #574E45;
+  --colour-accent: #AF562C;
+  --colour-accent-hover: #8E4523;
+  --colour-accent-soft: #F6E7DE;
+  --colour-accent-warm: #C9683A;
+  --colour-on-accent: #FFFFFF;
+  --colour-amber: #E3A15F;
+  --colour-on-amber: #292522;
+  --colour-border: #DDD3C8;
+  --colour-border-strong: #998B7A;
+  --colour-focus: #1D5C7A;
+  --tone-affirm: #558F47;
+  --tone-caution: #9C7D3D;
+  --tone-warn: #BE686E;
+  --tone-neutral: #8B8071;
+  --tone-affirm-text: #437138;
+  --tone-caution-text: #7C6330;
+  --tone-warn-text: #A7484F;
+  --tone-neutral-text: #6E655A;
+  --chart-series-a: #AF562C;
+  --chart-series-b: #4A7397;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-base: 17px;
+  --text-lg: 19px;
+  --text-xl: 23px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 2px rgb(41 37 34 / 0.05);
+  --shadow-md: 0 2px 10px rgb(41 37 34 / 0.07);
+  --measure: 68ch;
+  --container: 1184px;
+  --target: 44px;
+}
+@media (prefers-color-scheme: dark) {
+.apl-activity.apl-activity.apl-activity {
+  --colour-page: #17130E;
+  --colour-surface: #1D1811;
+  --colour-surface-raised: #221C15;
+  --colour-text: #F2ECE3;
+  --colour-text-muted: #B3A695;
+  --colour-accent: #D28763;
+  --colour-accent-hover: #E0A183;
+  --colour-accent-soft: #2E211A;
+  --colour-accent-warm: #D28763;
+  --colour-on-accent: #17130E;
+  --colour-amber: #E3A15F;
+  --colour-border: #382F25;
+  --colour-border-strong: #776D62;
+  --colour-focus: #559BBE;
+  --tone-affirm: #47783B;
+  --tone-caution: #826833;
+  --tone-warn: #B04C52;
+  --tone-neutral: #746B5F;
+  --tone-affirm-text: #5A984B;
+  --tone-caution-text: #A58441;
+  --tone-warn-text: #C37378;
+  --tone-neutral-text: #92887A;
+  --chart-series-a: #D28763;
+  --chart-series-b: #719EC5;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+}
+
+/* assets/css/domains.css */
+.apl-activity.apl-activity.apl-activity {
+  --domain-discovery: #7166AC;
+  --domain-decisions: #AF562C;
+  --domain-systems: #4A7397;
+  --domain-integration: #397977;
+  --domain-identity: #AB5561;
+  --domain-data: #527A3F;
+  --domain-runtime: #905C9D;
+  --domain-platforms: #7B6118;
+  --domain-reliability: #9C4F73;
+}
+@media (prefers-color-scheme: dark) {
+.apl-activity.apl-activity.apl-activity {
+  --domain-discovery: #9C93C5;
+  --domain-decisions: #CD8A69;
+  --domain-systems: #719EC5;
+  --domain-integration: #48A8A5;
+  --domain-identity: #CF858F;
+  --domain-data: #6DA94F;
+  --domain-runtime: #B988C5;
+  --domain-platforms: #BE9F45;
+  --domain-reliability: #C98BA6;
+}
+}
+.apl-activity.apl-activity.apl-activity .domain--discovery {
+  --card-accent: var(--domain-discovery);
+}
+.apl-activity.apl-activity.apl-activity .domain--decisions {
+  --card-accent: var(--domain-decisions);
+}
+.apl-activity.apl-activity.apl-activity .domain--systems {
+  --card-accent: var(--domain-systems);
+}
+.apl-activity.apl-activity.apl-activity .domain--integration {
+  --card-accent: var(--domain-integration);
+}
+.apl-activity.apl-activity.apl-activity .domain--identity {
+  --card-accent: var(--domain-identity);
+}
+.apl-activity.apl-activity.apl-activity .domain--data {
+  --card-accent: var(--domain-data);
+}
+.apl-activity.apl-activity.apl-activity .domain--runtime {
+  --card-accent: var(--domain-runtime);
+}
+.apl-activity.apl-activity.apl-activity .domain--platforms {
+  --card-accent: var(--domain-platforms);
+}
+.apl-activity.apl-activity.apl-activity .domain--reliability {
+  --card-accent: var(--domain-reliability);
+}
+
+/* assets/css/site.css */
+.apl-activity.apl-activity.apl-activity, .apl-activity.apl-activity.apl-activity *,
+.apl-activity.apl-activity.apl-activity *::before,
+.apl-activity.apl-activity.apl-activity *::after {
+  box-sizing: border-box;
+}
+.apl-activity.apl-activity.apl-activity {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--colour-text);
+  background-color: var(--colour-page);
+}
+.apl-activity.apl-activity.apl-activity main {
+  flex: 1 0 auto;
+}
+.apl-activity.apl-activity.apl-activity h1,
+.apl-activity.apl-activity.apl-activity h2,
+.apl-activity.apl-activity.apl-activity h3,
+.apl-activity.apl-activity.apl-activity h4,
+.apl-activity.apl-activity.apl-activity h5,
+.apl-activity.apl-activity.apl-activity h6 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.apl-activity.apl-activity.apl-activity h1 {
+  font-size: var(--text-3xl); letter-spacing: -0.015em;
+}
+.apl-activity.apl-activity.apl-activity h2 {
+  font-size: var(--text-2xl); letter-spacing: -0.01em;
+}
+.apl-activity.apl-activity.apl-activity h3 {
+  font-size: var(--text-xl);
+}
+.apl-activity.apl-activity.apl-activity h4 {
+  font-size: var(--text-lg);
+}
+.apl-activity.apl-activity.apl-activity p,
+.apl-activity.apl-activity.apl-activity ul,
+.apl-activity.apl-activity.apl-activity ol,
+.apl-activity.apl-activity.apl-activity dl {
+  margin: 0 0 var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity a {
+  color: var(--colour-accent);
+  text-underline-offset: 0.15em;
+}
+.apl-activity.apl-activity.apl-activity a:hover {
+  color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity code,
+.apl-activity.apl-activity.apl-activity kbd,
+.apl-activity.apl-activity.apl-activity samp,
+.apl-activity.apl-activity.apl-activity pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.apl-activity.apl-activity.apl-activity code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity img,
+.apl-activity.apl-activity.apl-activity svg {
+  max-width: 100%;
+}
+.apl-activity.apl-activity.apl-activity hr {
+  height: 0;
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity :focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .section {
+  padding-block: var(--space-7);
+}
+.apl-activity.apl-activity.apl-activity .section--tinted {
+  background-color: var(--colour-surface);
+  border-block: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .section__header {
+  max-width: var(--measure);
+  margin-bottom: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .prose {
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity .text-muted {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .split {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 56em) {
+.apl-activity.apl-activity.apl-activity .split {
+  grid-template-columns: 3fr 2fr;
+}
+.apl-activity.apl-activity.apl-activity .split--wide {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .panel {
+  padding: var(--space-5);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .panel__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .panel > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3.2px 9.6px;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: 999px;
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--colour-accent-warm);
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding: 6.4px 20px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .button--primary {
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .button--primary:hover {
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent-hover);
+  border-color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity .button--secondary {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .button--secondary:hover {
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .hero__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.apl-activity.apl-activity.apl-activity .hero__lead {
+  max-width: var(--measure);
+  font-size: var(--text-lg);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.4px;
+  font-weight: 600;
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .level__meter {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .level__cell {
+  display: block;
+  width: 7.2px;
+  height: 11.2px;
+  border: 1px solid var(--colour-border-strong);
+  border-radius: 1px;
+  background-color: transparent;
+}
+.apl-activity.apl-activity.apl-activity .level__cell--on {
+  background-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .level-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .level-legend > li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__position {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__links {
+  display: grid;
+  gap: var(--space-3);
+}
+@media (min-width: 40em) {
+.apl-activity.apl-activity.apl-activity .activity-nav__links {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: var(--target);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface-raised);
+  text-decoration: none;
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link--next {
+  text-align: right;
+  align-items: flex-end;
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link:hover {
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__label {
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__label::before {
+  content: "\2190\00a0";
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link--next .activity-nav__label::before {
+  content: none;
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link--next .activity-nav__label::after {
+  content: "\00a0\2192";
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__title {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.apl-activity.apl-activity.apl-activity .placeholder {
+  padding: var(--space-6);
+  border: 1px dashed var(--colour-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--colour-surface);
+  text-align: left;
+}
+.apl-activity.apl-activity.apl-activity .placeholder__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity, .apl-activity.apl-activity.apl-activity *,
+.apl-activity.apl-activity.apl-activity *::before,
+.apl-activity.apl-activity.apl-activity *::after {
+  animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .panel,
+.apl-activity.apl-activity.apl-activity .card,
+.apl-activity.apl-activity.apl-activity .placeholder,
+.apl-activity.apl-activity.apl-activity .badge {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .button--primary,
+.apl-activity.apl-activity.apl-activity .nav-toggle {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .button--secondary {
+  border: 1px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .button:disabled {
+  opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+}
+.apl-activity.apl-activity.apl-activity .level__cell {
+  border-color: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .level__cell--on {
+  background-color: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity-nav__link {
+  border: 1px solid LinkText;
+}
+.apl-activity.apl-activity.apl-activity :focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: 2px;
+}
+}
+.apl-activity.apl-activity.apl-activity .section--route {
+  border-top: 3px solid var(--colour-accent-warm);
+}
+
+/* components/activity-shell.css */
+.apl-activity.apl-activity.apl-activity .activity {
+  --shell-page: var(--colour-page, #F7F3EC);
+  --shell-surface: var(--colour-surface, #F1EBE1);
+  --shell-raised: var(--colour-surface-raised, #FFFDFC);
+  --shell-border: var(--colour-border, #DDD3C8);
+  --shell-border-strong: var(--colour-border-strong, #998B7A);
+  --shell-text: var(--colour-text, #292522);
+  --shell-muted: var(--colour-text-muted, #574E45);
+  --shell-accent: var(--colour-accent, #AF562C);
+  --shell-accent-soft: var(--colour-accent-soft, #F6E7DE);
+  
+  --shell-on-accent: var(--colour-on-accent, #FFFFFF);
+  
+  --shell-focus: var(--colour-focus, #1D5C7A);
+  --shell-radius: var(--radius-lg, 10px);
+  --shell-gap: var(--space-5, 24px);
+
+  display: block;
+  background-color: var(--shell-raised);
+  color: var(--shell-text);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--shell-radius);
+  
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.apl-activity.apl-activity.apl-activity .activity__header {
+  padding: var(--shell-gap);
+  border-bottom: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.apl-activity.apl-activity.apl-activity .activity__brief {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--shell-muted);
+  font-size: 15px;
+}
+.apl-activity.apl-activity.apl-activity .activity__body {
+  display: grid;
+  gap: var(--shell-gap);
+  padding: var(--shell-gap);
+}
+@media (min-width: 52em) {
+.apl-activity.apl-activity.apl-activity .activity__body {
+  grid-template-columns: minmax(240px, 320px) 1fr;
+    align-items: start;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity__controls {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__controls fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--shell-muted);
+}
+.apl-activity.apl-activity.apl-activity .control {
+  display: grid;
+  gap: 5.6px;
+}
+.apl-activity.apl-activity.apl-activity .control + .control {
+  margin-top: 16px;
+}
+.apl-activity.apl-activity.apl-activity .control__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.apl-activity.apl-activity.apl-activity .control__label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .control__value {
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--shell-accent);
+}
+.apl-activity.apl-activity.apl-activity .control__hint {
+  font-size: 13px;
+  color: var(--shell-muted);
+}
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--shell-accent);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls select,
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="number"],
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 5.6px 9.6px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--shell-text);
+  background-color: var(--shell-raised);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: var(--radius-sm, 4px);
+}
+.apl-activity.apl-activity.apl-activity .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  min-height: 44px;
+}
+.apl-activity.apl-activity.apl-activity .control--choice input {
+  width: 18.4px;
+  height: 18.4px;
+  accent-color: var(--shell-accent);
+  flex: none;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage {
+  min-height: 256px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--shell-page);
+}
+@media (min-width: 52em) {
+.apl-activity.apl-activity.apl-activity .activity__body--pinned {
+  align-items: stretch;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage > .stage__primary {
+  position: sticky;
+    top: 0;
+    z-index: 2;
+    
+    margin: -16px -16px 0;
+    padding: 16px 16px 12px;
+    background-color: var(--shell-page);
+    border-bottom: 1px solid var(--shell-border);
+}
+}
+@media (min-width: 52em) and (max-height: 30em) {
+.apl-activity.apl-activity.apl-activity .activity__stage > .stage__primary {
+  position: static;
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+}
+}
+.apl-activity.apl-activity.apl-activity .activity__stage > * {
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity :where(.activity__stage) svg,
+.apl-activity.apl-activity.apl-activity :where(.activity__stage) canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout div {
+  padding: 9.6px 12px;
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__readout dt {
+  font-size: 13px;
+  color: var(--shell-muted);
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity__readout dd {
+  margin: 2.4px 0 0;
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .activity__status {
+  margin: 0;
+  padding: 12px var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+  font-size: 15px;
+  color: var(--shell-muted);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: var(--shell-gap);
+  border-top: 1px solid var(--shell-border);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button {
+  min-height: 44px;
+  padding: 6.4px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--shell-on-accent);
+  background-color: var(--shell-accent);
+  border: 1px solid var(--shell-accent);
+  border-radius: var(--radius-md, 8px);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button[data-variant="secondary"] {
+  color: var(--shell-text);
+  background-color: transparent;
+  border-color: var(--shell-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:hover {
+  filter: brightness(1.08);
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes {
+  border-top: 1px solid var(--shell-border);
+  background-color: var(--shell-surface);
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary {
+  padding: 13.6px var(--shell-gap);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary:focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: -3px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > div {
+  padding: 0 var(--shell-gap) var(--shell-gap);
+  max-width: 68ch;
+  font-size: 15px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > div > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .activity :focus-visible {
+  outline: 3px solid var(--shell-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity .activity *,
+.apl-activity.apl-activity.apl-activity .activity *::before,
+.apl-activity.apl-activity.apl-activity .activity *::after {
+  animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+}
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .activity,
+.apl-activity.apl-activity.apl-activity .activity__controls,
+.apl-activity.apl-activity.apl-activity .activity__stage,
+.apl-activity.apl-activity.apl-activity .activity__readout div {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__header {
+  border-bottom: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__status,
+.apl-activity.apl-activity.apl-activity .activity__actions,
+.apl-activity.apl-activity.apl-activity .activity__notes {
+  border-top: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button[data-variant="secondary"] {
+  border-width: 1px;
+}
+.apl-activity.apl-activity.apl-activity .activity__actions button:disabled {
+  opacity: 1;
+    color: GrayText;
+    border-color: GrayText;
+}
+.apl-activity.apl-activity.apl-activity .activity__controls select,
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="number"],
+.apl-activity.apl-activity.apl-activity .activity__controls input[type="text"] {
+  border: 1px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .activity :focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: 2px;
+}
+.apl-activity.apl-activity.apl-activity .activity__notes > summary:focus-visible {
+  outline: 3px solid Highlight;
+    outline-offset: -3px;
+}
+.apl-activity.apl-activity.apl-activity .activity__stage svg {
+  forced-color-adjust: auto;
+}
+}
+
+/* components/activity-kit.css */
+.apl-activity.apl-activity.apl-activity [data-activity] [hidden][hidden] {
+  display: none;
+}
+@media (min-width: 56em) {
+.apl-activity.apl-activity.apl-activity .split--wide {
+  grid-template-columns: 1fr 1fr;
+}
+}
+.apl-activity.apl-activity.apl-activity .how-to {
+  padding-left: 19.2px;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .how-to > li {
+  margin-top: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .table-scroll {
+  overflow-x: auto;
+  
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .prediction {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 832px;
+}
+.apl-activity.apl-activity.apl-activity .prediction > *,
+.apl-activity.apl-activity.apl-activity .challenge > * {
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity .prediction__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.apl-activity.apl-activity.apl-activity .prediction__legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 650;
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .prediction .control--choice,
+.apl-activity.apl-activity.apl-activity .challenge .control--choice,
+.apl-activity.apl-activity.apl-activity .evidence .control--choice {
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .prediction .control--choice input,
+.apl-activity.apl-activity.apl-activity .challenge .control--choice input,
+.apl-activity.apl-activity.apl-activity .evidence .control--choice input {
+  width: 18.4px;
+  height: 18.4px;
+  flex: none;
+  accent-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .prediction__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .prediction__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-status-border);
+  border-left: 4px solid var(--colour-status-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-status-bg);
+  color: var(--colour-status-text);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .prediction__readback {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .feedback {
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .feedback > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .feedback[data-tone="warn"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .feedback__verdict {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .term {
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .term-named {
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .term__word {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.apl-activity.apl-activity.apl-activity .term__word:hover,
+.apl-activity.apl-activity.apl-activity .term[data-open] .term__word {
+  text-decoration-style: solid;
+}
+.apl-activity.apl-activity.apl-activity .term__word:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .term__note {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4em);
+  left: 0;
+  
+  transform: translateX(var(--term-shift, 0px));
+  width: max-content;
+  max-width: min(352px, calc(100vw - 32px));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--colour-text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: none;
+}
+.apl-activity.apl-activity.apl-activity .term__note[hidden] {
+  display: none;
+}
+.apl-activity.apl-activity.apl-activity .verdict {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .verdict__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .verdict__body {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .verdict__body + .verdict__body {
+  margin-top: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .verdict__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="warn"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="caution"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .verdict[data-tone="good"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .goal__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .goal__text {
+  flex: 1 1 256px;
+}
+.apl-activity.apl-activity.apl-activity .goal strong {
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: 2.4px;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li {
+  margin-top: 0;
+  padding-left: 22.4px;
+  position: relative;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35em;
+  width: 9.6px;
+  height: 9.6px;
+  border: 2px solid var(--colour-border-strong);
+  border-radius: 2px;
+}
+.apl-activity.apl-activity.apl-activity .goal__checks > li[data-met="yes"]::before {
+  border-color: var(--colour-accent);
+  background-color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .stage-track {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li {
+  margin-top: 0;
+  flex: 1 1 160px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-bottom: 3px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li > span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[data-state="done"] {
+  border-bottom-color: var(--colour-border-strong);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[aria-current="step"] {
+  border-bottom-color: var(--colour-accent);
+  background-color: var(--colour-accent-soft);
+  color: var(--colour-text);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .stage__heading {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .data-table,
+.apl-activity.apl-activity.apl-activity .chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .data-table th,
+.apl-activity.apl-activity.apl-activity .data-table td,
+.apl-activity.apl-activity.apl-activity .chart__table th,
+.apl-activity.apl-activity.apl-activity .chart__table td {
+  padding: 6.4px 9.6px;
+  border: 1px solid var(--colour-border);
+  text-align: left;
+  vertical-align: top;
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .data-table thead th,
+.apl-activity.apl-activity.apl-activity .chart__table thead th {
+  background-color: var(--colour-surface);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .data-table td,
+.apl-activity.apl-activity.apl-activity .chart__table td {
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .chart__table tbody th,
+.apl-activity.apl-activity.apl-activity .data-table tbody th {
+  font-weight: 550;
+}
+.apl-activity.apl-activity.apl-activity .data-table__total > th,
+.apl-activity.apl-activity.apl-activity .data-table__total > td {
+  border-top: 2px solid var(--colour-border-strong);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .chart__caption {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart__svg {
+  max-width: 100%;
+  height: auto;
+}
+.apl-activity.apl-activity.apl-activity .chart__label,
+.apl-activity.apl-activity.apl-activity .chart__count,
+.apl-activity.apl-activity.apl-activity .chart__inline,
+.apl-activity.apl-activity.apl-activity .chart__axis {
+  font-family: var(--font-body);
+  fill: var(--colour-text);
+  font-size: 13px;
+}
+.apl-activity.apl-activity.apl-activity .chart__count,
+.apl-activity.apl-activity.apl-activity .chart__axis {
+  fill: var(--colour-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .chart__inline {
+  fill: var(--colour-on-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .chart__track {
+  fill: var(--colour-surface);
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--one {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--two {
+  fill: var(--chart-series-b);
+}
+.apl-activity.apl-activity.apl-activity .chart__baseline,
+.apl-activity.apl-activity.apl-activity .chart__grid {
+  stroke: var(--colour-border);
+  stroke-width: 1;
+}
+.apl-activity.apl-activity.apl-activity .chart__line {
+  fill: none;
+  stroke: var(--colour-accent);
+  stroke-width: 2.5;
+}
+.apl-activity.apl-activity.apl-activity .chart__line--two {
+  stroke: var(--chart-series-b);
+  stroke-dasharray: 6 4;
+}
+.apl-activity.apl-activity.apl-activity .chart__point {
+  fill: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .reveal > :last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .reveal__lead {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .reveal__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.apl-activity.apl-activity.apl-activity .reveal__figures > li {
+  margin-top: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .reveal__figure-label {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .reveal__figure-value {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.apl-activity.apl-activity.apl-activity .challenge {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.apl-activity.apl-activity.apl-activity .challenge__locked {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .panel--caution {
+  background-color: var(--colour-status-bg);
+  border-color: var(--colour-status-border);
+}
+.apl-activity.apl-activity.apl-activity .panel--caution li + li {
+  margin-top: var(--space-3);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .goal,
+.apl-activity.apl-activity.apl-activity .verdict,
+.apl-activity.apl-activity.apl-activity .feedback,
+.apl-activity.apl-activity.apl-activity .prediction__error,
+.apl-activity.apl-activity.apl-activity .prediction__readback,
+.apl-activity.apl-activity.apl-activity .stage-track > li,
+.apl-activity.apl-activity.apl-activity .reveal__figures > li,
+.apl-activity.apl-activity.apl-activity .term__note {
+  border: 1px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .term__word {
+  text-decoration: underline dotted CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .stage-track > li[aria-current="step"] {
+  border: 2px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar,
+.apl-activity.apl-activity.apl-activity .chart__bar--one {
+  fill: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .chart__bar--two {
+  fill: Highlight;
+}
+.apl-activity.apl-activity.apl-activity .chart__inline {
+  fill: Canvas;
+}
+.apl-activity.apl-activity.apl-activity .chart__line {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .chart__line--two {
+  stroke: Highlight;
+}
+}
+.apl-activity.apl-activity.apl-activity .stage__more {
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .stage__more > summary {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.apl-activity.apl-activity.apl-activity .stage__more[open] > summary {
+  border-bottom: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .stage__more > *:not(summary) {
+  margin: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--colour-border);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button {
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong, var(--colour-border));
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button:hover {
+  background-color: var(--colour-page);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-busy="true"] {
+  cursor: progress;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[data-copy-state="ok"] {
+  border-color: var(--tone-affirm);
+  box-shadow: inset 0 0 0 1px var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-pressed="true"] {
+  border-color: var(--colour-accent);
+  box-shadow: inset 0 0 0 1px var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__trainer {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3) var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-text);
+  text-decoration: none;
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong, var(--colour-border));
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download:hover,
+.apl-activity.apl-activity.apl-activity .activity-utilities__download:focus-visible {
+  background-color: var(--colour-page);
+  text-decoration: underline;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__note {
+  flex: 1 1 256px;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .activity-utilities button {
+  border: 1px solid ButtonBorder;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities button[aria-pressed="true"] {
+  border: 2px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .activity-utilities__download {
+  color: LinkText;
+    border: 1px solid LinkText;
+}
+}
+.apl-activity:fullscreen,
+.apl-activity.apl-activity.apl-activity main:fullscreen,
+.apl-activity.apl-activity.apl-activity .activity:fullscreen {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--colour-page);
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity main:fullscreen > .section:first-child,
+.apl-activity:fullscreen > .section:first-child {
+  padding-top: var(--space-5);
+}
+.apl-activity.apl-activity.apl-activity .helper {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  color: var(--colour-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__summary:hover {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .helper[open] > .helper__summary {
+  color: var(--colour-text);
+}
+.apl-activity.apl-activity.apl-activity .helper__body {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--colour-border-strong);
+  background-color: var(--colour-surface);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .helper__offer {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .helper__start,
+.apl-activity.apl-activity.apl-activity .helper__actions button {
+  min-height: 44px;
+  padding: 6.4px 16px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border: 1px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .helper__actions button[data-variant="secondary"] {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .helper__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.apl-activity.apl-activity.apl-activity .helper__progress {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__step {
+  margin: 0 0 var(--space-3);
+  max-width: 672px;
+  min-height: 3.4em;
+}
+@media (max-width: 40em) {
+.apl-activity.apl-activity.apl-activity .helper__step {
+  min-height: 6.8em;
+}
+}
+.apl-activity.apl-activity.apl-activity .helper__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .helper__aside {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__terms {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary {
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .helper__body > .helper__glossary {
+  margin-top: 0;
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dt {
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dd {
+  margin: 0 0 var(--space-2);
+  max-width: 672px;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .helper__glossary dd:last-child {
+  margin-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity [data-guide-target] {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity [data-guide-target] {
+  outline: 3px solid Highlight;
+}
+.apl-activity.apl-activity.apl-activity .helper__body {
+  border-left: 3px solid CanvasText;
+}
+}
+.apl-activity.apl-activity.apl-activity .artefact {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--colour-border-strong);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .artefact__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.apl-activity.apl-activity.apl-activity .artefact__lead {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button {
+  min-height: var(--target);
+  padding: 6.4px 18.4px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--colour-on-accent);
+  background-color: var(--colour-accent);
+  border: 1px solid var(--colour-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"] {
+  color: var(--colour-text);
+  background-color: transparent;
+  border-color: var(--colour-border-strong);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button:hover {
+  background-color: var(--colour-accent-hover);
+  border-color: var(--colour-accent-hover);
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"]:hover {
+  background-color: var(--colour-surface);
+}
+.apl-activity.apl-activity.apl-activity .artefact__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="ok"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="pending"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-artefact-state="error"] {
+  border-left-color: var(--tone-warn);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .artefact {
+  border: 1px solid CanvasText;
+    border-left: 4px solid CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button {
+  border: 2px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .artefact__actions button[data-variant="secondary"] {
+  border-width: 1px;
+}
+}
+.apl-activity.apl-activity.apl-activity .estate-layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (min-width: 62rem) {
+.apl-activity.apl-activity.apl-activity .estate-layout {
+  grid-template-columns: minmax(0, 62fr) minmax(288px, 38fr);
+}
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__node {
+  fill: var(--colour-surface-raised);
+  stroke: var(--colour-border-strong);
+  stroke-width: 1.5;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__node--active {
+  stroke: var(--colour-accent);
+  stroke-width: 3;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__edge {
+  fill: none;
+  stroke: var(--colour-text-muted);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: butt;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__arrow {
+  fill: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__name {
+  fill: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__category {
+  fill: var(--colour-text-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+}
+.apl-activity.apl-activity.apl-activity .estate-trace {
+  border-top: 1px solid var(--colour-border);
+  padding-top: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__title {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colour-text-muted);
+  margin: 0 0 var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__list {
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-trace__list li + li {
+  margin-top: 0.25em;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel {
+  background: var(--colour-surface-raised);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal strong {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  color: var(--colour-accent);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__signal-sep {
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__body p {
+  margin: 0 0 var(--space-2);
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices {
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: 8.8px 14.4px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  color: var(--colour-text);
+  background-color: var(--colour-surface);
+  border: 1px solid var(--colour-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button:hover:not([data-state]):not(:disabled) {
+  border-color: var(--colour-accent);
+  background-color: var(--colour-surface-raised);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button:disabled {
+  cursor: default;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="correct"] {
+  border-color: var(--tone-affirm);
+  box-shadow: inset 0 0 0 2px var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="rejected"] {
+  border-style: dashed;
+  border-color: var(--tone-warn);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state] {
+  cursor: default;
+  opacity: 1;
+}
+.apl-activity.apl-activity.apl-activity .choice__mark {
+  margin-left: auto;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1;
+}
+.apl-activity.apl-activity.apl-activity .control--choice__outcome {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="correct"] {
+  border: 3px solid ButtonText;
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__choices button[data-state="rejected"] {
+  border: 1px dashed ButtonText;
+}
+}
+.apl-activity.apl-activity.apl-activity .estate-panel__progress {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .estate-terms {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .estate-terms dt {
+  font-weight: 600;
+}
+.apl-activity.apl-activity.apl-activity .estate-terms dd {
+  margin: 0 0 var(--space-2);
+  color: var(--colour-text-muted);
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .estate-diagram__node {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__node--active {
+  stroke: Highlight; stroke-width: 3;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__edge {
+  stroke: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__arrow {
+  fill: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .estate-diagram__name,
+.apl-activity.apl-activity.apl-activity .estate-diagram__category {
+  fill: CanvasText;
+}
+}
+
+/* domains/discovery/activities/frame-it-when-people-disagree/activity.css */
+.apl-activity.apl-activity.apl-activity .objectives {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-left: 4px solid var(--colour-accent);
+  border-radius: var(--radius-md);
+  background: var(--colour-surface-raised);
+  max-width: var(--measure);
+}
+.apl-activity.apl-activity.apl-activity .objectives__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .objectives__lead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .objectives__list {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .question {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--colour-border);
+}
+.apl-activity.apl-activity.apl-activity .question:last-child {
+  border-bottom: 0;
+}
+.apl-activity.apl-activity.apl-activity .question .button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+.apl-activity.apl-activity.apl-activity .question__ask {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .question__answer {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .question__answer:focus-visible {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 3px;
+}
+.apl-activity.apl-activity.apl-activity .question__locked {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .question[data-asked] .question__ask {
+  color: var(--colour-text-muted);
+  font-weight: 400;
+}
+.apl-activity.apl-activity.apl-activity .frame-rows {
+  margin: 0;
+}
+.apl-activity.apl-activity.apl-activity .frame-rows dt {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  margin-top: var(--space-3);
+}
+.apl-activity.apl-activity.apl-activity .frame-rows dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .positions {
+  margin-top: var(--space-6);
+}
+.apl-activity.apl-activity.apl-activity .positions__grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(272px, 1fr));
+  margin-top: var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity .position {
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background: var(--colour-surface-raised);
+  padding: var(--space-4);
+}
+.apl-activity.apl-activity.apl-activity .position__who {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+.apl-activity.apl-activity.apl-activity .position__says {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .position__evidence {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.apl-activity.apl-activity.apl-activity .position__item {
+  border-left: 4px solid var(--tone-neutral);
+  padding-left: var(--space-3);
+  font-size: var(--text-sm);
+}
+.apl-activity.apl-activity.apl-activity .position__item[data-bears="supports"] {
+  border-left-color: var(--tone-affirm);
+}
+.apl-activity.apl-activity.apl-activity .position__item[data-bears="complicates"] {
+  border-left-color: var(--tone-caution);
+}
+.apl-activity.apl-activity.apl-activity .position__item[data-bears="opposes"] {
+  border-left-color: var(--tone-warn);
+}
+.apl-activity.apl-activity.apl-activity .position__bears {
+  display: block;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--colour-text-muted);
+}
+.apl-activity.apl-activity.apl-activity .position__item[data-bears="supports"] .position__bears {
+  color: var(--tone-affirm-text);
+}
+.apl-activity.apl-activity.apl-activity .position__item[data-bears="complicates"] .position__bears {
+  color: var(--tone-caution-text);
+}
+.apl-activity.apl-activity.apl-activity .position__item[data-bears="opposes"] .position__bears {
+  color: var(--tone-warn-text);
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-phase="pending"] {
+  opacity: 0.75;
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-phase="pending"]:hover,
+.apl-activity.apl-activity.apl-activity .artefact[data-phase="pending"]:focus-within {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+.apl-activity.apl-activity.apl-activity .artefact {
+  transition: none;
+}
+}
+@media (forced-colors: active) {
+.apl-activity.apl-activity.apl-activity .objectives {
+  border-left-color: Highlight;
+}
+.apl-activity.apl-activity.apl-activity .position__item {
+  border-left-color: CanvasText;
+}
+.apl-activity.apl-activity.apl-activity .artefact[data-phase="pending"] {
+  opacity: 1;
+}
+}
+</style>
+
+  <!-- =====================================================================
+       Frame it when people disagree — the contents of <main>.
+
+       scripts/build-pages.py wraps this in the site chrome to make
+       index.html; scripts/build-standalone.py builds the embeddable copy
+       from the same file.
+
+       THREE THINGS ARE ON SCREEN AT ONCE and none of them is a decoration:
+       the questions, the frame that is rewritten from their answers, and
+       the three positions that collect the evidence as it arrives. The
+       judgement the activity asks for is a comparison across all three,
+       and putting any of them behind a tab would make it a memory test.
+
+       Unavailable questions are rendered as plain text with a written
+       reason rather than as disabled buttons, so nothing looks pressable
+       that is not.
+       ===================================================================== -->
+
+  <div data-activity="frame-it-when-people-disagree"
+       data-reset-message="Nothing asked, nothing framed, and your opening answer is cleared.">
+
+  <section class="section domain--discovery" aria-labelledby="fwpd-heading">
+    <div class="container">
+
+      <p class="hero__eyebrow" style="color: var(--card-accent, var(--colour-accent))">
+        Discovery and Framing
+      </p>
+      <h1 id="fwpd-heading">Frame it when people disagree</h1>
+      <p class="hero__lead" data-hook="lead"></p>
+
+      <p>
+        <span class="badge">
+          <span class="badge__dot" aria-hidden="true"></span>
+          <span data-hook="scenario-badge"></span>
+        </span>
+      </p>
+
+      <aside class="objectives" data-hook="objectives"
+             aria-labelledby="fwpd-objectives-title" hidden>
+        <h2 class="objectives__title" id="fwpd-objectives-title"
+            data-hook="objectives-title"></h2>
+        <p class="objectives__lead" data-hook="objectives-lead"></p>
+        <ul class="objectives__list" data-hook="objectives-list"></ul>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- ===================== The request, and the gate ===================== -->
+  <section class="section section--tinted" aria-labelledby="fwpd-brief-heading">
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="fwpd-brief-heading" data-hook="brief-title"></h2>
+      </div>
+
+      <blockquote class="brief">
+        <p class="brief__quote" data-hook="brief-quote"></p>
+        <footer class="brief__source" data-hook="brief-attribution"></footer>
+      </blockquote>
+
+      <div class="prose" data-hook="brief-body"></div>
+
+      <noscript>
+        <div class="placeholder">
+          <h3 class="placeholder__title">This activity needs JavaScript</h3>
+          <p class="prose">
+            The frame is built in your browser from the questions you ask,
+            so it cannot run with JavaScript switched off. Everything else
+            on this page is readable without it.
+          </p>
+        </div>
+      </noscript>
+
+      <form class="panel prediction" data-hook="gate-form">
+        <fieldset class="prediction__group">
+          <legend class="prediction__legend" data-hook="gate-legend"></legend>
+          <div data-hook="gate-options"></div>
+        </fieldset>
+
+        <p class="prediction__error" data-hook="gate-error" role="alert" hidden></p>
+
+        <div class="prediction__actions">
+          <button class="button button--primary" type="submit"
+                  data-hook="gate-submit"></button>
+        </div>
+
+        <div class="feedback" data-hook="gate-feedback" hidden></div>
+      </form>
+
+    </div>
+  </section>
+
+  <!-- ===================== Discovery ===================== -->
+  <section class="section" data-hook="workspace"
+           aria-labelledby="fwpd-workspace-heading" hidden>
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="fwpd-workspace-heading" data-hook="workspace-heading"
+            tabindex="-1">Discovery</h2>
+        <p class="prose" data-hook="workspace-lead"></p>
+      </div>
+
+      <section class="activity">
+
+        <div class="activity__body">
+
+          <div class="activity__controls" data-activity-controls>
+            <fieldset>
+              <legend data-hook="questions-title"></legend>
+              <p class="control__hint" data-hook="questions-note"></p>
+              <div data-hook="questions"></div>
+              <p class="estate-panel__progress" data-hook="asked-count"></p>
+            </fieldset>
+          </div>
+
+          <div class="activity__stage" data-activity-stage>
+            <div class="stage__primary">
+              <h3 class="stage__heading" data-hook="frame-title"></h3>
+              <dl class="frame-rows" data-hook="frame"></dl>
+              <p class="text-muted" data-hook="frame-empty"></p>
+            </div>
+          </div>
+
+        </div>
+
+        <p class="activity__status" data-activity-status role="status"></p>
+
+        <div class="activity__actions">
+          <button type="button" data-variant="secondary" data-activity-reset>
+            Start again
+          </button>
+        </div>
+
+      </section>
+
+      <!-- The three positions, side by side, collecting evidence as it
+           arrives. A position is never marked right or wrong; the evidence
+           under it says whether it supports, complicates or opposes. -->
+      <section class="positions" aria-labelledby="fwpd-positions-heading">
+        <h3 id="fwpd-positions-heading" data-hook="positions-title"></h3>
+        <p class="text-muted" data-hook="positions-note"></p>
+        <div class="positions__grid" data-hook="positions"></div>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- ===================== The framing ===================== -->
+  <section class="section section--tinted" data-hook="challenge"
+           aria-labelledby="fwpd-challenge-heading" hidden>
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="fwpd-challenge-heading" data-hook="challenge-title"
+            tabindex="-1"></h2>
+        <p class="prose" data-hook="challenge-lead"></p>
+      </div>
+
+      <form class="panel">
+        <fieldset>
+          <legend data-hook="challenge-legend"></legend>
+          <div data-hook="challenge-options"></div>
+        </fieldset>
+      </form>
+
+      <div class="feedback" data-hook="challenge-feedback" hidden></div>
+
+      <div class="panel panel--caution" data-hook="unserved-panel" hidden>
+        <h3 class="panel__title" data-hook="unserved-title"></h3>
+        <ul data-hook="unserved"></ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== What just happened ===================== -->
+  <section class="section" data-hook="debrief"
+           aria-labelledby="fwpd-debrief-heading" hidden>
+    <div class="container">
+
+      <div class="section__header">
+        <h2 id="fwpd-debrief-heading" data-hook="debrief-title"></h2>
+      </div>
+
+      <div class="panel recall" data-hook="recall" hidden>
+        <p class="recall__choice" data-hook="recall-choice"></p>
+        <p class="recall__note" data-hook="recall-note"></p>
+      </div>
+
+      <!-- Empty in the markup on purpose: what a checked disagreement turns
+           out to look like is the thing the learner is here to arrive at,
+           and a page that carried it could be read instead of worked. -->
+      <div class="split split--wide">
+        <div class="prose" data-hook="debrief-sections"></div>
+        <aside class="panel panel--caution" aria-labelledby="fwpd-limits">
+          <h3 class="panel__title" id="fwpd-limits" data-hook="limits-title"></h3>
+          <ul data-hook="limits"></ul>
+        </aside>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== The artefact ===================== -->
+  <div class="section section--tinted">
+    <div class="container">
+      <div class="artefact" data-artefact-export data-phase="pending">
+        <h3 class="artefact__title" data-hook="artefact-title"></h3>
+        <p class="artefact__lead" data-hook="artefact-lead"></p>
+        <div class="artefact__actions">
+          <button type="button" data-artefact-copy>Copy as Markdown</button>
+          <button type="button" data-variant="secondary" data-artefact-download>
+            Download .md
+          </button>
+        </div>
+        <p class="artefact__note" data-artefact-note></p>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="activity-utilities">
+    <div class="activity-utilities__viewing" data-activity-fullscreen>
+  <button type="button" data-fullscreen-toggle aria-pressed="false">
+    Full screen
+  </button>
+    </div>
+  </div>
+
+<script>
+/* ---- components/activity-shell.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — activity shell
+   -------------------------------------------------------------------------
+   Ported from Open Psychology Interactives (components/interactive-shell.js,
+   MIT) and extended. The original's job was the repetitive, easy-to-get-wrong
+   accessibility plumbing, and that part is kept almost unchanged because it
+   was right:
+
+     * announcing changes through a polite live region;
+     * keeping a range slider and its <output> in step;
+     * wiring the standard Reset button;
+     * reporting the reader's reduced-motion preference.
+
+   Three things are new here.
+
+   1. ID NAMESPACING.
+      The reference project documented a hard limit: "one copy per page.
+      Activities use element IDs internally, and two copies on the same page
+      would collide." An exported activity is meant to be pasted into
+      somebody else's page, and a trainer who wants the same activity twice —
+      two teams, two scenarios, side by side — should not be told no.
+
+      On attach, the shell rewrites every `id` inside the activity, and every
+      attribute that references one, with a per-instance prefix. Labels,
+      aria-labelledby, aria-controls, <output for>, internal #anchors and so
+      on all follow. Nothing else in the product has to know this happened.
+
+      The cost is two rules, both enforced by scripts/check-copy.py rather
+      than left to memory:
+
+        * activity code must never look an element up by id. Use the data-*
+          hooks and the scoped helpers below.
+        * an id CREATED AT RUNTIME must carry `shell.namespace` itself. Only
+          the ids present when attach() ran were rewritten; an element built
+          afterwards was not there to be renamed, so two copies would mint
+          the same id and the second copy's <label for> would bind to the
+          first copy's control.
+
+   2. attachAll().
+      Namespacing is pointless if the boot code can only ever find the first
+      instance. attachAll() is the supported entry point.
+
+   3. SCOPED QUERIES.
+      shell.$ and shell.$$ search inside the activity only, which is what
+      makes two instances independent.
+
+   Usage:
+
+       <script src="../../../components/activity-shell.js" defer><\/script>
+       <script src="activity.js" defer><\/script>
+
+       // in activity.js
+       ActivityShell.attachAll('[data-activity="seam-finder"]', function (shell) {
+         shell.onReset(function () { ...restore defaults...; draw(shell); });
+         shell.bindRange('[data-hook="teams"]', { format: function (n) { return n + ' teams'; } });
+         shell.announce('Six teams. Two boundaries cross an ownership line.');
+       });
+
+   Exposed as a global rather than an ES module, and written in ES5. Both are
+   deliberate: an activity folder opened straight from disk over file:// is
+   blocked from loading modules by CORS, and the product promises those
+   folders keep working. That constraint is the whole reason for the older
+   syntax here.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  /* Instance counter, kept on `window` rather than in this closure.
+     -----------------------------------------------------------------------
+     This looks like an odd place for it, and the reason is the export.
+
+     Every standalone.html inlines its own copy of this file. Two exported
+     copies of the same activity on one page therefore run this IIFE twice,
+     and a counter declared here would be a separate variable each time —
+     so both copies would allocate the token "apl1", both would namespace
+     their ids identically, and the second copy's <label for> would resolve
+     to the FIRST copy's control. Which is precisely the bug the namespacing
+     exists to prevent, reintroduced by the mechanism meant to fix it.
+
+     A document-level counter is shared by every copy of this script in the
+     page, so tokens stay unique however many times it has been inlined.
+
+     Found by pasting standalone.html into a page twice and reading the ids
+     back, which is why that test is in the QA checklist rather than being
+     left to reasoning. */
+  function nextToken() {
+    global.__aplActivityInstances =
+      (global.__aplActivityInstances || 0) + 1;
+    return "apl" + global.__aplActivityInstances;
+  }
+
+  /* Attributes whose value is one or more space-separated IDREFs. `for`,
+     `form`, `list` and the single-value aria-* attributes hold exactly one
+     token; splitting a single token on whitespace yields that token, so they
+     can safely share the token-list path rather than needing a second one. */
+  var IDREF_ATTRIBUTES = [
+    "for", "form", "list", "headers",
+    "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns",
+    "aria-flowto", "aria-details", "aria-errormessage", "aria-activedescendant"
+  ];
+
+  /* -----------------------------------------------------------------------
+     Internal helpers
+     --------------------------------------------------------------------- */
+
+  function resolve(target, scope) {
+    if (!target) { return null; }
+    if (typeof target === "string") {
+      return (scope || doc).querySelector(target);
+    }
+    return target;
+  }
+
+  function all(selector, scope) {
+    return Array.prototype.slice.call((scope || doc).querySelectorAll(selector));
+  }
+
+  /**
+   * True when the reader has asked the operating system to reduce motion.
+   * Activities should check this before animating — for example by drawing a
+   * settled queue rather than animating it filling.
+   * @returns {boolean}
+   */
+  function prefersReducedMotion() {
+    return (
+      typeof global.matchMedia === "function" &&
+      global.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  /* -----------------------------------------------------------------------
+     ID namespacing
+     -----------------------------------------------------------------------
+     Runs once, before any activity code has had a chance to look at the DOM,
+     because attach() is what calls it and the shell script is loaded first.
+
+     Only ids INSIDE the activity are touched. An id on the page around it is
+     none of our business, and rewriting one would break the host.
+     --------------------------------------------------------------------- */
+
+  /**
+   * @param {Element} root
+   * @param {string} token  Prefix applied to every id in the subtree.
+   * @returns {Object} map of original id -> namespaced id
+   */
+  function namespaceIds(root, token) {
+    var map = {};
+    var owned = [root].concat(all("[id]", root));
+
+    owned.forEach(function (node) {
+      var original = node.getAttribute("id");
+      if (!original || map[original] !== undefined) { return; }
+      var namespaced = token + "-" + original;
+      map[original] = namespaced;
+      node.setAttribute("id", namespaced);
+    });
+
+    if (!Object.keys(map).length) { return map; }
+
+    // Re-point every reference. The node set is recomputed rather than reused
+    // because an attribute may sit on the root itself.
+    IDREF_ATTRIBUTES.forEach(function (attribute) {
+      var holders = all("[" + attribute + "]", root);
+      if (root.hasAttribute(attribute)) { holders.unshift(root); }
+      holders.forEach(function (node) {
+        var tokens = node.getAttribute(attribute).split(/\s+/).filter(Boolean);
+        var rewritten = tokens.map(function (one) {
+          return map[one] !== undefined ? map[one] : one;
+        });
+        node.setAttribute(attribute, rewritten.join(" "));
+      });
+    });
+
+    // Internal anchors. An href to an id we did not rename is left alone, so
+    // a link out of the activity still works.
+    all('a[href^="#"]', root).forEach(function (link) {
+      var target = link.getAttribute("href").slice(1);
+      if (map[target] !== undefined) { link.setAttribute("href", "#" + map[target]); }
+    });
+
+    return map;
+  }
+
+  /* -----------------------------------------------------------------------
+     Shell controller
+     --------------------------------------------------------------------- */
+
+  /**
+   * Attach the shell behaviour to one activity root.
+   *
+   * @param {string|Element} target  Selector or element for the activity root.
+   * @returns {object|null}  Controller, or null if the root was not found.
+   */
+  function attach(target) {
+    var root = resolve(target);
+
+    if (!root) {
+      if (global.console && console.warn) {
+        console.warn("ActivityShell: activity root not found.", target);
+      }
+      return null;
+    }
+
+    /* Already live. Not an error, and deliberately quiet: when two exported
+       copies sit on one page, each carries its own inlined activity.js, and
+       the first one to run attaches BOTH roots because attachAll searches the
+       document. The second copy's boot call then finds everything already
+       attached and has nothing to do. Warning here would mean a console
+       warning on every correctly working two-copy page. */
+    if (root.hasAttribute("data-activity-attached")) {
+      return null;
+    }
+    root.setAttribute("data-activity-attached", "");
+
+    var token = nextToken();
+    var idMap = namespaceIds(root, token);
+
+    /* Scoped queries. `within` narrows the search to a element already found
+       inside this activity — handy for "the radios in this form" — and
+       defaults to the activity root. Neither ever touches `document`, which
+       is what keeps two instances independent. */
+    function $(selector, within) {
+      return (within || root).querySelector(selector);
+    }
+    function $$(selector, within) {
+      return all(selector, within || root);
+    }
+
+    var controls = $("[data-activity-controls]");
+    var stage = $("[data-activity-stage]");
+    var status = $("[data-activity-status]");
+    var resetButton = $("[data-activity-reset]");
+    var resetHandlers = [];
+    /* Every range bound with bindRange() registers its sync function here so
+       reset() can refresh the visible values after the activity's own reset
+       handlers have restored the inputs. See reset() for why. */
+    var rangeSyncs = [];
+
+    /* --- Live region ----------------------------------------------------
+       The status element is role="status" (implicitly aria-live="polite").
+       Two details matter:
+
+         1. Assistive technology announces only *changes* to a live region,
+            so writing the same string twice is silently dropped. A trailing
+            zero-width space is added to a repeat so that re-running the same
+            action is still announced.
+         2. Announcements are debounced. A slider dragged across its range
+            fires dozens of input events; without a delay a screen reader
+            queues every intermediate value and falls far behind.
+       ------------------------------------------------------------------ */
+
+    var announceTimer = null;
+    var lastMessage = "";
+
+    /**
+     * Announce a short sentence describing what just changed.
+     * @param {string} message
+     * @param {object} [options]
+     * @param {boolean} [options.immediate]  Skip the debounce. Use for
+     *   discrete actions (a button press); leave off for continuous input.
+     */
+    function announce(message, options) {
+      if (!status) { return; }
+
+      var text = String(message == null ? "" : message);
+      var immediate = Boolean(options && options.immediate);
+
+      if (announceTimer !== null) {
+        global.clearTimeout(announceTimer);
+        announceTimer = null;
+      }
+
+      function write() {
+        status.textContent = text === lastMessage ? text + "​" : text;
+        lastMessage = text;
+      }
+
+      if (immediate) { write(); } else {
+        announceTimer = global.setTimeout(write, 350);
+      }
+    }
+
+    /* --- Reset ----------------------------------------------------------
+       Reset must restore the ENTIRE initial state, including anything the
+       activity revealed, unlocked or disabled along the way. Partial resets
+       are the most common defect in this kind of activity, which is why the
+       QA checklist tests reset twice rather than once.
+       ------------------------------------------------------------------ */
+
+    function onReset(handler) {
+      if (typeof handler === "function") { resetHandlers.push(handler); }
+    }
+
+    /**
+     * Run the reset handlers, then re-sync every bound range.
+     *
+     * The re-sync is not optional. A reset handler restores an input by
+     * assigning to `input.value`, and assigning to a value in script does not
+     * fire an `input` event — so without this the slider would jump back to
+     * its default while its <output> went on showing the old number. Doing it
+     * here, after the handlers, also means the sync sees restored values
+     * whatever order things were registered in.
+     *
+     * @param {object} [options]
+     * @param {boolean} [options.silent]  Suppress the status announcement.
+     */
+    function reset(options) {
+      resetHandlers.forEach(function (handler) { handler(); });
+      rangeSyncs.forEach(function (sync) { sync(); });
+      if (!options || !options.silent) {
+        announce(
+          root.getAttribute("data-reset-message") || "Reset to the starting state.",
+          { immediate: true }
+        );
+      }
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener("click", function (event) {
+        // Reset buttons commonly sit inside the controls <form>; stop the
+        // browser's own form reset from fighting with ours.
+        event.preventDefault();
+        reset();
+      });
+    }
+
+    /* --- Range binding --------------------------------------------------
+       Keeps a slider's <output> in step with its value. The <output> must
+       carry `for="<input id>"`, which is what associates the two for
+       assistive technology; this only handles the visible text. Namespacing
+       has already rewritten both sides, so the pairing survives.
+       ------------------------------------------------------------------ */
+
+    /**
+     * @param {string|Element} inputTarget  The range (or number) input.
+     * @param {object} [options]
+     * @param {Function} [options.format]  value -> string shown in <output>.
+     * @param {Function} [options.describe]  value -> string for
+     *   aria-valuetext. Defaults to options.format. This is how a screen
+     *   reader says "120 requests per second" instead of a bare "120".
+     * @param {Function} [options.onInput]  value -> void, after the display
+     *   has updated. Redraw here.
+     * @returns {HTMLInputElement|null}
+     */
+    function bindRange(inputTarget, options) {
+      var input = resolve(inputTarget, root);
+      if (!input) { return null; }
+
+      var settings = options || {};
+      var format = typeof settings.format === "function"
+        ? settings.format
+        : function (value) { return String(value); };
+      var describe = typeof settings.describe === "function"
+        ? settings.describe : format;
+
+      var output = input.id
+        ? $('output[for~="' + input.id + '"]')
+        : null;
+
+      function sync() {
+        var value = Number(input.value);
+        if (output) { output.textContent = format(value); }
+        input.setAttribute("aria-valuetext", describe(value));
+        if (typeof settings.onInput === "function") { settings.onInput(value); }
+      }
+
+      input.addEventListener("input", sync);
+      rangeSyncs.push(sync);
+      sync();
+
+      return input;
+    }
+
+    /* --- Public surface -------------------------------------------------- */
+
+    return {
+      /** The activity root element. */
+      root: root,
+      /** This instance's id prefix. */
+      namespace: token,
+      /** Scoped querySelector. Use this instead of document.*. */
+      $: $,
+      /** Scoped querySelectorAll, returning a real array. */
+      $$: $$,
+      /** The namespaced form of an id written in this activity's markup. */
+      id: function (original) {
+        return idMap[original] !== undefined ? idMap[original] : original;
+      },
+      /** The controls panel, or null. */
+      controls: controls,
+      /** The stage element where the visualisation is drawn, or null. */
+      stage: stage,
+      /** The live-region element, or null. */
+      status: status,
+      announce: announce,
+      onReset: onReset,
+      reset: reset,
+      bindRange: bindRange,
+      prefersReducedMotion: prefersReducedMotion
+    };
+  }
+
+  /**
+   * Attach every matching activity in the document and hand each shell to
+   * `init`. This is the supported entry point: it is what allows the same
+   * activity to appear more than once on a host page.
+   *
+   * @param {string} selector
+   * @param {Function} init  Called once per instance with its shell.
+   * @returns {Array} the shells that attached
+   */
+  function attachAll(selector, init) {
+    var nodes = all(selector);
+    /* Nothing in the document matches: a genuine mistake, usually a typo in
+       the slug. An empty RESULT is not, because the roots may already have
+       been attached by another inlined copy of this script. */
+    if (!nodes.length && global.console && console.warn) {
+      console.warn("ActivityShell: nothing matched.", selector);
+    }
+    var shells = [];
+    nodes.forEach(function (node) {
+      var shell = attach(node);
+      if (!shell) { return; }
+      shells.push(shell);
+      if (typeof init === "function") { init(shell); }
+    });
+    return shells;
+  }
+
+  global.ActivityShell = {
+    attach: attach,
+    attachAll: attachAll,
+    prefersReducedMotion: prefersReducedMotion
+  };
+})(window);
+
+/* ---- components/activity-fullscreen.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — full-screen control for one activity
+   -------------------------------------------------------------------------
+   Puts a single activity full screen, which matters most when it has been
+   embedded in a teaching page: the surrounding page furniture goes away and
+   the interactive gets the whole display.
+
+   Unlike the "Copy activity HTML" control, this one *is* part of the copied
+   payload. A trainer who pastes an activity into their own page should still
+   be able to expand it, so scripts/build-standalone.py keeps this block and
+   inlines this script.
+
+   Markup contract:
+
+       <div class="activity-utilities" data-activity-fullscreen>
+         <button type="button" data-fullscreen-toggle
+                 aria-pressed="false">Full screen</button>
+       </div>
+
+   The element that goes full screen is the closest `.apl-activity` wrapper if
+   there is one — which is the case in an exported copy — and otherwise the
+   nearest `.activity` or the page's <main>. That is what keeps the site
+   version from putting the whole page, header and footer included, full
+   screen.
+
+   Exposed as a global rather than an ES module, for the same reason as the
+   rest of the collection: a tool folder opened straight from disk over file://
+   cannot load modules.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  var LABEL_ENTER = "Full screen";
+  var LABEL_EXIT = "Exit full screen";
+
+  /* -----------------------------------------------------------------------
+     Feature detection
+     -----------------------------------------------------------------------
+     Two separate questions, and they have different answers:
+
+       * does this browser have the API at all?
+       * is this document *permitted* to use it?
+
+     An <iframe> without `allow="fullscreen"` has the methods but every call
+     rejects. `document.fullscreenEnabled` is the check for permission, and it
+     is the one that matters in a VLE, where the activity may well be inside a
+     sandboxed frame. When it says no, the control is removed rather than left
+     to fail on click.
+     --------------------------------------------------------------------- */
+
+  function apiFor(element) {
+    if (element.requestFullscreen) {
+      return {
+        request: "requestFullscreen",
+        exit: "exitFullscreen",
+        element: "fullscreenElement",
+        enabled: "fullscreenEnabled",
+        event: "fullscreenchange",
+        error: "fullscreenerror"
+      };
+    }
+    if (element.webkitRequestFullscreen) {
+      return {
+        request: "webkitRequestFullscreen",
+        exit: "webkitExitFullscreen",
+        element: "webkitFullscreenElement",
+        enabled: "webkitFullscreenEnabled",
+        event: "webkitfullscreenchange",
+        error: "webkitfullscreenerror"
+      };
+    }
+    return null;
+  }
+
+  /* -----------------------------------------------------------------------
+     Wiring
+     --------------------------------------------------------------------- */
+
+  /**
+   * The element that should fill the screen: the exported wrapper when there
+   * is one, else the interactive, else <main>. Never <body>, because on the
+   * site that would take the header and footer with it.
+   * @param {Element} button
+   * @returns {Element|null}
+   */
+  function targetFor(button) {
+    return (
+      button.closest(".apl-activity") ||
+      doc.querySelector(".apl-activity") ||
+      button.closest("main") ||
+      doc.querySelector(".activity") ||
+      doc.querySelector("main")
+    );
+  }
+
+  function initButton(button) {
+    var target = targetFor(button);
+    if (!target) {
+      return;
+    }
+
+    var api = apiFor(target);
+    var container = button.closest("[data-activity-fullscreen]") || button.parentNode;
+
+    // No API, or the frame is not allowed to use it: remove the control
+    // rather than leave something that looks pressable and is not.
+    if (!api || doc[api.enabled] === false) {
+      if (container && container.hasAttribute("data-activity-fullscreen")) {
+        container.hidden = true;
+      } else {
+        button.hidden = true;
+      }
+      return;
+    }
+
+    /* A polite live region, because the label change on a button the reader
+       has just pressed is announced inconsistently, and entering full screen
+       is a large change of context. */
+    var live = doc.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    container.appendChild(live);
+
+    function isActive() {
+      return doc[api.element] === target;
+    }
+
+    function render() {
+      var active = isActive();
+      button.textContent = active ? LABEL_EXIT : LABEL_ENTER;
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      target.setAttribute("data-fullscreen", active ? "on" : "off");
+    }
+
+    button.addEventListener("click", function () {
+      if (isActive()) {
+        if (doc[api.exit]) { doc[api.exit](); }
+        return;
+      }
+      var result;
+      try {
+        result = target[api.request]();
+      } catch (error) {
+        result = null;
+      }
+      // Blocked by permissions policy, or refused because the click was not
+      // treated as a user gesture. Say so once and leave the control alone.
+      if (result && typeof result.catch === "function") {
+        result.catch(function () {
+          live.textContent =
+            "This page is not allowed to use full screen. Open the activity " +
+            "in its own tab instead.";
+        });
+      }
+    });
+
+    /* Driven by the event, not by the click, so that leaving full screen with
+       Escape — which fires no click — updates the label too. */
+    doc.addEventListener(api.event, function () {
+      render();
+      if (doc[api.element] === target) {
+        live.textContent = "Full screen. Press Escape to leave it.";
+        // Keep the keyboard where it was. The button travels into full
+        // screen with the activity, so it can hold focus.
+        if (doc.activeElement === doc.body) { button.focus(); }
+      } else if (button.getAttribute("aria-pressed") === "false") {
+        live.textContent = "";
+      }
+    });
+
+    doc.addEventListener(api.error, function () {
+      live.textContent = "Full screen could not be started.";
+      render();
+    });
+
+    render();
+  }
+
+  function init() {
+    var buttons = doc.querySelectorAll("[data-fullscreen-toggle]");
+    Array.prototype.forEach.call(buttons, initButton);
+  }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  global.ActivityFullscreen = { init: init };
+})(window);
+
+/* ---- components/artefact-export.js ---- */
+/* =========================================================================
+   Architecture Practice Lab — artefact export
+   -------------------------------------------------------------------------
+   Hands the learner the thing they just made: a decision record, a capacity
+   estimate with its assumptions, a blast-radius map, a seam analysis. As
+   Markdown, so it pastes into a repository, a wiki, a ticket or a pull
+   request without being reformatted first.
+
+   This is the "EXPORT SOMETHING USEFUL" half of the product, and it is NOT
+   the same thing as components/copy-activity.js. The two are opposites and
+   must never share a code path:
+
+     copy-activity.js   the ACTIVITY, with no learner state. Fetches a
+                        committed artefact so a copy can never carry whatever
+                        somebody happened to have clicked. For a trainer.
+                        Stripped out of an exported copy.
+
+     artefact-export.js the LEARNER'S WORK, with no activity. Built in the
+                        browser at press time, because capturing that state
+                        is the entire point. For the learner. TRAVELS INTO an
+                        exported copy, because a learner meeting this
+                        activity embedded in a course page needs it just as
+                        much as one meeting it here.
+
+   Markup contract:
+
+       <div class="artefact" data-artefact-export>
+         <button type="button" data-artefact-copy>Copy as Markdown</button>
+         <button type="button" data-artefact-download>Download .md</button>
+         <p class="artefact__note" data-artefact-note>…</p>
+       </div>
+
+   The activity supplies the content:
+
+       ArtefactExport.register(shell.root, function () {
+         if (!enoughDone()) {
+           return { ready: false, reason: 'Record a decision on all four options first.' };
+         }
+         return {
+           ready: true,
+           filename: 'adr-cache-invalidation',
+           markdown: '# Decision record\n\n…'
+         };
+       });
+
+   The builder is called at PRESS time, never cached, so it always reflects
+   the current state. Returning `ready: false` with a reason is the supported
+   way to say "not yet" — the control stays visible and explains itself
+   rather than being hidden, because a control that appears only once you
+   have done the right thing cannot teach you what the right thing was.
+
+   Nothing is uploaded. The Markdown is assembled in the tab and goes to the
+   clipboard or to a local file. There is no network request in this file.
+
+   ES5 and a global, for the same reason as the rest of the components: an
+   activity folder opened over file:// cannot load modules.
+   ========================================================================= */
+
+(function (global) {
+  "use strict";
+
+  var doc = global.document;
+
+  /** How long a confirmation stays before the label reverts. */
+  var FEEDBACK_MS = 2600;
+
+  /* Root element -> builder function. A WeakMap would be tidier; a plain
+     array of pairs is used so this file keeps working in older browsers that
+     an offline classroom machine may still be running. */
+  var registrations = [];
+
+  /**
+   * Register the builder for one activity instance.
+   * @param {Element} root     The activity root (shell.root).
+   * @param {Function} builder Returns {ready, reason} or {ready, filename, markdown}.
+   */
+  function register(root, builder) {
+    if (!root || typeof builder !== "function") { return; }
+    for (var i = 0; i < registrations.length; i += 1) {
+      if (registrations[i].root === root) {
+        registrations[i].builder = builder;
+        return;
+      }
+    }
+    registrations.push({ root: root, builder: builder });
+    initWithin(root);
+  }
+
+  function builderFor(node) {
+    for (var i = 0; i < registrations.length; i += 1) {
+      if (registrations[i].root.contains(node)) { return registrations[i].builder; }
+    }
+    return null;
+  }
+
+  /* -----------------------------------------------------------------------
+     Clipboard
+     -----------------------------------------------------------------------
+     Two routes, because the modern one is not always available:
+
+       * navigator.clipboard needs a secure context. https and localhost
+         qualify; plain http from a LAN address does not, and neither does
+         file:// — which is exactly how a downloaded activity folder is
+         opened.
+       * document.execCommand("copy") is deprecated but works everywhere
+         current and has no secure-context requirement. It needs the text
+         inside a selected, focused element, hence the temporary textarea.
+
+     The textarea is positioned off-screen rather than hidden, because a
+     display:none element cannot hold a selection.
+     --------------------------------------------------------------------- */
+
+  function writeToClipboard(text) {
+    if (global.navigator && global.navigator.clipboard &&
+        global.isSecureContext !== false) {
+      return global.navigator.clipboard.writeText(text)
+        .catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var area = doc.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.setAttribute("aria-hidden", "true");
+      area.setAttribute("tabindex", "-1");
+      area.style.cssText =
+        "position:fixed;top:0;left:-9999px;width:1px;height:1px;opacity:0;";
+      doc.body.appendChild(area);
+
+      var previous = doc.activeElement;
+      var ok = false;
+      try {
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = doc.execCommand("copy");
+      } catch (error) { ok = false; }
+      area.remove();
+      if (previous && typeof previous.focus === "function") { previous.focus(); }
+      if (ok) { resolve(); } else { reject(new Error("Clipboard unavailable")); }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     Download
+     -----------------------------------------------------------------------
+     A Blob and an object URL. Unlike the activity download — which is a
+     plain <a href> to a committed file and needs no script at all — this one
+     has to be built, because it does not exist until the learner makes it.
+     --------------------------------------------------------------------- */
+
+  function download(filename, text) {
+    var blob = new global.Blob([text], { type: "text/markdown;charset=utf-8" });
+    var url = global.URL.createObjectURL(blob);
+    var link = doc.createElement("a");
+    link.href = url;
+    link.download = filename + ".md";
+    link.style.display = "none";
+    doc.body.appendChild(link);
+    link.click();
+    // Revoking immediately can cancel the download in some browsers.
+    global.setTimeout(function () {
+      link.remove();
+      global.URL.revokeObjectURL(url);
+    }, 4000);
+  }
+
+  /* -----------------------------------------------------------------------
+     Wiring
+     --------------------------------------------------------------------- */
+
+  function initBlock(block) {
+    if (block.hasAttribute("data-artefact-ready")) { return; }
+    block.setAttribute("data-artefact-ready", "");
+
+    var copyButton = block.querySelector("[data-artefact-copy]");
+    var downloadButton = block.querySelector("[data-artefact-download]");
+    var note = block.querySelector("[data-artefact-note]");
+    var defaultNote = note ? note.textContent : "";
+    var revertTimer = null;
+
+    /* A polite live region of its own. The label on a button the reader has
+       just pressed is announced inconsistently across screen readers, and
+       both of these are discrete actions that deserve a reliable one. */
+    var live = doc.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    block.appendChild(live);
+
+    function say(message, tone) {
+      if (note) { note.textContent = message; }
+      live.textContent = message;
+      if (tone) { block.setAttribute("data-artefact-state", tone); }
+      else { block.removeAttribute("data-artefact-state"); }
+      if (revertTimer !== null) { global.clearTimeout(revertTimer); }
+      revertTimer = global.setTimeout(function () {
+        if (note) { note.textContent = defaultNote; }
+        live.textContent = "";
+        block.removeAttribute("data-artefact-state");
+      }, FEEDBACK_MS);
+    }
+
+    /**
+     * Ask the activity for the current artefact.
+     * @returns {object|null} null when there is no builder or it is not ready
+     */
+    function build(button) {
+      var builder = builderFor(button);
+      if (!builder) {
+        say("This activity has not been wired up to produce an artefact yet.", "error");
+        return null;
+      }
+      var result;
+      try {
+        result = builder();
+      } catch (error) {
+        if (global.console && console.error) { console.error(error); }
+        say("Something went wrong assembling the artefact.", "error");
+        return null;
+      }
+      if (!result || result.ready === false) {
+        say((result && result.reason) ||
+          "There is nothing to export yet. Work through the activity first.", "pending");
+        return null;
+      }
+      return result;
+    }
+
+    if (copyButton) {
+      copyButton.addEventListener("click", function () {
+        var artefact = build(copyButton);
+        if (!artefact) { return; }
+        writeToClipboard(artefact.markdown).then(function () {
+          say("Copied as Markdown. Paste it into a repository, a wiki or a ticket.", "ok");
+        }).catch(function () {
+          say("This browser would not let the page copy for you. Use Download instead.", "error");
+        });
+      });
+    }
+
+    if (downloadButton) {
+      downloadButton.addEventListener("click", function () {
+        var artefact = build(downloadButton);
+        if (!artefact) { return; }
+        try {
+          download(artefact.filename || "artefact", artefact.markdown);
+          say("Saved as " + (artefact.filename || "artefact") + ".md.", "ok");
+        } catch (error) {
+          say("This browser would not save the file. Use Copy as Markdown instead.", "error");
+        }
+      });
+    }
+  }
+
+  function initWithin(root) {
+    var blocks = (root || doc).querySelectorAll("[data-artefact-export]");
+    Array.prototype.forEach.call(blocks, initBlock);
+  }
+
+  function init() { initWithin(doc); }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  global.ArtefactExport = { register: register, init: init };
+})(window);
+
+/* ---- domains/discovery/activities/frame-it-when-people-disagree/copy.js ---- */
+/* =========================================================================
+   Frame it when people disagree — learner copy and evidence graph
+   -------------------------------------------------------------------------
+   Every learner-facing sentence is in COPY. See scripts/check-copy.py.
+
+   THE SUBJECT. The Foundational activity in this domain interrogates one
+   request from one person. Everything is harder when three people describe
+   three different problems, all sincerely, all from real experience, and the
+   organisation has written one sentence that pretends they agree.
+
+   WHAT MAKES IT ADVANCED
+     * Competing concerns: three positions, none of them wrong, and evidence
+       that supports parts of each.
+     * Reduced scaffolding: questions are not ordered, most are available from
+       the start, and nothing says which ones matter.
+     * No single correct answer: the closing task offers three framings, all
+       defensible, and reports what each COSTS rather than marking one.
+     * Earlier knowledge assumed: it does not re-teach fact, assumption,
+       constraint or driver. Those are the Foundational activities in this
+       domain and in Decisions and Trade-offs.
+     * The learner has to justify and revise: the framing they choose is
+       quoted back with the positions it leaves unserved.
+
+   TWO QUESTIONS CHANGE NOTHING, on purpose. Their facts end in the suffixes
+   scripts/check-scenario.py exempts from the "every fact drives something"
+   rule, which is exactly what that exemption is for: an activity where every
+   question paid off would teach that discovery is a checklist.
+
+   NOTHING HERE RESOLVES THE DISAGREEMENT. It cannot be resolved; three people
+   want three different things and the evidence does not adjudicate between
+   them. What the activity teaches is how to write a frame that says so.
+
+   THE ORGANISATION is Ashcombe Trust, invented, and not Contoso Retail: the
+   subject is a room of people rather than an estate.
+   ========================================================================= */
+
+var COPY = {
+
+  title: "Frame it when people disagree",
+
+  lead:
+    "Three people, three problems, one sentence in the business case that " +
+    "pretends they are the same problem.",
+
+  scenarioBadge: "Fictional client — invented positions and evidence",
+
+  objectives: {
+    title: "What you will learn",
+    lead: "By the end, you should be able to:",
+    items: [
+      "separate three problems hiding inside one agreed request;",
+      "test a stated position against evidence without taking a side;",
+      "write a frame that names a disagreement rather than smoothing it;",
+      "say what a chosen framing leaves unserved, and who will notice."
+    ]
+  },
+
+  gate: {
+    legend:
+      "Three people describe the problem differently. Before you ask " +
+      "anything, whose description would you design from?",
+    options: [
+      { value: "housing", label: "Head of Housing — staff cannot answer a call" },
+      { value: "finance", label: "Finance Director — we pay four times for one thing" },
+      { value: "it", label: "Head of IT — the data disagrees with itself" },
+      { value: "none", label: "None yet — I would not design from any of them" }
+    ],
+    error: "Choose one to open the discovery.",
+    submit: "Record my answer and open the discovery",
+    readback: function (label) { return "You said: " + label; },
+    note:
+      "Kept, not marked. It is quoted back at the end beside the framing you " +
+      "settle on, and all four answers are reasonable before a single " +
+      "question has been asked."
+  },
+
+  brief: {
+    title: "The request",
+    quote:
+      "Deliver a single view of the tenant so that staff can serve tenants " +
+      "from one place.",
+    attribution: "Ashcombe Trust, business case, one sentence, approved",
+    body: [
+      "Ashcombe Trust is a housing association with about nine thousand " +
+      "homes. The business case above was signed off by all three people " +
+      "below, each of whom believes it means something different.",
+      "None of them is being difficult. Each is describing something they " +
+      "see every week."
+    ]
+  },
+
+  positionsTitle: "The three positions",
+  positionsNote:
+    "What each of them says the problem is. Evidence appears under a " +
+    "position as you find it, whether it helps that position or not.",
+
+  questionsTitle: "Ask",
+  questionsNote:
+    "Ask in any order. A few only become available once you know something " +
+    "else. Not every question is worth asking, and nothing marks which.",
+  questionsLocked: function (reason) { return "Available once " + reason; },
+
+  frameTitle: "The frame, as it stands",
+  frameEmpty:
+    "Nothing established yet. The frame is written from what you find, and " +
+    "it starts empty because the business case is not evidence.",
+
+  askedCount: function (asked, total) {
+    return asked + " of " + total + " questions asked.";
+  },
+
+  workspaceLead:
+    "Ask the questions you think are worth asking. Each answer goes under " +
+    "the position it bears on, and the frame beside it is rewritten from " +
+    "what you now know.",
+
+  resetMessage:
+    "Nothing asked, nothing framed, and your opening answer is cleared.",
+
+  /* --- the three positions ---------------------------------------------
+     `also` is how scripts/check-scenario.py knows a fact drives something.
+     A position collects the facts that bear on it, in either direction. */
+
+  positions: [
+    {
+      id: "pos-housing",
+      who: "Head of Housing",
+      says:
+        "A tenant rings about a repair and the officer has to look in four " +
+        "systems before they can answer. It takes minutes, on every call.",
+      evidence: [
+        {
+          also: "f-call-length",
+          text:
+            "Calls average four minutes, and about half of that is spent " +
+            "before the officer says anything useful.",
+          bears: "supports"
+        },
+        {
+          also: "f-complaint-cause",
+          text:
+            "Complaints about repairs are about the repair not happening, " +
+            "not about the length of the call.",
+          bears: "complicates"
+        },
+        {
+          also: "f-two-systems-used",
+          text:
+            "Officers open two systems on a typical call, not four. The " +
+            "other two are opened by different teams.",
+          bears: "complicates"
+        }
+      ]
+    },
+    {
+      id: "pos-finance",
+      who: "Finance Director",
+      says:
+        "We are paying four licences to hold the same tenant four times. " +
+        "Consolidate them and the saving pays for the work.",
+      evidence: [
+        {
+          also: "f-licence-split",
+          text:
+            "Three of the four are licensed per user and one is a fixed " +
+            "annual fee, so the saving depends entirely on which one goes.",
+          bears: "complicates"
+        },
+        {
+          also: "f-overlap-partial",
+          text:
+            "The four systems hold the tenant's name and address in common " +
+            "and almost nothing else in common.",
+          bears: "complicates"
+        },
+        {
+          also: "f-none-retirable",
+          text:
+            "No one of the four can be retired without moving work that " +
+            "only it does today.",
+          bears: "opposes"
+        }
+      ]
+    },
+    {
+      id: "pos-it",
+      who: "Head of IT",
+      says:
+        "They are not four copies of one thing. They disagree, and nobody " +
+        "can say which of them is right.",
+      evidence: [
+        {
+          also: "f-address-conflict",
+          text:
+            "Two of the four hold a different current address for about one " +
+            "tenant in fourteen.",
+          bears: "supports"
+        },
+        {
+          also: "f-no-authority",
+          text:
+            "Nothing records which of the four is authoritative for an " +
+            "address, and the two teams involved each believe it is theirs.",
+          bears: "supports"
+        },
+        {
+          also: "f-no-deadline",
+          text:
+            "Nothing in the business case is dated, so there is no deadline " +
+            "forcing a shortcut past this.",
+          bears: "complicates"
+        }
+      ]
+    }
+  ],
+
+  /* --- the questions ----------------------------------------------------
+     Twelve, and two of them are deliberately worthless. Their facts end in
+     the suffixes check-scenario.py exempts from the "every fact drives
+     something" rule, which is what that exemption exists for. */
+
+  questions: [
+    {
+      id: "q-what-systems",
+      ask: "Which four systems are we talking about?",
+      answer:
+        "A housing management system, a repairs system, a rent account " +
+        "system, and a contact record the call centre keeps.",
+      reveals: "f-four-systems"
+    },
+    {
+      id: "q-which-fields",
+      ask: "What do the four actually hold in common?",
+      requires: ["f-four-systems"],
+      answer:
+        "Name and address, in all four. After that they diverge almost " +
+        "completely: tenancy terms, repair history, rent ledger and call " +
+        "notes each live in one place only.",
+      reveals: "f-overlap-partial"
+    },
+    {
+      id: "q-call-time",
+      ask: "How long does a repairs call take, and what happens during it?",
+      answer:
+        "About four minutes. Roughly half of it is the officer finding the " +
+        "tenant before the conversation can start.",
+      reveals: "f-call-length"
+    },
+    {
+      id: "q-who-switches",
+      ask: "On a typical call, how many of the four does an officer open?",
+      requires: ["f-four-systems"],
+      answer:
+        "Two. Housing management and repairs. The rent system and the call " +
+        "record are opened by other teams, on other kinds of call.",
+      reveals: "f-two-systems-used"
+    },
+    {
+      id: "q-licence-cost",
+      ask: "How are the four licensed?",
+      answer:
+        "Three are charged per named user. The fourth, the housing " +
+        "management system, is a fixed annual fee that does not move with " +
+        "usage.",
+      reveals: "f-licence-split"
+    },
+    {
+      id: "q-retire-any",
+      ask: "Could any one of the four be retired?",
+      requires: ["f-overlap-partial"],
+      answer:
+        "Not without moving work. Each of the four is the only place " +
+        "something is done, whatever else it duplicates.",
+      reveals: "f-none-retirable"
+    },
+    {
+      id: "q-data-disagree",
+      ask: "Do the four ever disagree with each other?",
+      requires: ["f-four-systems"],
+      answer:
+        "Yes. About one tenant in fourteen has a different current address " +
+        "in the repairs system and in housing management.",
+      reveals: "f-address-conflict"
+    },
+    {
+      id: "q-authority",
+      ask: "When they disagree about an address, which one is right?",
+      requires: ["f-address-conflict"],
+      answer:
+        "Nothing records an answer. The housing team say theirs, because " +
+        "they hold the tenancy; the repairs team say theirs, because a van " +
+        "went to it last week.",
+      reveals: "f-no-authority"
+    },
+    {
+      id: "q-complaints",
+      ask: "What are tenants actually complaining about?",
+      answer:
+        "Repairs that did not happen, and appointments that were missed. " +
+        "Call length appears in none of the top five themes.",
+      reveals: "f-complaint-cause"
+    },
+    {
+      id: "q-deadline",
+      ask: "Is anything in the business case dated?",
+      answer:
+        "No. There is no date in it at all, and nobody has been asked for " +
+        "one.",
+      reveals: "f-no-deadline"
+    },
+    /* The two that change nothing. Both are reasonable questions, and both
+       are the kind that fill a discovery log without moving anything. */
+    {
+      id: "q-user-count",
+      ask: "How many staff use these systems altogether?",
+      answer:
+        "About two hundred and forty, across housing, repairs, income and " +
+        "the call centre.",
+      reveals: "f-staff-users"
+    },
+    {
+      id: "q-where-hosted",
+      ask: "Where are the four systems hosted?",
+      answer:
+        "Two with their suppliers, one in a data centre the Trust rents " +
+        "space in, and one on a server in the head office.",
+      reveals: "f-estate-hosting"
+    }
+  ],
+
+  /* --- the frame, rewritten from what is known -------------------------- */
+
+  frameRows: [
+    {
+      label: "What was asked for",
+      always:
+        "A single view of the tenant, so that staff can serve tenants from " +
+        "one place."
+    },
+    {
+      label: "What is actually happening",
+      when: "f-two-systems-used",
+      text:
+        "An officer opens two systems on a repairs call, and spends about " +
+        "half the call finding the tenant."
+    },
+    {
+      label: "What the four share",
+      when: "f-overlap-partial",
+      text:
+        "Name and address. Everything else lives in one system only, so " +
+        "there is far less duplication than the business case assumes."
+    },
+    {
+      label: "Where they disagree",
+      when: "f-address-conflict",
+      text:
+        "Two of the four hold different current addresses for about one " +
+        "tenant in fourteen."
+    },
+    {
+      label: "Why nobody can settle it",
+      when: "f-no-authority",
+      text:
+        "Nothing records which system is authoritative for an address, and " +
+        "both teams believe it is theirs."
+    },
+    {
+      label: "What consolidation would save",
+      when: "f-licence-split",
+      text:
+        "It depends entirely on which system goes: three are per user and " +
+        "one is a fixed fee that does not move."
+    },
+    {
+      label: "What could be retired",
+      when: "f-none-retirable",
+      text:
+        "Nothing, without moving work that only that system does today."
+    },
+    {
+      label: "What tenants complain about",
+      when: "f-complaint-cause",
+      text:
+        "Repairs that did not happen, and missed appointments. Call length " +
+        "is not in the top five themes."
+    },
+    {
+      label: "What is fixed",
+      when: "f-no-deadline",
+      text:
+        "Nothing is dated, which means there is time to answer the " +
+        "ownership question before designing around it."
+    }
+  ],
+
+  /* --- the closing task -------------------------------------------------
+     THREE FRAMINGS, ALL DEFENSIBLE. This is what makes the activity
+     Advanced: there is no key, the consequence of each is what somebody
+     will say in the room afterwards, and every one of them leaves at least
+     one position unserved. */
+
+  challenge: {
+    title: "Now write the frame",
+    lead:
+      "You have four minutes with all three of them in a room. Which of " +
+      "these do you put on the wall?",
+    unlockNote: function (needed) {
+      return "Available once " + needed + " of the frame rows have been " +
+        "established.";
+    },
+    legend: "The framing you would take forward",
+    options: [
+      {
+        id: "frame-authority",
+        label:
+          "Nobody owns the tenant's address, and everything else follows " +
+          "from that.",
+        consequence: {
+          cue: "It names the thing nothing else can proceed without",
+          body: [
+            "Head of IT will recognise this immediately. Head of Housing " +
+            "will accept it, because a wrong address is why a van goes to " +
+            "the wrong door.",
+            "The Finance Director will not hear a saving in it, and will ask " +
+            "what it costs. You will need an answer.",
+            "It is the framing that unblocks the others: consolidation and " +
+            "faster calls both depend on knowing which record is right, and " +
+            "neither can be designed until it is settled."
+          ]
+        },
+        unserved: ["pos-finance"]
+      },
+      {
+        id: "frame-call",
+        label:
+          "An officer should be able to answer a repairs call without " +
+          "leaving one screen.",
+        consequence: {
+          cue: "It is the outcome somebody actually wants",
+          body: [
+            "Head of Housing will recognise this, and it is measurable in a " +
+            "way the others are not.",
+            "It is also the framing most likely to produce a screen that " +
+            "shows two systems side by side and changes nothing underneath. " +
+            "The addresses still disagree; the officer now sees both.",
+            "Worth taking only if the ownership question is written down " +
+            "beside it as the thing that would make it worthless."
+          ]
+        },
+        unserved: ["pos-finance", "pos-it"]
+      },
+      {
+        id: "frame-three",
+        label:
+          "There are three problems here, and this business case funds one " +
+          "of them.",
+        consequence: {
+          cue: "It is accurate, and it is the hardest to say",
+          body: [
+            "It is what the evidence supports. Nothing you found makes the " +
+            "three into one problem, and the business case's single sentence " +
+            "is the only thing claiming otherwise.",
+            "It costs you the room's comfort. Somebody will hear it as the " +
+            "architect refusing to help, and the answer to that is to bring " +
+            "the sequence with you rather than only the objection.",
+            "If you take this one, the next sentence has to be which of the " +
+            "three you would do first and why. Without it, this is a " +
+            "criticism rather than a frame."
+          ]
+        },
+        unserved: []
+      }
+    ],
+    unservedLabel: "Positions this framing does not serve",
+    unservedNone:
+      "None of the three positions is left out — which is why it is also the " +
+      "one most likely to be argued with.",
+    chooseFirst: "Choose a framing to see what it would do in the room."
+  },
+
+  debrief: {
+    title: "What just happened",
+    sections: [
+      {
+        heading: "The evidence did not pick a side",
+        body: [
+          "Every one of the three positions came out of the questioning with " +
+          "something supporting it and something complicating it. That is " +
+          "not a failure of the discovery; it is what a real disagreement " +
+          "looks like once it has been checked.",
+          "A frame that reported a winner would have had to leave evidence " +
+          "out to do it."
+        ]
+      },
+      {
+        heading: "One problem is underneath the other two",
+        body: [
+          "Consolidating the systems and shortening the call both need " +
+          "somebody to decide which record is right, and nothing records " +
+          "that today.",
+          "Finding the question that blocks the others is worth more than " +
+          "answering any of them, and it is usually the one nobody in the " +
+          "room has raised because it does not belong to any of them."
+        ]
+      },
+      {
+        heading: "Two of the twelve questions changed nothing",
+        body: [
+          "How many staff there are, and where the systems are hosted. Both " +
+          "reasonable, both answerable, neither of any use here.",
+          "A discovery log full of answered questions is not evidence of a " +
+          "discovery that worked."
+        ]
+      }
+    ],
+    limits: {
+      title: "What this does not establish",
+      items: [
+        "None of the three framings is the right one. The activity reports " +
+        "what each costs and what it leaves unserved, and stops there.",
+        "Nobody in real discovery answers twelve questions accurately, " +
+        "immediately, and without contradicting themselves. Every answer " +
+        "here is straight, which is the largest simplification on the page.",
+        "The three positions are held by three people. Real disagreements " +
+        "have factions, history and people who are not in the room.",
+        "Ashcombe Trust is invented, and so is every figure. One tenant in " +
+        "fourteen, four minutes and nine thousand homes are scenario values " +
+        "and are not measurements of anything.",
+        "This teaches nothing about how to fix any of it. Deciding who owns " +
+        "a record belongs to Data and Ownership; sequencing the three " +
+        "problems belongs to the Architecture Studio."
+      ]
+    }
+  },
+
+  announce: {
+    opened: "Discovery open. Twelve questions, three positions, empty frame.",
+    answered: function (row) { return row; },
+    nothingChanged: "Answered. Nothing in the frame moved.",
+    unlocked: "The framing task is open below.",
+    chosen: function (cue) { return cue + "."; },
+    finished: "Framing recorded. The debrief and your note are below."
+  },
+
+  artefactTitle: "Take this away",
+  artefactLeadPending:
+    "Ready once you have established enough of the frame and chosen a " +
+    "framing.",
+  artefactLead:
+    "The frame you established, the three positions with the evidence you " +
+    "found for and against each, and the framing you would take into the " +
+    "room. Built from your own questioning.",
+  artefactNotReady:
+    "Ask enough questions to establish the frame, then choose a framing. " +
+    "The note records what you found, not what was available to find.",
+  artefactHeading: "Ashcombe Trust — problem frame",
+  artefactPrediction: function (label) {
+    return "Before asking anything, I would have designed from: " + label;
+  },
+  artefactFrameTitle: "The frame",
+  artefactPositionsTitle: "The three positions, after questioning",
+  artefactFramingTitle: "The framing I would take forward",
+  artefactUnservedTitle: "What it leaves unserved",
+  artefactNextTitle: "What has to happen next",
+  artefactNext: [
+    "Somebody has to decide which system is authoritative for an address.",
+    "The business case funds one problem; say which one, in writing.",
+    "The two questions that changed nothing still belong in the log."
+  ],
+  artefactNote:
+    "One framing exercise on a fictional organisation, from twelve questions " +
+    "that all had straight answers. It is not a discovery report, and the " +
+    "framing recorded here is one defensible reading rather than the right " +
+    "one."
+};
+
+/* ---- domains/discovery/activities/frame-it-when-people-disagree/activity.js ---- */
+/* =========================================================================
+   Frame it when people disagree — behaviour
+   -------------------------------------------------------------------------
+   Every learner-facing string is in copy.js. This file decides only what
+   happens when.
+
+   THE SHAPE
+     gate       whose description would you design from, before asking
+     board      twelve questions, in any order, most available from the start
+     frame      rewritten from the set of known facts on every render
+     positions  each collects the evidence that bears on it, in either
+                direction, as it arrives
+     challenge  three framings, unlocked by the frame rather than by a step
+                counter, and none of them marked
+     debrief    written in only once a framing has been chosen
+     artefact   the frame, the positions and the framing, as Markdown
+
+   THE FRAME IS DERIVED, NOT ADVANCED. It is rebuilt from the set of known
+   facts every time anything changes, rather than stepped through by a
+   counter. Two learners who ask different questions in a different order end
+   up with different frames, and the same set of answers always produces the
+   same frame.
+
+   NOTHING IS MARKED. A position is never right or wrong; the evidence under
+   it says whether it supports, complicates or opposes. A framing is never
+   right or wrong; choosing one reports what it would do in the room and
+   which positions it leaves unserved.
+
+   Ids are never used to find anything: the shell renames every id at attach
+   time so this can appear twice on one page.
+   ========================================================================= */
+
+(function () {
+  "use strict";
+
+  /* How much of the frame has to be established before the framing task is
+     offered. Five of the eight conditional rows: enough that the learner has
+     met at least one thing complicating each position, and not so much that
+     the activity is a completion exercise. */
+  var UNLOCK_ROWS = 5;
+
+  ActivityShell.attachAll('[data-activity="frame-it-when-people-disagree"]',
+    function (shell) {
+
+    var gateForm = shell.$('[data-hook="gate-form"]');
+    var gateOptions = shell.$('[data-hook="gate-options"]');
+    var gateError = shell.$('[data-hook="gate-error"]');
+    var gateFeedback = shell.$('[data-hook="gate-feedback"]');
+    var workspace = shell.$('[data-hook="workspace"]');
+    var workspaceHeading = shell.$('[data-hook="workspace-heading"]');
+    var questionList = shell.$('[data-hook="questions"]');
+    var askedCount = shell.$('[data-hook="asked-count"]');
+    var frame = shell.$('[data-hook="frame"]');
+    var frameEmpty = shell.$('[data-hook="frame-empty"]');
+    var positions = shell.$('[data-hook="positions"]');
+    var challenge = shell.$('[data-hook="challenge"]');
+    var challengeTitle = shell.$('[data-hook="challenge-title"]');
+    var challengeOptions = shell.$('[data-hook="challenge-options"]');
+    var challengeFeedback = shell.$('[data-hook="challenge-feedback"]');
+    var unservedPanel = shell.$('[data-hook="unserved-panel"]');
+    var unserved = shell.$('[data-hook="unserved"]');
+    var debrief = shell.$('[data-hook="debrief"]');
+    var artefactBlock = shell.$("[data-artefact-export]");
+    var artefactLead = shell.$('[data-hook="artefact-lead"]');
+
+    var known = {};        /* fact id -> true                              */
+    var asked = {};        /* question id -> true                          */
+    var gateAnswer = null;
+    var framing = null;    /* the chosen framing, or null                  */
+
+    /* --------------------------------------------------------------------
+       Helpers
+       ------------------------------------------------------------------ */
+
+    function clear(node) {
+      while (node && node.firstChild) { node.removeChild(node.firstChild); }
+    }
+
+    function element(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) { node.className = className; }
+      if (text !== undefined && text !== null) { node.textContent = text; }
+      return node;
+    }
+
+    function available(question) {
+      var needs = question.requires || [];
+      for (var i = 0; i < needs.length; i += 1) {
+        if (!known[needs[i]]) { return false; }
+      }
+      return true;
+    }
+
+    /** Which question would make an unavailable one available. */
+    function blockedBy(question) {
+      var needs = question.requires || [];
+      for (var i = 0; i < needs.length; i += 1) {
+        if (known[needs[i]]) { continue; }
+        for (var j = 0; j < COPY.questions.length; j += 1) {
+          if (COPY.questions[j].reveals === needs[i]) {
+            return COPY.questions[j].ask.toLowerCase();
+          }
+        }
+      }
+      return "";
+    }
+
+    function establishedRows() {
+      var count = 0;
+      for (var i = 0; i < COPY.frameRows.length; i += 1) {
+        var row = COPY.frameRows[i];
+        if (row.when && known[row.when]) { count += 1; }
+      }
+      return count;
+    }
+
+    /* --------------------------------------------------------------------
+       Furniture
+       ------------------------------------------------------------------ */
+
+    function renderFurniture() {
+      shell.$('[data-hook="lead"]').textContent = COPY.lead;
+      shell.$('[data-hook="scenario-badge"]').textContent = COPY.scenarioBadge;
+      shell.$('[data-hook="brief-title"]').textContent = COPY.brief.title;
+      shell.$('[data-hook="brief-quote"]').textContent = COPY.brief.quote;
+      shell.$('[data-hook="brief-attribution"]').textContent =
+        COPY.brief.attribution;
+      var body = shell.$('[data-hook="brief-body"]');
+      clear(body);
+      for (var b = 0; b < COPY.brief.body.length; b += 1) {
+        body.appendChild(element("p", null, COPY.brief.body[b]));
+      }
+      shell.$('[data-hook="workspace-lead"]').textContent = COPY.workspaceLead;
+      shell.$('[data-hook="questions-title"]').textContent = COPY.questionsTitle;
+      shell.$('[data-hook="questions-note"]').textContent = COPY.questionsNote;
+      shell.$('[data-hook="frame-title"]').textContent = COPY.frameTitle;
+      shell.$('[data-hook="positions-title"]').textContent =
+        COPY.positionsTitle;
+      shell.$('[data-hook="positions-note"]').textContent = COPY.positionsNote;
+      challengeTitle.textContent = COPY.challenge.title;
+      shell.$('[data-hook="challenge-lead"]').textContent =
+        COPY.challenge.lead;
+      shell.$('[data-hook="challenge-legend"]').textContent =
+        COPY.challenge.legend;
+      shell.$('[data-hook="unserved-title"]').textContent =
+        COPY.challenge.unservedLabel;
+      shell.$('[data-hook="debrief-title"]').textContent = COPY.debrief.title;
+      shell.$('[data-hook="limits-title"]').textContent =
+        COPY.debrief.limits.title;
+      shell.$('[data-hook="artefact-title"]').textContent = COPY.artefactTitle;
+      shell.$("[data-artefact-note]").textContent = COPY.artefactNote;
+
+      shell.$('[data-hook="objectives-title"]').textContent =
+        COPY.objectives.title;
+      shell.$('[data-hook="objectives-lead"]').textContent =
+        COPY.objectives.lead;
+      var list = shell.$('[data-hook="objectives-list"]');
+      clear(list);
+      for (var i = 0; i < COPY.objectives.items.length; i += 1) {
+        list.appendChild(element("li", null, COPY.objectives.items[i]));
+      }
+      shell.$('[data-hook="objectives"]').hidden = false;
+    }
+
+    /* --------------------------------------------------------------------
+       The gate
+       ------------------------------------------------------------------ */
+
+    function renderGate() {
+      shell.$('[data-hook="gate-legend"]').textContent = COPY.gate.legend;
+      shell.$('[data-hook="gate-submit"]').textContent = COPY.gate.submit;
+      gateError.textContent = COPY.gate.error;
+      clear(gateOptions);
+      for (var i = 0; i < COPY.gate.options.length; i += 1) {
+        var option = COPY.gate.options[i];
+        var label = element("label", "control--choice");
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = shell.namespace + "-gate";
+        input.value = option.value;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(" " + option.label));
+        gateOptions.appendChild(label);
+      }
+    }
+
+    gateForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var chosen = null;
+      var inputs = shell.$$('input[type="radio"]', gateOptions);
+      for (var i = 0; i < inputs.length; i += 1) {
+        if (inputs[i].checked) { chosen = inputs[i].value; }
+      }
+      if (!chosen) {
+        gateError.hidden = false;
+        return;
+      }
+      gateError.hidden = true;
+      for (var j = 0; j < COPY.gate.options.length; j += 1) {
+        if (COPY.gate.options[j].value === chosen) {
+          gateAnswer = COPY.gate.options[j];
+        }
+      }
+      clear(gateFeedback);
+      gateFeedback.appendChild(element("p", "feedback__verdict",
+        COPY.gate.readback(gateAnswer.label)));
+      gateFeedback.appendChild(element("p", null, COPY.gate.note));
+      gateFeedback.hidden = false;
+
+      workspace.hidden = false;
+      render();
+      shell.announce(COPY.announce.opened, { immediate: true });
+      if (workspaceHeading && workspaceHeading.focus) {
+        workspaceHeading.focus();
+      }
+    });
+
+    /* --------------------------------------------------------------------
+       The board
+       ------------------------------------------------------------------ */
+
+    function renderQuestions() {
+      clear(questionList);
+      var count = 0;
+
+      for (var i = 0; i < COPY.questions.length; i += 1) {
+        var question = COPY.questions[i];
+        var row = element("div", "question");
+
+        if (asked[question.id]) {
+          count += 1;
+          row.setAttribute("data-asked", "");
+          row.appendChild(element("p", "question__ask", question.ask));
+          var answer = element("p", "question__answer", question.answer);
+          /* Focusable, so asking a question can move focus to the answer it
+             produced rather than leaving the reader at the top of a list
+             that has just changed shape. */
+          answer.setAttribute("tabindex", "-1");
+          answer.setAttribute("data-ask-answered", question.id);
+          row.appendChild(answer);
+        } else if (available(question)) {
+          row.appendChild(askControl(question));
+        } else {
+          /* Plain text with a written reason, never a disabled button:
+             nothing should look pressable that is not. */
+          row.appendChild(element("p", "question__ask", question.ask));
+          row.appendChild(element("p", "question__locked",
+            COPY.questionsLocked(blockedBy(question))));
+        }
+        questionList.appendChild(row);
+      }
+      askedCount.textContent = COPY.askedCount(count, COPY.questions.length);
+    }
+
+    function askControl(question) {
+      var control = element("button", "button button--secondary", question.ask);
+      control.type = "button";
+      control.setAttribute("data-ask", question.id);
+      control.addEventListener("click", function () { ask(question); });
+      return control;
+    }
+
+    function ask(question) {
+      asked[question.id] = true;
+      var before = establishedRows();
+      known[question.reveals] = true;
+      var after = establishedRows();
+      render();
+
+      /* Focus lands on the answer that just appeared, so it is read where it
+         is rather than hunted for. */
+      var answered = shell.$('[data-ask-answered="' + question.id + '"]');
+      if (answered && answered.focus) { answered.focus(); }
+
+      if (after > before) {
+        shell.announce(COPY.announce.answered(movedRow(question.reveals)),
+          { immediate: true });
+      } else {
+        shell.announce(COPY.announce.nothingChanged, { immediate: true });
+      }
+    }
+
+    function movedRow(fact) {
+      for (var i = 0; i < COPY.frameRows.length; i += 1) {
+        if (COPY.frameRows[i].when === fact) {
+          return COPY.frameRows[i].label + " is now in the frame.";
+        }
+      }
+      return COPY.announce.nothingChanged;
+    }
+
+    /* --------------------------------------------------------------------
+       The frame — derived from the known facts, every time
+       ------------------------------------------------------------------ */
+
+    function renderFrame() {
+      clear(frame);
+      for (var i = 0; i < COPY.frameRows.length; i += 1) {
+        var row = COPY.frameRows[i];
+        var text = row.always || (row.when && known[row.when] ? row.text : null);
+        if (!text) { continue; }
+        frame.appendChild(element("dt", null, row.label));
+        frame.appendChild(element("dd", null, text));
+      }
+      /* The note is keyed on what has been ESTABLISHED, not on whether the
+         list has rows in it: the first row is always there, because what was
+         asked for is on the page whether or not anybody has checked it. A
+         frame with only that row in it is an empty frame. */
+      var established = establishedRows() > 0;
+      frameEmpty.textContent = established ? "" : COPY.frameEmpty;
+      frameEmpty.hidden = established;
+    }
+
+    /* --------------------------------------------------------------------
+       The positions
+       ------------------------------------------------------------------ */
+
+    function renderPositions() {
+      clear(positions);
+      for (var i = 0; i < COPY.positions.length; i += 1) {
+        var position = COPY.positions[i];
+        var card = element("div", "position");
+        card.appendChild(element("h4", "position__who", position.who));
+        card.appendChild(element("p", "position__says", position.says));
+
+        var found = element("ul", "position__evidence");
+        var any = false;
+        for (var j = 0; j < position.evidence.length; j += 1) {
+          var item = position.evidence[j];
+          if (!known[item.also]) { continue; }
+          any = true;
+          var row = element("li", "position__item");
+          row.setAttribute("data-bears", item.bears);
+          row.appendChild(element("span", "position__bears", item.bears));
+          row.appendChild(element("span", null, " " + item.text));
+          found.appendChild(row);
+        }
+        if (any) { card.appendChild(found); }
+        positions.appendChild(card);
+      }
+    }
+
+    /* --------------------------------------------------------------------
+       The framing
+       ------------------------------------------------------------------ */
+
+    function renderChallenge() {
+      var open = establishedRows() >= UNLOCK_ROWS;
+      challenge.hidden = !open;
+      if (!open) { return; }
+
+      if (!challengeOptions.firstChild) {
+        for (var i = 0; i < COPY.challenge.options.length; i += 1) {
+          var option = COPY.challenge.options[i];
+          var label = element("label", "control--choice");
+          var input = document.createElement("input");
+          input.type = "radio";
+          input.name = shell.namespace + "-framing";
+          input.value = option.id;
+          input.addEventListener("change", (function (chosen) {
+            return function () { choose(chosen); };
+          }(option)));
+          label.appendChild(input);
+          label.appendChild(document.createTextNode(" " + option.label));
+          challengeOptions.appendChild(label);
+        }
+        shell.announce(COPY.announce.unlocked, { immediate: true });
+      }
+    }
+
+    function choose(option) {
+      framing = option;
+      clear(challengeFeedback);
+      challengeFeedback.setAttribute("data-tone", "caution");
+      challengeFeedback.appendChild(element("p", "feedback__verdict",
+        option.consequence.cue));
+      for (var i = 0; i < option.consequence.body.length; i += 1) {
+        challengeFeedback.appendChild(
+          element("p", null, option.consequence.body[i]));
+      }
+      challengeFeedback.hidden = false;
+
+      clear(unserved);
+      if (option.unserved.length) {
+        for (var j = 0; j < option.unserved.length; j += 1) {
+          unserved.appendChild(element("li", null,
+            whoIs(option.unserved[j])));
+        }
+      } else {
+        unserved.appendChild(element("li", null,
+          COPY.challenge.unservedNone));
+      }
+      unservedPanel.hidden = false;
+
+      finish();
+      shell.announce(COPY.announce.chosen(option.consequence.cue),
+        { immediate: true });
+    }
+
+    function whoIs(positionId) {
+      for (var i = 0; i < COPY.positions.length; i += 1) {
+        if (COPY.positions[i].id === positionId) {
+          return COPY.positions[i].who + " — " + COPY.positions[i].says;
+        }
+      }
+      return positionId;
+    }
+
+    /* --------------------------------------------------------------------
+       The debrief
+       ------------------------------------------------------------------ */
+
+    function finish() {
+      var body = shell.$('[data-hook="debrief-sections"]');
+      clear(body);
+      for (var i = 0; i < COPY.debrief.sections.length; i += 1) {
+        var block = COPY.debrief.sections[i];
+        body.appendChild(element("h3", null, block.heading));
+        for (var j = 0; j < block.body.length; j += 1) {
+          body.appendChild(element("p", null, block.body[j]));
+        }
+      }
+      var limits = shell.$('[data-hook="limits"]');
+      clear(limits);
+      for (var k = 0; k < COPY.debrief.limits.items.length; k += 1) {
+        limits.appendChild(element("li", null, COPY.debrief.limits.items[k]));
+      }
+
+      if (gateAnswer) {
+        shell.$('[data-hook="recall-choice"]').textContent =
+          COPY.gate.readback(gateAnswer.label);
+        shell.$('[data-hook="recall-note"]').textContent = COPY.gate.note;
+        shell.$('[data-hook="recall"]').hidden = false;
+      }
+
+      debrief.hidden = false;
+      markArtefactPhase(true);
+      shell.announce(COPY.announce.finished, { immediate: true });
+    }
+
+    function markArtefactPhase(ready) {
+      artefactBlock.setAttribute("data-phase", ready ? "ready" : "pending");
+      artefactLead.textContent = ready
+        ? COPY.artefactLead : COPY.artefactLeadPending;
+    }
+
+    /* --------------------------------------------------------------------
+       Render everything that is derived
+       ------------------------------------------------------------------ */
+
+    function render() {
+      renderQuestions();
+      renderFrame();
+      renderPositions();
+      renderChallenge();
+    }
+
+    /* --------------------------------------------------------------------
+       The artefact
+       ------------------------------------------------------------------ */
+
+    ArtefactExport.register(shell.root, function () {
+      if (!framing) {
+        return { ready: false, reason: COPY.artefactNotReady };
+      }
+      var lines = ["# " + COPY.artefactHeading, ""];
+      if (gateAnswer) {
+        lines.push(COPY.artefactPrediction(gateAnswer.label));
+        lines.push("");
+      }
+
+      lines.push("## " + COPY.artefactFrameTitle);
+      lines.push("");
+      for (var i = 0; i < COPY.frameRows.length; i += 1) {
+        var row = COPY.frameRows[i];
+        var text = row.always || (row.when && known[row.when] ? row.text : null);
+        if (!text) { continue; }
+        lines.push("- **" + row.label + ".** " + text);
+      }
+      lines.push("");
+
+      lines.push("## " + COPY.artefactPositionsTitle);
+      lines.push("");
+      for (var p = 0; p < COPY.positions.length; p += 1) {
+        var position = COPY.positions[p];
+        lines.push("### " + position.who);
+        lines.push("");
+        lines.push(position.says);
+        lines.push("");
+        for (var e = 0; e < position.evidence.length; e += 1) {
+          var item = position.evidence[e];
+          if (!known[item.also]) { continue; }
+          lines.push("- _" + item.bears + "_ — " + item.text);
+        }
+        lines.push("");
+      }
+
+      lines.push("## " + COPY.artefactFramingTitle);
+      lines.push("");
+      lines.push(framing.label);
+      lines.push("");
+      lines.push("### " + COPY.artefactUnservedTitle);
+      lines.push("");
+      if (framing.unserved.length) {
+        for (var u = 0; u < framing.unserved.length; u += 1) {
+          lines.push("- " + whoIs(framing.unserved[u]));
+        }
+      } else {
+        lines.push(COPY.challenge.unservedNone);
+      }
+      lines.push("");
+
+      lines.push("## " + COPY.artefactNextTitle);
+      lines.push("");
+      for (var n = 0; n < COPY.artefactNext.length; n += 1) {
+        lines.push("- " + COPY.artefactNext[n]);
+      }
+      lines.push("");
+      lines.push("---");
+      lines.push("");
+      lines.push(COPY.artefactNote);
+
+      return {
+        ready: true,
+        filename: "ashcombe-problem-frame",
+        markdown: lines.join("\n") + "\n"
+      };
+    });
+
+    /* --------------------------------------------------------------------
+       Reset — everything, including the gate and the framing
+       ------------------------------------------------------------------ */
+
+    shell.onReset(function () {
+      known = {};
+      asked = {};
+      gateAnswer = null;
+      framing = null;
+
+      gateForm.reset();
+      gateError.hidden = true;
+      gateFeedback.hidden = true;
+      clear(gateFeedback);
+
+      workspace.hidden = true;
+      challenge.hidden = true;
+      clear(challengeOptions);
+      challengeFeedback.hidden = true;
+      clear(challengeFeedback);
+      unservedPanel.hidden = true;
+      clear(unserved);
+
+      debrief.hidden = true;
+      shell.$('[data-hook="recall"]').hidden = true;
+      clear(shell.$('[data-hook="debrief-sections"]'));
+      clear(shell.$('[data-hook="limits"]'));
+
+      clear(questionList);
+      clear(frame);
+      clear(positions);
+      askedCount.textContent = "";
+      markArtefactPhase(false);
+    });
+
+    renderFurniture();
+    renderGate();
+    markArtefactPhase(false);
+  });
+})();
+
+</script>
+</div>
